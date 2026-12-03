@@ -104,12 +104,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     safeStorage.remove('x1-auth-mfa-pending', 'both');
     if (!identity) { setRecovery('invalid'); return; }
     let mounted = true;
+    const hadSession = Boolean(safeStorage.get(authKey, 'session'));
     const update = async (session: Session | null, initial: boolean) => {
       if (!mounted || operation.current) return;
       const observed = ++revision.current;
       try {
         if (allowRecovery.current || safeStorage.get(recoveryKey, 'session')) return;
-        if (!session) { if (initial && active.current) clear('Your session expired. Sign in again.'); return; }
+        if (!session) {
+          if (initial && hadSession) clear('Your session could not be restored. Sign in again.');
+          return;
+        }
         const check = await access(session);
         if (!mounted || observed !== revision.current) return;
         valid(check);

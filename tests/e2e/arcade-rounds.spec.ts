@@ -2,13 +2,18 @@ import { test, expect } from '@playwright/test';
 import { missions } from '../../src/components/arcade/missionCatalogue';
 
 for (const [id, mission] of Object.entries(missions)) {
-  test(`${mission.title} completes a mission, records a score and resets`, async ({ page }) => {
+  test(`${mission.title} completes a mission, records a score and resets`, async ({ page, browserName }) => {
     if (id === 'human-firewall') await page.setViewportSize({width:390,height:844});
     await page.goto(`/games?game=${id}`);
     const room = page.getByRole('dialog', {name:mission.title});
     await room.getByRole('button', {name:'Start game'}).click();
     const switchText = room.getByRole('button', {name:'Switch to text controls'});
     await expect(room.getByLabel('Mission telemetry')).toBeVisible();
+    if (browserName === 'chromium') {
+      const canvas = room.locator('canvas');
+      await expect(canvas).toBeVisible();
+      expect(await canvas.evaluate(element => Boolean((element as HTMLCanvasElement).getContext('webgl2')))).toBe(true);
+    }
     if (await switchText.isVisible()) await switchText.click();
     await room.getByRole('button', {name:'Pause',exact:true}).click();
     await room.getByRole('button', {name:'Resume mission',exact:true}).click();

@@ -13,6 +13,8 @@ create table x1_private.accounts (
   check (role = 'administrator' or (approved_factor is null and bootstrap_verifier is null)),
   check (approved_factor is null or bootstrap_verifier is null)
 );
+create index x1_accounts_approved_factor on x1_private.accounts(approved_factor) where approved_factor is not null;
+
 create table x1_private.privileged_sessions (
   session_id uuid primary key references auth.sessions(id) on delete cascade,
   last_activity_at timestamptz not null

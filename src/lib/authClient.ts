@@ -30,9 +30,9 @@ export function identityMessage(error: unknown, operation: 'login' | 'mfa' | 're
   if ((failure?.status ?? 0) >= 500) return 'The sign-in service is temporarily unavailable. Try again shortly.';
   switch (failure?.code) {
     case 'invalid_credentials':
-    case 'email_not_confirmed': return 'Email or password is incorrect.';
-    case 'x1_account_unavailable':
-    case 'user_banned': return 'This account is currently unavailable.';
+    case 'email_not_confirmed':
+    case 'user_banned': return 'Email or password is incorrect.';
+    case 'x1_account_unavailable': return 'This account is currently unavailable.';
     case 'x1_access_expired': return 'Your session expired. Sign in again.';
     case 'x1_factor_unapproved': return 'This authenticator needs to be approved before you can open Publishing Studio.';
     case 'mfa_challenge_expired': return 'That verification expired. Enter a fresh six-digit code.';
