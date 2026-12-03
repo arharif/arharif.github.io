@@ -104,7 +104,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (event === "INITIAL_SESSION" || (event === "TOKEN_REFRESHED" && session && storedSession(session))) {
         window.setTimeout(() => void update(session, event === "INITIAL_SESSION"), 0);
       } else if (event === "SIGNED_OUT" && !operation.current && active.current) {
-        clear("Your session ended. Sign in again to continue.");
+        // Another tab's logout leaves this tab's independently stored session intact.
+        if (!safeStorage.get(authKey, "session")) clear("Your session ended. Sign in again to continue.");
       }
     });
     return () => { mounted = false; data.subscription.unsubscribe(); };

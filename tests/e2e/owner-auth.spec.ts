@@ -7,7 +7,7 @@ const secondAdministrator = "second@example.test";
 const member = "member@example.test";
 const token = "543210";
 
-async function install(page: Page) {
+async function install(page: Page, isolated = false) {
   let refreshDenied = false;
   let deliveryDenied = false;
   let suspended = false;
@@ -26,7 +26,8 @@ async function install(page: Page) {
     user: { id: permissions(email) ? "admin-fixture" : "member-fixture", email,
       aud: "authenticated", role: "authenticated", created_at: "2024-01-01", email_confirmed_at: "2025-01-01" },
   });
-  await page.context().route(origin + "/**", async route => {
+  const requests = isolated ? page : page.context();
+  await requests.route(origin + "/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
@@ -135,6 +136,35 @@ test("an existing user who verifies a code still needs the publishing role", asy
   expect(auth.verified()).toBe(false);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("signing out of one Studio tab preserves another tab's session and draft", async ({page}) => {
+  await install(page, true);
+  await page.goto("/login");
+  await signIn(page, administrator);
+  await verify(page, token);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.getByLabel("Article title", {exact:true}).fill("Draft in the original tab");
+
+  const other = await page.context().newPage();
+  await install(other, true);
+  await other.goto("/login");
+  await signIn(other, secondAdministrator);
+  await verify(other, token);
+  await expect(other).toHaveURL(/\/admin$/);
+  await page.evaluate(() => {
+    const listener = new BroadcastChannel("x1-identity-v1");
+    listener.addEventListener("message", ({data}) => {
+      if (data.event !== "SIGNED_OUT") return;
+      document.documentElement.dataset.logoutReceived = "true";
+      listener.close();
+    });
+  });
+  await other.getByRole("button", {name:"Logout", exact:true}).click();
+  await expect(other).toHaveURL(/\/login$/);
+  await expect(page.locator("html")).toHaveAttribute("data-logout-received", "true");
+  await expect(page).toHaveURL(/\/admin$/);
+  await expect(page.getByLabel("Article title", {exact:true})).toHaveValue("Draft in the original tab");
 });
 
 test("an unavailable mail service does not open Studio and permits a later resend", async ({page}) => {
