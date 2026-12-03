@@ -5,7 +5,11 @@ test("the catalogue loads original covers, filters and persisted favorites", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/games");
   await expect(page.getByRole("heading", { name: "X1 Arcade." })).toBeVisible();
-  await expect(page.locator(".arcade-game-card")).toHaveCount(20);
+  await expect(page.locator(".arcade-game-card")).toHaveCount(30);
+  const featured = page.getByRole("group", { name: "Featured games" });
+  await featured.getByRole("button", { name: "Monster Trucks" }).click();
+  await expect(featured.getByRole("button", { name: "Monster Trucks" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".arcade-hero img")).toHaveAttribute("src", "/art/arcade/monster-trucks.webp");
   for (const card of await page.locator(".arcade-card-art img").all()) {
     await card.scrollIntoViewIfNeeded();
     await expect
@@ -46,6 +50,16 @@ const inputs: Record<string, { key: string; stat: string; duration: number }> = 
   "x1-bowling": { key: "Space", stat: "Power", duration: 620 },
   "gravity-shift": { key: "ArrowLeft", stat: "Field", duration: 430 },
   "survival-island": { key: "Shift", stat: "Water", duration: 1280 },
+  "x1-grand-casino": { key: "ArrowUp", stat: "Distance", duration: 650 },
+  "moroccan-carta": { key: "ArrowRight", stat: "Selected", duration: 460 },
+  "royal-blackjack": { key: "ArrowRight", stat: "Decision", duration: 550 },
+  "poker-royale": { key: "ArrowRight", stat: "Decision", duration: 460 },
+  "golden-roulette": { key: "ArrowRight", stat: "Pick", duration: 460 },
+  "lucky-arcade": { key: "Space", stat: "Spins", duration: 3800 },
+  "billiards-pro": { key: "ArrowRight", stat: "Aim", duration: 460 },
+  "air-hockey": { key: "ArrowUp", stat: "Mallet", duration: 460 },
+  "crazy-golf": { key: "ArrowRight", stat: "Aim", duration: 460 },
+  "monster-trucks": { key: "ArrowUp", stat: "Speed", duration: 580 },
 };
 
 for (const game of activeGames) {
@@ -57,6 +71,10 @@ for (const game of activeGames) {
       if (activeGames.indexOf(game) % 2) await page.setViewportSize({ width: 390, height: 844 });
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
+      if (game.type === "Casino") await page.addInitScript(() => {
+        let seed = 92371;
+        Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+      });
       await page.goto("/games?game=" + game.key);
       const room = page.getByRole("dialog", { name: game.title, exact: true });
       await room.getByRole("button", { name: "Start game", exact: true }).click();
@@ -134,6 +152,66 @@ test("chess accepts a legal move and rejects a repeated illegal selection", asyn
   await expect(page.getByLabel("Game statistics")).toContainText("Moves2", { timeout: 10000 });
   await page.keyboard.press("Space");
   await expect(page.getByLabel("Game statistics")).toContainText("Moves2");
+});
+
+test("the Casino floor stamps and opens a playable blackjack table", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium is the WebGL rendering fixture");
+  await page.goto("/games");
+  await page.getByRole("button", { name: "Play X1 Grand Casino", exact: true }).first().click();
+  const lobby = page.getByRole("dialog", { name: "X1 Grand Casino" });
+  await lobby.getByRole("button", { name: "Start game" }).click();
+  await expect(lobby.locator("canvas[data-ready=true]")).toBeFocused({ timeout: 15000 });
+  await page.keyboard.down("ArrowUp");
+  try {
+    await expect(lobby.locator(".arcade-status")).toContainText("Space opens Royal Blackjack", { timeout: 9000 });
+  } finally {
+    await page.keyboard.up("ArrowUp");
+  }
+  await page.keyboard.press("Shift");
+  await expect(lobby.getByLabel("Game statistics")).toContainText("Stamps1 / 3");
+  await page.keyboard.press("Space");
+  const table = page.getByRole("dialog", { name: "Royal Blackjack" });
+  await expect(table.getByText(/fictional points with no purchase/)).toBeVisible();
+  await table.getByRole("button", { name: "Start game" }).click();
+  await expect(table.locator("canvas[data-ready=true]")).toBeVisible();
+  await table.getByRole("button", { name: "Exit game" }).click();
+  await expect(lobby).toBeVisible();
+});
+
+test("roulette settles every spin and records its series result", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium is the WebGL rendering fixture");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/games?game=golden-roulette");
+  const room = page.getByRole("dialog", { name: "Golden Roulette" });
+  await room.getByRole("button", { name: "Start game" }).click();
+  await expect(room.locator("canvas[data-ready=true]")).toBeFocused({ timeout: 15000 });
+  for (let spin = 1; spin <= 6; spin++) {
+    await page.keyboard.press("Space");
+    await expect(room.getByLabel("Game statistics")).toContainText("Spins" + spin + " / 6", { timeout: 6500 });
+  }
+  await expect(room.getByLabel("Round result")).toContainText("fictional points");
+  await room.getByRole("button", { name: "Exit game" }).click();
+  await expect(page.locator(".arcade-game-card").filter({ hasText: "Golden Roulette" })).toContainText("Best");
+});
+
+test("Hez Jouj switches to the discard rules and accepts a playable turn", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium is the WebGL rendering fixture");
+  await page.goto("/games?game=moroccan-carta");
+  const room = page.getByRole("dialog", { name: "Moroccan Carta" });
+  await room.getByLabel("Challenge").selectOption({ label: "Hez Jouj" });
+  await room.getByRole("button", { name: "Start game" }).click();
+  await expect(room.locator("canvas[data-ready=true]")).toBeFocused({ timeout: 15000 });
+  const stats = room.getByLabel("Game statistics");
+  await expect(stats).toContainText("Cards left4");
+  for (let turn = 0; turn < 5; turn++) {
+    await page.keyboard.press("Space");
+    await page.waitForTimeout(110);
+    if ((await stats.innerText()).includes("Cards left\n3")) break;
+    await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(110);
+  }
+  if ((await stats.innerText()).includes("Cards left\n4")) await page.keyboard.press("Shift");
+  await expect(stats).not.toContainText("Cards left4", { timeout: 4000 });
 });
 
 test("unsupported WebGL gives a recovery message", async ({ page }) => {

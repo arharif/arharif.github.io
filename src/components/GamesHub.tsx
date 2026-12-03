@@ -1,10 +1,29 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  lazy,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { useSearchParams } from "react-router-dom";
-import { ArrowDown, ArrowRight, Award, Gamepad2, Heart, Play, Search, Target, X, Zap } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  Award,
+  Gamepad2,
+  Heart,
+  Play,
+  Search,
+  Target,
+  X,
+  Zap,
+} from "lucide-react";
 import {
   activeGames,
   arcadeGame,
   categories,
+  casinoGame,
   coverPath,
   type ArcadeGame,
   type ArcadeId,
@@ -15,8 +34,16 @@ import type { RoundEnd } from "./arcade/entertainment/world";
 import "./arcade/entertainment/arcadePremium.css";
 
 const PlayGame = lazy(() => import("./arcade/entertainment/PlayGame"));
-const featured = activeGames.find((game) => game.key === "neon-racing")!;
-const queryTerms = (query: string) => query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+const highlights = [
+  "x1-grand-casino",
+  "neon-racing",
+  "moroccan-carta",
+  "monster-trucks",
+].map((key) => arcadeGame(key)!);
+const fiction =
+  "Casino games use fictional points with no purchase, redemption or monetary value.";
+const queryTerms = (query: string) =>
+  query.toLowerCase().trim().split(/\s+/).filter(Boolean);
 const gameIds = activeGames.map((game) => game.key);
 const priorIds: Partial<Record<ArcadeId, string[]>> = {
   "neon-racing": ["neon-velocity", "x1-racing"],
@@ -27,16 +54,21 @@ const priorIds: Partial<Record<ArcadeId, string[]>> = {
 const isFavorite = (id: ArcadeId) =>
   safeStorage.get("x1-arcade-favorite:" + id) === "1" ||
   (!safeStorage.get("x1-arcade-favorite:" + id) &&
-    priorIds[id]?.some((old) => safeStorage.get("x1-arcade-favorite:" + old) === "1"));
-const artwork = (game: ArcadeGame) => ({ "--game-color": game.color }) as CSSProperties;
+    priorIds[id]?.some(
+      (old) => safeStorage.get("x1-arcade-favorite:" + old) === "1",
+    ));
+const artwork = (game: ArcadeGame) =>
+  ({ "--game-color": game.color }) as CSSProperties;
 
 function PlayRoom({
   game,
   close,
+  visit,
   record,
 }: {
   game: ArcadeGame;
   close: () => void;
+  visit: (id: ArcadeId) => void;
   record: (id: ArcadeId, result: RoundEnd) => void;
 }) {
   const [round, setRound] = useState(0);
@@ -86,9 +118,31 @@ function PlayRoom({
           <div>
             <p className="arcade-objective">{game.objective}</p>
             <p>{game.instructions}</p>
+            {casinoGame(game) && <p className="arcade-fiction">{fiction}</p>}
+            {game.key === "moroccan-carta" && (
+              <p className="arcade-rules">
+                <a
+                  href="https://www.pagat.com/fishing/ronda.html"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Ronda rules
+                </a>
+                <a
+                  href="https://www.hezz2.com/help"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Hez Jouj rules
+                </a>
+              </p>
+            )}
             <label>
               Challenge
-              <select value={level} onChange={(event) => setLevel(Number(event.target.value))}>
+              <select
+                value={level}
+                onChange={(event) => setLevel(Number(event.target.value))}
+              >
                 {game.levels.map((name, index) => (
                   <option key={name} value={index}>
                     {name}
@@ -126,6 +180,7 @@ function PlayRoom({
               key={round}
               game={game}
               difficulty={level}
+              visit={visit}
               finish={(result) => {
                 setMood(result.won ? "win" : "loss");
                 record(game.key, result);
@@ -136,7 +191,9 @@ function PlayRoom({
               }}
               advance={() => {
                 setMood("playing");
-                setLevel((value) => Math.min(2, value + 1));
+                setLevel((value) =>
+                  Math.min(game.levels.length - 1, value + 1),
+                );
                 setRound((value) => value + 1);
               }}
             />
@@ -149,12 +206,16 @@ function PlayRoom({
 
 export function GamesHub() {
   const [query, setQuery] = useSearchParams();
+  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const featured = highlights[featuredIndex];
   const selected = arcadeGame(query.get("game"));
   const [progress, setProgress] = useState(emptyProgress);
   const [storageNotice, setStorageNotice] = useState(false);
   const [category, setCategory] = useState("All games");
   const [search, setSearch] = useState("");
-  const [favorites, setFavorites] = useState(() => new Set(gameIds.filter(isFavorite)));
+  const [favorites, setFavorites] = useState(
+    () => new Set(gameIds.filter(isFavorite)),
+  );
   const trigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
     document.documentElement.dataset.arcade = "true";
@@ -175,7 +236,14 @@ export function GamesHub() {
     trigger.current = button;
     setQuery({ game: game.key });
   }
+  function visit(id: ArcadeId) {
+    setQuery({ game: id, from: "casino" });
+  }
   function close() {
+    if (query.get("from") === "casino" && selected?.key !== "x1-grand-casino") {
+      setQuery({ game: "x1-grand-casino" });
+      return;
+    }
     setQuery({});
     requestAnimationFrame(() => trigger.current?.focus());
   }
@@ -207,7 +275,12 @@ export function GamesHub() {
           : category === "Featured"
             ? "featured" in game
             : category === game.type)) &&
-      terms.every((term) => [game.title, game.objective, game.type].join(" ").toLowerCase().includes(term)),
+      terms.every((term) =>
+        [game.title, game.objective, game.type]
+          .join(" ")
+          .toLowerCase()
+          .includes(term),
+      ),
   );
   const played = gameIds.filter((id) => id in progress.best).length;
   const badges = gameIds.filter((id) => (progress.best[id] ?? 0) >= 85).length;
@@ -215,15 +288,23 @@ export function GamesHub() {
   return (
     <section className="x1-arcade" aria-labelledby="arcade-title">
       <header className="arcade-hero">
-        <img src={coverPath(featured.key)} alt="" width={800} height={450} fetchPriority="high" />
+        <img
+          key={featured.key}
+          src={coverPath(featured.key)}
+          alt=""
+          width={800}
+          height={450}
+          fetchPriority="high"
+        />
+        <div className="arcade-hero-sparks" aria-hidden="true" />
         <div className="arcade-hero-copy">
           <p>
-            <Gamepad2 size={17} aria-hidden="true" /> Browser games
+            <Gamepad2 size={17} aria-hidden="true" /> {featured.title}
           </p>
           <h1 id="arcade-title">
             X1 Arcade<span>.</span>
           </h1>
-          <p>Race the midnight circuit, find the next frontier or take the court.</p>
+          <p>{featured.objective}</p>
           <div className="arcade-hero-actions">
             <button
               className="arcade-primary"
@@ -231,11 +312,27 @@ export function GamesHub() {
               onClick={(event) => open(featured, event.currentTarget)}
             >
               <Play size={17} fill="currentColor" />
-              Play Neon Racing
+              Play {featured.title}
             </button>
             <a href="#arcade-catalogue">
               All games <ArrowDown size={16} />
             </a>
+          </div>
+          <div
+            className="arcade-featured"
+            role="group"
+            aria-label="Featured games"
+          >
+            {highlights.map((game, index) => (
+              <button
+                type="button"
+                key={game.key}
+                aria-pressed={index === featuredIndex}
+                onClick={() => setFeaturedIndex(index)}
+              >
+                {game.title}
+              </button>
+            ))}
           </div>
         </div>
       </header>
@@ -289,7 +386,11 @@ export function GamesHub() {
             />
           </label>
         </div>
-        <div className="arcade-categories" role="group" aria-label="Game categories">
+        <div
+          className="arcade-categories"
+          role="group"
+          aria-label="Game categories"
+        >
           {["All games", "Featured", ...categories, "Favorites"].map((name) => (
             <button
               key={name}
@@ -301,6 +402,7 @@ export function GamesHub() {
             </button>
           ))}
         </div>
+        {category === "Casino" && <p className="arcade-fiction">{fiction}</p>}
         {visible.length === 0 && (
           <p role="status" className="arcade-empty">
             {category === "Favorites" && !search
@@ -312,9 +414,15 @@ export function GamesHub() {
           {visible.map((game) => {
             const best = progress.best[game.key];
             const wins = progress.wins?.[game.key];
-            const label = favorites.has(game.key) ? "Remove from favorites" : "Add to favorites";
+            const label = favorites.has(game.key)
+              ? "Remove from favorites"
+              : "Add to favorites";
             return (
-              <article className="arcade-game-card" style={artwork(game)} key={game.key}>
+              <article
+                className="arcade-game-card"
+                style={artwork(game)}
+                key={game.key}
+              >
                 <div className="arcade-card-art">
                   <img
                     src={coverPath(game.key)}
@@ -333,7 +441,10 @@ export function GamesHub() {
                       aria-pressed={favorites.has(game.key)}
                       onClick={() => toggleFavorite(game.key)}
                     >
-                      <Heart size={17} fill={favorites.has(game.key) ? "currentColor" : "none"} />
+                      <Heart
+                        size={17}
+                        fill={favorites.has(game.key) ? "currentColor" : "none"}
+                      />
                     </button>
                   </div>
                 </div>
@@ -350,8 +461,13 @@ export function GamesHub() {
                     </button>
                     {best !== undefined && (
                       <span>
-                        {best >= 85 && <Award size={16} aria-label="Distinction" />}Best {best}
-                        {wins ? ` · ${wins} ${wins === 1 ? "win" : "wins"}` : ""}
+                        {best >= 85 && (
+                          <Award size={16} aria-label="Distinction" />
+                        )}
+                        Best {best}
+                        {wins
+                          ? ` · ${wins} ${wins === 1 ? "win" : "wins"}`
+                          : ""}
                       </span>
                     )}
                   </div>
@@ -361,11 +477,23 @@ export function GamesHub() {
           })}
         </div>
       </section>
-      {storageNotice && <p role="status">This browser could not save your progress.</p>}
-      {query.has("game") && !selected && (
-        <p role="status">This game has been retired. Choose another game from the catalogue.</p>
+      {storageNotice && (
+        <p role="status">This browser could not save your progress.</p>
       )}
-      {selected && <PlayRoom key={selected.key} game={selected} close={close} record={record} />}
+      {query.has("game") && !selected && (
+        <p role="status">
+          This game has been retired. Choose another game from the catalogue.
+        </p>
+      )}
+      {selected && (
+        <PlayRoom
+          key={selected.key}
+          game={selected}
+          close={close}
+          visit={visit}
+          record={record}
+        />
+      )}
     </section>
   );
 }
