@@ -1,3 +1,4 @@
+import { isEnterpriseFramework, practiceMetrics } from "../enterprise/workpapers";
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
@@ -829,6 +830,11 @@ export function RiskDashboard({
               <div>{trend}</div>
             </div>
           </Panel>
+          {isEnterpriseFramework(project.framework) && <Panel title="Practitioner findings">
+            <dl className="xc-execnums">
+              {practiceMetrics(project.framework, project.workpapers).map(([label, value]) => <div key={label} className="xc-workpaper-result"><dt>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+          </Panel>}
           <Panel
             title="Risk management"
             action={() => openRisk("Risk register")}

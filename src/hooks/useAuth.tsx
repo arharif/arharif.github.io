@@ -80,7 +80,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setNotice(message);
   }
   async function logout(message = 'You signed out.') {
-    const userId = active.current?.session.user.id;
+    const session = active.current?.session;
+    const userId = session?.user.id;
     clear(message);
     recoveryId.current = null;
     safeStorage.remove(recoveryKey, 'session');
@@ -91,7 +92,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
         }
       } catch { /* Private browser mode may block storage. */ }
     }
+    const revocation = session && supabaseRest<boolean>('rpc/x1_revoke_privileged_session',
+      {method:'POST',body:'{}'}, session.access_token).catch(() => false);
     const result = await identity?.auth.signOut({ scope: 'local' });
+    await revocation;
     if (result?.error) {
       // signOut preserves local credentials when its network request fails.
       safeStorage.remove(authKey, 'session');

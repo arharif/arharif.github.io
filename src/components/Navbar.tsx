@@ -10,7 +10,7 @@ const links = [
   ["/about-x1", "About Me"],
   ["/x1-academic", "X1 Academic"],
   ["/insights-innovation", "X1 Insights"],
-  ["/games", "X1 Games"],
+  ["/games", "X1 Arcade"],
   ["/submitting", "Contribute"],
 ];
 export function Navbar() {

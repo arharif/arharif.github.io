@@ -35,7 +35,7 @@ export function SiteAssistantLauncher() {
   useEffect(() => {
     function syncRoom() {
       const room =
-        document.querySelector<HTMLDialogElement>(".play-room[open]");
+        document.querySelector<HTMLDialogElement>(".arcade-play-room[open]");
       setHost(room);
       setMood(room?.dataset.mood || "idle");
     }

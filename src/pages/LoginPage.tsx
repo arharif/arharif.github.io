@@ -57,7 +57,7 @@ export default function LoginPage() {
   const qr = qrImage(pendingMfa?.qr);
   return <section className="mx-auto max-w-md py-16">
     <form className="owner-login glass rounded-2xl p-6" onSubmit={submit} aria-busy={loading}>
-      <header className="flex items-center gap-3"><X1Mark/><h1 className="text-2xl font-semibold">{mode === 'recovery' ? 'Reset your password' : 'Sign in to X1'}</h1></header>
+      <header className="flex items-center gap-3"><X1Mark/><h1 className="text-2xl font-semibold">{mode === 'recovery' ? 'Reset your password' : 'Sign in to X1 Publishing'}</h1></header>
       <fieldset disabled={loading || !identity}>
         {pendingMfa ? <>
           {pendingMfa.secret && <div className="my-4 space-y-3 text-sm">
@@ -82,7 +82,7 @@ export default function LoginPage() {
         {pendingMfa ? <button type="button" disabled={loading} onClick={() => { void auth.logout(''); setCode(''); setError(''); }}>Back to sign-in</button>
           : <button type="button" className="underline" disabled={loading} onClick={() => changeMode(mode === 'login' ? 'recovery' : 'login')}>{mode === 'login' ? 'Forgot your password?' : 'Back to sign-in'}</button>}
       </div>
-      {pendingMfa && <details className="mt-4 text-sm text-muted"><summary>Lost access to your authenticator?</summary><p>Restore your verified authenticator from a trusted backup. If you need to replace it, contact X1 support for identity verification.</p><Link className="underline" to="/submitting">Contact X1</Link></details>}
+      {pendingMfa && <details className="mt-4 text-sm text-muted"><summary>Lost access to your authenticator?</summary><p>Restore your verified authenticator from a trusted backup. Replacement requires identity verification.</p><Link className="underline" to="/submitting">Request identity verification</Link></details>}
       {(message || auth.notice) && !error && <p role="status" className="mt-3 text-sm">{message || auth.notice}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
       {!identity && <p className="mt-3 text-sm text-muted">Sign-in is temporarily unavailable. Try again later.</p>}

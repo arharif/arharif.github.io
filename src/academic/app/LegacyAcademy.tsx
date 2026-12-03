@@ -247,7 +247,7 @@ function Layout() {
             <Link to={`${base}/learning`} aria-label="Find your learning path">
               Find your learning path →
             </Link>
-            <Link to="/games">X1 Games →</Link><Link to="/insights-innovation">X1 Insights →</Link><Link to="/">Main website ↗</Link>
+            <Link to="/games">X1 Arcade →</Link><Link to="/insights-innovation">X1 Insights →</Link><Link to="/">Main website ↗</Link>
           </div>
         </aside>
         <main id="academic-main" tabIndex={-1} ref={mainRef}>

@@ -1,7 +1,8 @@
 import { ShieldCheck, FileText, CloudUpload, PenLine, Monitor, Send } from 'lucide-react';
 import { EditorialImage } from '../EditorialImage';
+import { MediaLibrary } from './MediaLibrary';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ContentInput, ContentRecord, TopicRecord } from '@/content/types';
+import { CollectionRecord, ContentInput, ContentRecord, TopicRecord } from '@/content/types';
 import { isSafeExternalUrl } from '@/lib/markdown';
 
 import { readingStats } from '@/lib/readingTime';
@@ -13,6 +14,8 @@ export function AdminEditor({
   value,
   ownerId,
   topics,
+  collections,
+  token,
   onSave,
   onUpload,
   saving,
@@ -21,6 +24,8 @@ export function AdminEditor({
   value?: ContentRecord;
   ownerId: string;
   topics: TopicRecord[];
+  collections: CollectionRecord[];
+  token: string;
   onSave: (payload: ContentInput, id: string, revision?: string) => Promise<ContentRecord>;
   onUpload: (file: File) => Promise<string>;
   saving: boolean;
@@ -64,6 +69,7 @@ export function AdminEditor({
   const [linkUrl, setLinkUrl] = useState('');
   const [imageAlt, setImageAlt] = useState('image');
   const [uploading, setUploading] = useState(false);
+  const [mediaRevision, setMediaRevision] = useState(0);
   const [dirty, setDirty] = useState(Boolean(recovery));
   const bodyRef = useRef<HTMLTextAreaElement | null>(null);
   useEffect(() => {
@@ -168,11 +174,14 @@ export function AdminEditor({
               if (label === 'Cover image') update('coverImageUrl', url);
               else insertAtCursor(`![${imageAlt.replace(/[\[\]]/g,'')}](${url})`);
               setLocalError('');
+              setMediaRevision(value=>value+1);
             } catch { setLocalError('Upload failed. Choose a valid JPG, PNG, WebP or GIF up to 8 MiB.'); }
             finally { setUploading(false); }
           }}/>
         </label>)}
         {uploading && <p role="status">Uploading image…</p>}
+        <MediaLibrary token={token} revision={mediaRevision} useCover={url=>update('coverImageUrl',url)}
+          insertInline={url=>insertAtCursor(`![${imageAlt.replace(/[\[\]]/g,'')}](${url})`)} />
         {form.coverImageUrl && <><EditorialImage src={form.coverImageUrl} alt="Cover preview" className="h-16 w-24 rounded object-cover"/><button type="button" onClick={() => update('coverImageUrl','')}>Remove cover</button></>}
       </section>
 
@@ -210,10 +219,17 @@ export function AdminEditor({
         <div className="studio-fields">
           <label>Article URL slug<input className="rounded-xl bg-white/10 p-2" placeholder="Slug" value={form.slug} onChange={(e) => update('slug', e.target.value.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-'))} /></label>
           <label>Author<input className="rounded-xl bg-white/10 p-2" placeholder="Author" value={form.authorName} onChange={(e) => update('authorName', e.target.value)} /></label>
-          <label>Content type<input className="rounded-xl bg-white/10 p-2" placeholder="Content type" value={form.contentType} onChange={(e) => update('contentType', e.target.value)} /></label>
+          <label>Content type<select className="rounded-xl bg-white/10 p-2" value={form.contentType} onChange={e=>update('contentType',e.target.value)}>
+            {!['article','blog'].includes(form.contentType)&&<option value={form.contentType}>{form.contentType}</option>}
+            <option value="article">Article</option><option value="blog">Blog post</option>
+          </select></label>
         </div>
       <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <input className="rounded-xl bg-white/10 p-2" placeholder="Collections IDs comma-separated" value={(form.collectionIds || []).join(',')} onChange={(e) => update('collectionIds', e.target.value.split(',').map((x) => x.trim()).filter(Boolean))} />
+        {collections.length>0&&<fieldset className="studio-collection-choices"><legend>Article collections</legend>{collections.map(collection=><label key={collection.id}>
+          <input type="checkbox" checked={form.collectionIds?.includes(collection.id)??false}
+            onChange={e=>update('collectionIds',e.target.checked?[...(form.collectionIds??[]),collection.id]:(form.collectionIds??[]).filter(id=>id!==collection.id))}/>
+          {collection.title}
+        </label>)}</fieldset>}
         <input className="rounded-xl bg-white/10 p-2" placeholder="SEO meta title" value={form.metaTitle ?? ''} onChange={(e) => update('metaTitle', e.target.value)} />
         <input className="rounded-xl bg-white/10 p-2" placeholder="SEO meta description" value={form.metaDescription ?? ''} onChange={(e) => update('metaDescription', e.target.value)} />
         <input className="rounded-xl bg-white/10 p-2" placeholder="OG image URL" value={form.ogImageUrl ?? ''} onChange={(e) => update('ogImageUrl', e.target.value)} />

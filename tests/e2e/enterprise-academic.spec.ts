@@ -19,8 +19,8 @@ test('ISO 22301 practitioner records persist, calculate a recovery warning and e
   await page.getByRole('button',{name:'Save workpaper'}).click();
   await expect(page.getByText('Recovery time exceeds the maximum tolerable disruption.',{exact:false})).toHaveCount(0);
   await page.getByText('Crisis management exercise',{exact:true}).click();
-  await page.getByRole('button',{name:/Activate the alternate site and reconcile/}).click();
-  await expect(page.getByText(/Record the RPO exception/)).toBeVisible();
+  await page.getByRole('button',{name:/Activate the secondary region and reconcile/}).click();
+  await expect(page.getByText(/four-minute clearing journal exception/)).toBeVisible();
   const download = page.waitForEvent('download');
   await page.getByRole('button',{name:/Download Assessment.*Excel/}).click();
   const file = await download;
@@ -58,3 +58,52 @@ test('ITGC population assessment validates the selection count and saves workpap
   await page.getByText('View fields',{exact:true}).click();
   await expect(page.getByText('Illustrative workpaper WP-101')).toBeVisible();
 });
+
+const cases = [
+  { id:'iso-22301', title:'ISO 22301', company:'Aster Meridian Payments', tool:'exercise', identifier:'Merchant settlement failover', metric:'Recovery level targets met', baseline:'2 of 3' },
+  { id:'itgc', title:'IT General Controls', company:'Bridgewater Mutual', tool:'population', identifier:'ITGC-UD-03 · BridgeLedger / IdP', metric:'Operating test exceptions', baseline:'2 of 45' },
+  { id:'soc-2', title:'SOC 2', company:'Juniper Ledger Cloud', tool:'deficiencies', identifier:'CC8.1 · One production release lacks reviewer evidence', metric:'Open corrective actions', baseline:'3' },
+] as const;
+for(const scenario of cases){
+  test(scenario.title+' demo includes linked workpapers, calculated dashboards and editable isolated data',async({page})=>{
+    await page.goto('/x1-academic');
+    await page.getByRole('link',{name:`Try Demo for ${scenario.title}`,exact:true}).click();
+    await expect(page.locator('.xc-workhead')).toContainText(scenario.company);
+    await expect(page.locator('.demo-status')).toBeVisible();
+    const views=page.getByRole('navigation',{name:'Workspace views'});
+    await views.getByRole('link',{name:'Practitioner workpapers'}).click();
+    const dashboard=page.getByLabel('Workpaper dashboard');
+    const metric=dashboard.locator('div').filter({has:page.getByText(scenario.metric,{exact:true})});
+    await expect(metric.locator('dd')).toHaveText(scenario.baseline);
+    await page.getByLabel('Workpaper type').selectOption(scenario.tool);
+    await page.getByRole('button',{name:'Edit '+scenario.identifier,exact:true}).click();
+    if(scenario.id==='iso-22301'){
+      await page.getByLabel('Observed capacity (%)',{exact:true}).fill('91');
+    } else if(scenario.id==='itgc'){
+      await page.getByLabel('Selected sample count',{exact:true}).fill('13');
+    } else {
+      await page.getByLabel('Status',{exact:true}).selectOption('Verified');
+    }
+    await page.getByRole('button',{name:'Save workpaper',exact:true}).click();
+    if(scenario.id!=='itgc')await expect(metric.locator('dd')).toHaveText(scenario.id==='soc-2'?'2':'3 of 3');
+    await views.getByRole('link',{name:'Executive dashboard'}).click();
+    await expect(page.getByRole('heading',{name:'Practitioner findings',exact:true})).toBeVisible();
+    await page.getByRole('link',{name:'Plan & Implement',exact:true}).click();
+    await expect(page.locator('.xc-ganttrow').first()).toBeVisible();
+    await page.getByRole('link',{name:'Assess & Simulate',exact:true}).click();
+    const waiter=page.waitForEvent('download');
+    await page.getByRole('button',{name:/Download Assessment.*Excel/}).click();
+    const file=await waiter;
+    const workbook=new ExcelJS.Workbook();
+    await workbook.xlsx.readFile((await file.path())!);
+    expect(workbook.getWorksheet('Practitioner Workpapers')!.getColumn(1).values).toContain(scenario.identifier);
+    expect(workbook.getWorksheet('Assessment Summary')!.getColumn(1).values).toContain(scenario.metric);
+    expect(workbook.getWorksheet('Risk Register')!.rowCount).toBeGreaterThan(2);
+    await page.getByRole('button',{name:'Reset Demo',exact:true}).click();
+    await page.getByRole('button',{name:'Confirm replacement',exact:true}).click();
+    await views.getByRole('link',{name:'Practitioner workpapers'}).click();
+    await expect(metric.locator('dd')).toHaveText(scenario.baseline);
+    await page.getByRole('button',{name:'Return to my assessment',exact:true}).click();
+    await expect(dashboard.getByText('0',{exact:true}).first()).toBeVisible();
+  });
+}

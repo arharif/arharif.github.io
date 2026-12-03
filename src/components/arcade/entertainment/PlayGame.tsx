@@ -1,0 +1,499 @@
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUp,
+  Maximize,
+  Minimize,
+  Pause,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import type { ArcadeGame } from "./catalogue";
+import type { Direction, Frame, Input, Key, RoundEnd, Setup } from "./world";
+import { safeStorage } from "@/lib/storage";
+
+const engines = {
+  drive: () => import("./drive").then((engine) => engine.setupDrive),
+  ride: () => import("./ride").then((engine) => engine.setupRide),
+  field: () => import("./field").then((engine) => engine.setupField),
+  platform: () => import("./platform").then((engine) => engine.setupPlatform),
+  court: () => import("./court").then((engine) => engine.setupCourt),
+  world: () => import("./explore").then((engine) => engine.setupExplore),
+  flight: () => import("./flight").then((engine) => engine.setupFlight),
+};
+const setup = (game: ArcadeGame): Promise<Setup> =>
+  game.key === "x1-chess"
+    ? import("./chess").then((engine) => engine.setupChess)
+    : game.family === "tables"
+      ? import("./puzzles").then((engine) => engine.setupPuzzles)
+      : engines[game.family]();
+
+const bindings: Record<string, Key> = {
+  ArrowUp: "up",
+  KeyW: "up",
+  ArrowDown: "down",
+  KeyS: "down",
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+  Space: "action",
+  ShiftLeft: "special",
+  ShiftRight: "special",
+};
+const arrows: [Direction, typeof ArrowUp, string][] = [
+  ["up", ArrowUp, "Up"],
+  ["left", ArrowLeft, "Left"],
+  ["down", ArrowDown, "Down"],
+  ["right", ArrowRight, "Right"],
+];
+const settingsKey = "x1-arcade-video";
+type Quality = "performance" | "balanced" | "high";
+const currentQuality = (): Quality => {
+  const stored = safeStorage.get(settingsKey);
+  return stored === "performance" || stored === "high" ? stored : "balanced";
+};
+function playTone(state: AudioContext, sound: "hit" | "collect" | "win" | "miss") {
+  if (state.state !== "running") return;
+  const source = state.createOscillator(),
+    volume = state.createGain();
+  const tones = { hit: [240, 170], collect: [485, 750], win: [540, 810], miss: [155, 107] };
+  const [from, to] = tones[sound];
+  source.type = sound === "hit" ? "triangle" : "sine";
+  const at = state.currentTime;
+  source.frequency.setValueAtTime(from, at);
+  source.frequency.exponentialRampToValueAtTime(to, at + 0.16);
+  volume.gain.setValueAtTime(0.068, at);
+  volume.gain.exponentialRampToValueAtTime(0.0006, at + 0.24);
+  source.connect(volume);
+  volume.connect(state.destination);
+  source.onended = () => {
+    source.disconnect();
+    volume.disconnect();
+  };
+  source.start(at);
+  source.stop(at + 0.24);
+}
+
+type Props = {
+  game: ArcadeGame;
+  difficulty: number;
+  finish(result: RoundEnd): void;
+  restart(): void;
+  advance(): void;
+};
+export default function PlayGame({ game, difficulty, finish, restart, advance }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const consoleArea = useRef<HTMLDivElement>(null);
+  const input = useRef<Input>({
+    held: new Set(),
+    pressed: new Set(),
+    released: new Set(),
+    pointer: null,
+    clicked: false,
+  });
+  const activeSources = useRef(new Map<Key, Set<string>>());
+  const pausedRef = useRef(false);
+  const soundContext = useRef<AudioContext | null>(null);
+  const soundRef = useRef(false);
+  const resultRef = useRef<RoundEnd | null>(null);
+  const onFinish = useRef(finish);
+  onFinish.current = finish;
+  const refreshQuality = useRef<() => void>();
+  const qualityRef = useRef<Quality>(currentQuality());
+  const [quality, setQuality] = useState(qualityRef.current);
+  const [sound, setSound] = useState(false);
+  const [ready, setReady] = useState<"loading" | "active" | "error">("loading");
+  const [frame, setFrame] = useState<Frame | null>(null);
+  const [result, setResult] = useState<RoundEnd | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+
+  function clearInput() {
+    activeSources.current.clear();
+    input.current.held.clear();
+    input.current.pressed.clear();
+    input.current.released.clear();
+    input.current.clicked = false;
+  }
+  function pause(value: boolean) {
+    clearInput();
+    pausedRef.current = value;
+    setPaused(value);
+    if (!value) canvas.current?.focus();
+  }
+  function setKey(key: Key, source: string, down: boolean) {
+    const current = activeSources.current.get(key) ?? new Set<string>();
+    const had = current.size > 0;
+    if (down) current.add(source);
+    else current.delete(source);
+    if (current.size) activeSources.current.set(key, current);
+    else activeSources.current.delete(key);
+    if (!had && current.size) {
+      input.current.held.add(key);
+      input.current.pressed.add(key);
+    }
+    if (had && !current.size) {
+      input.current.held.delete(key);
+      input.current.released.add(key);
+    }
+  }
+
+  useEffect(() => {
+    let stillMounted = true,
+      raf = 0,
+      dispose = () => {};
+    const element = canvas.current;
+    if (!element) return;
+    const unavailable = () => {
+      pausedRef.current = true;
+      setReady("error");
+    };
+    const contextLost = (event: Event) => {
+      event.preventDefault();
+      unavailable();
+    };
+    element.addEventListener("webglcontextlost", contextLost);
+    void Promise.all([setup(game), import("three"), import("./world")])
+      .then(([start, three, { World }]) => {
+        if (!stillMounted) return;
+        const world = new World(
+          (summary) => {
+            if (resultRef.current) return;
+            resultRef.current = summary;
+            clearInput();
+            if (summary.won) world.sound("win");
+            setResult(summary);
+            onFinish.current(summary);
+          },
+          (event) => {
+            if (soundRef.current && soundContext.current) playTone(soundContext.current, event);
+          },
+        );
+        let renderer: InstanceType<typeof three.WebGLRenderer>;
+        try {
+          renderer = new three.WebGLRenderer({
+            canvas: element,
+            antialias: true,
+            powerPreference: "high-performance",
+          });
+        } catch (error) {
+          world.dispose();
+          throw error;
+        }
+        let resize: ResizeObserver | undefined;
+        dispose = () => {
+          resize?.disconnect();
+          world.dispose();
+          renderer.dispose();
+          renderer.forceContextLoss();
+        };
+        const run = start(world, game, difficulty);
+        renderer.toneMapping = three.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+        function applyGraphics() {
+          const mode = qualityRef.current;
+          const width = element!.clientWidth,
+            height = element!.clientHeight;
+          if (!width || !height) return;
+          renderer.setPixelRatio(
+            mode === "performance" ? 0.76 : Math.min(window.devicePixelRatio, mode === "high" ? 1.75 : 1.15),
+          );
+          renderer.shadowMap.enabled = mode === "high";
+          renderer.shadowMap.type = three.PCFShadowMap;
+          renderer.setSize(width, height, false);
+          world.camera.aspect = width / height;
+          world.camera.updateProjectionMatrix();
+          renderer.render(world.scene, world.camera);
+        }
+        refreshQuality.current = applyGraphics;
+        resize = new ResizeObserver(applyGraphics);
+        resize.observe(element);
+        applyGraphics();
+        setFrame(run.frame());
+        setReady("active");
+        element.focus({ preventScroll: true });
+        let last = performance.now(),
+          lastHud = last,
+          accumulator = 0;
+        const fixed = 1 / 60;
+        function render(now: number) {
+          if (!stillMounted) return;
+          if (pausedRef.current || resultRef.current || document.hidden) {
+            last = now;
+            accumulator = 0;
+            if (!resultRef.current) raf = requestAnimationFrame(render);
+            return;
+          }
+          accumulator += Math.min(0.12, Math.max(0, (now - last) / 1000));
+          last = now;
+          while (accumulator >= fixed) {
+            run.update(fixed, input.current);
+            input.current.pressed.clear();
+            input.current.released.clear();
+            input.current.clicked = false;
+            accumulator -= fixed;
+            if (resultRef.current) break;
+          }
+          renderer.render(world.scene, world.camera);
+          if (now - lastHud >= 105 || resultRef.current) {
+            lastHud = now;
+            setFrame(run.frame());
+          }
+          if (!resultRef.current) raf = requestAnimationFrame(render);
+        }
+        raf = requestAnimationFrame(render);
+      })
+      .catch((error) => {
+        if (!stillMounted) return;
+        if (import.meta.env.DEV) console.warn("Arcade renderer", error);
+        unavailable();
+      });
+    return () => {
+      stillMounted = false;
+      cancelAnimationFrame(raf);
+      clearInput();
+      element.removeEventListener("webglcontextlost", contextLost);
+      dispose();
+      refreshQuality.current = undefined;
+      if (soundContext.current) void soundContext.current.close().catch(() => undefined);
+      soundContext.current = null;
+    };
+  }, [game, difficulty]);
+
+  useEffect(() => {
+    function keyboard(event: KeyboardEvent) {
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, a")) return;
+      if (event.code === "KeyP" && !event.repeat && !resultRef.current) {
+        event.preventDefault();
+        pause(!pausedRef.current);
+        return;
+      }
+      if (event.target instanceof HTMLButtonElement && (event.code === "Space" || event.code === "Enter"))
+        return;
+      const key = bindings[event.code];
+      if (key && !pausedRef.current && !resultRef.current) {
+        event.preventDefault();
+        setKey(key, "key:" + event.code, true);
+      }
+    }
+    function release(event: KeyboardEvent) {
+      const key = bindings[event.code];
+      if (key) setKey(key, "key:" + event.code, false);
+    }
+    function visibility() {
+      if (document.hidden && !resultRef.current) pause(true);
+    }
+    const changed = () => setFullscreen(Boolean(document.fullscreenElement));
+    addEventListener("keydown", keyboard);
+    addEventListener("keyup", release);
+    addEventListener("blur", clearInput);
+    document.addEventListener("visibilitychange", visibility);
+    document.addEventListener("fullscreenchange", changed);
+    return () => {
+      removeEventListener("keydown", keyboard);
+      removeEventListener("keyup", release);
+      removeEventListener("blur", clearInput);
+      document.removeEventListener("visibilitychange", visibility);
+      document.removeEventListener("fullscreenchange", changed);
+    };
+  }, []);
+
+  async function toggleFull() {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (expanded) {
+      setExpanded(false);
+      return;
+    }
+    if (!consoleArea.current?.requestFullscreen) {
+      setExpanded(true);
+      return;
+    }
+    try {
+      await consoleArea.current.requestFullscreen();
+    } catch {
+      setExpanded(true);
+    }
+  }
+  function pointer(event: PointerEvent<HTMLCanvasElement>, click = false) {
+    if (pausedRef.current || resultRef.current) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - box.left) / box.width) * 2 - 1,
+      y = 1 - ((event.clientY - box.top) / box.height) * 2;
+    input.current.pointer = { x, y };
+    if (click) {
+      input.current.clicked = true;
+      canvas.current?.focus({ preventScroll: true });
+    }
+  }
+  function touch(key: Key) {
+    return {
+      onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+        if (pausedRef.current || resultRef.current) return;
+        event.preventDefault();
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setKey(key, "touch:" + event.pointerId, true);
+      },
+      onPointerUp: (event: PointerEvent<HTMLButtonElement>) => setKey(key, "touch:" + event.pointerId, false),
+      onLostPointerCapture: (event: PointerEvent<HTMLButtonElement>) =>
+        setKey(key, "touch:" + event.pointerId, false),
+      onPointerCancel: (event: PointerEvent<HTMLButtonElement>) =>
+        setKey(key, "touch:" + event.pointerId, false),
+      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
+        if (event.detail !== 0 || pausedRef.current || resultRef.current) return;
+        input.current.pressed.add(key);
+        input.current.released.add(key);
+      },
+    };
+  }
+  function toggleSound() {
+    const next = !soundRef.current;
+    soundRef.current = next;
+    setSound(next);
+    if (next) {
+      try {
+        soundContext.current ??= new AudioContext();
+        const audio = soundContext.current;
+        void audio
+          .resume()
+          .then(() => playTone(audio, "collect"))
+          .catch(() => undefined);
+      } catch {
+        soundRef.current = false;
+        setSound(false);
+      }
+    }
+  }
+  return (
+    <div ref={consoleArea} className="arcade-console" data-expanded={expanded || undefined}>
+      <div className="arcade-console-bar">
+        <button type="button" disabled={ready !== "active" || Boolean(result)} onClick={() => pause(!paused)}>
+          {paused ? <Play /> : <Pause />}
+          {paused ? "Resume" : "Pause"}
+        </button>
+        <button type="button" onClick={restart}>
+          <RotateCcw />
+          Restart
+        </button>
+        <button type="button" aria-pressed={sound} onClick={toggleSound}>
+          {sound ? <Volume2 /> : <VolumeX />}Sound
+        </button>
+        <label>
+          Graphics{" "}
+          <select
+            value={quality}
+            onChange={(event) => {
+              qualityRef.current = event.target.value as Quality;
+              setQuality(qualityRef.current);
+              safeStorage.set(settingsKey, qualityRef.current);
+              refreshQuality.current?.();
+            }}
+          >
+            <option value="performance">Performance</option>
+            <option value="balanced">Balanced</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <button type="button" onClick={() => void toggleFull()}>
+          {fullscreen || expanded ? <Minimize /> : <Maximize />}
+          {fullscreen || expanded ? "Exit fullscreen" : "Fullscreen"}
+        </button>
+      </div>
+      {frame && (
+        <dl className="arcade-hud" aria-label="Game statistics">
+          {frame.stats.map(([key, value]) => (
+            <div key={key}>
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="arcade-stage">
+        <canvas
+          ref={canvas}
+          tabIndex={0}
+          aria-label={game.title + " play area"}
+          data-ready={ready === "active" ? "true" : undefined}
+          onPointerMove={(event) => pointer(event)}
+          onPointerUp={(event) => pointer(event, true)}
+          onPointerLeave={() => {
+            input.current.pointer = null;
+          }}
+        />
+        {ready === "loading" && (
+          <div className="arcade-stage-message" role="status">
+            Preparing {game.title}…
+          </div>
+        )}
+        {ready === "error" && (
+          <div className="arcade-stage-message" role="alert">
+            <p>
+              WebGL could not start on this device. Enable hardware acceleration or try an updated browser.
+            </p>
+            <button onClick={restart}>Try again</button>
+          </div>
+        )}
+        {paused && ready === "active" && !result && (
+          <div className="arcade-stage-message">
+            <h3>Paused</h3>
+            <button onClick={() => pause(false)}>Resume game</button>
+          </div>
+        )}
+        {result && (
+          <section className="arcade-stage-message" aria-label="Round result">
+            <p className="arcade-result-kicker">{result.won ? "Challenge complete" : "Round finished"}</p>
+            <h3>{result.score} / 100</h3>
+            <p>{result.detail}</p>
+            <div>
+              <button onClick={restart}>Play again</button>
+              {result.won && difficulty < 2 && (
+                <button className="arcade-primary" onClick={advance}>
+                  Next challenge <ArrowRight size={16} />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+      {frame && <p className="arcade-status">{frame.instruction}</p>}
+      {frame && game.key !== "x1-chess" && (
+        <progress aria-label="Round progress" value={frame.progress} max={1} />
+      )}
+      {ready === "active" && !result && (
+        <div className="arcade-inputs" aria-label="Touch controls">
+          <div className="arcade-dpad">
+            {arrows.map(([key, Icon, label]) => (
+              <button
+                aria-label={label}
+                key={key}
+                type="button"
+                data-direction={key}
+                disabled={paused}
+                {...touch(key)}
+              >
+                <Icon size={20} />
+              </button>
+            ))}
+          </div>
+          <div className="arcade-actions">
+            <button type="button" disabled={paused} {...touch("special")}>
+              {game.special}
+            </button>
+            <button type="button" disabled={paused} className="arcade-primary" {...touch("action")}>
+              {game.action}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -8,6 +8,12 @@ const member = '00000000-0000-4000-8000-000000000002';
 const adminSession = '00000000-0000-4000-8000-000000000003';
 const memberSession = '00000000-0000-4000-8000-000000000004';
 const factor = '00000000-0000-4000-8000-000000000005';
+const second = '00000000-0000-4000-8000-000000000006';
+const secondSession = '00000000-0000-4000-8000-000000000007';
+const secondFactor = '00000000-0000-4000-8000-000000000008';
+const item = '00000000-0000-4000-8000-000000000009';
+const objectName = item + '.webp';
+const collection = '00000000-0000-4000-8000-000000000010';
 
 const publish = "insert into content(slug,title,content_type,body,status) values('approved-story','Submission','article','Draft body','draft')";
 
@@ -21,6 +27,7 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
         $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
       create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
       create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz,is_anonymous bool,encrypted_password text);
+      create table auth.identities(user_id uuid, provider text, identity_data jsonb);
       create table auth.mfa_factors(id uuid primary key,user_id uuid,status text,factor_type text,created_at timestamptz);
       create table auth.sessions(id uuid primary key,user_id uuid,aal text,factor_id uuid,created_at timestamptz,not_after timestamptz);
       create table auth.mfa_amr_claims(session_id uuid,authentication_method text,updated_at timestamptz);
@@ -41,6 +48,17 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
       with check ((auth.jwt()->>'email') = 'x731072000@gmail.com');`);
     const migration = await readFile(new URL('../supabase/migrations/20261203024449_x1_iam_preserve_legacy_policies.sql',import.meta.url),'utf8');
     await db.exec('begin; ' + migration + ' commit;');
+    const followup = await readFile(new URL('../supabase/migrations/20261203103511_x1_publishing_identity_and_media.sql',import.meta.url),'utf8');
+    await db.exec('begin; ' + followup + ' commit;');
+    await db.exec(`
+      insert into x1_private.publishing_identities values(1,'x731072000@gmail.com'),(2,'second@example.test');
+      insert into auth.users values ('${second}','second@example.test',null,null,false,'isolated-second-verifier');
+      insert into auth.identities select id,'email',jsonb_build_object('email',email) from auth.users;
+    `);
+    assert.deepEqual((await db.query("select x1_private.authorize_publishing_identity('second@example.test') as allowed")).rows,[{allowed:false}]);
+    await db.exec(`update auth.users set email_confirmed_at=now() where id='${second}'`);
+    assert.deepEqual((await db.query("select x1_private.authorize_publishing_identity('second@example.test') as allowed")).rows,[{allowed:true}]);
+    assert.deepEqual((await db.query("select x1_private.authorize_publishing_identity('member@example.test') as allowed")).rows,[{allowed:false}]);
     assert.equal((await db.query("select policyname from pg_policies where policyname='previous email grant' and qual ilike '%@gmail.com%'")).rows.length,0);
     await db.exec(`grant select,insert,update,delete on all tables in schema public to anon,authenticated;
       grant select,insert,update,delete on storage.objects to anon,authenticated;
@@ -81,6 +99,19 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
     assert.deepEqual(await access(),{role:'administrator',publishing:true,factor_id:factor});
     assert.equal((await db.query('select * from storage.objects')).rows.length,1);
     await db.exec(publish);
+    await db.exec(`reset role; insert into storage.objects values('x1-editorial','${objectName}')`);
+    await login(admin,adminSession,'aal2');
+    await db.exec(`
+      insert into public.collections(id,slug,title,universe) values('${collection}','fixture-series','Fixture Series','professional');
+      insert into public.content(id,slug,title,content_type,status,body,collection_ids)
+        values('${item}','fixture-cover','Fixture Cover','blog','draft','![cover](https://example.test/storage/v1/object/x1-editorial/${objectName})',array['${collection}']);
+    `);
+    assert.equal((await db.query(`select collection_id from public.content_collections where content_id='${item}'`)).rows.length,1);
+    assert.equal((await db.query(`delete from public.collections where id='${collection}' returning id`)).rows.length,0);
+    assert.equal((await db.query(`delete from storage.objects where name='${objectName}' returning name`)).rows.length,0);
+    await db.exec(`update public.content set body='',collection_ids=array[]::text[] where id='${item}'`);
+    assert.equal((await db.query(`delete from public.collections where id='${collection}' returning id`)).rows.length,1);
+    assert.equal((await db.query(`delete from storage.objects where name='${objectName}' returning name`)).rows.length,1);
     await db.exec("reset role; update x1_private.privileged_sessions set last_activity_at=now()-interval '16 minutes'");
     await login(admin, adminSession, 'aal2');
     assert.equal((await access()).publishing,false);
@@ -93,5 +124,20 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
     await db.exec(`reset role; delete from auth.sessions where id='${adminSession}';`);
     await login(admin, adminSession, 'aal2');
     assert.deepEqual(await access(),{role:'expired',publishing:false});
+
+    await db.exec(`reset role;
+      insert into auth.mfa_factors values('${secondFactor}','${second}','verified','totp',now());
+      insert into auth.sessions values ('${secondSession}','${second}','aal2','${secondFactor}',now(),null);
+      insert into auth.mfa_amr_claims values('${secondSession}','password',now()),('${secondSession}','totp',now());
+    `);
+    await login(second,secondSession,'aal2');
+    assert.equal(await activate(),true);
+    assert.deepEqual(await access(),{role:'administrator',publishing:true,factor_id:secondFactor});
+    assert.equal((await db.query('select x1_revoke_privileged_session() as revoked')).rows[0].revoked,true);
+    assert.equal(await activate(),false);
+    await db.exec(`reset role; update auth.users set email='changed@example.test' where id='${second}'`);
+    await login(second,secondSession,'aal2');
+    assert.deepEqual(await access(),{role:'expired',publishing:false});
+    await assert.rejects(db.exec(publish),{code:'42501'});
   } finally { await db.close(); }
 });

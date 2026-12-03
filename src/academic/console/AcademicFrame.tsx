@@ -12,7 +12,7 @@ const base = "/x1-academic";
 const secondary = [
   ["Frameworks & Standards", "/x1-academic"],
   ["X1 Insights", "/insights-innovation"],
-  ["X1 Games", "/games"],
+  ["X1 Arcade", "/games"],
 ];
 export function AcademicFrame({ children, focus = false, title = "X1 Academic", description = "Explore eight cybersecurity, privacy and AI standards with editable assessments and implementation plans." }: {
   children: ReactNode;

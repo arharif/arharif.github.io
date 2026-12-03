@@ -59,9 +59,9 @@ const welcomes: Record<AssistantSectionKey, AssistantWelcome> = {
   },
   games: {
     section: 'games',
-    title: 'X1 Games',
-    body: 'Find a 3D mission, look up the controls or explore the game catalogue.',
-    hint: 'Try: “Recommend a cybersecurity game.”',
+    title: 'X1 Arcade',
+    body: 'Find a game, look up the controls or explore the catalogue.',
+    hint: 'Try: “How do I play Neon Racing?”',
   },
   search: {
     section: 'search',

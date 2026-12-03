@@ -2,6 +2,7 @@ export interface Progress {
   rounds: number;
   xp: number;
   best: Record<string, number>;
+  wins?: Record<string, number>;
   day: string;
   daily: number;
   completedDays: number;
@@ -20,6 +21,7 @@ export function addRound(
   game: string,
   score: number,
   day = utcDay(),
+  won?: boolean,
 ): Progress {
   if (!Number.isSafeInteger(score) || score < 0 || score > 1e8)
     throw new Error("Invalid round score");
@@ -31,6 +33,7 @@ export function addRound(
       ...previous.best,
       [game]: Math.max(previous.best[game] || 0, score),
     },
+    ...(won === undefined ? (previous.wins ? { wins: previous.wins } : {}) : { wins: { ...previous.wins, [game]: (previous.wins?.[game] ?? 0) + Number(won) } }),
     day,
     daily,
     completedDays: previous.completedDays + (daily === 3 ? 1 : 0),
@@ -40,6 +43,7 @@ export function addRound(
 export function playerProgress(round?: {
   game: string;
   score: number;
+  won?: boolean;
 }): Promise<Progress> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("x1-arcade-v1", 1);
@@ -55,7 +59,7 @@ export function playerProgress(round?: {
         value = read.result ?? emptyProgress;
         if (round) {
           try {
-            value = addRound(value, round.game, round.score);
+            value = addRound(value, round.game, round.score, utcDay(), round.won);
             store.put(value, "local");
           } catch {
             tx.abort();

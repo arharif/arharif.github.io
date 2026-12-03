@@ -39,9 +39,9 @@ for (const width of [1440, 390]) {
 
       await page.goto("/");
       await page.locator(".dest-games").click();
-      await page.getByRole("button", { name: "Play Human Firewall", exact:true }).click();
+      await page.getByRole("button", { name: "Play X1 Bowling", exact:true }).click();
       await page.getByRole("button", { name: "Start game" }).click();
-      await expect(page.getByLabel("Mission telemetry")).toBeVisible();
+      await expect(page.getByLabel("Game statistics")).toBeVisible();
     });
   });
 }
@@ -57,18 +57,18 @@ test("global search groups results, supports keys and preserves the full search 
   for (const name of ["Tools", "Articles", "Topics", "Games"]) {
     await expect(dialog.getByRole("heading", { name, exact: true })).toBeVisible();
   }
-  await input.fill("orbital");
+  await input.fill("space explorer");
   await page.keyboard.press("ArrowDown");
-  await expect(dialog.getByRole("link", { name: "Orbital Guardian" })).toBeFocused();
+  await expect(dialog.getByRole("link", { name: "Space Explorer" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await input.fill("neon Velocity");
+  await input.fill("neon Racing");
   await input.press("Enter");
-  await expect(page).toHaveURL(/\/search\?q=neon%20Velocity$/);
-  await expect(page.getByRole("searchbox")).toHaveValue("neon Velocity");
-  await expect(page.getByRole("link", { name: /Neon Velocity/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/search\?q=neon%20Racing$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("neon Racing");
+  await expect(page.getByRole("link", { name: /Neon Racing/ })).toBeVisible();
 });
 
 test("first intentional entry, interior clicks, repeat visits and replay", async ({ page }) => {

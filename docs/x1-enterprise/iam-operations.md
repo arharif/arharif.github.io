@@ -1,27 +1,26 @@
 # X1 identity operations
 
-X1 uses Supabase password authentication and TOTP. A manually provisioned, confirmed email account receives registered access. Only a trusted database operator can assign the administrator role and approve a verified authenticator. Publishing Studio, private drafts and the editorial upload boundary use the same database publishing predicate.
+X1 uses Supabase password authentication and TOTP. Publishing requires a managed administrator role, a confirmed email identity in the two-slot private registry, a live password session and an approved TOTP factor. Publishing Studio, private drafts and the editorial upload boundary use the same database publishing predicate.
 
 ## Configuration and validation
 
-1. In Supabase Auth URL Configuration, set the Site URL to `https://arharif.github.io/` and allow `https://arharif.github.io/account/recovery/`. The Pages build includes a document at the recovery path. A PKCE recovery callback returned to the Site URL can also be routed to the recovery page when the same browser holds its recovery verifier.
+1. Disable public sign-up for a publishing-only project. In Supabase Auth URL Configuration, set the Site URL to `https://arharif.github.io/` and allow `https://arharif.github.io/account/recovery/`. The Pages build includes a document at the recovery path. A PKCE recovery callback returned to the Site URL can also be routed to the recovery page when the same browser holds its recovery verifier.
 2. Use an operational SMTP provider and a recovery template with Supabase’s confirmation URL. Confirm password recovery using a controlled registered account with a mailbox you own. Request a link at `/login`, open it in the same browser and change the password. Verify sign-in with the new password and check expiry of the used link.
 3. Review Supabase Auth token expiry, password policy, recovery and MFA rate limits, log retention and security notifications. Verify that the email provider, login and verification requests honor production limits. Configure breached-password checks where supported by the project plan.
-4. Sign in as the confirmed administrator at `/login` with the existing password. If prompted, scan the QR code in a trusted authenticator and enter the six-digit code directly in X1. Confirm Publishing Studio loads and a uniquely named test draft can be saved and remains absent from public views. The original administrator had no verified TOTP factor at the time of inspection.
+4. Sign in as the confirmed administrator at `/login` with the existing password. If prompted, scan the QR code in a trusted authenticator and enter the six-digit code directly in X1. Confirm Publishing Studio loads and a uniquely named test draft can be saved and remains absent from public views. For a newly authorized administrator, complete first-time enrollment before testing publication.
 5. Provision a confirmed registered account through Supabase Authentication. Verify sign-in opens `/account` and visiting `/admin` returns the account page. Verify the test draft and private media are inaccessible to that account and to unauthenticated visitors.
 
 ## Assign or revoke access
 
-Resolve the account and candidate authenticator in the trusted Supabase operator interface. Verify the account owner through approved organizational channels before approving an administrative role or replacement factor. Use an existing verified TOTP factor belonging to the intended user. The SQL operator procedure is private to the platform and is inaccessible to browser authorization roles.
+Provision the second account through Supabase Auth’s invitation flow. The recipient verifies the mailbox and chooses a password. A trusted operator then runs the enrollment procedure against the email already configured in the private registry. With an existing verified factor, specify that factor explicitly after confirming ownership.
 
 ```sql
--- Grant administrative rights to a verified person and verified factor.
-select x1_private.set_access(:subject_id, 'administrator', false, :verified_factor_id);
+select x1_private.authorize_publishing_identity(:confirmed_email);
 
--- Remove publishing rights and revoke existing X1 access.
+select x1_private.authorize_publishing_identity(:confirmed_email, :verified_factor_id);
+
 select x1_private.set_access(:subject_id, 'registered', false);
 
--- Suspend X1 access and revoke existing sessions at X1 authorization boundaries.
 select x1_private.set_access(:subject_id, 'registered', true);
 ```
 
@@ -31,6 +30,6 @@ The publishing window expires after 15 minutes without an accepted activity upda
 
 ## Backup and recovery
 
-Before applying a production migration, retain a private snapshot of X1 editorial tables, both bucket configurations, relevant functions and policies. The `20261203024449_x1_iam_preserve_legacy_policies.sql` migration retains the policy objects and replaces the legacy email predicates. It adds private registry and history tables and replaces authorization predicates. It does not update article content or bucket visibility. Retain protected audit history when rolling back. Coordinate a frontend rollback to the recorded Git revision with restoration of the authorization functions and prior policy definitions from the private snapshot. Review every legacy grant before restoring it and rerun the anonymous and registered-user isolation checks.
+Before applying a production migration, retain a private snapshot of X1 editorial tables, both bucket configurations, relevant functions and policies. The `20261203024449_x1_iam_preserve_legacy_policies.sql` migration retains the policy objects and replaces the legacy email predicates. It adds private registry and history tables and replaces authorization predicates. It does not update article content or bucket visibility. Retain protected audit history when rolling back. For the follow-up identity and media migration, coordinate a Pages rollback with `supabase/rollback/x1_publishing_identity_and_media.sql`. The rollback preserves the account role, MFA and editorial records. Reconfigure the two private identity slots before reapplying the migration. Review every legacy grant before restoring it and rerun the anonymous and registered-user isolation checks.
 
 The legacy public `content-media` bucket is distinct from `x1-editorial`. Treat all legacy public objects as publicly retrievable and use `x1-editorial` for new drafts. The application enforces a document-level CSP. Hosting-controlled headers and HttpOnly application cookies require a hosting architecture that supports them. Auth token storage is tab-scoped. Only the one-time PKCE verifier is shared across tabs for email recovery.

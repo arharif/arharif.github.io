@@ -1,4 +1,4 @@
-import { activeGames } from '@/components/arcade/missionCatalogue';
+import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { articlePath } from "@/lib/articlePath";
 import { assistantKnowledge } from '@/data/assistantKnowledge';
 import { resolveAssistantSection } from '@/components/site-assistant/assistantContext';
@@ -25,7 +25,7 @@ function score(query: string, hay: string) {
 
 const quickBySection = {
   security: [{ label: 'Explore Security Map', route: '/security-mindmap' }, { label: 'Compare GRC and SOC roles', prompt: 'Compare GRC and SOC roles' }, { label: 'Recommend a cybersecurity path', prompt: 'Recommend me a learning path for cybersecurity' }],
-  games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Cyber Defense', route: '/games?game=cyber-defense' }],
+  games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Neon Racing', route: '/games?game=neon-racing' }],
   professional: [{ label: 'Start with Cybersecurity Career', route: '/security-mindmap' }, { label: 'Compare frameworks', prompt: 'What is the difference between ISO 27001 and SOC 2?' }],
   landing: [{ label: 'Recommend a path', prompt: 'Where should I start?' }, { label: 'Explore Compliance Frameworks', route: '/compliance-frameworks' }],
 };
@@ -50,7 +50,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     ? activeGames.find(item => item.key === activeGame) : undefined;
   if (!game && selected) return answer(selected.instructions,selected.title,'/games?game='+selected.key);
   if (game) return answer(game.instructions, game.title, '/games?game='+game.key);
-  if (/games|arcade/.test(query)) return answer('X1 Games includes defensive missions, 3D racing and an escape room. Choose a mission for objectives and controls.', 'X1 Games', '/games');
+  if (/games|arcade/.test(query)) return answer('X1 Arcade includes original racing, sports, adventure, exploration, action and puzzle games. Choose a game for objectives and controls.', 'X1 Arcade', '/games');
   if (/22301|business continuity/.test(query)) return answer('Explore the BCMS clauses, build a business impact analysis and review recovery exercises.', 'ISO 22301', '/x1-academic?standard=iso-22301');
   if (/itgc|it general controls/.test(query)) return answer('Scope financial reporting reliance and build ITGC walkthrough, testing and deficiency workpapers.', 'IT General Controls', '/x1-academic?standard=itgc');
   if (/soc[ -]?2/.test(query) && !/compare|difference|27001/.test(query)) return answer('Select Trust Services Categories, define the service system and track Type I or Type II readiness evidence.', 'SOC 2', '/x1-academic?standard=soc-2');

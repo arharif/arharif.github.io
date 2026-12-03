@@ -45,9 +45,9 @@ export type Group = {
   colour: string;
 };
 export const cases = {
-  "iso-22301": {name:"Northstar Manufacturing", scope:"Industrial production, remanufacturing and flood-related disruption", owner:"Maya Chen", caseId:"smartfactory"},
+  "iso-22301": {name:"Aster Meridian Payments", scope:"Card authorization, clearing and merchant settlement across Europe and Asia-Pacific", owner:"Maya Chen", caseId:"paysecure"},
   itgc: {name:"Bridgewater Mutual", scope:"Loan servicing, financial close and automated settlement accounting", owner:"Samira Hart", caseId:"paysecure"},
-  "soc-2": {name:"Juniper Payments", scope:"Merchant settlement SaaS, cloud hosting and customer support", owner:"Nadia Vale", caseId:"paysecure"},
+  "soc-2": {name:"Juniper Ledger Cloud", scope:"Multi-tenant settlement reconciliation SaaS, cloud hosting and customer support", owner:"Nadia Vale", caseId:"paysecure"},
   "nist-ai-rmf": { name: "Juniper Payments", scope: "Merchant fraud triage with a third-party model and human review", owner: "Nadia Vale", caseId: "paysecure" },
   "nist-800-53": { name: "Aster Research Services", scope: "Research data platform and software supply chain", owner: "Jo Rivera", caseId: "smartfactory" },
   dora: { name: "Bridgewater Mutual", scope: "EU credit institution’s payments and outsourced ICT settlement", owner: "Samira Hart", caseId: "paysecure" },
@@ -188,7 +188,7 @@ export function catalogue(framework: Framework) {
     groups = continuityGroups.map(([id,title],i) => group(id,title,`ISO 22301 Clause ${id}`,i));
     items = continuity.map(([id,title,explanation,evidence]) => ({
       id,title,explanation,evidence,group:id.split(".")[0],category:"BCMS requirement",
-      example:`Illustrative exercise: use ${evidence[0].toLowerCase()}${evidence.slice(1)} to assess continuity at a plant exposed to flooding and power loss. Record what would change for a separate site or supplier.`,
+      example:`Illustrative exercise: use ${evidence[0].toLowerCase()}${evidence.slice(1)} to assess continuity for a cross-border payment processor. Record how a regional outage or delayed clearing file affects the decision.`,
     }));
   } else if (framework === "itgc") {
     groups = itgcGroups.map(([id,title],i) => group(id,title,"X1 illustrative controls and assurance procedures",i));

@@ -40,7 +40,10 @@ const normalizeContent = (r: Record<string, unknown>): ContentRecord => ({
   status: String(r.status) as ContentStatus, publishedAt: r.published_at ? String(r.published_at) : undefined,
   readingMinutes: Number(r.reading_minutes) || undefined,
   tags: Array.isArray(r.tags) ? r.tags.map((x) => String(x)) : [],
-  collectionIds: Array.isArray(r.collection_ids) ? r.collection_ids.map((x) => String(x)) : [],
+  collectionIds: [...new Set([
+    ...(Array.isArray(r.collection_ids) ? r.collection_ids.map(String) : []),
+    ...(Array.isArray(r.collectionLinks) ? r.collectionLinks.map(link => String(link.collection_id)) : []),
+  ])],
   metaTitle: r.meta_title ? String(r.meta_title) : undefined,
   metaDescription: r.meta_description ? String(r.meta_description) : undefined,
   ogImageUrl: r.og_image_url ? String(r.og_image_url) : undefined,
@@ -90,10 +93,26 @@ const getLocalCollections = () => {
   try { return JSON.parse(raw) as CollectionRecord[]; } catch { return seedCollections; }
 };
 
-export async function listCollections(): Promise<CollectionRecord[]> {
+export async function listCollections(accessToken?: string): Promise<CollectionRecord[]> {
   if (!isSupabaseConfigured) return getLocalCollections();
-  const rows = await supabaseRest<Record<string, unknown>[]>('collections?select=*');
+  const rows = await supabaseRest<Record<string, unknown>[]>('collections?select=*&order=title.asc', undefined, accessToken);
   return rows.map((r) => ({ id: String(r.id), slug: String(r.slug), title: String(r.title), description: String(r.description ?? ''), universe: (normalizeUniverse(String(r.universe)) || 'professional') as CollectionRecord['universe'], category: String(r.category ?? ''), coverImageUrl: r.cover_image_url ? String(r.cover_image_url) : undefined, featured: Boolean(r.featured) }));
+}
+
+export async function saveCollection(input: Omit<CollectionRecord, 'id'>, token: string, id?: string) {
+  if (!isSupabaseConfigured) throw new Error('Publishing requires Supabase.');
+  const path = id ? 'collections?id=eq.' + encodeURIComponent(id) : 'collections';
+  const rows=await supabaseRest<{id:string}[]>(path, {
+    method:id?'PATCH':'POST',headers:{Prefer:'return=representation'},
+    body:JSON.stringify({slug:input.slug,title:input.title,description:input.description,universe:input.universe,
+      category:input.category,cover_image_url:input.coverImageUrl || null,featured:Boolean(input.featured)}),
+  },token);
+  if (rows?.length !== 1) throw new Error('Collection could not be saved.');
+}
+export async function deleteCollection(id: string, token: string) {
+  const rows = await supabaseRest<{id:string}[]>('collections?id=eq.'+encodeURIComponent(id),
+    {method:'DELETE',headers:{Prefer:'return=representation'}},token);
+  if (rows?.length !== 1) throw new Error('collection-in-use');
 }
 
 export async function listPublishedTopics() {
@@ -131,7 +150,8 @@ export async function deleteTopic(id: string, accessToken: string) {
     setLocalContent(getLocalContent().filter((c) => c.topicId !== id));
     return;
   }
-  await supabaseRest(`topics?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }, accessToken);
+  const rows=await supabaseRest<{id:string}[]>(`topics?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE',headers:{Prefer:'return=representation'} }, accessToken);
+  if (rows?.length !== 1) throw new Error('Topic could not be removed.');
 }
 
 export async function listPublishedContent() {
@@ -161,7 +181,7 @@ export async function listPublishedContent() {
 
 export async function listAdminContent(accessToken: string) {
   if (!isSupabaseConfigured) return getLocalContent();
-  const rows = await supabaseRest<Record<string, unknown>[]>('content?select=*&order=updated_at.desc', undefined, accessToken);
+  const rows = await supabaseRest<Record<string, unknown>[]>('content?select=*,collectionLinks:content_collections(collection_id)&order=updated_at.desc', undefined, accessToken);
   return rows.map(normalizeContent);
 }
 
@@ -206,7 +226,8 @@ export async function deleteContent(id: string, accessToken: string) {
     setLocalContent(getLocalContent().filter((c) => c.id !== id));
     return;
   }
-  await supabaseRest(`content?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }, accessToken);
+  const rows=await supabaseRest<{id:string}[]>(`content?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE',headers:{Prefer:'return=representation'} }, accessToken);
+  if (rows?.length !== 1) throw new Error('Publication could not be removed.');
 }
 
 export async function uploadMedia(file: File, accessToken: string) {

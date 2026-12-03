@@ -117,7 +117,7 @@ try {
   const verifyStarted = performance.now();
   await page.getByRole("button", { name: "Verify", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Owner Publishing Studio" }),
+    page.getByRole("heading", { name: "X1 Publishing Studio" }),
   ).toBeVisible();
   evidence.push(
     "Owner password, native factor enrollment, TOTP challenge, verification and AAL2 studio access",
@@ -298,7 +298,7 @@ try {
   await new Promise(resolve => setTimeout(resolve, 31_000 - Date.now() % 30_000));
   await page.getByLabel("One-time code").fill(totp(secret));
   await page.getByRole("button", {name:"Verify",exact:true}).click();
-  await expect(page.getByRole("heading",{name:"Owner Publishing Studio"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"X1 Publishing Studio"})).toBeVisible();
   await logout();
   await page.unrouteAll({behavior:"wait"});
   evidence.push("Returning owner completes an existing TOTP challenge without re-enrollment");

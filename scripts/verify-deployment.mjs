@@ -39,7 +39,9 @@ assert.equal(
 const routes = [
   "/",
   "/games",
+  "/insights-innovation",
   "/login",
+  "/admin",
   "/account",
   "/account/recovery",
   "/x1-academic/frameworks/iso-22301",
@@ -85,6 +87,8 @@ for (const asset of assets) {
   await (await request(asset)).arrayBuffer();
   console.log(`Verified compiled asset ${asset}`);
 }
+const cover = await request("/art/arcade/neon-racing.webp");
+assert.match(cover.headers.get("content-type") || "", /^image\/webp/);
 console.log(
   `Verified deployment ${expectedCommit}, ${routes.length} pages and ${assets.size} compiled entry assets.`,
 );
