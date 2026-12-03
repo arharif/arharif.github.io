@@ -4,7 +4,7 @@ import { riskControls, stats, type Project } from "./project";
 import { band, inherentScore, residualScore } from "../workspace/risk";
 import { isoClauses } from "../data/isoClauses";
 import legislation from "../data/eu-article-index.json";
-import { isEnterpriseFramework, practiceFields, recordFindings } from "../enterprise/workpapers";
+import { isEnterpriseFramework, practiceFields, practiceMetrics, recordFindings } from "../enterprise/workpapers";
 import { download } from "../components/shared";
 
 const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -66,6 +66,7 @@ export async function createAssessmentWorkbook(project: Project) {
     ["Evidence reviewed or tested", reviewed.length], ["Mean X1 implementation index", scored.length ? current : null],
     ["Mean target index", applicable.length ? target : null],
     ["Recorded risks", risks.length], ["Verified source date", metadata.verified],
+    ...(isEnterpriseFramework(project.framework) ? practiceMetrics(project.framework, project.workpapers) : []),
   ]);
   sheet("Framework Requirements", ["Identifier", "Title", "Group", "Category", "Parent", "Status", "Publisher"],
     [

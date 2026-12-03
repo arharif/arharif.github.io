@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useProject } from '../console/context';
-import { auditCases, continuityExercise, enterpriseTools, isEnterpriseFramework, recordFindings, trustCategories } from './workpapers';
+import { auditCases, continuityExercise, enterpriseTools, isEnterpriseFramework, practiceMetrics, recordFindings, trustCategories } from './workpapers';
 import './practice.css';
 
 export default function Practice() {
@@ -21,12 +21,7 @@ export default function Practice() {
     setEditing({...editing,values:next});
   };
   const finding = recordFindings(active.id, values);
-  const results = project.workpapers.map(row => recordFindings(row.tool,row.values));
-  const gaps = results.filter(result => result && !result.includes('both meet target')).length;
-  const recoveryMetrics = project.workpapers.filter(row => row.tool === 'exercise' && row.values.slice(4,8).length === 4 && row.values.slice(4,8).every(Boolean));
-  const recoveryMet = recoveryMetrics.filter(row => Number(row.values[5]) <= Number(row.values[4]) && Number(row.values[7]) <= Number(row.values[6])).length;
-  const auditTests = project.workpapers.filter(row => row.tool === 'testing');
-  const socTests = project.workpapers.filter(row => row.tool === 'effectiveness');
+  const metrics = practiceMetrics(framework, project.workpapers);
   function save(event: FormEvent) {
     event.preventDefault();
     if (!editing || !values[0]?.trim()) return;
@@ -40,11 +35,7 @@ export default function Practice() {
     <h2 id="practice-title">Practitioner workpapers</h2>
     <p>Save scoped records in this project. Use the control assessment for current and target ratings, evidence status and gaps.</p>
     <dl className="xc-practice-metrics" aria-label="Workpaper dashboard">
-      <div><dt>Workpapers</dt><dd>{project.workpapers.length}</dd></div>
-      <div><dt>Review observations</dt><dd>{gaps}</dd></div>
-      {framework === 'iso-22301' && <div><dt>Exercises meeting both recovery targets</dt><dd>{recoveryMet} of {recoveryMetrics.length}</dd></div>}
-      {framework === 'itgc' && <div><dt>Operating test exceptions</dt><dd>{auditTests.filter(row => row.values[3] === 'Exception').length} of {auditTests.length}</dd></div>}
-      {framework === 'soc-2' && <div><dt>Period test exceptions</dt><dd>{socTests.filter(row => row.values[4] === 'Exception').length} of {socTests.length}</dd></div>}
+      {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
     <nav aria-label="Assessment destinations"><Link to={`/x1-academic/assess-simulate?standard=${framework}&view=profile`}>Control assessment</Link><Link to={`/x1-academic/assess-simulate?standard=${framework}&view=executive`}>Executive dashboard</Link><Link to={`/x1-academic/implement-plan?standard=${framework}&view=planner`}>Implementation roadmap</Link></nav>
     {framework === 'soc-2' && <fieldset className="xc-practice-categories"><legend>Trust Services Categories</legend>

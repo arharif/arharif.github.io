@@ -14,12 +14,12 @@ const evidence = text('Evidence reference', 'Record an approved reference or loc
 const due = date('Due date');
 export const enterpriseTools = {
  'iso-22301': [
-   tool('bia','Business impact analysis and critical process inventory','Estimate impacts over time, identify the tolerable limit and approve recovery objectives with the service owner.',text('Critical process or service'),assignee,note('Impact over time and criteria'),number('MTPD (hours)'),number('RTO (hours)'),number('RPO (hours)'),number('Minimum continuity capacity (%)'),note('Dependencies and resource constraints'),evidence),
+   tool('bia','Business impact analysis and critical process inventory','Estimate impacts over time, identify the tolerable limit and approve recovery objectives with the service owner.',text('Critical process or service'),assignee,note('Impact over time and criteria'),number('MTPD (hours)'),number('RTO (hours)'),number('RPO (hours)'),number('Recovery level objective (RLO) (%)'),note('Dependencies and resource constraints'),evidence),
    tool('dependencies','Critical dependency mapping','Record dependencies by process. Identify shared or irreplaceable dependencies and verify recovery compatibility.',text('Dependent process'),text('Upstream dependency'),pick('Dependency type','People','Technology','Facility','Information','Supplier','Utility'),number('Dependency recovery time (hours)'),note('Single points of failure and alternatives'),assignee,evidence),
    tool('continuity-risks','Continuity risk and audit findings','Capture credible disruptions and assess their effect on prioritized activities. Record the clause when the issue is an audit finding.',text('Disruption scenario or finding'),text('Process and clause'),pick('Likelihood','Low','Medium','High'),pick('Impact','Low','Medium','High'),note('Cause, timeline and impact'),note('Treatment or corrective action'),assignee,due,status,evidence),
    tool('strategies','Continuity strategy comparison','Compare alternatives against approved targets, implementation constraints and evidence of feasibility.',text('Strategy option'),text('Linked critical process'),number('Estimated recovery time (hours)'),number('Expected capacity (%)'),number('Illustrative cost'),pick('Decision','Shortlisted','Selected','Rejected'),note('Trade-offs and dependencies'),assignee,evidence),
    tool('plan','Business continuity plan','Write an executable plan covering activation, escalation, workarounds, recovery and return to stable operation.',text('Plan name'),text('Service and escalation owner'),note('Activation and authority'),note('Warning and stakeholder communication'),note('Minimum service and workarounds'),note('Recovery steps and dependencies'),note('Restoration, reconciliation and stand-down'),evidence),
-   tool('exercise','Disaster recovery exercise planner','Set an objective and expected conditions before exercising. Record achieved times and follow up on deviations.',text('Exercise or test'),date('Exercise date'),text('Service'),pick('Method','Tabletop','Walkthrough','Simulation','Technical recovery'),number('Target RTO (hours)'),number('Actual recovery time (hours)'),number('Target RPO (hours)'),number('Observed data loss (hours)'),note('Scenario, injects and outcomes'),assignee,evidence),
+   tool('exercise','Disaster recovery exercise planner','Set an objective and expected conditions before exercising. Record achieved times and follow up on deviations.',text('Exercise or test'),date('Exercise date'),text('Service'),pick('Method','Tabletop','Walkthrough','Simulation','Technical recovery'),number('Target RTO (hours)'),number('Actual recovery time (hours)'),number('Target RPO (hours)'),number('Observed data loss (hours)'),note('Scenario, injects and outcomes'),assignee,evidence,number('Target capacity (%)'),number('Observed capacity (%)')),
    tool('audit','BCMS audit checklist and remediation','Link the clause and criteria to a testable procedure. Record the finding and an independent retest.',text('Clause or audit topic'),note('Checklist question and test'),pick('Assessment outcome','Conforms','Nonconformity','Opportunity','Unassessed'),note('Observation and corrective action'),assignee,due,status,evidence),
  ],
  itgc: [
@@ -27,7 +27,7 @@ export const enterpriseTools = {
    tool('rcm','Risk and control matrix','Describe the relationship between the financial reporting risk, the control and the application dependency. Select key status for this engagement.',text('Risk and assertion'),text('Control identifier'),text('System and process'),pick('Control type','IT general control','Automated application control','IT-dependent manual','Extended technology control'),pick('Key status','Key','Supporting','Undetermined'),note('Control activity, frequency and reliance'),assignee,evidence),
    tool('walkthrough','Control walkthrough and design evaluation','Follow an event with the performer and reviewer, inspect evidence, then conclude separately on design and implementation.',text('Control and walkthrough item'),date('Walkthrough date'),note('Trigger, steps and people interviewed'),note('Design and implementation evidence'),pick('Design','Effective','Deficient','Undetermined'),pick('Implementation','Implemented','Partial','Not implemented','Undetermined'),assignee,evidence),
    tool('population','Population and sample assessment','Validate completeness and accuracy against independent sources. Explain the sampling rationale using risk, reliance and the applicable methodology.',text('Control and population source'),date('Period start'),date('Period end'),number('Population count'),number('Selected sample count'),note('Completeness, accuracy and exclusions'),note('Selection method and rationale'),assignee,evidence),
-   tool('testing','Operating effectiveness and evidence tracker','Test attributes against the defined population. Evaluate deviations and document the evidence and conclusion for reviewer follow-up.',text('Control and sample identifier'),date('Occurrence date'),text('Attributes and timing'),pick('Operating result','Pass','Exception','Not tested'),note('Procedure and observed result'),text('Reviewer'),assignee,evidence),
+   tool('testing','Operating effectiveness and evidence tracker','Test attributes against the defined population. Evaluate deviations and document the evidence and conclusion for reviewer follow-up.',text('Control and sample identifier'),date('Occurrence date'),text('Attributes and timing'),pick('Operating result','Pass','Exception','Not tested'),note('Procedure and observed result'),text('Reviewer'),assignee,evidence,pick('Test phase','Period sample','Retest')),
    tool('exceptions','Deficiency evaluation and remediation','Determine root cause, affected population, likelihood, business impact and whether tested compensating controls address the risk.',text('Control exception or deficiency'),pick('Preliminary classification','Isolated deviation','Design deficiency','Operating deficiency','Under review'),note('Population, cause, duration and impact'),note('Compensating or related controls'),note('Remediation and independent retest'),assignee,due,status,evidence),
    tool('conclusion','Audit conclusion and executive reporting','Summarize scope, sources, unresolved exceptions and limitations. Record the engagement reviewer’s disposition.',text('Scope or workpaper area'),pick('Conclusion','Supported','Qualified by exception','Insufficient evidence','Under review'),note('Basis and related test records'),note('Significant exceptions and limitations'),text('Reviewer'),date('Conclusion date'),evidence),
  ],
@@ -52,26 +52,65 @@ export const auditCases = [
  ['Multinational enterprise', 'Trace ERP consolidation dependence across regions. Compare centralized controls with local overrides and evaluate coverage of significant components.'],
 ] as const;
 export const continuityExercise = {
-  question: 'A flood closes the primary site for 24 hours. Your dispatch RTO is 4 hours and MBCO is 40%. An alternate site is available at 3 hours with 55% capacity, but order data at the alternate site is 70 minutes old against an RPO of 30 minutes.',
+  question: 'The primary authorization region has failed. Authorization RTO is 30 minutes and RLO is 65%. The secondary region can serve 72% capacity in 25 minutes, but the clearing journal replay point is 19 minutes old against a 15-minute RPO.',
   options: [
-    ['Activate the alternate site and reconcile the order gap before release', 'The alternate reaches the time and capacity targets. Recover or verify missing orders using an approved source before releasing dispatch. Record the RPO exception and who accepts the remaining risk.'],
-    ['Wait for the primary site', 'The 24-hour closure exceeds the 4-hour recovery objective and can consume the entire tolerable disruption window.'],
-    ['Activate the alternate site and assume all orders are present', 'Service capacity alone does not establish data completeness. The observed data loss exceeds the recovery-point objective by 40 minutes.'],
+    ['Activate the secondary region and reconcile missing clearing sequences before release', 'Authorization meets its recovery time and capacity objectives. Reconcile the four-minute clearing journal exception and document the decision before releasing affected files.'],
+    ['Wait for the primary region', 'A regional outage could outlast the 30-minute authorization recovery objective and increase merchant declines.'],
+    ['Activate the secondary region and release the clearing files immediately', 'Authorization capacity does not establish clearing completeness. Reconcile the missing data window before releasing files.'],
   ],
 };
 export function practiceFields(framework: EnterpriseFramework, toolId: string) {
   return enterpriseTools[framework].find(item => item.id === toolId);
 }
 export function recordFindings(toolId: string, values: string[]) {
-  const value = (index: number) => values[index]?.trim() ? Number(values[index]) : null;
+  const value = (index: number) => numericField(values[index]);
   const above = (a: number, b: number) => { const x = value(a), y = value(b); return x !== null && y !== null && x > y; };
   if (toolId === 'bia' && above(4,3)) return 'Recovery time exceeds the maximum tolerable disruption. Revisit the target and strategy.';
   if (toolId === 'population' && above(4,3)) return 'Selected samples exceed the recorded population.';
+  if (toolId === 'population' && values[1] && values[2] && values[2] < values[1]) return 'The population end date precedes the start date.';
   if (toolId === 'exercise') {
-    if (above(5,4) || above(7,6)) return 'At least one recorded recovery result missed its target.';
+    if (above(5,4) || above(7,6) || above(11,12)) return 'At least one recorded recovery result missed its target.';
     if ([4,5,6,7].every(index => value(index) !== null)) return 'The recorded recovery time and recovery point both meet target.';
   }
-  if (toolId === 'readiness' && values[1] === 'Type II' && (!values[3] || values[3] <= values[2])) return 'Enter a Type II observation end date after its start.';
+  if (toolId === 'readiness' && values[1] === 'Type II' && (!values[2] || !values[3] || values[3] <= values[2])) return 'Enter a Type II observation end date after its start.';
   if (toolId === 'evidence' && values[1] && values[2] && values[2] < values[1]) return 'The evidence coverage end date precedes the start date.';
   return '';
+}
+
+
+function numericField(value?: string) {
+  const parsed = value?.trim() ? Number(value) : NaN;
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+export function practiceMetrics(framework: EnterpriseFramework, rows: { tool: string; values: string[] }[]): [string, string | number][] {
+  const count = (toolId: string) => rows.filter(row => row.tool === toolId);
+  const metrics: [string, string | number][] = [
+    ["Workpapers", rows.length],
+    ["Review observations", rows.filter(row => {
+      const finding = recordFindings(row.tool, row.values);
+      return finding && !finding.includes("both meet target");
+    }).length],
+  ];
+  if (framework === "iso-22301") {
+    const exercises = count("exercise").map(row => row.values.map(numericField));
+    const pairs = [[4, 5, "Recovery time targets met"], [6, 7, "Recovery point targets met"], [11, 12, "Recovery level targets met"]] as const;
+    for (const [target, result, label] of pairs) {
+      const measured = exercises.filter(row => row[target] != null && row[result] != null);
+      const met = measured.filter(row => target === 11 ? row[result]! >= row[target]! : row[result]! <= row[target]!).length;
+      metrics.push([label, `${met} of ${measured.length}`]);
+    }
+    const timed = exercises.filter(row => [4, 5, 6, 7].every(index => row[index] != null));
+    metrics.push(["Exercises meeting both recovery targets", `${timed.filter(row => row[5]! <= row[4]! && row[7]! <= row[6]!).length} of ${timed.length}`]);
+  } else {
+    const audit = framework === "itgc";
+    const statusIndex = audit ? 3 : 4;
+    const tested = count(audit ? "testing" : "effectiveness").filter(row =>
+      row.values[8] !== "Retest" && ["Pass", "Exception"].includes(row.values[statusIndex]),
+    );
+    metrics.push([audit ? "Operating test exceptions" : "Period test exceptions", `${tested.filter(row => row.values[statusIndex] === "Exception").length} of ${tested.length}`]);
+    const pending = count(audit ? "exceptions" : "deficiencies").filter(row => ["Open", "In progress"].includes(row.values[audit ? 7 : 6]));
+    metrics.push(["Open corrective actions", pending.length]);
+  }
+  return metrics;
 }

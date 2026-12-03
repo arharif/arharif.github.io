@@ -1,16 +1,24 @@
 import { PreviewToken } from '@/components/EditorialImage';
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import type { ContentInput, TopicInput, ContentRecord, TopicRecord } from '@/content/types';
+import type { CollectionRecord, ContentInput, TopicInput, ContentRecord, TopicRecord } from '@/content/types';
 import { AdminEditor } from '@/components/admin/AdminEditor';
 import { TopicEditor } from '@/components/admin/TopicEditor';
+import { StudioCollections } from '@/components/admin/StudioCollections';
+import './publishingStudio.css';
 import { useAuth } from '@/hooks/useAuth';
-import { createContent, createTopic, deleteContent, deleteTopic, listAdminContent, listAdminTopics, isPublicArticle, updateContent, updateTopic, uploadMedia } from '@/lib/cms';
+import { createContent, createTopic, deleteContent, deleteTopic, listAdminContent, listAdminTopics, listCollections, isPublicArticle, updateContent, updateTopic, uploadMedia } from '@/lib/cms';
 import { genericAccessDenied, hasSupabaseCoreConfig } from '@/lib/config';
 export default function AdminPage() {
   const { session, isAdmin, logout } = useAuth();
   const [topics, setTopics] = useState<TopicRecord[]>([]);
   const [content, setContent] = useState<ContentRecord[]>([]);
+  const [collections,setCollections]=useState<CollectionRecord[]>([]);
+  const [search,setSearch]=useState('');
+  const [status,setStatus]=useState('all');
+  const [topicFilter,setTopicFilter]=useState('all');
+  const [collectionFilter,setCollectionFilter]=useState('all');
+  const [newRevision,setNewRevision]=useState(0);
   const [selectedTopic, setSelectedTopic] = useState<TopicRecord | undefined>();
   const [selectedContent, setSelectedContent] = useState<ContentRecord | undefined>();
   const [topicsOpen, setTopicsOpen] = useState(false);
@@ -35,7 +43,10 @@ export default function AdminPage() {
     if (!token && hasSupabaseCoreConfig) return;
     setError('');
     try {
-      const [t, c] = await Promise.all([listAdminTopics(token), listAdminContent(token)]);
+      const [t, c, lists] = await Promise.all([listAdminTopics(token), listAdminContent(token), listCollections(token)]);
+      setCollections(lists);
+      setCollectionFilter(value=>value==='all' || lists.some(item=>item.id===value)?value:'all');
+      setTopicFilter(value=>value==='all' || t.some(item=>item.id===value)?value:'all');
       setTopics(t);
       setContent(c.filter((item) => item.contentType !== 'game'));
     } catch (e) {
@@ -48,6 +59,16 @@ export default function AdminPage() {
   if (!session) return <Navigate to="/login" replace />;
   if (!isAdmin) return <Navigate to="/login" replace />;
 
+  const terms=search.trim().toLowerCase().split(/\s+/);
+  const filtered=content.filter(item=>(status==='all'||item.status===status)
+    && (topicFilter==='all'||item.topicId===topicFilter)
+    && (collectionFilter==='all'||item.collectionIds?.includes(collectionFilter))
+    && terms.every(term=>[item.title,item.slug,item.excerpt,item.authorName,item.contentType,...(item.tags??[])].join(' ').toLowerCase().includes(term)));
+  const newPublication=()=>{
+    setSelectedContent(undefined);
+    setNewRevision(value=>value+1);
+    requestAnimationFrame(()=>document.getElementById('studio-details')?.scrollIntoView({block:'center'}));
+  };
   const published = content.filter((c) => c.status === 'published').length;
   const recentPublished = content.filter((c) => c.status === 'published').slice(0, 5);
   const recentTopics = topics.slice(0, 5);
@@ -74,6 +95,10 @@ export default function AdminPage() {
     setError('');
     try {
       const clean = { ...payload, contentType: payload.contentType || 'article' };
+      if(clean.status==='published' && topics.find(topic=>topic.id===clean.topicId)?.status==='draft'){
+        setError('Publish the selected topic before publishing this article.');
+        throw new Error('draft-topic');
+      }
       const persisted = revision ? await updateContent(id, clean, token, revision) : await createContent(clean, token, id);
       setSelectedContent(persisted);
       try {
@@ -85,7 +110,7 @@ export default function AdminPage() {
       await load();
       return persisted;
     } catch (e) {
-      setError(friendly(e));
+      if((e as Error).message!=='draft-topic')setError(friendly(e));
       throw e;
     } finally {
       setSaving(false);
@@ -99,12 +124,12 @@ export default function AdminPage() {
       <div className="glass rounded-2xl p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold">Owner Publishing Studio</h1>
+            <h1 className="text-2xl font-semibold">X1 Publishing Studio</h1>
 
           </div>
           <div className="flex gap-2">
             <button className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm hover:bg-white/15" onClick={() => openTopic()}>Create Topic</button>
-            <button className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm hover:bg-white/15" onClick={() => setSelectedContent(undefined)}>Create Content</button>
+            <button className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm hover:bg-white/15" onClick={newPublication}>Create Content</button>
             <button className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm font-medium hover:bg-white/15" onClick={async()=>logout()}>Logout</button>
           </div>
         </div>
@@ -134,15 +159,29 @@ export default function AdminPage() {
             {topics.map((t)=><div key={t.id} className="rounded-lg bg-white/5 p-2"><button className="text-left text-sm" onClick={()=>openTopic(t)}>{t.title}</button><button className="ml-2 text-xs text-rose-300" onClick={async()=>{ if (!window.confirm(`Delete “${t.title}” and its content? This cannot be undone.`)) return; setNotice(''); setError(''); try { await deleteTopic(t.id, token); await load(); setNotice('Topic removed.'); } catch (e) { setError(friendly(e)); } }}>Delete</button></div>)}
           </div>
           <p className="mb-2 mt-4 text-xs text-muted">Posts</p>
-          <button className="mb-2 w-full rounded-xl bg-white/10 p-2 text-left" onClick={() => setSelectedContent(undefined)}>+ New Post</button>
-          <div className="space-y-1">{content.map((c)=><div key={c.id} className="rounded-lg bg-white/5 p-2"><button className="text-left text-sm" onClick={()=>setSelectedContent(c)}>{c.title} <span className="text-xs text-muted">({c.status})</span></button><button className="ml-2 text-xs text-rose-300" onClick={async()=>{ if (!window.confirm(`Delete “${c.title}”? This cannot be undone.`)) return; setNotice(''); setError(''); try { await deleteContent(c.id, token); await load(); setNotice('Post removed.'); } catch (e) { setError(friendly(e)); } }}>Delete</button></div>)}</div>
+          <button className="mb-2 w-full rounded-xl bg-white/10 p-2 text-left" onClick={newPublication}>+ New Post</button>
+          <div className="studio-pub-filters">
+            <label>Search publications<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Title, tag or author"/></label>
+            <label>Status<select value={status} onChange={e=>setStatus(e.target.value)}>
+              <option value="all">All statuses</option><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option>
+            </select></label>
+            <label>Filter topic<select value={topicFilter} onChange={e=>setTopicFilter(e.target.value)}>
+              <option value="all">All topics</option>{topics.map(topic=><option key={topic.id} value={topic.id}>{topic.title}</option>)}
+            </select></label>
+            {collections.length>0&&<label>Filter collection<select value={collectionFilter} onChange={e=>setCollectionFilter(e.target.value)}>
+              <option value="all">All collections</option>{collections.map(collection=><option key={collection.id} value={collection.id}>{collection.title}</option>)}
+            </select></label>}
+          </div>
+          {!filtered.length&&<p className="text-xs text-muted">No publications match.</p>}
+          <div className="space-y-1">{filtered.map((c)=><div key={c.id} className="rounded-lg bg-white/5 p-2"><button className="text-left text-sm" onClick={()=>setSelectedContent(c)}>{c.title} <span className="text-xs text-muted">({c.status})</span></button><button className="ml-2 text-xs text-rose-300" onClick={async()=>{ if (!window.confirm(`Delete “${c.title}”? This cannot be undone.`)) return; setNotice(''); setError(''); try { await deleteContent(c.id, token); if(selectedContent?.id===c.id)setSelectedContent(undefined); await load(); setNotice('Post removed.'); } catch (e) { setError(friendly(e)); } }}>Delete</button></div>)}</div>
         </aside>
         <div className="space-y-6">
           <details id="studio-topic-form" open={topicsOpen} onToggle={e => setTopicsOpen(e.currentTarget.open)}>
             <summary>{selectedTopic ? 'Edit topic' : 'Topic settings'}</summary>
             <TopicEditor value={selectedTopic} saving={saving} onSave={saveTopic} />
           </details>
-          <AdminEditor key={selectedContent?.id ?? "new"} ownerId={session.user.id} title="Create Article" topics={topics} value={selectedContent} saving={saving} onUpload={(f)=>uploadMedia(f,token)} onSave={saveContent} />
+          <StudioCollections items={collections} token={token} changed={load}/>
+          <AdminEditor key={selectedContent?.id ?? "new"+newRevision} ownerId={session.user.id} title="Create Article" topics={topics} collections={collections} token={token} value={selectedContent} saving={saving} onUpload={(f)=>uploadMedia(f,token)} onSave={saveContent} />
         </div>
       </div>
     </section></PreviewToken.Provider>

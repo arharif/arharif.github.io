@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link, useLocation } from 'react-router-dom';
-import { activeGames } from '../arcade/missionCatalogue';
+import { activeGames } from '../arcade/entertainment/catalogue';
 import { AssistantPortrait, assistantIdentity } from './AssistantPortrait';
 import { getAssistantWelcome } from './assistantContext';
 

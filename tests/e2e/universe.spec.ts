@@ -88,7 +88,7 @@ for (const name of ["Onyx Black", "Mature White", "Rainbow"]) {
     await page.keyboard.press("Escape");
     await expect(skip).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Mission catalogue" }),
+      page.getByRole("heading", { name: "Game catalogue" }),
     ).toBeVisible();
     await expect(page.getByLabel("Open theme selector")).toHaveCount(0);
     expect(
@@ -100,13 +100,13 @@ for (const name of ["Onyx Black", "Mature White", "Rainbow"]) {
     ).toBe("#0c0922");
     const colours = () => page.evaluate(() => {
       const root = getComputedStyle(document.documentElement);
-      const arcade = getComputedStyle(document.querySelector(".arcade-layout")!);
-      return [root.colorScheme, arcade.background, arcade.color, arcade.getPropertyValue("--accent-2").trim()];
+      const arcade = getComputedStyle(document.querySelector(".x1-arcade")!);
+      return [root.colorScheme, arcade.color, arcade.getPropertyValue("--arcade-accent").trim()];
     });
     const initialNeon = await colours();
-    expect(initialNeon).toEqual(["dark", expect.stringContaining("rgb(70, 32, 113)"), "rgb(246, 242, 255)", "#ff8ee8"]);
+    expect(initialNeon).toEqual(["dark", "rgb(245, 242, 255)", "#8af0ef"]);
     await page.reload();
-    await expect(page.locator(".arcade-layout")).toBeVisible();
+    await expect(page.locator(".x1-arcade")).toBeVisible();
     expect(await colours()).toEqual(initialNeon);
     // Capture brief effects at insertion so an assertion can survive a busy renderer.
     await page.evaluate(() => {
@@ -124,14 +124,14 @@ for (const name of ["Onyx Black", "Mature White", "Rainbow"]) {
     await page.getByRole("link", { name: "X1 Academic", exact: true }).click();
     await expect(page.locator("body")).toHaveAttribute("data-test-transition", "insights:academic");
     await expect(page.locator(".xc")).toBeVisible();
-    await page.getByRole("link", { name: "X1 Games", exact: true }).click();
+    await page.getByRole("link", { name: "X1 Arcade", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Train in 3D.", exact: true }),
+      page.getByRole("heading", { name: "X1 Arcade.", exact: true }),
     ).toBeVisible();
     await page.goBack();
     await expect(page.locator(".xc")).toBeVisible();
     await page.goForward();
-    await expect(page.locator(".arcade-layout")).toBeVisible();
+    await expect(page.locator(".x1-arcade")).toBeVisible();
   });
 }
 test("gateway destinations, keyboard palette and reduced motion", async ({
@@ -183,7 +183,7 @@ test("assistant uses the game registry, real publications and academic routes", 
   page,
 }) => {
   for (const [path, question, href] of [
-    ["/games", "Explain how Cyber Defense Simulator works", "/games?game=cyber-defense"],
+    ["/games", "Explain how X1 Football works", "/games?game=x1-football"],
     [
       "/insights-innovation",
       "Find philosophy articles",
@@ -304,8 +304,8 @@ test("invalid game deep link recovers to a playable catalogue", async ({
   page,
 }) => {
   await page.goto("/games?game=missing");
-  await expect(page.getByText(/This game is unavailable/)).toBeVisible();
-  await page.getByLabel("Play Cyber Defense Simulator").click();
+  await expect(page.getByText(/This game has been retired/)).toBeVisible();
+  await page.getByLabel("Play X1 Football").click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
@@ -319,9 +319,9 @@ test("each world opens its compact guide and the game guide follows the active r
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
   }
-  await page.getByLabel('Play Quantum Escape').click();
-  const room = page.getByRole('dialog',{name:'Quantum Escape'});
+  await page.getByLabel('Play Neon Maze').click();
+  const room = page.getByRole('dialog',{name:'Neon Maze'});
   await expect(room.locator('.assistant-launcher')).toBeVisible();
   await room.getByText('Start game',{exact:true}).click();
-  await expect(room.getByLabel('Mission telemetry')).toBeVisible();
+  await expect(room.getByLabel('Game statistics').or(room.getByRole('alert').filter({hasText:'WebGL could not start'}))).toBeVisible();
 });

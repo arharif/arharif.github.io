@@ -80,7 +80,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setNotice(message);
   }
   async function logout(message = 'You signed out.') {
-    const userId = active.current?.session.user.id;
+    const session = active.current?.session;
+    const userId = session?.user.id;
     clear(message);
     recoveryId.current = null;
     safeStorage.remove(recoveryKey, 'session');
@@ -91,7 +92,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
         }
       } catch { /* Private browser mode may block storage. */ }
     }
+    const revocation = session && supabaseRest<boolean>('rpc/x1_revoke_privileged_session',
+      {method:'POST',body:'{}'}, session.access_token).catch(() => false);
     const result = await identity?.auth.signOut({ scope: 'local' });
+    await revocation;
     if (result?.error) {
       // signOut preserves local credentials when its network request fails.
       safeStorage.remove(authKey, 'session');
@@ -264,7 +268,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   function requestRecovery(email: string) {
     return transaction(async () => {
       const { error } = await identity!.auth.resetPasswordForEmail(email, { redirectTo: new URL(recoveryPath, window.location.origin).href });
-      if (error && !['user_not_found', 'email_not_confirmed', 'user_banned'].includes(error.code ?? '')) throw error;
+      if (error && !['user_not_found', 'email_not_confirmed', 'user_banned', 'over_email_send_rate_limit'].includes(error.code ?? '')) throw error;
     });
   }
   function updatePassword(password: string, code: string) {

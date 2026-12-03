@@ -67,3 +67,31 @@ export async function loadPrivateImage(url: string, token?: string, signal?: Abo
   if (!res.ok) throw new Error('Image unavailable.');
   return res.blob();
 }
+
+export const editorialImageKey = (name: string) => /^[a-f0-9-]{36}\.(jpg|png|webp|gif)$/.test(name);
+export type EditorialObject = { name: string; created_at: string };
+const mediaPageSize = 24;
+function storageHeaders(token: string) {
+  return { apikey:config.supabaseAnonKey ?? '', Authorization:'Bearer ' + token, 'Content-Type':'application/json' };
+}
+export async function listEditorialMedia(token: string, page: number) {
+  const response = await request(config.supabaseUrl + '/storage/v1/object/list/x1-editorial', {
+    method:'POST', headers:storageHeaders(token),
+    body:JSON.stringify({prefix:'',limit:mediaPageSize,offset:page*mediaPageSize,sortBy:{column:'created_at',order:'desc'}}),
+  });
+  if (!response.ok) throw new Error('Media library unavailable.');
+  const rows = await response.json() as EditorialObject[];
+  return { items:rows.filter(row=>editorialImageKey(row.name)), more:rows.length===mediaPageSize };
+}
+export async function removeEditorialMedia(name: string, token: string) {
+  if (!editorialImageKey(name)) throw new Error('Invalid media reference.');
+  const permitted = await supabaseRest<boolean>('rpc/x1_can_remove_editorial_image', {
+    method:'POST',body:JSON.stringify({object_name:name}),
+  },token);
+  if (!permitted) throw new Error('media-in-use');
+  const response=await request(config.supabaseUrl + '/storage/v1/object/x1-editorial', {
+    method:'DELETE',headers:storageHeaders(token),body:JSON.stringify({prefixes:[name]}),
+  });
+  if (!response.ok) throw new Error('Media deletion failed.');
+  if (!(await response.json() as EditorialObject[]).some(row=>row.name===name)) throw new Error('Media was not removed.');
+}

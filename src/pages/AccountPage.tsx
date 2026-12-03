@@ -25,7 +25,7 @@ export default function AccountPage() {
       {location.state?.accessDenied && <p role="status" className="mt-3">Publishing Studio requires administrator access.</p>}
       <dl className="my-5 grid gap-2"><dt className="text-muted">Email</dt><dd className="break-all">{session?.user.email}</dd>
         <dt className="text-muted">Access</dt><dd>{isAdmin ? 'Administrator' : 'Registered user'}</dd></dl>
-      <nav aria-label="Account destinations" className="flex flex-wrap gap-4"><Link to="/x1-academic">X1 Academic</Link><Link to="/games">X1 Games</Link>{isAdmin && <Link to="/admin">Publishing Studio</Link>}</nav>
+      <nav aria-label="Account destinations" className="flex flex-wrap gap-4"><Link to="/x1-academic">X1 Academic</Link><Link to="/games">X1 Arcade</Link>{isAdmin && <Link to="/admin">Publishing Studio</Link>}</nav>
       <div className="mt-6 flex flex-wrap gap-4"><button type="button" disabled={loading} onClick={() => void sendReset()}>Reset password</button><button type="button" onClick={() => void logout()}>Sign out</button></div>
       {status && <p role={failed ? 'alert' : 'status'} className="mt-4">{status}</p>}
     </div>

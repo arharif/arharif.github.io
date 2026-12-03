@@ -22,8 +22,8 @@ const worlds = [
     id: "games",
     path: "/games",
     load: () => import("@/components/GamesHub"),
-    title: "X1 Games",
-    sub: "Play interactive games immediately.",
+    title: "X1 Arcade",
+    sub: "Race, explore and compete in original games.",
     action: "Play games",
   },
 ];

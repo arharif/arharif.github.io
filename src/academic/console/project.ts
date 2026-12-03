@@ -14,6 +14,7 @@ import {
   residualScore,
   type RiskRecord,
 } from "../workspace/risk";
+import { demoWorkpapers, enterpriseAssessment, enterpriseFindings, enterpriseScope } from "../enterprise/demoData";
 import { isEnterpriseFramework, practiceFields } from "../enterprise/workpapers";
 import { baselineIds, catalogue, frameworkIds, cases, nistActiveIds, nistParent, type Framework } from "./catalogue";
 
@@ -251,6 +252,13 @@ export function demoProject(framework: Framework): Project {
   p.name = scenario.name;
   p.start = "2026-11-04";
   const scenarioDate = "2026-11-27";
+  const enterprise = isEnterpriseFramework(framework) ? framework : undefined;
+  if (enterprise) {
+    p.scope.context = enterpriseScope[enterprise];
+    p.scope.decision = scenario.scope;
+    p.workpapers = demoWorkpapers(enterprise);
+  }
+  if (framework === "soc-2") p.trustCategories = ["A", "PI", "C", "P"];
   const demoNist = new Set(["AC-2", "AU-6", "CM-3", "IR-4", "RA-5", "SA-15", "SI-2", "SI-7", "SR-11", "SA-15(13)", "SA-24", "SI-2(7)"]);
   if (framework === "nist-800-53") p.scope = { ...p.scope, baseline: "MODERATE", added: [...demoNist].filter((id) => !baselineIds("MODERATE").includes(id)) };
   const pciSampleIds = new Set(pciExamples.map(([id]) => id));
@@ -259,6 +267,11 @@ export function demoProject(framework: Framework): Project {
     : framework === "iso-27001" && item.id.startsWith("A.") ? /^A\.[5-8]\.[1-3]$/.test(item.id)
     : framework === "pci-dss" ? pciSampleIds.has(item.id) : true);
   sample.forEach((c, i) => {
+    if (enterprise) {
+      const unit = enterprise === "iso-22301" ? "Payments continuity" : enterprise === "itgc" ? "Finance technology" : "Service assurance";
+      p.assessments[c.id] = { ...unassessed, ...enterpriseAssessment(enterprise, c.id, scenario.owner), unit, asset: scenario.scope };
+      return;
+    }
     const family = groups.findIndex((g) => g.id === c.group);
     const current = Math.max(
       0,
@@ -319,6 +332,23 @@ export function demoProject(framework: Framework): Project {
         controls: existingRiskLinks[framework as keyof typeof existingRiskLinks][i],
         evidence: risk.evidence ? "SAMPLE DATA · " + risk.evidence : "",
       }))
+    : enterprise ? enterpriseFindings[enterprise].map((finding, i) => ({
+        ...blankRisk(),
+        id: `R-${enterprise}-${i+1}`,
+        asset: finding.asset,
+        threat: finding.title,
+        vulnerability: items.find(item => item.id === finding.control)?.title ?? finding.control,
+        businessImpact: finding.impact,
+        controls: finding.control,
+        likelihood: 4,
+        impact: finding.severity,
+        residualLikelihood: 3,
+        residualImpact: finding.severity,
+        treatment: finding.action,
+        evidence: "SAMPLE DATA · " + finding.evidence,
+        owner: finding.owner,
+        status: "In progress",
+      }))
     : anchors[framework as keyof typeof anchors].map(([id, threat], i) => {
         const control = items.find((row) => row.id === id)!;
         return {
@@ -343,7 +373,7 @@ export function demoProject(framework: Framework): Project {
     reviewDate: addDays(scenarioDate, i * 8 - 5),
   }));
   // Separate dated observations from today's register. Fictional histories are seeded only in demo mode.
-  p.history = [
+  p.history = enterprise ? [] : [
     [4, 5, 3, 1],
     [3, 6, 4, 2],
     [3, 5, 4, 2],
@@ -360,7 +390,7 @@ export function demoProject(framework: Framework): Project {
     "pci-dss": ["Checkout", "Merchant portal", "Settlement file"],
     "iso-27001": ["Service desk", "Field operations", "Supplier portal"],
     "nist-csf-2": ["Factory sensors", "Operator portal", "Supplier feed"],
-    "iso-22301": ["Priority production", "Backup facility", "Continuity supplier"],
+    "iso-22301": ["Card authorization", "Clearing and presentment", "Merchant settlement"],
     itgc: ["General ledger", "Payments platform", "Identity provider"],
     "soc-2": ["Merchant tenant", "Hosting provider", "Service support"],
   };

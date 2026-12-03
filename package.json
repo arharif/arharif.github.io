@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",
+    "chess.js": "1.4.0",
     "exceljs": "^4.4.0",
     "framer-motion": "^11.0.24",
     "lucide-react": "^0.474.0",

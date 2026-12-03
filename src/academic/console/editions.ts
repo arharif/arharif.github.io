@@ -13,8 +13,12 @@ export const names: Record<Framework, string> = {
   itgc: "IT General Controls",
   "soc-2": "SOC 2",
 };
-export const primaryStandards = ["nist-800-53", "dora", "gdpr", "eu-ai-act"] as const;
-export const moreStandards = ["nist-csf-2", "nist-ai-rmf", "iso-27001", "pci-dss", "iso-22301", "itgc", "soc-2"] as const;
+export const frameworkCategories = [
+  { id: "security", title: "Cybersecurity & Governance", frameworks: ["nist-csf-2", "nist-800-53", "iso-27001", "pci-dss"] },
+  { id: "assurance", title: "Audit & Assurance", frameworks: ["itgc", "soc-2"] },
+  { id: "resilience", title: "Operational Resilience & Regulatory Compliance", frameworks: ["iso-22301", "dora", "gdpr"] },
+  { id: "ai", title: "Artificial Intelligence Governance", frameworks: ["nist-ai-rmf", "eu-ai-act"] },
+] as const satisfies readonly { id: string; title: string; frameworks: readonly Framework[] }[];
 
 export const editions = {
   "iso-22301": {
@@ -22,7 +26,7 @@ export const editions = {
     description: "Translate disruption impacts and dependencies into tested continuity and recovery capabilities.",
     category: "Management system standard",
     application: "The 2019 edition remains published with its 2024 climate action amendment. ISO lists a replacement under development. Use the licensed text to determine conformity.",
-    scenario: "An industrial company loses its primary power feed during flooding. Use impact timelines to prioritize safe minimum operations, then validate restoration and failback.",
+    scenario: "A cross-border payment processor loses its primary authorization region. Recover authorization, reconcile queued transactions and restore merchant settlement before the clearing deadline.",
     sources: [["ISO 22301:2019", "https://www.iso.org/standard/22301"], ["Climate action amendment", "https://www.iso.org/standard/88412.html"], ["ISO 22313:2020 implementation guidance", "https://www.iso.org/standard/75107.html"], ["ISO/TS 22317:2021 BIA guidance", "https://www.iso.org/standard/79000.html"]],
   },
   itgc: {

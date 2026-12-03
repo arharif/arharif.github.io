@@ -166,7 +166,7 @@ for (const page of pages) {
 const publicPages = [
   ["/insights-innovation", "X1 Insights & Innovation", "Articles on technology, philosophy, human behaviour and emerging trends.", "insights"],
   ["/about-x1", "Cybersecurity Advisory · Anass Rharif", "Anass Rharif’s approach to cybersecurity governance, enterprise risk and advisory.", "academic"],
-  ["/games", "X1 Arcade", "Play seven interactive 3D cybersecurity, racing and puzzle missions.", "games"],
+  ["/games", "X1 Arcade", "Play original racing, sports, exploration, action and puzzle games.", "games"],
   ["/submitting", "Contribute to X1", "Email your completed article to X1 for editorial review.", "insights"],
 ];
 function publicEntry([path, title, description, art]) {
@@ -192,14 +192,16 @@ const publicRouteAssets = {
   },
   "/games": {
     entry: "src/components/GamesHub.tsx",
-    links: ['<link rel="preload" as="image" href="/art/x1-platform-adventure-small.webp" media="(max-width: 720px)" fetchpriority="high">'],
+    links: ['<link rel="preload" as="image" href="/art/arcade/neon-racing.webp" fetchpriority="high">'],
   },
   "/about-x1": { entry: "src/pages/AboutX1Page.tsx", links: [headlineFont] },
 };
 function routeAssets(path) {
   const config = publicRouteAssets[path];
   if (!config) return "";
-  const route = manifest[config.entry];
+  const name = config.entry.split("/").pop().replace(/\.tsx$/, "");
+  const route = manifest[config.entry] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === name);
+  if (!route) throw new Error(`Missing route chunk for ${config.entry}`);
   return [
     ...config.links,
     ...(route.css ?? []).map((file) => `<link rel="stylesheet" href="/${file}">`),
@@ -214,10 +216,10 @@ for (const page of publicPages) {
   await writeFile(directory + "/index.html", html);
 }
 
-for (const accountPath of ["/login", "/account", "/account/recovery"]) {
+for (const accountPath of ["/login", "/account", "/account/recovery", "/admin"]) {
   const directory = "dist" + accountPath;
   await mkdir(directory, { recursive: true });
-  const html = publicEntry([accountPath, "X1 Account", "Sign in and manage your X1 account.", "academic"])
+  const html = publicEntry([accountPath, accountPath === "/admin" ? "X1 Publishing Studio" : "X1 Account", "Sign in and manage your X1 account.", "academic"])
     .replace('index,follow,max-image-preview:large', 'noindex,nofollow')
     .replace('strict-origin-when-cross-origin', 'no-referrer');
   await writeFile(directory + "/index.html", html);

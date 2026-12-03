@@ -2863,3 +2863,7 @@
 
 .xc-subphase { display: block; color: var(--muted); font-size: .72rem; }
 .xc-critical { padding: .1rem .27rem; border: 1px solid var(--control-border); border-radius: .25rem; color: var(--text); font-size: .7rem; }
+
+.xc-workpaper-result { padding: .6rem; border: 1px solid var(--border-soft); border-radius: .55rem; }
+.xc-workpaper-result dt { color: var(--muted); font-size: .82rem; }
+.xc-workpaper-result dd { font-size: 1.4rem; font-weight: 650; margin: .25rem 0 0; }

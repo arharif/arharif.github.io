@@ -7,9 +7,8 @@ import {
 import { ReplayIntroduction } from "@/components/UniverseTransition";
 import { LightTrails } from "@/components/LightTrails";
 import { AcademicFrame } from "./AcademicFrame";
-import { editions, frameworkIds, frameworkMetadata, moreStandards, names, primaryStandards, type Framework } from "./editions";
+import { editions, frameworkCategories, frameworkIds, frameworkMetadata, names, type Framework } from "./editions";
 import { isEnterpriseFramework } from "../enterprise/workpapers";
-import { lessons } from "./learningContent";
 import "./standardsLanding.css";
 
 const base = "/x1-academic";
@@ -29,21 +28,20 @@ const icons = {
 function demoPath(id: Framework) {
   return `${base}/assess-simulate?standard=${id}&view=profile&demo=1`;
 }
-function Card({ id, compact = false }: { id: Framework; compact?: boolean }) {
+function Card({ id }: { id: Framework }) {
   const Icon = icons[id];
   const edition = editions[id];
   return (
-    <article className={compact ? "standard-card standard-compact" : "standard-card"} data-standard={id}>
+    <article className="standard-card" data-standard={id}>
       <div className="standard-art" aria-hidden="true">
         {id === "dora" || id === "eu-ai-act" ? <div className="standard-art-bars">{[17, 28, 24, 39, 54, 49, 71, 82, 63, 76, 87, 94].map((level, i) => <i key={i} style={{ height: `${level}%` }} />)}</div> : <LightTrails className="standard-art-wave" />}
       </div>
       <div className="standard-copy">
         <Icon className="standard-card-icon" strokeWidth={1.6} aria-hidden="true" />
-        <h3>{names[id]}</h3>
+        <h4>{names[id]}</h4>
         <p className="standard-full-name">{edition.name}</p>
         <p className="standard-edition">{edition.edition}</p>
         <p className="standard-description">{edition.description}</p>
-        <p className="standard-edition">{lessons[id].structure}</p>
         <a className="standard-source" href={edition.sources[0][1]} target="_blank" rel="noreferrer" aria-label={`Official source for ${names[id]}`}>Official source</a>
         <div className="standard-actions">
           <Link className="standard-explore" to={`${base}?standard=${id}`} aria-label={`Explore ${names[id]}`}>Explore <ArrowRight size={16} /></Link>
@@ -57,9 +55,14 @@ function Card({ id, compact = false }: { id: Framework; compact?: boolean }) {
 export default function StandardsLanding() {
   const [query] = useSearchParams();
   const [search, setSearch] = useState("");
-  const matches = (id: Framework) => search.trim().toLowerCase().split(/\s+/).every((term) =>
-    [names[id], editions[id].name, editions[id].edition, editions[id].description].join(" ").toLowerCase().includes(term),
-  );
+  const [category, setCategory] = useState("all");
+  const sections = frameworkCategories.filter(group => category === "all" || group.id === category).map(group => ({
+    ...group,
+    matches: group.frameworks.filter(id => search.trim().toLowerCase().split(/\s+/).every(term =>
+      [names[id], editions[id].name, editions[id].edition, editions[id].description, group.title].join(" ").toLowerCase().includes(term),
+    )),
+  })).filter(group => group.matches.length);
+  const matchCount = sections.reduce((total, group) => total + group.matches.length, 0);
   const requested = query.get("standard") as Framework;
   const selected = frameworkIds.includes(requested) ? requested : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -113,13 +116,19 @@ export default function StandardsLanding() {
           <section aria-labelledby="frameworks-and-standards">
             <div className="standard-index-heading">
               <h2 id="frameworks-and-standards" className="standard-featured-title">Frameworks &amp; Standards</h2>
-              <input type="search" aria-label="Search frameworks and standards" placeholder="Search frameworks and standards" value={search} onChange={(event) => setSearch(event.target.value)} />
+              <div className="standard-index-filters">
+                <input type="search" aria-label="Search frameworks and standards" placeholder="Search frameworks" value={search} onChange={(event) => setSearch(event.target.value)} />
+                <select aria-label="Framework category" value={category} onChange={event => setCategory(event.target.value)}>
+                  <option value="all">All categories</option>
+                  {frameworkCategories.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}
+                </select>
+              </div>
             </div>
-            <div className="standard-primary">{primaryStandards.filter(matches).map((id) => <Card key={id} id={id} />)}</div>
-            {moreStandards.some(matches) && <div className="standards-secondary">
-              <div>{moreStandards.filter(matches).map((id) => <Card key={id} id={id} compact />)}</div>
-            </div>}
-            {search && <p role="status">{frameworkIds.filter(matches).length} matching frameworks</p>}
+            {(search || category !== "all") && <p role="status" className="standard-match-count">{matchCount ? `${matchCount} matching ${matchCount === 1 ? "framework" : "frameworks"}` : "No frameworks match these filters."}</p>}
+            {sections.map(group => <section key={group.id} className="standard-category" aria-labelledby={`category-${group.id}`}>
+              <h3 id={`category-${group.id}`}>{group.title}</h3>
+              <div className="standard-primary">{group.matches.map(id => <Card key={id} id={id} />)}</div>
+            </section>)}
           </section>
           <div className="standards-replay"><ReplayIntroduction /></div>
         </>

@@ -1,5 +1,5 @@
 import { editions } from '@/academic/console/editions';
-import { activeGames } from '@/components/arcade/missionCatalogue';
+import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { useEffect, useMemo, useState } from "react";
 import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";

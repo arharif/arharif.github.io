@@ -1,86 +1,371 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ArrowUpRight, Award, Flag, Gamepad2, Heart, Radio, RotateCcw, Shield, X } from 'lucide-react';
-import { activeGames } from './arcade/missionCatalogue';
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useSearchParams } from "react-router-dom";
+import { ArrowDown, ArrowRight, Award, Gamepad2, Heart, Play, Search, Target, X, Zap } from "lucide-react";
+import {
+  activeGames,
+  arcadeGame,
+  categories,
+  coverPath,
+  type ArcadeGame,
+  type ArcadeId,
+} from "./arcade/entertainment/catalogue";
 import { safeStorage } from "@/lib/storage";
-import { emptyProgress, playerProgress } from './arcade/progress';
-import type { GameId } from './arcade/MissionGame';
-import './arcade/arcade.css';
-import './arcade/missions.css';
+import { emptyProgress, playerProgress, utcDay } from "./arcade/progress";
+import type { RoundEnd } from "./arcade/entertainment/world";
+import "./arcade/entertainment/arcadePremium.css";
 
-const MissionGame = lazy(() => import('./arcade/MissionGame'));
-const gameIds: GameId[] = ['cyber-defense', 'human-firewall', 'zero-trust', 'critical-infrastructure', 'orbital-guardian', 'neon-velocity', 'quantum-escape'];
-const getGame = (id: GameId) => activeGames.find(game => game.key === id)!;
+const PlayGame = lazy(() => import("./arcade/entertainment/PlayGame"));
+const featured = activeGames.find((game) => game.key === "neon-racing")!;
+const queryTerms = (query: string) => query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+const gameIds = activeGames.map((game) => game.key);
+const priorIds: Partial<Record<ArcadeId, string[]>> = {
+  "neon-racing": ["neon-velocity", "x1-racing"],
+  "x1-super-adventure": ["x1-platform-adventure"],
+  "skyline-runner": ["phantom-dash"],
+  "neon-maze": ["neon-maze-escape"],
+};
+const isFavorite = (id: ArcadeId) =>
+  safeStorage.get("x1-arcade-favorite:" + id) === "1" ||
+  (!safeStorage.get("x1-arcade-favorite:" + id) &&
+    priorIds[id]?.some((old) => safeStorage.get("x1-arcade-favorite:" + old) === "1"));
+const artwork = (game: ArcadeGame) => ({ "--game-color": game.color }) as CSSProperties;
 
-function PlayRoom({ id, close, record }: { id: GameId; close: () => void; record: (id: GameId, score: number) => void }) {
+function PlayRoom({
+  game,
+  close,
+  record,
+}: {
+  game: ArcadeGame;
+  close: () => void;
+  record: (id: ArcadeId, result: RoundEnd) => void;
+}) {
   const [round, setRound] = useState(0);
   const [mood, setMood] = useState("selected");
-  useEffect(() => { window.dispatchEvent(new Event("x1-play-room")); }, [mood]);
+  const [level, setLevel] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const game = getGame(id);
   useEffect(() => {
-    const node = dialog.current;
-    node?.showModal();
+    const modal = dialog.current;
+    modal?.showModal();
     heading.current?.focus();
-    window.dispatchEvent(new Event('x1-play-room'));
-    return () => { node?.close(); window.dispatchEvent(new Event('x1-play-room')); };
+    window.dispatchEvent(new Event("x1-play-room"));
+    return () => {
+      modal?.close();
+      window.dispatchEvent(new Event("x1-play-room"));
+    };
   }, []);
-  return <dialog className="play-room mission-dialog" data-mood={mood} ref={dialog} aria-labelledby="play-title" onCancel={event => {event.preventDefault(); close();}}>
-    <header><div><small>{game.type}</small><h2 ref={heading} tabIndex={-1} id="play-title">{game.title}</h2></div><button onClick={close} aria-label="Exit game"><X size={20}/></button></header>
-    <p>{game.objective}</p>
-    <p className="mission-instructions">{game.instructions}</p>
-    <div className="game-controls"><button onClick={() => { setRound(round + 1); setMood("playing"); }}>{round ? <><RotateCcw size={15}/> Restart</> : 'Start game'}</button></div>
-    {round > 0 && <Suspense fallback={<p role="status">Loading mission…</p>}><MissionGame key={round} id={id} onFinish={score => { record(id, score); setMood(score >= 65 ? "win" : "loss"); }} /></Suspense>}
-  </dialog>;
+  useEffect(() => {
+    window.dispatchEvent(new Event("x1-play-room"));
+  }, [mood, round]);
+  return (
+    <dialog
+      className="arcade-play-room"
+      style={artwork(game)}
+      ref={dialog}
+      data-mood={mood}
+      aria-labelledby="arcade-play-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+    >
+      <header className="arcade-room-header">
+        <div>
+          <p>{game.type}</p>
+          <h2 id="arcade-play-title" ref={heading} tabIndex={-1}>
+            {game.title}
+          </h2>
+        </div>
+        <button type="button" onClick={close} aria-label="Exit game">
+          <X size={22} />
+        </button>
+      </header>
+      {round === 0 ? (
+        <div className="arcade-ready">
+          <img src={coverPath(game.key)} alt="" width={800} height={450} />
+          <div>
+            <p className="arcade-objective">{game.objective}</p>
+            <p>{game.instructions}</p>
+            <label>
+              Challenge
+              <select value={level} onChange={(event) => setLevel(Number(event.target.value))}>
+                {game.levels.map((name, index) => (
+                  <option key={name} value={index}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="arcade-primary"
+              onClick={() => {
+                setMood("playing");
+                setRound(1);
+              }}
+            >
+              <Play size={16} fill="currentColor" />
+              Start game
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <details className="arcade-help">
+            <summary>Controls &middot; {game.levels[level]}</summary>
+            <p>{game.instructions} Press P to pause or resume.</p>
+          </details>
+          <Suspense
+            fallback={
+              <p className="arcade-loading" role="status">
+                Loading {game.title}…
+              </p>
+            }
+          >
+            <PlayGame
+              key={round}
+              game={game}
+              difficulty={level}
+              finish={(result) => {
+                setMood(result.won ? "win" : "loss");
+                record(game.key, result);
+              }}
+              restart={() => {
+                setMood("playing");
+                setRound((value) => value + 1);
+              }}
+              advance={() => {
+                setMood("playing");
+                setLevel((value) => Math.min(2, value + 1));
+                setRound((value) => value + 1);
+              }}
+            />
+          </Suspense>
+        </>
+      )}
+    </dialog>
+  );
 }
 
 export function GamesHub() {
   const [query, setQuery] = useSearchParams();
-  const selected = gameIds.find(id => id === query.get('game'));
+  const selected = arcadeGame(query.get("game"));
   const [progress, setProgress] = useState(emptyProgress);
   const [storageNotice, setStorageNotice] = useState(false);
-  const [filter, setFilter] = useState('all');
-  const [favorites, setFavorites] = useState(() => new Set(gameIds.filter(id => safeStorage.get('x1-arcade-favorite:' + id) === '1')));
+  const [category, setCategory] = useState("All games");
+  const [search, setSearch] = useState("");
+  const [favorites, setFavorites] = useState(() => new Set(gameIds.filter(isFavorite)));
+  const trigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    document.documentElement.dataset.arcade = 'true';
+    document.documentElement.dataset.arcade = "true";
     let current = true;
-    void playerProgress().then(saved => { if (current) setProgress(saved); }).catch(() => { if (current) setStorageNotice(true); });
-    return () => { current = false; delete document.documentElement.dataset.arcade; };
+    void playerProgress()
+      .then((saved) => {
+        if (current) setProgress(saved);
+      })
+      .catch(() => {
+        if (current) setStorageNotice(true);
+      });
+    return () => {
+      current = false;
+      delete document.documentElement.dataset.arcade;
+    };
   }, []);
-  function record(id: GameId, score: number) {
-    void playerProgress({game:id, score}).then(setProgress).catch(() => setStorageNotice(true));
+  function open(game: ArcadeGame, button: HTMLElement) {
+    trigger.current = button;
+    setQuery({ game: game.key });
   }
-  function toggleFavorite(id: GameId) {
-    const next = new Set(favorites);
-    if (next.has(id)) { next.delete(id); safeStorage.remove('x1-arcade-favorite:' + id); }
-    else { next.add(id); safeStorage.set('x1-arcade-favorite:' + id, '1'); }
-    setFavorites(next);
+  function close() {
+    setQuery({});
+    requestAnimationFrame(() => trigger.current?.focus());
   }
-  const shown = gameIds.filter(id => filter === 'all' || (filter === 'favorites' ? favorites.has(id) : ['neon-velocity','quantum-escape'].includes(id) ? filter === 'games' : filter === 'security'));
-  const played = gameIds.filter(id => id in progress.best).length;
-  const distinctions = gameIds.filter(id => (progress.best[id] ?? 0) >= 85).length;
-  return <section className="mission-catalogue arcade-layout" aria-labelledby="mission-catalogue-title">
-    <header className="mission-hero">
-      <div><p className="mission-kicker"><Gamepad2 size={17} aria-hidden="true"/> X1 Games</p><h1 id="mission-catalogue-title">Train in 3D.</h1><p>Step into a security operations centre, defend an orbital relay or race through the midnight ring.</p><button onClick={() => setQuery({game: 'cyber-defense'})}>Play Cyber Defense <ArrowUpRight size={17}/></button></div>
-      <img src="/art/x1-platform-adventure-small.webp" alt="" width="480" height="320" />
-    </header>
-    <div className="mission-library-header"><div><h2>Mission catalogue</h2><p>{played} of {gameIds.length} completed · {distinctions} distinctions</p></div>
-      <label>Show <select value={filter} onChange={e => setFilter(e.target.value)}><option value="all">All missions</option><option value="security">Cybersecurity</option><option value="games">Racing and puzzles</option><option value="favorites">Favorites</option></select></label></div>
-    <div className="mission-cards">
-      {shown.length === 0 && <p>No favorite missions yet.</p>}
-      {shown.map((id) => {
-        const game = getGame(id);
-        const Icon = id === 'neon-velocity' ? Flag : id === 'orbital-guardian' ? Radio : Shield;
-        const best = progress.best[id];
-        return <article key={id} className="mission-card" style={{borderTopColor:game.color}}>
-          <div><Icon size={25} style={{color:game.color}} aria-hidden="true"/><button type="button" aria-label={`Favorite ${game.title}`} aria-pressed={favorites.has(id)} onClick={() => toggleFavorite(id)}><Heart size={16} fill={favorites.has(id) ? "currentColor" : "none"}/></button></div><p>{game.type}</p><h3>{game.title}</h3><p>{game.objective}</p>
-          <div><button aria-label={`Play ${game.title}`} onClick={() => setQuery({game:id})}>Play <ArrowUpRight size={15} aria-hidden="true"/></button>{best !== undefined && <span>{best >= 85 && <Award size={16} aria-label="Distinction"/>} Best {best}/100</span>}</div>
-        </article>;
-      })}
-    </div>
-    {storageNotice && <p role="status">This browser could not save your progress.</p>}
-    {query.has('game') && !selected && <p role="status">This game is unavailable. Choose a mission from the catalogue.</p>}
-    {selected && <PlayRoom key={selected} id={selected} close={() => setQuery({})} record={record} />}
-  </section>;
+  function record(id: ArcadeId, result: RoundEnd) {
+    const round = { game: id, score: result.score, won: result.won };
+    void playerProgress(round)
+      .then(setProgress)
+      .catch(() => setStorageNotice(true));
+  }
+  function toggleFavorite(id: ArcadeId) {
+    setFavorites((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) {
+        next.delete(id);
+        safeStorage.set("x1-arcade-favorite:" + id, "0");
+      } else {
+        next.add(id);
+        safeStorage.set("x1-arcade-favorite:" + id, "1");
+      }
+      return next;
+    });
+  }
+  const terms = queryTerms(search);
+  const visible = activeGames.filter(
+    (game) =>
+      (category === "All games" ||
+        (category === "Favorites"
+          ? favorites.has(game.key)
+          : category === "Featured"
+            ? "featured" in game
+            : category === game.type)) &&
+      terms.every((term) => [game.title, game.objective, game.type].join(" ").toLowerCase().includes(term)),
+  );
+  const played = gameIds.filter((id) => id in progress.best).length;
+  const badges = gameIds.filter((id) => (progress.best[id] ?? 0) >= 85).length;
+  const daily = progress.day === utcDay() ? Math.min(progress.daily, 3) : 0;
+  return (
+    <section className="x1-arcade" aria-labelledby="arcade-title">
+      <header className="arcade-hero">
+        <img src={coverPath(featured.key)} alt="" width={800} height={450} fetchPriority="high" />
+        <div className="arcade-hero-copy">
+          <p>
+            <Gamepad2 size={17} aria-hidden="true" /> Browser games
+          </p>
+          <h1 id="arcade-title">
+            X1 Arcade<span>.</span>
+          </h1>
+          <p>Race the midnight circuit, find the next frontier or take the court.</p>
+          <div className="arcade-hero-actions">
+            <button
+              className="arcade-primary"
+              type="button"
+              onClick={(event) => open(featured, event.currentTarget)}
+            >
+              <Play size={17} fill="currentColor" />
+              Play Neon Racing
+            </button>
+            <a href="#arcade-catalogue">
+              All games <ArrowDown size={16} />
+            </a>
+          </div>
+        </div>
+      </header>
+      <div className="arcade-player" aria-label="Player statistics">
+        <div>
+          <Zap aria-hidden="true" />
+          <span>
+            <strong>{progress.xp} XP</strong>
+            <small>Player level {Math.floor(progress.xp / 100) + 1}</small>
+          </span>
+        </div>
+        <div>
+          <Gamepad2 aria-hidden="true" />
+          <span>
+            <strong>
+              {played}/{gameIds.length} played
+            </strong>
+            <small>{progress.rounds} total rounds</small>
+          </span>
+        </div>
+        <div>
+          <Award aria-hidden="true" />
+          <span>
+            <strong>{badges} distinctions</strong>
+            <small>Score 85 or higher</small>
+          </span>
+        </div>
+        <div>
+          <Target aria-hidden="true" />
+          <span>
+            <strong>{daily}/3 daily rounds</strong>
+            <small>
+              {daily === 3
+                ? "Daily challenge complete"
+                : `${progress.completedDays} daily challenges completed`}
+            </small>
+          </span>
+        </div>
+      </div>
+      <section className="arcade-library" aria-labelledby="arcade-catalogue">
+        <div className="arcade-library-heading">
+          <h2 id="arcade-catalogue">Game catalogue</h2>
+          <label className="arcade-search">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="Search games"
+              placeholder="Search games"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
+          </label>
+        </div>
+        <div className="arcade-categories" role="group" aria-label="Game categories">
+          {["All games", "Featured", ...categories, "Favorites"].map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={category === name}
+              onClick={() => setCategory(name)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        {visible.length === 0 && (
+          <p role="status" className="arcade-empty">
+            {category === "Favorites" && !search
+              ? "Choose the heart on a game to save it here."
+              : "No games match your search."}
+          </p>
+        )}
+        <div className="arcade-catalog-grid">
+          {visible.map((game) => {
+            const best = progress.best[game.key];
+            const wins = progress.wins?.[game.key];
+            const label = favorites.has(game.key) ? "Remove from favorites" : "Add to favorites";
+            return (
+              <article className="arcade-game-card" style={artwork(game)} key={game.key}>
+                <div className="arcade-card-art">
+                  <img
+                    src={coverPath(game.key)}
+                    alt=""
+                    width={800}
+                    height={450}
+                    loading={game === featured ? "eager" : "lazy"}
+                    decoding="async"
+                  />
+                  <div className="arcade-card-flags">
+                    <span>{game.type}</span>
+                    <button
+                      type="button"
+                      aria-label={`${label} · ${game.title}`}
+                      title={label}
+                      aria-pressed={favorites.has(game.key)}
+                      onClick={() => toggleFavorite(game.key)}
+                    >
+                      <Heart size={17} fill={favorites.has(game.key) ? "currentColor" : "none"} />
+                    </button>
+                  </div>
+                </div>
+                <div className="arcade-card-copy">
+                  <h3>{game.title}</h3>
+                  <p>{game.objective}</p>
+                  <div>
+                    <button
+                      type="button"
+                      aria-label={"Play " + game.title}
+                      onClick={(event) => open(game, event.currentTarget)}
+                    >
+                      Play <ArrowRight size={15} />
+                    </button>
+                    {best !== undefined && (
+                      <span>
+                        {best >= 85 && <Award size={16} aria-label="Distinction" />}Best {best}
+                        {wins ? ` · ${wins} ${wins === 1 ? "win" : "wins"}` : ""}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+      {storageNotice && <p role="status">This browser could not save your progress.</p>}
+      {query.has("game") && !selected && (
+        <p role="status">This game has been retired. Choose another game from the catalogue.</p>
+      )}
+      {selected && <PlayRoom key={selected.key} game={selected} close={close} record={record} />}
+    </section>
+  );
 }

@@ -12,7 +12,7 @@ for (const rpc of ['is_x1_owner','can_publish_x1']) {
   console.log(rpc+' anonymous authorization check returned HTTP '+response.status+' and '+(ok?'passed':'failed'));
   if (!ok) failed.push(rpc);
 }
-for (const rpc of ['x1_account_access','x1_touch_privileged_session']) {
+for (const rpc of ['x1_account_access','x1_touch_privileged_session','x1_revoke_privileged_session']) {
   const response = await fetch(new URL('/rest/v1/rpc/'+rpc,origin), {method:'POST',headers,body:'{}',signal:AbortSignal.timeout(12000)});
   const ok = response.status === 401 || response.status === 403;
   console.log(rpc+' anonymous authorization check returned HTTP '+response.status+' and '+(ok?'passed':'failed'));
@@ -24,4 +24,12 @@ if (!fields.ok) failed.push('article schema');
 const fn = await fetch(new URL('/functions/v1/editorial-upload',origin),{method:'OPTIONS',headers:{Origin:'https://arharif.github.io','Access-Control-Request-Method':'POST'},signal:AbortSignal.timeout(12000)});
 console.log('Editorial upload preflight returned HTTP '+fn.status);
 if (!fn.ok) failed.push('editorial-upload');
+const authSettings = await fetch(new URL('/auth/v1/settings',origin),{headers,signal:AbortSignal.timeout(12000)});
+if (!authSettings.ok) {
+  failed.push('Auth settings');
+} else {
+  const { disable_signup: signupDisabled } = await authSettings.json();
+  console.log('Public sign-up disabled: ' + (typeof signupDisabled === 'boolean' ? signupDisabled : 'not reported'));
+  if (signupDisabled !== true) failed.push('public sign-up');
+}
 if (failed.length) throw new Error('Production prerequisites still pending: '+failed.join(', '));
