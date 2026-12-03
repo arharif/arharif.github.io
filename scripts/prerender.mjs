@@ -19,7 +19,7 @@ const pages = [
     path: "/" + path,
     title,
     description:
-      "Interactive workspaces for eight cybersecurity, privacy and AI standards with editable assessments and fictional demonstration projects.",
+      "Interactive workspaces for cybersecurity, resilience, audit, privacy and AI frameworks with editable assessments and fictional demonstration projects.",
   })),
   ...["standards", "implement", "risk-register", "knowledge-graph"].map(
     (path) => ({
@@ -166,7 +166,7 @@ for (const page of pages) {
 const publicPages = [
   ["/insights-innovation", "X1 Insights & Innovation", "Articles on technology, philosophy, human behaviour and emerging trends.", "insights"],
   ["/about-x1", "Cybersecurity Advisory · Anass Rharif", "Anass Rharif’s approach to cybersecurity governance, enterprise risk and advisory.", "academic"],
-  ["/games", "X1 Arcade", "Play browser games, classic puzzles and quizzes in the Neon Arcade.", "games"],
+  ["/games", "X1 Arcade", "Play seven interactive 3D cybersecurity, racing and puzzle missions.", "games"],
   ["/submitting", "Contribute to X1", "Email your completed article to X1 for editorial review.", "insights"],
 ];
 function publicEntry([path, title, description, art]) {
@@ -211,6 +211,15 @@ for (const page of publicPages) {
   const directory = "dist" + page[0];
   await mkdir(directory, { recursive: true });
   const html = publicEntry(page).replace("</head>", routeAssets(page[0]) + "</head>");
+  await writeFile(directory + "/index.html", html);
+}
+
+for (const accountPath of ["/login", "/account", "/account/recovery"]) {
+  const directory = "dist" + accountPath;
+  await mkdir(directory, { recursive: true });
+  const html = publicEntry([accountPath, "X1 Account", "Sign in and manage your X1 account.", "academic"])
+    .replace('index,follow,max-image-preview:large', 'noindex,nofollow')
+    .replace('strict-origin-when-cross-origin', 'no-referrer');
   await writeFile(directory + "/index.html", html);
 }
 

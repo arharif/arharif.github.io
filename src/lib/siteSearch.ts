@@ -1,10 +1,8 @@
 import { editions } from '@/academic/console/editions';
-import { featureGames } from '@/components/arcade/featureGames';
+import { activeGames } from '@/components/arcade/missionCatalogue';
 import { useEffect, useMemo, useState } from "react";
 import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";
-import { originals } from "@/components/arcade/catalog";
-import { legacyCatalog } from "@/components/arcade/legacyCatalog";
 import { articlePath } from "@/lib/articlePath";
 import type { TopicRecord } from "@/content/types";
 
@@ -12,7 +10,7 @@ type Result = { id: string; title: string; path: string; description?: string; k
 
 const tools: Result[] = [
   { id: "risk", title: "Cyber risk simulator", path: "/x1-academic/assess-simulate?view=risk", description: "Estimate loss exposure and compare risk treatments.", keywords: ["demo", "risk", "security"] },
-  { id: "profile", title: "Framework profile", path: "/x1-academic/explore?view=profile", description: "Assess controls and requirements across eight frameworks." },
+  { id: "profile", title: "Framework profile", path: "/x1-academic/explore?view=profile", description: "Assess controls and requirements across X1 Academic." },
   { id: "ai", title: "AI experiment", path: "/x1-academic/assess-simulate?view=experiment", description: "Compare AI governance and risk scenarios." },
   { id: "planner", title: "Project dashboard", path: "/x1-academic/implement-plan?view=planner", description: "Plan and track control implementation." },
   { id: "graph", title: "Knowledge graph", path: "/x1-academic/explore?view=graph", description: "Explore relationships between cybersecurity controls." },
@@ -28,8 +26,8 @@ const tools: Result[] = [
   ...searchIndex.filter((item) => !["admin", "landing", "games", "personal", "tech", "submitting"].includes(item.id)),
 ];
 
-const games: Result[] = [...featureGames, ...originals, ...legacyCatalog].map((game) => ({
-  id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.desc, keywords: ["game", "play"],
+const games: Result[] = activeGames.map((game) => ({
+  id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.objective, keywords: ["game", "play"],
 }));
 
 type Published = { topics: Result[]; articles: Result[] };

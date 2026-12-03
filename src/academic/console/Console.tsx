@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
   Activity,
@@ -38,6 +38,9 @@ import { RiskDashboard } from "./Risks";
 import { DataFlow, Knowledge } from "./Maps";
 import { Planner } from "./Planner";
 import { Experiment } from "./Experiment";
+
+import { isEnterpriseFramework } from "../enterprise/workpapers";
+const Practice = lazy(() => import("../enterprise/Practice"));
 
 const base = "/x1-academic";
 const spaces = [
@@ -113,7 +116,10 @@ function Workspace({
   const [params, setParams] = useSearchParams(),
     [projectMenu, setMenu] = useState(false),
     [compact, setCompact] = useState(true);
-  const selected = space.views.find((v) => v.id === view) ?? space.views[0];
+  const availableViews = space.path === "assess-simulate" && isEnterpriseFramework(project.framework)
+    ? [...space.views, {id:"workpapers",label:"Practitioner workpapers",icon:FolderOpen}]
+    : space.views;
+  const selected = availableViews.find((v) => v.id === view) ?? availableViews[0];
   const input = useRef<HTMLInputElement>(null);
   const [rename, setRename] = useState(project.name);
   function demoButton() {
@@ -241,7 +247,7 @@ function Workspace({
             </>
           ) : (
             <nav aria-label="Workspace views">
-              {space.views.map((v) => (
+              {availableViews.map((v) => (
                 <Link
                   key={v.id}
                   to={
@@ -297,6 +303,8 @@ function Workspace({
             <Planner />
           ) : selected.id === "flow" ? (
             <DataFlow />
+          ) : selected.id === "workpapers" ? (
+            <Suspense fallback={<p role="status">Opening workpapers…</p>}><Practice /></Suspense>
           ) : selected.id === "experiment" ? (
             <Experiment />
           ) : (

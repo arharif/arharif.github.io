@@ -4,6 +4,7 @@ import { riskControls, stats, type Project } from "./project";
 import { band, inherentScore, residualScore } from "../workspace/risk";
 import { isoClauses } from "../data/isoClauses";
 import legislation from "../data/eu-article-index.json";
+import { isEnterpriseFramework, practiceFields, recordFindings } from "../enterprise/workpapers";
 import { download } from "../components/shared";
 
 const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -72,6 +73,16 @@ export async function createAssessmentWorkbook(project: Project) {
         row.withdrawn ? "Withdrawn" : row.id.startsWith("PCI-") ? "Legacy aggregate" : "Assessment item", edition.sources[0][1]]),
       ...officialReferences.filter(([id]) => !items.some(item => item.id.replace("Art. ", "Article ") === id)),
     ]);
+  const framework = project.framework;
+  if (isEnterpriseFramework(framework)) {
+    sheet("Practitioner Workpapers", ["Record", "Workpaper", "Updated", "Field", "Value", "Review observation"],
+      project.workpapers.flatMap(row => {
+        const tool = practiceFields(framework,row.tool);
+        return row.values.flatMap((value,i) => value ? [[row.values[0],tool?.title ?? row.tool,row.updated,tool?.fields[i]?.label ?? `Field ${i+1}`,value,recordFindings(row.tool,row.values)]] : []);
+      }));
+  }
+  if (items.some(item => item.details)) sheet("Practitioner Guidance", ["Identifier", "Topic", "Guidance"],
+    items.flatMap(item => (item.details ?? []).map(([label, value]) => [item.id, label, value])));
   sheet("Applicability and Status", ["Identifier", "Item", "Applicability", "Exclusion rationale", "Current", "Target", "Owner", "SoA decision", "Treatment", "Tailoring rationale", "Implementation responsibility", "Business unit", "Location", "Asset"],
     rows.map(row => [row.id, row.title, row.applicability, row.exclusion, row.current, row.target, row.owner, row.soa, row.treatment, row.tailoring, row.selection, row.unit, row.location, row.asset]));
   sheet("Evidence Register", ["Identifier", "Evidence status", "Evidence reference", "Owner"],

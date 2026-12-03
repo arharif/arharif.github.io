@@ -1,7 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { palettes, legacyThemes } from "../../src/lib/palettes";
-import { originals } from "../../src/components/arcade/catalog";
 
 async function palette(page: Page, name: string) {
   await page.getByRole("button", { name: "Open theme selector" }).click();
@@ -89,7 +88,7 @@ for (const name of ["Onyx Black", "Mature White", "Rainbow"]) {
     await page.keyboard.press("Escape");
     await expect(skip).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Featured Games" }),
+      page.getByRole("heading", { name: "Mission catalogue" }),
     ).toBeVisible();
     await expect(page.getByLabel("Open theme selector")).toHaveCount(0);
     expect(
@@ -127,7 +126,7 @@ for (const name of ["Onyx Black", "Mature White", "Rainbow"]) {
     await expect(page.locator(".xc")).toBeVisible();
     await page.getByRole("link", { name: "X1 Games", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "X1 Games.", exact: true }),
+      page.getByRole("heading", { name: "Train in 3D.", exact: true }),
     ).toBeVisible();
     await page.goBack();
     await expect(page.locator(".xc")).toBeVisible();
@@ -184,7 +183,7 @@ test("assistant uses the game registry, real publications and academic routes", 
   page,
 }) => {
   for (const [path, question, href] of [
-    ["/games", "Explain how Phantom Dash works", "/games?game=phantom-dash"],
+    ["/games", "Explain how Cyber Defense Simulator works", "/games?game=cyber-defense"],
     [
       "/insights-innovation",
       "Find philosophy articles",
@@ -222,7 +221,7 @@ test("guest submission goes to email and protected administration redirects", as
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
   await expect(
-    page.getByRole("heading", { name: "Owner sign in" }),
+    page.getByRole("heading", { name: "Sign in to X1" }),
   ).toBeVisible();
 });
 for (const width of [360, 390, 768, 1024, 1440, 1920]) {
@@ -267,68 +266,6 @@ for (const path of ["/", "/games", "/insights-innovation", "/submitting"]) {
     ).toEqual([]);
   });
 }
-for (const g of originals) {
-  test(g.title + " starts, accepts controls and restarts", async ({page}) => {
-    await page.goto("/games?game=" + g.key);
-    const room = page.getByRole("dialog");
-    await expect(room.getByRole("heading", { name: g.title })).toBeVisible();
-    await room.getByRole("button", { name: "Start game" }).click();
-    if (g.key === "haunted-memory") {
-      await room.getByText("Deal cards").click();
-      await room.getByLabel("Turn card 1", { exact: true }).click();
-      await expect(room.locator("[data-revealed=true]")).toHaveCount(1);
-    } else if (g.key === "neon-maze-escape") {
-      await expect(room.locator(".maze-board")).toBeVisible();
-      await page.keyboard.press("ArrowRight");
-    } else if (g.key === "quiz-chaos") {
-      await room.getByRole("button", { name: "Start quiz" }).click();
-      await room.locator(".chaos-quiz>button").first().click();
-      await room.getByText("Next question").click();
-      await expect(room.locator(".play-status")).toContainText("Question 2");
-    } else {
-      await expect(room.locator("canvas")).toBeFocused();
-      if (g.key !== "neon-stack") await page.keyboard.press("Space");
-      await room.getByRole("button", { name: "Pause" }).click();
-      await room.getByRole("button", { name: "Resume" }).click();
-    }
-    await room.getByRole("button", { name: "Restart" }).click();
-    await room.getByLabel("Close game").click();
-    await expect(room).toHaveCount(0);
-  });
-}
-test("finished rounds, favorites, earned badge and high score survive refresh", async ({
-  page,
-}) => {
-  await page.goto("/games");
-  await page.getByRole("button", { name: /All games/ }).click();
-  await page.getByLabel("Favorite Phantom Dash", { exact: true }).click();
-  await page.getByLabel("Play Phantom Dash").click();
-  const room = page.getByRole("dialog");
-  await room.getByText("Start game").click();
-  await expect(room.getByRole("status")).toContainText("Round complete", {
-    timeout: 12000,
-  });
-  await room.getByLabel("Close game").click();
-  await page.reload();
-  await page.getByRole("button", { name: "Favorites", exact: true }).click();
-  await expect(page.getByLabel("Unfavorite Phantom Dash")).toBeVisible();
-  await page.getByRole("button", { name: "Arcade", exact: true }).click();
-  await expect(page.locator(".badge-row [data-earned=true]")).toHaveCount(1);
-  await expect(page.locator("progress")).toHaveAttribute("value", "1");
-  await page.getByRole("button", { name: "My Stats" }).click();
-  await expect(page.getByText(/Phantom Dash · \d+/)).toBeVisible();
-});
-test("classic catalogue and protected game scores remain available", async ({
-  page,
-}) => {
-  await page.goto("/games");
-  await page.getByRole("searchbox").fill("Tic Tac Toe");
-  await page.getByLabel("Play Tic Tac Toe").click();
-  const board = page.getByRole("dialog");
-  const squares = board.locator(".grid button");
-  await squares.first().click();
-  await expect(squares.first()).toContainText("X");
-});
 test("public surfaces exclude unpublished records and reject credential requests", async ({
   page,
 }) => {
@@ -368,7 +305,7 @@ test("invalid game deep link recovers to a playable catalogue", async ({
 }) => {
   await page.goto("/games?game=missing");
   await expect(page.getByText(/This game is unavailable/)).toBeVisible();
-  await page.getByLabel("Play Rocket Boom").click();
+  await page.getByLabel("Play Cyber Defense Simulator").click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
 
@@ -382,12 +319,9 @@ test("each world opens its compact guide and the game guide follows the active r
     await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
   }
-  await page.getByRole('button', { name: /All games/ }).click();
-  await page.getByLabel('Play Neon Stack').click();
-  const room = page.getByRole('dialog',{name:'Neon Stack'});
-  await expect(room.locator('.assistant-launcher')).toHaveAttribute('data-mood','selected');
+  await page.getByLabel('Play Quantum Escape').click();
+  const room = page.getByRole('dialog',{name:'Quantum Escape'});
+  await expect(room.locator('.assistant-launcher')).toBeVisible();
   await room.getByText('Start game',{exact:true}).click();
-  await room.getByLabel('Stacking playfield').press('Space');
-  await expect(room.getByRole('status')).toContainText('Round complete');
-  await expect(room.locator('.assistant-launcher')).toHaveAttribute('data-mood','loss');
+  await expect(room.getByLabel('Mission telemetry')).toBeVisible();
 });

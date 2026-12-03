@@ -8,6 +8,7 @@ import { ReplayIntroduction } from "@/components/UniverseTransition";
 import { LightTrails } from "@/components/LightTrails";
 import { AcademicFrame } from "./AcademicFrame";
 import { editions, frameworkIds, frameworkMetadata, moreStandards, names, primaryStandards, type Framework } from "./editions";
+import { isEnterpriseFramework } from "../enterprise/workpapers";
 import { lessons } from "./learningContent";
 import "./standardsLanding.css";
 
@@ -21,6 +22,9 @@ const icons = {
   "nist-ai-rmf": CircuitBoard,
   "iso-27001": Layers3,
   "pci-dss": CreditCard,
+  "iso-22301": Workflow,
+  itgc: GanttChartSquare,
+  "soc-2": ShieldCheck,
 };
 function demoPath(id: Framework) {
   return `${base}/assess-simulate?standard=${id}&view=profile&demo=1`;
@@ -87,8 +91,9 @@ export default function StandardsLanding() {
               { label: "Learn", icon: BookOpen, path: "explore", view: "learn", text: "Understand the structure, scope and requirements through examples and publisher guidance." },
               { label: "Assess & Simulate", icon: Workflow, path: "assess-simulate", view: "profile", text: "Evaluate implementation, collect evidence and explore assessed risks." },
               { label: "Plan & Implement", icon: GanttChartSquare, path: "implement-plan", view: "planner", text: "Turn gaps into an editable schedule with owners, milestones and validation." },
+              ...(isEnterpriseFramework(selected) ? [{label:"Practitioner workpapers",icon:Workflow,path:"assess-simulate",view:"workpapers",text:"Build project records for the scopes, tests and decisions in this framework."}] : []),
             ].map(({label, icon: PathIcon, path, view, text}) => (
-              <Link key={path} to={`${base}/${path}?standard=${selected}&view=${view}`}>
+              <Link key={view} to={`${base}/${path}?standard=${selected}&view=${view}`}>
                 <PathIcon aria-hidden="true" />
                 <h2>{label}</h2>
                 <p>{text}</p>
@@ -102,7 +107,7 @@ export default function StandardsLanding() {
           <header className="standards-heading standards-overview-heading">
             <div className="standards-breadcrumb" aria-label="Breadcrumb"><Link to="/">Main website</Link><span aria-hidden="true">/</span> X1 Academic</div>
             <h1 ref={heading} tabIndex={-1}>X1 Academic<span>.</span></h1>
-            <p>Apply leading cybersecurity, privacy and AI standards through guided learning, assessment and implementation planning.</p>
+            <p>Apply cybersecurity, resilience, audit, privacy and AI frameworks through guided learning, assessment and implementation planning.</p>
             <LightTrails className="standards-hero-trails" />
           </header>
           <section aria-labelledby="frameworks-and-standards">

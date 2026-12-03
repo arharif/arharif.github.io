@@ -18,7 +18,7 @@ const pageIndex: SearchItem[] = [
   { id: 'compliance', title: 'Compliance Frameworks', description: 'Structured framework summaries and unified model.', type: 'framework', path: '/compliance-frameworks', keywords: ['grc', 'governance'] },
   { id: 'submitting', title: 'Submitting', description: 'Submit your article for review.', type: 'page', path: '/submitting', keywords: ['contribute'] },
   { id: 'games', title: 'Games', description: 'Interactive games hub.', type: 'game', path: '/games', keywords: ['play'] },
-  { id: 'admin', title: 'Admin Login', description: 'Admin authentication and content management.', type: 'page', path: '/login', keywords: ['admin', 'login'] },
+  { id: 'admin', title: 'X1 Sign In', description: 'Sign in to your X1 account or recover your password.', type: 'page', path: '/login', keywords: ['admin', 'login'] },
 ];
 
 const frameworkIndex: SearchItem[] = complianceFrameworks.map((f) => ({

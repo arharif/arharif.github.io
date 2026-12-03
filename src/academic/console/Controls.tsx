@@ -159,6 +159,7 @@ export function ControlTable({
             <summary>Implementation example and evidence</summary>
             <p>{control.example}</p>
             <p>{control.evidence}</p>
+            {control.details?.map(([label, value]) => <div key={label}><strong>{label}</strong><p>{value}</p></div>)}
             <a href={source.source} target="_blank" rel="noreferrer">
               Publisher source ↗
             </a>
@@ -615,7 +616,7 @@ export function Learn() {
     .filter(([, section]) => section === group.id).sort(([a], [b]) => a.localeCompare(b, "en", { numeric: true })) : [];
   const term = search.trim().toLowerCase();
   const groupItems = items.filter((item) => item.group === group.id);
-  const matches = (item: typeof items[number]) => (item.id + " " + item.title).toLowerCase().includes(term);
+  const matches = (item: typeof items[number]) => [item.id, item.title, item.category, ...(item.details ?? []).flat()].join(" ").toLowerCase().includes(term);
   const byId = new Map(groupItems.map((item) => [item.id, item]));
   const visible = new Set<string>();
   if (term) {
@@ -643,6 +644,7 @@ export function Learn() {
       {!item.withdrawn && <dl>
         <div><dt>Implementation example</dt><dd>{item.example}</dd></div>
         <div><dt>Evidence to examine</dt><dd>{item.evidence}</dd></div>
+        {item.details?.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
       </dl>}
       {relevantItems.some((child) => child.parent === item.id) && <div className="xc-enhancements">
         <h4>{project.framework === "pci-dss" ? "Subrequirements" : "Control enhancements"}</h4>

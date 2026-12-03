@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { PGlite } from '@electric-sql/pglite';
+
+const admin = '00000000-0000-4000-8000-000000000001';
+const member = '00000000-0000-4000-8000-000000000002';
+const adminSession = '00000000-0000-4000-8000-000000000003';
+const memberSession = '00000000-0000-4000-8000-000000000004';
+const factor = '00000000-0000-4000-8000-000000000005';
+
+const publish = "insert into content(slug,title,content_type,body,status) values('approved-story','Submission','article','Draft body','draft')";
+
+test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivity and protected editorial objects', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role;
+      create schema auth;
+      create function auth.jwt() returns jsonb language sql stable as
+        $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+      create function auth.uid() returns uuid language sql stable as $$ select (auth.jwt()->>'sub')::uuid $$;
+      create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,banned_until timestamptz,is_anonymous bool,encrypted_password text);
+      create table auth.mfa_factors(id uuid primary key,user_id uuid,status text,factor_type text,created_at timestamptz);
+      create table auth.sessions(id uuid primary key,user_id uuid,aal text,factor_id uuid,created_at timestamptz,not_after timestamptz);
+      create table auth.mfa_amr_claims(session_id uuid,authentication_method text,updated_at timestamptz);
+      create schema storage;
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+      create table storage.objects(bucket_id text,name text);
+      alter table storage.objects enable row level security;
+      grant usage on schema auth,storage to anon,authenticated;
+      insert into auth.users values ('${admin}','x731072000@gmail.com',now(),null,false,'isolated-fixture-verifier'),
+        ('${member}','member@example.test',now(),null,false,'isolated-member-verifier');
+      insert into auth.sessions values ('${adminSession}','${admin}','aal1',null,now(),null), ('${memberSession}','${member}','aal2',null,now(),null);
+    `);
+    const baseline = await readFile(new URL('../docs/supabase.sql', import.meta.url),'utf8');
+    await db.exec(baseline.replaceAll('<OWNER_UUID>',admin).replace(/create extension[^;]+;/gi,'')
+      .replace(/create trigger[^;]+extensions\.moddatetime\(updated_at\);/gi,''));
+    await db.exec(`create policy "previous email grant" on public.content for all to authenticated
+      using ((auth.jwt()->>'email') = 'x731072000@gmail.com')
+      with check ((auth.jwt()->>'email') = 'x731072000@gmail.com');`);
+    const migration = await readFile(new URL('../supabase/migrations/20261203001825_x1_iam.sql',import.meta.url),'utf8');
+    await db.exec('begin; ' + migration + ' commit;');
+    assert.equal((await db.query("select policyname from pg_policies where policyname='previous email grant'")).rows.length,0);
+    await db.exec(`grant select,insert,update,delete on all tables in schema public to anon,authenticated;
+      grant select,insert,update,delete on storage.objects to anon,authenticated;
+      insert into content(slug,title,content_type,body,status,cover_image_url) values
+      ('public','Public','article','Public','published',null),('private','Private','article','Draft','draft','https://x1.example/storage/v1/object/x1-editorial/private.webp');
+      insert into storage.objects values('x1-editorial','private.webp');`);
+    async function login(user: string, session: string, aal: string) {
+      await db.exec('reset role; set role authenticated');
+      await db.query("select set_config('request.jwt.claims',$1,false)", [JSON.stringify({sub:user, session_id:session, aal, user_metadata:{role:'administrator'}})]);
+    }
+    const access = async () => (await db.query<{access:{role:string,publishing:boolean}}>('select x1_account_access() as access')).rows[0].access;
+    const activate = async () => (await db.query<{ok:boolean}>('select x1_touch_privileged_session() as ok')).rows[0].ok;
+    const visible = async () => (await db.query('select slug from content order by slug')).rows;
+    await login(member, memberSession, 'aal2');
+    assert.deepEqual(await access(),{role:'registered',publishing:false});
+    assert.deepEqual(await visible(),[{slug:'public'}]);
+    assert.equal((await db.query('select * from storage.objects')).rows.length,0);
+    assert.equal(await activate(),false);
+    await assert.rejects(db.exec(publish),{code:'42501'});
+    await assert.rejects(db.exec(`select x1_private.set_access('${member}','administrator',false)`),{code:'42501'});
+    await login(admin, adminSession, 'aal1');
+    assert.deepEqual(await access(),{role:'administrator',publishing:false});
+    assert.equal(await activate(),false);
+    await assert.rejects(db.exec(publish),{code:'42501'});
+    await db.exec(`reset role;
+      insert into auth.mfa_factors values('${factor}','${admin}','verified','totp',now());
+      update auth.sessions set aal='aal2',factor_id='${factor}' where id='${adminSession}';
+      insert into auth.mfa_amr_claims values('${adminSession}','totp',now()),('${adminSession}','recovery',now());`);
+    await login(admin, adminSession, 'aal2');
+    assert.equal(await activate(),false, 'Recovery plus a newly enrolled factor cannot open publishing');
+    await db.exec(`reset role; insert into auth.mfa_amr_claims values('${adminSession}','password',now());
+       update auth.users set encrypted_password='changed-verifier' where id='${admin}'`);
+    await login(admin, adminSession, 'aal2');
+    assert.equal(await activate(),false, 'A changed password cannot use the initial authenticator authorization');
+    await db.exec(`reset role; update auth.users set encrypted_password='isolated-fixture-verifier' where id='${admin}'`);
+    await login(admin, adminSession, 'aal2');
+    assert.equal(await activate(),true);
+    assert.deepEqual(await access(),{role:'administrator',publishing:true,factor_id:factor});
+    assert.equal((await db.query('select * from storage.objects')).rows.length,1);
+    await db.exec(publish);
+    await db.exec("reset role; update x1_private.privileged_sessions set last_activity_at=now()-interval '16 minutes'");
+    await login(admin, adminSession, 'aal2');
+    assert.equal((await access()).publishing,false);
+    assert.equal(await activate(),false);
+    await db.exec(`reset role; select x1_private.set_access('${admin}','registered',false); select x1_private.set_access('${member}','registered',true);`);
+    await login(admin, adminSession, 'aal2');
+    assert.deepEqual(await access(),{role:'expired',publishing:false});
+    await login(member, memberSession, 'aal2');
+    assert.deepEqual(await access(),{role:'suspended',publishing:false});
+    await db.exec(`reset role; delete from auth.sessions where id='${adminSession}';`);
+    await login(admin, adminSession, 'aal2');
+    assert.deepEqual(await access(),{role:'expired',publishing:false});
+  } finally { await db.close(); }
+});

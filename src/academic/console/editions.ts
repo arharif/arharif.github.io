@@ -1,4 +1,4 @@
-export const frameworkIds = ["nist-csf-2", "iso-27001", "pci-dss", "nist-800-53", "dora", "gdpr", "eu-ai-act", "nist-ai-rmf"] as const;
+export const frameworkIds = ["nist-csf-2", "iso-27001", "pci-dss", "nist-800-53", "dora", "gdpr", "eu-ai-act", "nist-ai-rmf", "iso-22301", "itgc", "soc-2"] as const;
 export type Framework = (typeof frameworkIds)[number];
 export const names: Record<Framework, string> = {
   "nist-csf-2": "NIST CSF 2.0",
@@ -9,11 +9,38 @@ export const names: Record<Framework, string> = {
   dora: "DORA",
   gdpr: "GDPR",
   "eu-ai-act": "EU AI Act",
+  "iso-22301": "ISO 22301",
+  itgc: "IT General Controls",
+  "soc-2": "SOC 2",
 };
 export const primaryStandards = ["nist-800-53", "dora", "gdpr", "eu-ai-act"] as const;
-export const moreStandards = ["nist-csf-2", "nist-ai-rmf", "iso-27001", "pci-dss"] as const;
+export const moreStandards = ["nist-csf-2", "nist-ai-rmf", "iso-27001", "pci-dss", "iso-22301", "itgc", "soc-2"] as const;
 
 export const editions = {
+  "iso-22301": {
+    name: "Business continuity management systems", edition: "ISO 22301:2019 · Amd 1:2024",
+    description: "Translate disruption impacts and dependencies into tested continuity and recovery capabilities.",
+    category: "Management system standard",
+    application: "The 2019 edition remains published with its 2024 climate action amendment. ISO lists a replacement under development. Use the licensed text to determine conformity.",
+    scenario: "An industrial company loses its primary power feed during flooding. Use impact timelines to prioritize safe minimum operations, then validate restoration and failback.",
+    sources: [["ISO 22301:2019", "https://www.iso.org/standard/22301"], ["Climate action amendment", "https://www.iso.org/standard/88412.html"], ["ISO 22313:2020 implementation guidance", "https://www.iso.org/standard/75107.html"], ["ISO/TS 22317:2021 BIA guidance", "https://www.iso.org/standard/79000.html"]],
+  },
+  itgc: {
+    name: "IT general controls audit and assurance", edition: "ITGC · X1 risk-based audit catalogue",
+    description: "Scope technology dependencies of financial reporting and test the design, implementation and operation of controls.",
+    category: "Practitioner methodology",
+    application: "The X1 controls are illustrative. Scope from significant accounts and assertions to business processes, applications and relevant technology dependencies. Apply professional standards applicable to the engagement, including the effective version of PCAOB AS 2201 where relevant.",
+    scenario: "A bank relies on automated validation of payment postings. Test the relevant access, changes and scheduled operations on which the validation depends, and evaluate exceptions against financial reporting risk.",
+    sources: [["PCAOB AS 2201", "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201"], ["PCAOB AS 2315 audit sampling", "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2315"], ["ISACA COBIT 2019", "https://www.isaca.org/resources/cobit"], ["COSO Internal Control", "https://www.coso.org/internal-control"], ["NIST SP 800-53 Rev. 5", "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"], ["ISO/IEC 27001", "https://www.iso.org/standard/27001"]],
+  },
+  "soc-2": {
+    name: "SOC 2 Trust Services Criteria and Description Criteria", edition: "SOC 2 · 2017 TSC and 2018 Description Criteria · revised guidance 2022",
+    description: "Define your service system, select relevant categories and test the evidence needed for SOC 2 readiness.",
+    category: "Assurance framework",
+    application: "Security uses the Common Criteria. Include additional categories as appropriate to the service and engagement. Type I examines the description and design as of a date. Type II also examines operating effectiveness over a period. SOC 1 addresses controls relevant to user entities’ financial reporting. X1 produces readiness workpapers for internal use. A qualified CPA conducts an independent SOC 2 examination. A proposed 2027 Description Criteria update is in exposure draft.",
+    scenario: "A payment SaaS provider defines its tenant service boundary, evaluates the cloud hosting dependency and assembles operating evidence for a chosen observation period.",
+    sources: [["AICPA 2017 Trust Services Criteria", "https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022"], ["AICPA 2018 Description Criteria", "https://www.aicpa-cima.com/resources/download/get-description-criteria-for-your-organizations-soc-2-r-report"], ["AICPA SOC suite", "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services"], ["AICPA proposed description criteria update", "https://www.aicpa-cima.com/news/article/aicpa-seeks-feedback-on-proposed-updates-to-soc-2-r-description-criteria"]],
+  },
   "nist-ai-rmf": {
     name: "Artificial Intelligence Risk Management Framework",
     edition: "AI RMF 1.0 · NIST AI 100-1",
@@ -129,6 +156,9 @@ const checked = "2026-11-27";
 const nistReuse = "NIST publication and OSCAL data. The publisher’s publication is authoritative. Evidence and recommendations labelled as examples are X1 guidance.";
 const lawReuse = "Official Journal and consolidated references via EUR-Lex. X1 uses article identifiers and original educational summaries. Check authentic acts, corrigenda and applicable national measures.";
 export const frameworkMetadata: Record<Framework, { verified: string; reuse: string; focus: string; scope: string; plan: [string, string, string]; risk: string }> = {
+  "iso-22301": { verified: "2026-12-03", reuse: "ISO retains copyright. X1 uses clause identifiers and original practitioner guidance. Consult the licensed standard to assess conformity.", focus: "Business impact analysis, executable plans and exercised recovery", scope: "In-scope products, services, facilities, people, suppliers and critical dependencies", plan: ["Approve scope and complete the BIA", "Select and implement continuity strategies", "Exercise arrangements and correct findings"], risk: "Use time-based service impacts, disruption scenarios, dependencies and the minimum acceptable recovery condition." },
+  itgc: { verified: "2026-12-03", reuse: "X1 illustrative controls and testing prompts. Applicable standards and engagement methodology govern sampling and audit conclusions.", focus: "Risk-based evaluation of technology controls relied on for financial reporting", scope: "Significant accounts and assertions, relying business processes, reports, applications and supporting environments", plan: ["Scope reliance down to technology dependencies", "Walk through and test design and operation", "Evaluate deficiencies, remediate and retest"], risk: "Distinguish technology general controls from automated application controls and IT-dependent manual controls. Evaluate compensating precision and combined effects." },
+  "soc-2": { verified: "2026-12-03", reuse: "AICPA retains rights to the official publications. X1 uses criterion identifiers and original illustrative control and readiness guidance.", focus: "System description, criterion coverage, ownership and period evidence", scope: "Service commitments, components, interfaces, categories, subservice organizations and applicable complementary controls", plan: ["Define the system and commitments", "Map criteria, risks and control ownership", "Cover the observation period and correct readiness gaps"], risk: "Assess service-specific risks and evidence by category, scope and period. An internal readiness outcome does not establish an attestation opinion." },
   "nist-ai-rmf": { verified: checked, reuse: nistReuse, focus: "AI trustworthiness and lifecycle risk", scope: "Intended use, affected parties, system components, AI actor roles, risk tolerance and limitations", plan: ["Assign AI governance and map the context", "Approve evaluation criteria and risk treatment", "Validate residual risk and rehearse monitoring, escalation and rollback"], risk: "Consider validity, safety, resilience, accountability, transparency, explainability, privacy and harmful bias in context. Capture uncertainty and the consequences of foreseeable misuse." },
   "nist-800-53": { verified: checked, reuse: nistReuse, focus: "System categorisation, baseline selection and documented tailoring", scope: "System boundary, information types, impact categorisation, overlays and inherited controls", plan: ["Categorise the system and approve the baseline", "Specify selected and inherited safeguards", "Apply SP 800-53A procedures and update the POA&M"], risk: "Consider confidentiality, integrity and availability impacts, threat likelihood, inherited safeguards and residual exposure within the system boundary." },
   "nist-csf-2": { verified: checked, reuse: nistReuse, focus: "Current and Target Profiles", scope: "Organisational scope, stakeholders, risk appetite and relevant outcomes", plan: ["Define the Current Profile scope", "Agree a risk-prioritised Target Profile", "Verify outcomes and refresh the Current Profile"], risk: "Use business and cybersecurity objectives to judge the consequence of an outcome gap. CSF Tiers describe governance practices and are recorded separately." },

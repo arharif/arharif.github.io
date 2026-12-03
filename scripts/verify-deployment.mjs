@@ -38,6 +38,13 @@ assert.equal(
 
 const routes = [
   "/",
+  "/games",
+  "/login",
+  "/account",
+  "/account/recovery",
+  "/x1-academic/frameworks/iso-22301",
+  "/x1-academic/frameworks/itgc",
+  "/x1-academic/frameworks/soc-2",
   "/x1-academic",
   "/x1-academic/standards",
   "/x1-academic/standards/800-53",

@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { featureGames } from "../../src/components/arcade/featureGames";
 
 const standards = [
   ["NIST AI RMF", "nist-ai-rmf", "Juniper Payments"],
@@ -75,45 +74,6 @@ test("law-specific guidance, applicability and linked estimates update without m
   await page.getByRole("button", { name: "Confirm replacement", exact: true }).click();
   expect(await estimate()).toBe(before);
 });
-
-for (const game of featureGames) {
-  test(`${game.title} responds to keyboard and pointer input on a phone`, async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/games");
-    await expect(page.locator(".arcade-featured article")).toHaveCount(3);
-    await page.getByRole("button", { name: `Play ${game.title}` }).click();
-    const room = page.getByRole("dialog", { name: game.title });
-    await room.getByRole("button", { name: "Start game" }).click();
-    await expect(room.getByLabel("Arcade play area")).toBeFocused();
-    const hud = room.locator(".feature-game-hud p");
-    if (game.key === "x1-platform-adventure") {
-      await page.keyboard.down("ArrowRight");
-      await expect(hud).toContainText("Seeds 1/3");
-      await page.keyboard.up("ArrowRight");
-      await page.keyboard.press("Space");
-    } else if (game.key === "x1-racing") {
-      const throttle = room.getByRole("button", { name: "Accelerate" });
-      await throttle.hover();
-      await page.mouse.down();
-      await expect(hud).not.toContainText("0%");
-      await page.mouse.up();
-    } else {
-      await expect(room.getByRole("button", { name: "Bin 1" })).toBeVisible();
-      await expect(room.getByRole("status")).toHaveText("Parcel for bin 1 ready");
-      await room.getByRole("button", { name: "Bin 1" }).click();
-      await expect(hud).toContainText("Packed 1/8");
-    }
-    await room.getByRole("button", { name: "Game sound" }).click();
-    await expect(room.getByRole("button", { name: "Game sound" })).toHaveAttribute("aria-pressed", "true");
-    await room.getByRole("button", { name: "Pause game" }).click();
-    await expect(room.getByRole("status")).toHaveText("Game paused");
-    await room.getByRole("button", { name: "Restart" }).click();
-    await expect(room.getByLabel("Arcade play area")).toBeFocused();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    await page.keyboard.press("Escape");
-    await expect(room).toHaveCount(0);
-  });
-}
 
 test("a published article renders its cover and a draft stays out of Insights", async ({ page }) => {
   await page.route("https://covers.example.test/editorial.webp", (route) => route.fulfill({

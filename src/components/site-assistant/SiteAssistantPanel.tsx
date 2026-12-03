@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link, useLocation } from 'react-router-dom';
-import { originals } from '../arcade/catalog';
-import { featureGames } from '../arcade/featureGames';
+import { activeGames } from '../arcade/missionCatalogue';
 import { AssistantPortrait, assistantIdentity } from './AssistantPortrait';
 import { getAssistantWelcome } from './assistantContext';
 
@@ -25,7 +24,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
-  const selectedGame = welcome.section === 'games' ? [...featureGames, ...originals].find(game => game.key === new URLSearchParams(location.search).get('game')) : undefined;
+  const selectedGame = welcome.section === 'games' ? activeGames.find(game => game.key === new URLSearchParams(location.search).get('game')) : undefined;
   const guide = assistantIdentity(welcome.section);
   const lastMessage = messages[messages.length - 1];
   const settledExpression = lastMessage?.unavailable ? "reassuring" : "pleased";

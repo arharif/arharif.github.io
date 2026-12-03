@@ -39,12 +39,9 @@ for (const width of [1440, 390]) {
 
       await page.goto("/");
       await page.locator(".dest-games").click();
-      await page.getByRole("button", { name: "All games", exact: false }).click();
-      await page.getByRole("button", { name: "Play Haunted Memory", exact: true }).click();
+      await page.getByRole("button", { name: "Play Human Firewall", exact:true }).click();
       await page.getByRole("button", { name: "Start game" }).click();
-      await page.getByText("Deal cards").click();
-      await page.getByLabel("Turn card 1", { exact: true }).click();
-      await expect(page.locator("[data-revealed=true]")).toHaveCount(1);
+      await expect(page.getByLabel("Mission telemetry")).toBeVisible();
     });
   });
 }
@@ -60,18 +57,18 @@ test("global search groups results, supports keys and preserves the full search 
   for (const name of ["Tools", "Articles", "Topics", "Games"]) {
     await expect(dialog.getByRole("heading", { name, exact: true })).toBeVisible();
   }
-  await input.fill("phantom");
+  await input.fill("orbital");
   await page.keyboard.press("ArrowDown");
-  await expect(dialog.getByRole("link", { name: "Phantom Dash" })).toBeFocused();
+  await expect(dialog.getByRole("link", { name: "Orbital Guardian" })).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
   await trigger.click();
-  await input.fill("neoN Maze");
+  await input.fill("neon Velocity");
   await input.press("Enter");
-  await expect(page).toHaveURL(/\/search\?q=neoN%20Maze$/);
-  await expect(page.getByRole("searchbox")).toHaveValue("neoN Maze");
-  await expect(page.getByRole("link", { name: /Neon Maze Escape/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/search\?q=neon%20Velocity$/);
+  await expect(page.getByRole("searchbox")).toHaveValue("neon Velocity");
+  await expect(page.getByRole("link", { name: /Neon Velocity/ })).toBeVisible();
 });
 
 test("first intentional entry, interior clicks, repeat visits and replay", async ({ page }) => {

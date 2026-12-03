@@ -7,7 +7,7 @@ test("Academic offers one searchable framework directory with contextual learnin
   await page.goto(academic);
   await expect(page.getByRole("heading", { name: "Frameworks & Standards", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^(Resources|More Standards|Expert Frameworks)$/ })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /^Explore / })).toHaveCount(8);
+  await expect(page.getByRole("link", { name: /^Explore / })).toHaveCount(11);
   await page.getByRole("searchbox", { name: "Search frameworks and standards" }).fill("climate");
   await expect(page.getByRole("link", { name: /^Explore / })).toHaveCount(0);
   await page.getByRole("searchbox", { name: "Search frameworks and standards" }).fill("27001");
