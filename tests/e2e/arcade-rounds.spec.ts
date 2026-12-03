@@ -62,6 +62,7 @@ for (const game of activeGames) {
       await room.getByRole("button", { name: "Start game", exact: true }).click();
       const canvas = room.locator("canvas[data-ready=true]");
       await expect(canvas).toBeVisible({ timeout: 15000 });
+      expect(await room.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth + 1)).toBe(true);
       expect(
         await canvas.evaluate((element: HTMLCanvasElement) => Boolean(element.getContext("webgl2"))),
       ).toBe(true);
@@ -89,9 +90,7 @@ for (const game of activeGames) {
       await room.getByRole("button", { name: "Exit game", exact: true }).click();
       await expect(room).toHaveCount(0);
       expect(errors).toEqual([]);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-        info.project.use.viewport?.width ?? 1280,
-      );
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     },
   );
 }

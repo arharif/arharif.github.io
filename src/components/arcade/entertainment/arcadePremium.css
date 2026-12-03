@@ -47,7 +47,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 64% center;
+  object-position: 64% 72%;
   z-index: -2;
 }
 .arcade-hero-copy {
@@ -190,6 +190,8 @@
   padding: 0.45rem 0;
   background: transparent;
   outline: none;
+  border: 0;
+  box-shadow: none;
 }
 .arcade-search:focus-within {
   border-color: var(--arcade-accent);
@@ -400,6 +402,7 @@
 }
 .arcade-console {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.45rem;
   width: 100%;
 }
@@ -464,6 +467,7 @@
 }
 .arcade-stage {
   position: relative;
+  width: 100%;
   min-width: 0;
   aspect-ratio: 16/8.5;
   min-height: 12rem;
