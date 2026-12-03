@@ -779,3 +779,14 @@
   text-decoration: underline;
   text-underline-offset: 0.17em;
 }
+.arcade-dpad[data-lateral] {
+  grid-template-columns: repeat(2, 2.5rem);
+  grid-template-rows: 2.5rem;
+}
+.arcade-dpad[data-lateral] button[data-direction] {
+  grid-row: 1;
+  grid-column: auto;
+}
+.arcade-inputs > .arcade-actions:only-child {
+  margin-left: auto;
+}

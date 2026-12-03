@@ -68,6 +68,7 @@ export const setupAirHockey: Setup = (world, game, level) => {
     charge = 0,
     motion = 0,
     hitAt = 0;
+  let pointerTarget: Vector3 | null = null;
   let message = "Serve the puck and score in the pink goal.";
   world.view(v(0, 15.35, 15.2), v(0, 1, -0.35));
   function move(
@@ -122,12 +123,12 @@ export const setupAirHockey: Setup = (world, game, level) => {
       const keyX = axis(input, "right", "left"),
         keyZ = axis(input, "down", "up");
       const at = world.aim(input, 1.46);
+      if (at && at.z > -0.5) pointerTarget = at.setY(0);
+      if (keyX || keyZ) pointerTarget = null;
       const target =
         keyX || keyZ
           ? player.position.clone().add(v(keyX * 4, 0, keyZ * 4))
-          : at && at.z > -0.5
-            ? at.setY(0)
-            : player.position.clone();
+          : (pointerTarget ?? player.position);
       move(
         player,
         target,

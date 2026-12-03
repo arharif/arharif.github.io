@@ -68,6 +68,13 @@ const arrows: [Direction, typeof ArrowUp, string][] = [
   ["down", ArrowDown, "Down"],
   ["right", ArrowRight, "Right"],
 ];
+const lateralControls = new Set([
+  "moroccan-cards",
+  "blackjack",
+  "poker",
+  "billiards",
+  "crazy-golf",
+]);
 const settingsKey = "x1-arcade-video";
 type Quality = "performance" | "balanced" | "high";
 const currentQuality = (): Quality => {
@@ -129,6 +136,7 @@ export default function PlayGame({
     pointer: null,
     clicked: false,
   });
+  const pointerLeft = useRef(false);
   const activeSources = useRef(new Map<Key, Set<string>>());
   const pausedRef = useRef(false);
   const soundContext = useRef<AudioContext | null>(null);
@@ -148,6 +156,18 @@ export default function PlayGame({
   const [paused, setPaused] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const directions =
+    game.family === "reels"
+      ? []
+      : lateralControls.has(game.family)
+        ? arrows.filter(([key]) => key === "left" || key === "right")
+        : arrows;
+  const specialLabel =
+    game.key === "moroccan-carta"
+      ? difficulty === 3
+        ? "Draw card"
+        : "Rules"
+      : game.special;
 
   function clearInput() {
     activeSources.current.clear();
@@ -155,6 +175,8 @@ export default function PlayGame({
     input.current.pressed.clear();
     input.current.released.clear();
     input.current.clicked = false;
+    input.current.pointer = null;
+    pointerLeft.current = false;
   }
   function pause(value: boolean) {
     clearInput();
@@ -279,6 +301,10 @@ export default function PlayGame({
             input.current.pressed.clear();
             input.current.released.clear();
             input.current.clicked = false;
+            if (pointerLeft.current) {
+              input.current.pointer = null;
+              pointerLeft.current = false;
+            }
             accumulator -= fixed;
             if (resultRef.current) break;
           }
@@ -378,6 +404,7 @@ export default function PlayGame({
     const box = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - box.left) / box.width) * 2 - 1,
       y = 1 - ((event.clientY - box.top) / box.height) * 2;
+    pointerLeft.current = false;
     input.current.pointer = { x, y };
     if (click) {
       input.current.clicked = true;
@@ -491,7 +518,8 @@ export default function PlayGame({
           onPointerMove={(event) => pointer(event)}
           onPointerUp={(event) => pointer(event, true)}
           onPointerLeave={() => {
-            input.current.pointer = null;
+            if (input.current.clicked) pointerLeft.current = true;
+            else input.current.pointer = null;
           }}
         />
         {ready === "loading" && (
@@ -538,23 +566,28 @@ export default function PlayGame({
       )}
       {ready === "active" && !result && (
         <div className="arcade-inputs" aria-label="Touch controls">
-          <div className="arcade-dpad">
-            {arrows.map(([key, Icon, label]) => (
-              <button
-                aria-label={label}
-                key={key}
-                type="button"
-                data-direction={key}
-                disabled={paused}
-                {...touch(key)}
-              >
-                <Icon size={20} />
-              </button>
-            ))}
-          </div>
+          {directions.length > 0 && (
+            <div
+              className="arcade-dpad"
+              data-lateral={directions.length === 2 || undefined}
+            >
+              {directions.map(([key, Icon, label]) => (
+                <button
+                  aria-label={label}
+                  key={key}
+                  type="button"
+                  data-direction={key}
+                  disabled={paused}
+                  {...touch(key)}
+                >
+                  <Icon size={20} />
+                </button>
+              ))}
+            </div>
+          )}
           <div className="arcade-actions">
             <button type="button" disabled={paused} {...touch("special")}>
-              {game.special}
+              {specialLabel}
             </button>
             <button
               type="button"

@@ -223,6 +223,12 @@ export const setupCrazyGolf: Setup = (world, game, level) => {
         }
       } else {
         ball.velocity.set(0, 0, 0);
+        if (strokes >= 12) {
+          message = "Stroke limit reached. Moving to the next hole.";
+          total++;
+          wait = 0.73;
+          return;
+        }
         angle += axis(input, "right", "left") * dt * 1.6;
         if (input.clicked || input.pressed.has("special")) {
           const at = input.pressed.has("special")
@@ -243,11 +249,6 @@ export const setupCrazyGolf: Setup = (world, game, level) => {
           total++;
           power = 0;
           world.sound("hit");
-          if (strokes >= 12) {
-            message = "Stroke limit reached. Moving to the next hole.";
-            total++;
-            wait = 0.73;
-          }
         }
       }
       marble.position.set(ball.position.x, y + radius, ball.position.z);
