@@ -1,5 +1,7 @@
 # X1 Elite release review
 
+This report and its integration script describe the historical release at `bdd361d`. The current Publishing Studio uses native email codes. [Current authentication and release instructions](../x1-enterprise/iam-operations.md)
+
 The comparison starts at `bdd361d`, the revision that merged the approved X1 Digital Universe layout. The homepage, About biography, Academic workspaces and existing game catalogue remain in the original application. The visual references available for this release were the repository's approved screenshots and its working application.
 
 ## Visual and interaction evidence

@@ -28,21 +28,11 @@ else {
 const fn = await fetch(new URL('/functions/v1/editorial-upload',origin),{method:'OPTIONS',headers:{Origin:'https://arharif.github.io','Access-Control-Request-Method':'POST'},signal:AbortSignal.timeout(12000)});
 console.log('Editorial upload preflight returned HTTP '+fn.status);
 if (!fn.ok) failed.push('editorial-upload');
-const edgeOrigin = 'https://arharif.github.io';
-const emailEndpoint = new URL('/functions/v1/publishing-verification', origin);
-const emailCors = await fetch(emailEndpoint, {method:'OPTIONS',headers:{Origin:edgeOrigin,'Access-Control-Request-Method':'POST'},signal:AbortSignal.timeout(12000)});
-const emailGuest = await fetch(emailEndpoint, {method:'POST',headers:{apikey:key,Origin:edgeOrigin,'Content-Type':'application/json'},body:'{"action":"send"}',signal:AbortSignal.timeout(12000)});
-console.log('Email verification preflight returned HTTP '+emailCors.status+' and anonymous request returned HTTP '+emailGuest.status);
-if (!emailCors.ok || emailCors.headers.get('Access-Control-Allow-Origin') !== edgeOrigin || emailGuest.status !== 401) failed.push('publishing-verification');
-const invalidSession = await fetch(emailEndpoint, {
-  method:'POST',
-  headers:{apikey:key,Origin:edgeOrigin,Authorization:'Bearer e30.e30.fixture','Content-Type':'application/json'},
-  body:'{"action":"send"}',
-  signal:AbortSignal.timeout(12000),
+const retiredIssuer = await fetch(new URL('/functions/v1/publishing-verification',origin), {
+  headers, signal:AbortSignal.timeout(12000),
 });
-if (invalidSession.status === 503) console.log('Production email delivery is unavailable. Verify the Edge Function mail configuration.');
-else if (invalidSession.status === 401) console.log('Production email verification rejected the invalid session.');
-else failed.push('publishing-verification invalid session check');
+console.log('Retired verification endpoint returned HTTP '+retiredIssuer.status);
+if (![404,410].includes(retiredIssuer.status)) failed.push('custom verification endpoint still enabled');
 const emailRpc = await fetch(new URL('/rest/v1/rpc/x1_publishing_email_step',origin), {
   method:'POST',headers,body:JSON.stringify({operation:'reserve',subject:null,auth_session:null,challenge:null}),signal:AbortSignal.timeout(12000),
 });
@@ -52,8 +42,10 @@ const authSettings = await fetch(new URL('/auth/v1/settings',origin),{headers,si
 if (!authSettings.ok) {
   failed.push('Auth settings');
 } else {
-  const { disable_signup: signupDisabled } = await authSettings.json();
+  const { disable_signup: signupDisabled, external } = await authSettings.json();
   console.log('Public sign-up disabled: ' + (typeof signupDisabled === 'boolean' ? signupDisabled : 'not reported'));
   if (signupDisabled !== true) failed.push('public sign-up');
+  console.log('Native email provider enabled: ' + (external?.email === true));
+  if (external?.email !== true) failed.push('email provider');
 }
 if (failed.length) throw new Error('Production prerequisites still pending: '+failed.join(', '));

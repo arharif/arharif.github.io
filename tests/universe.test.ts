@@ -18,10 +18,10 @@ function luminance(hex: string) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 test("approved palettes provide readable text and cover every historic preference", () => {
-  assert.equal(Object.keys(palettes).length, 3);
+  assert.equal(Object.keys(palettes).length, 4);
   for (const [label, bg, surface, ink, accent, scheme, muted] of Object.values(palettes)) {
-    assert.equal(bg, label === "Onyx Black" ? "#080A0D" : "#FFFFFF");
-    assert.equal(scheme, label === "Onyx Black" ? "dark" : "light");
+    assert.equal(bg, label === "Onyx Black" ? "#080A0D" : label === "Champagne Gold" ? "#100D0C" : "#FFFFFF");
+    assert.equal(scheme, ["Onyx Black", "Champagne Gold"].includes(label) ? "dark" : "light");
     for (const text of [ink, accent, muted]) {
       for (const layer of [bg, surface]) {
         const values = [luminance(layer), luminance(text)].sort((a, b) => b - a);
@@ -29,7 +29,7 @@ test("approved palettes provide readable text and cover every historic preferenc
       }
     }
   }
-  assert.deepEqual(Object.values(palettes).map((entry) => entry[0]), ["Onyx Black", "Mature White", "Rainbow"]);
+  assert.deepEqual(Object.values(palettes).map((entry) => entry[0]), ["Onyx Black", "Mature White", "Rainbow", "Champagne Gold"]);
   for (const id of Object.values(legacyThemes)) assert.ok(id in palettes);
 });
 test("all maze levels connect the player, crystal and exit", () => {

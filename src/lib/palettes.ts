@@ -3,9 +3,20 @@ export const palettes = {
   "onyx-black": ["Onyx Black", "#080A0D", "#15181C", "#F5F6F8", "#D5D9DF", "dark", "#B1B8C2"],
   "mature-white": ["Mature White", "#FFFFFF", "#F5F5F2", "#202529", "#345951", "light", "#525F5B"],
   rainbow: ["Rainbow", "#FFFFFF", "#F7F6FC", "#242039", "#673AB7", "light", "#5B4E6F"],
+  "champagne-gold": ["Champagne Gold", "#100D0C", "#1E1814", "#F7EFE4", "#E8CAA1", "dark", "#C7B6A4"],
 } as const;
 
 export type ThemeMode = keyof typeof palettes;
+export const paletteFinishes = {
+  "onyx-black": ["#82A8BD", "#283C4F62", "#2530444D", "#9FB8D8"],
+  "mature-white": ["#35594E", "#BAD1C768", "#DED7C050", "#395F82"],
+  rainbow: ["#9C4081", "#9E73E33B", "#63CFEA3A", "#146A77"],
+  "champagne-gold": ["#BA956B", "#8F602C4E", "#65433441", "#A9BCC7"],
+} as const satisfies Record<ThemeMode, readonly [string, string, string, string]>;
+
+export const arcadePalette = ["X1 Arcade", "#0c0922", "#181133", "#f6f2ff", "#7cecf7", "dark", "#c5b9df"] as const;
+export const arcadeFinish = ["#FF8EE8", "#462071", "#35177154", "#CAB5FF"] as const;
+
 export const defaultTheme: ThemeMode = "onyx-black";
 export const legacyThemes: Record<string, ThemeMode> = {
   dark: "onyx-black",

@@ -218,7 +218,6 @@ export function GamesHub() {
   );
   const trigger = useRef<HTMLElement | null>(null);
   useEffect(() => {
-    document.documentElement.dataset.arcade = "true";
     let current = true;
     void playerProgress()
       .then((saved) => {
@@ -229,7 +228,6 @@ export function GamesHub() {
       });
     return () => {
       current = false;
-      delete document.documentElement.dataset.arcade;
     };
   }, []);
   function open(game: ArcadeGame, button: HTMLElement) {

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
-import { syncBrowserThemeColor } from "@/lib/theme";
+import { syncArcadeTheme } from "@/lib/theme";
+import { arcadePalette } from "@/lib/palettes";
 import type { Journey } from "./JourneyScene";
 
 function Scene({ world }: { world: Journey }) {
@@ -65,7 +66,7 @@ export function UniverseTransition() {
   const destination = world(location.pathname);
   const navigation = useNavigationType();
   const previous = useRef<Destination>(destination);
-  const origin = useRef<{ path: string; accent: string; x: number; y: number }>();
+  const origin = useRef<{ path: string; x: number; y: number }>();
   const [travel, setTravel] = useState<Travel | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const closeTravel = useCallback((trigger?: HTMLButtonElement) => {
@@ -94,7 +95,6 @@ export function UniverseTransition() {
       const bounds = target.getBoundingClientRect();
       const point = {
         path: target.pathname,
-        accent: getComputedStyle(target).getPropertyValue("--x1-accent").trim(),
         x: bounds.left + bounds.width / 2,
         y: bounds.top + bounds.height / 2,
       };
@@ -117,8 +117,7 @@ export function UniverseTransition() {
   }, [location.key, navigation]);
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.arcade = String(destination === "arcade");
-    syncBrowserThemeColor();
+    syncArcadeTheme(destination === "arcade");
     const from = previous.current;
     previous.current = destination;
     const point = origin.current?.path.replace(/\/$/, "") === location.pathname.replace(/\/$/, "") ? origin.current : null;
@@ -127,7 +126,7 @@ export function UniverseTransition() {
     if (from === destination || from === "site" || destination === "site" ||
         navigation === "POP" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const journey = from === "home" && point ? homeEntries[location.pathname.replace(/\/$/, "")] : undefined;
-    setTravel({ from, to: destination, journey, accent: destination === "arcade" ? "#7cecf7" : point?.accent, x: point?.x ?? innerWidth / 2, y: point?.y ?? innerHeight / 2 });
+    setTravel({ from, to: destination, journey, accent: destination === "arcade" ? arcadePalette[4] : undefined, x: point?.x ?? innerWidth / 2, y: point?.y ?? innerHeight / 2 });
   }, [destination, location.pathname, location.key, navigation]);
 
   useEffect(() => {

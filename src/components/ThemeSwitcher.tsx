@@ -1,6 +1,8 @@
-import { Moon, Sun } from "lucide-react";
+import { Check, Gem, Moon, Palette, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { palettes, type ThemeMode } from "@/lib/palettes";
+
+const glyphs = { "onyx-black": Moon, "mature-white": Sun, rainbow: Palette, "champagne-gold": Gem };
 
 export function ThemeSwitcher({
   mode,
@@ -9,6 +11,7 @@ export function ThemeSwitcher({
   mode: ThemeMode;
   onChange: (mode: ThemeMode) => void;
 }) {
+  const Icon = glyphs[mode];
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,7 +47,7 @@ export function ThemeSwitcher({
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        {mode === "onyx-black" ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
+        <Icon size={17} aria-hidden="true" />
       </button>
       {open && (
         <div
@@ -79,7 +82,7 @@ export function ThemeSwitcher({
           }}
         >
           {(Object.keys(palettes) as ThemeMode[]).map((id) => {
-            const [label, , surface, , accent] = palettes[id];
+            const [label, canvas, surface, , accent] = palettes[id];
             return (
               <button
                 key={id}
@@ -94,10 +97,11 @@ export function ThemeSwitcher({
               >
                 <i aria-hidden="true"
                   style={{
-                    background: `linear-gradient(135deg, ${surface} 0 38%, ${accent} 40%)`,
+                    background: `linear-gradient(135deg, ${canvas} 0 38%, ${surface} 38% 64%, ${accent} 64%)`,
                   }}
                 />
                 <span>{label}</span>
+                {id === mode && <Check size={15} aria-hidden="true" />}
               </button>
             );
           })}

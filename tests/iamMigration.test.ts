@@ -224,6 +224,68 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
     await db.exec(`reset role; update auth.users set encrypted_password='another-new-credential' where id='${second}';`);
     await login(second,newSession,'aal1');
     assert.equal((await access()).publishing,false);
+    await db.exec("reset role; alter table auth.users add column phone text; alter table auth.users add column phone_confirmed_at timestamptz;");
+    const nativeMigration = await readFile(new URL('../supabase/migrations/20261203180942_x1_native_email_otp_publishing.sql',import.meta.url),'utf8');
+    await db.exec("alter table auth.sessions add column oauth_client_id uuid;");
+    await db.exec(nativeMigration);
+    const emailOtp = '00000000-0000-4000-8000-000000000016';
+    const phoneOtp = '00000000-0000-4000-8000-000000000017';
+    const passwordOtp = '00000000-0000-4000-8000-000000000018';
+    const preempted = '00000000-0000-4000-8000-000000000019';
+    const otherOtp = '00000000-0000-4000-8000-000000000020';
+    await db.exec(`
+      update auth.users set encrypted_password=null where id='${second}';
+      delete from x1_private.accounts where user_id='${second}';
+      select x1_private.set_access('${member}','registered',false);
+      insert into auth.sessions(id,user_id,aal,factor_id,created_at,not_after) values
+        ('${emailOtp}','${second}','aal1',null,clock_timestamp(),null),
+        ('${phoneOtp}','${second}','aal1',null,clock_timestamp(),null),
+        ('${passwordOtp}','${second}','aal1',null,clock_timestamp(),null),
+        ('${preempted}','${second}','aal1',null,clock_timestamp(),null),
+        ('${otherOtp}','${member}','aal1',null,clock_timestamp(),null);
+      insert into auth.mfa_amr_claims values
+        ('${emailOtp}','otp',now()),('${phoneOtp}','otp',now()),
+        ('${passwordOtp}','password',now()),('${passwordOtp}','otp',now()),
+        ('${preempted}','otp',now()),('${otherOtp}','otp',now());
+      set role service_role;
+    `);
+    await assert.rejects(verifyStep('reserve', emailOtp, mac), {code:'42501'});
+    await login(second, newSession, 'aal1');
+    assert.equal(await activate(), false, 'Custom verification sessions are retired');
+    await login(second, secondSession, 'aal2');
+    assert.equal(await activate(), false, 'Previously enrolled factors cannot activate Studio');
+    await login(second, passwordOtp, 'aal1');
+    assert.equal(await activate(), false, 'OTP markers mixed with password authentication do not qualify');
+    await login(member, otherOtp, 'aal1');
+    assert.equal(await activate(), false);
+    assert.deepEqual(await visible(), [{slug:'public'}]);
+    await db.exec(`reset role;
+      update auth.users set phone='15550100001',phone_confirmed_at=now() where id='${second}';
+    `);
+    await login(second, phoneOtp, 'aal1');
+    assert.equal(await activate(), false, 'SMS cannot open Publishing Studio');
+    await db.exec(`reset role; update auth.users set phone=null,phone_confirmed_at=null where id='${second}'`);
+    await login(second, emailOtp, 'aal1');
+    assert.deepEqual(await access(),{role:'registered',publishing:false});
+    assert.equal((await db.query('select * from storage.objects')).rows.length,0);
+    assert.equal(await activate(),true);
+    assert.deepEqual(await access(),{role:'administrator',publishing:true});
+    assert.equal((await db.query('select * from storage.objects')).rows.length,1);
+    await db.exec("update content set title='Native OTP draft' where slug='approved-story'");
+    assert.equal((await db.query<{title:string}>("select title from content where slug='approved-story'")).rows[0].title,"Native OTP draft");
+    await login(second, preempted, 'aal1');
+    assert.equal((await db.query('select x1_revoke_privileged_session() as revoked')).rows[0].revoked,true);
+    assert.equal(await activate(), false);
+
+    await db.exec("reset role; update x1_private.privileged_sessions set last_activity_at=now()-interval '16 minutes'");
+    await login(second,emailOtp,'aal1');
+    assert.equal(await activate(),false);
+    assert.equal((await access()).publishing,false);
+    await db.exec('reset role');
+    const nativeRollback = await readFile(new URL('../supabase/rollback/x1_native_email_otp_publishing.sql',import.meta.url),'utf8');
+    await db.exec(nativeRollback);
+    await login(second,emailOtp,'aal1');
+    assert.equal((await access()).publishing,false);
     await db.exec('reset role');
     const rollback = await readFile(new URL('../supabase/rollback/x1_publishing_email_verification.sql',import.meta.url),'utf8');
     await db.exec(rollback);

@@ -49,18 +49,6 @@ export async function supabaseRest<T>(path: string, options?: RequestInit, acces
   return body ? JSON.parse(body) as T : null as T;
 }
 
-export type EmailVerification = { challenge: string; expiresIn: number; resendAfter: number };
-export async function verifyPublishingEmail<T>(action: { action: 'send' } | { action: 'verify'; challenge: string; code: string }, accessToken: string): Promise<T> {
-  const response = await request(config.supabaseUrl + '/functions/v1/publishing-verification', {
-    method: 'POST',
-    headers: { apikey: config.supabaseAnonKey ?? '', Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-    body: JSON.stringify(action),
-  }, 23_000);
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) throw new SupabaseRequestError(response.status, data?.code);
-  return data as T;
-}
-
 export const privateMediaPrefix = config.supabaseUrl + '/storage/v1/object/x1-editorial/';
 export async function supabaseUpload(file: File, accessToken: string): Promise<string> {
   const res = await request(config.supabaseUrl + '/functions/v1/editorial-upload', {

@@ -1,14 +1,15 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
-import { palettes, defaultTheme, legacyThemes } from "./src/lib/palettes";
+import { arcadeFinish, arcadePalette, palettes, paletteFinishes, defaultTheme, legacyThemes, type ThemeMode } from "./src/lib/palettes";
 
 // Resolve the same catalogue before first paint, including on prerendered Pages URLs.
-const rules = Object.entries(palettes)
-  .map(
-    ([id, [, bg, surface, ink, accent, scheme, muted]]) =>
-      `:root[data-palette="${id}"]{--x1-bg:${bg};--x1-surface:${surface};--x1-text:${ink};--x1-accent:${accent};--x1-text-muted:${muted};color-scheme:${scheme}}`,
-  )
-  .join("");
+const paletteRule = (selector: string, [, bg, surface, ink, accent, scheme, muted]: readonly string[],
+  [secondary, glow, wash, comparison]: readonly string[]) =>
+  `${selector}{--x1-bg:${bg};--x1-surface:${surface};--x1-text:${ink};--x1-accent:${accent};--x1-text-muted:${muted};--x1-secondary:${secondary};--x1-glow:${glow};--x1-wash:${wash};--x1-comparison:${comparison};color-scheme:${scheme}}`;
+const rules = (Object.keys(palettes) as ThemeMode[]).map(id =>
+  paletteRule(`:root[data-palette="${id}"]:not([data-arcade="true"])`, palettes[id], paletteFinishes[id]),
+).join("") + paletteRule(':root[data-arcade="true"]', arcadePalette, arcadeFinish);
+
 const bootstrap = `(()=>{let p='${defaultTheme}';try{const s=localStorage.getItem('theme'),legacy=${JSON.stringify(legacyThemes)};p=${JSON.stringify(Object.keys(palettes))}.includes(s)?s:Object.hasOwn(legacy,s)?legacy[s]:p;if(s&&s!==p)localStorage.setItem('theme',p)}catch{}const d=document.documentElement;d.dataset.palette=p;if(location.pathname.replace(/\\/$/,'')==='/games')d.dataset.arcade='true'})()`;
 
 export default defineConfig(({ mode }) => {
@@ -30,7 +31,7 @@ export default defineConfig(({ mode }) => {
         {
           tag: "style",
           children:
-            rules + ":root[data-palette][data-arcade=true]{--x1-bg:#0c0922;--x1-surface:#181133;--x1-text:#f6f2ff;--x1-accent:#7cecf7;--x1-text-muted:#c5b9df;color-scheme:dark}html{background:var(--x1-bg);color:var(--x1-text)}",
+            rules + "html{background:var(--x1-bg);color:var(--x1-text)}",
           injectTo: "head",
         },
       ],
