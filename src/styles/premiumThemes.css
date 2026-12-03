@@ -190,6 +190,7 @@
   margin-top: .62rem;
   font-size: .86rem;
 }
+.owner-login-actions a { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--x1-accent-ink); text-decoration: underline; text-underline-offset: .2em; }
 .owner-login-actions button { min-height: 2.75rem; color: var(--x1-accent-ink); text-underline-offset: .2em; }
 .owner-login-actions button:not(:disabled) { text-decoration: underline; }
 .owner-login-actions button:disabled { color: var(--muted); }
