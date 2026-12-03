@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import { safeStorage } from './lib/storage';
 import './styles/index.css';
 import './styles/universe.css';
 import './styles/premiumThemes.css';
@@ -18,6 +19,11 @@ const restoreGithubPagesRoute = () => {
 };
 
 restoreGithubPagesRoute();
+// Hosted Auth can return to the Site URL when a callback path is unavailable.
+if (location.pathname === "/" && new URLSearchParams(location.search).has("code")
+  && Date.now() - Number(safeStorage.get("x1-publishing-password-requested")) < 15 * 60_000) {
+  history.replaceState(history.state, "", "/account/recovery" + location.search);
+}
 
 const root = document.getElementById('root');
 if (!root) {

@@ -5,13 +5,16 @@ const origin = "https://x1-auth.example";
 const administrator = "owner@example.test";
 const secondAdministrator = "second@example.test";
 const member = "member@example.test";
-const token = "543210";
+const token = "54738261";
+const password = "isolated-test-password";
+const proof = "00100000-0000-4000-8000-000000000000";
 
 async function install(page: Page, isolated = false) {
   let refreshDenied = false;
   let deliveryDenied = false;
   let suspended = false;
   let verified = false;
+  let passwordVerified = false;
   let publishing = false;
   let requested = "";
   let sent = 0;
@@ -31,7 +34,9 @@ async function install(page: Page, isolated = false) {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
-    const admin = request.headers().authorization === "Bearer admin-otp-fixture";
+    const authHeader = request.headers().authorization;
+    const admin = authHeader === "Bearer admin-otp-fixture";
+    const passwordSession = authHeader === "Bearer password-fixture";
     const body = request.postDataJSON();
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*",
       "Access-Control-Allow-Methods": "*", "Access-Control-Expose-Headers": "x-supabase-api-version",
@@ -55,9 +60,32 @@ async function install(page: Page, isolated = false) {
       return send(session(body.email));
     }
     if (path === "/auth/v1/token") {
-      expect(url.searchParams.get("grant_type")).toBe("refresh_token");
+      const grant = url.searchParams.get("grant_type");
+      if (grant === "password") {
+        expect(body.password).toBeDefined();
+        if (body.password !== password) return send({code:"invalid_credentials",message:"Invalid credentials"},400);
+        passwordVerified = true;
+        return send({ ...session(body.email), access_token: "password-fixture" });
+      }
+      if (grant === "pkce") return send(session(secondAdministrator));
+      expect(grant).toBe("refresh_token");
       refreshes++;
       return refreshDenied ? send({code:"refresh_token_not_found",message:"Refresh token expired"},400) : send(session(requested));
+    }
+    if (path === "/auth/v1/recover") {
+      expect(body.email).toBe(secondAdministrator);
+      expect(body.code_challenge).toBeTruthy();
+      return send({});
+    }
+    if (path === "/auth/v1/user" && request.method() === "PUT") {
+      expect(body.password).toBe("disposable-custom-password");
+      return send(session(secondAdministrator).user);
+    }
+    if (path.endsWith("/x1_can_set_publishing_password")) return send(admin);
+    if (path.endsWith("/x1_begin_publishing_email")) return send(passwordSession && passwordVerified ? proof : null);
+    if (path.endsWith("/x1_finish_publishing_email")) {
+      publishing = admin && passwordVerified && verified && body.password_proof === proof && !suspended;
+      return send(publishing);
     }
     if (path.endsWith("/x1_account_access"))
       return send({role:suspended ? "suspended" : admin ? "administrator" : "registered", publishing:admin && publishing && !suspended});
@@ -67,7 +95,7 @@ async function install(page: Page, isolated = false) {
     }
     if (path.endsWith("/x1_revoke_privileged_session")) { publishing = false; return send(true); }
     if (path.endsWith("/logout")) {
-      logoutScope = url.searchParams.get("scope") ?? "";
+      if (!passwordSession) logoutScope = url.searchParams.get("scope") ?? "";
       return route.fulfill({status:204,headers});
     }
     return send([]);
@@ -80,19 +108,25 @@ async function install(page: Page, isolated = false) {
 }
 async function signIn(page: Page, email: string) {
   await page.getByLabel("Email address", { exact: true }).fill(email);
-  await page.getByRole("button", { name:"Send code", exact:true }).click();
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name:"Continue", exact:true }).click();
 }
 async function verify(page: Page, value: string) {
   await page.getByLabel("Verification code").fill(value);
   await page.getByRole("button", { name:"Verify and sign in", exact:true }).click();
 }
 
-test("email OTP opens Studio directly, rejects an invalid code and restores only a live session", async ({page}) => {
+test("Password and email verification open Studio directly, rejects an invalid code and restores only a live session", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   const auth = await install(page);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await expect(page.locator('input[type="password"]')).toHaveCount(1);
+  await page.getByLabel("Email address").fill(administrator);
+  await page.getByLabel("Password").fill("wrong-password");
+  await page.getByRole("button", {name:"Continue",exact:true}).click();
+  await expect(page.getByRole("alert")).toContainText("Check your email and password");
+  expect(auth.sends()).toBe(0);
   await signIn(page, administrator);
   await expect(page.getByRole("heading",{name:"Check your inbox"})).toBeVisible();
   expect(auth.sends()).toBe(1);
@@ -167,27 +201,31 @@ test("signing out of one Studio tab preserves another tab's session and draft", 
   await expect(page.getByLabel("Article title", {exact:true})).toHaveValue("Draft in the original tab");
 });
 
-test("an unavailable mail service does not open Studio and permits a later resend", async ({page}) => {
+test("an unavailable mail service does not open Studio", async ({page}) => {
   const auth = await install(page);
   auth.stopDelivery();
-  await page.clock.install();
   await page.goto("/login");
   await signIn(page,administrator);
-  await expect(page.getByText(/If this address is approved/)).toBeVisible();
-  await verify(page,token);
-  await expect(page.getByRole("alert")).toContainText("incorrect or has expired");
+  await expect(page.getByRole("alert")).toContainText("The code could not be sent");
+  await expect(page.getByLabel("Verification code")).toHaveCount(0);
   expect(auth.verified()).toBe(false);
-  await page.clock.fastForward(61_000);
-  await page.getByRole("button",{name:"Resend code",exact:true}).click();
-  expect(auth.sends()).toBe(2);
 });
 
-test("older recovery URLs return to email sign-in without consuming a legacy token", async ({page}) => {
+test("password setup accepts the recovery email link and returns to regular sign-in", async ({page}) => {
   const auth = await install(page);
-  await page.goto("/account/recovery/?code=retired-fixture");
+  await page.goto("/login");
+  await page.getByLabel("Email address").fill(secondAdministrator);
+  await page.getByRole("link", {name:"Set or reset password"}).click();
+  await expect(page.getByLabel("Email address")).toHaveValue(secondAdministrator);
+  await page.getByRole("button", {name:"Send setup email"}).click();
+  await expect(page.getByRole("heading", {name:"Check your inbox"})).toBeVisible();
+  expect(auth.requests()).toContain("recover");
+  await page.goto("/account/recovery?code=synthetic-authorization-code");
+  await page.getByLabel("New password").fill("disposable-custom-password");
+  await page.getByRole("button", {name:"Save password"}).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("heading",{name:"Sign in to X1 Publishing"})).toBeVisible();
-  expect(auth.requests()).toEqual([]);
+  await expect(page.getByRole("status")).toContainText("Password saved");
+  expect(auth.verified()).toBe(false);
 });
 
 test("a verified publisher manages a collection and image, previews, publishes and unpublishes", async ({

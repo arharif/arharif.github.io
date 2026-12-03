@@ -1,12 +1,14 @@
 import { createContext, type PropsWithChildren, useContext, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { authKey, connectionFailed, identity, otpEntryWindow, otpResendDelay } from "@/lib/authClient";
+import { authKey, identity, isEmailCode, otpEntryWindow, otpResendDelay, passwordIdentity } from "@/lib/authClient";
 import { safeStorage } from "@/lib/storage";
 import { supabaseRest } from "@/lib/supabase";
 
 type Access = { role: "registered" | "administrator" | "suspended" | "expired"; publishing: boolean };
 type AuthView = { session: Session; administrator: boolean };
 type Challenge = { email: string; resendAt: number; expiresAt: number };
+type PasswordProof = { session: Session; proof: string };
+const flowError = (code: string) => Object.assign(new Error("Publishing sign-in failed."), { code });
 const inactivity = 15 * 60_000;
 const recheckInterval = 60_000;
 const storedSession = (session: Session) => {
@@ -23,7 +25,8 @@ interface AuthContext {
   loading: boolean;
   challenge: Challenge | null;
   notice: string;
-  sendCode: (email: string) => Promise<void>;
+  beginLogin: (email: string, password: string) => Promise<void>;
+  resendCode: () => Promise<void>;
   verifyCode: (code: string) => Promise<void>;
   resetChallenge: () => void;
   logout: (message?: string) => Promise<void>;
@@ -40,6 +43,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const activity = useRef(Date.now());
   const lastTouch = useRef(0);
   const revision = useRef(0);
+  const pending = useRef<PasswordProof | null>(null);
+
+  async function releasePasswordSession() {
+    pending.current = null;
+    await passwordIdentity?.auth.signOut({ scope: "local" });
+  }
 
   function show(next: AuthView | null) {
     active.current = next;
@@ -162,30 +171,62 @@ export function AuthProvider({ children }: PropsWithChildren) {
     finally { operation.current = false; setLoading(false); }
   }
 
-  function sendCode(email: string) {
+  async function requestEmailCode(session: Session) {
+    const proof = await supabaseRest<string | null>(
+      "rpc/x1_begin_publishing_email", { method: "POST", body: "{}" }, session.access_token,
+    );
+    if (!proof || !session.user.email) throw flowError("x1_password_invalid");
+    const email = session.user.email;
+    const { error } = await identity!.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    if (error) throw error.status === 429 ? error : flowError("x1_code_delivery");
+    const now = Date.now();
+    pending.current = { session, proof };
+    setChallenge({ email, resendAt: now + otpResendDelay, expiresAt: now + otpEntryWindow });
+  }
+
+  function beginLogin(email: string, password: string) {
     return transaction(async () => {
-      const address = email.trim().toLowerCase();
-      if (challenge?.email === address && challenge.resendAt > Date.now()) return;
-      const { error } = await identity!.auth.signInWithOtp({ email: address, options: { shouldCreateUser: false } });
-      if (error && connectionFailed(error)) throw error;
-      // Return the same result for ineligible, unknown and deliverable addresses.
-      const now = Date.now();
-      setChallenge({ email: address, resendAt: now + otpResendDelay, expiresAt: now + otpEntryWindow });
+      if (!passwordIdentity) return;
+      const { data, error } = await passwordIdentity.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+      if (error || !data.session) {
+        if (error && (error.status === 429 || error.status === 0 || (error.status ?? 0) >= 500)) throw error;
+        throw flowError("x1_password_invalid");
+      }
+      try { await requestEmailCode(data.session); }
+      catch (failure) {
+        await releasePasswordSession().catch(() => undefined);
+        throw failure;
+      }
+    });
+  }
+
+  function resendCode() {
+    return transaction(async () => {
+      if (!challenge || challenge.resendAt > Date.now() || !pending.current) return;
+      await requestEmailCode(pending.current.session);
     });
   }
 
   function verifyCode(code: string) {
     return transaction(async () => {
-      if (!challenge || challenge.expiresAt <= Date.now() || !/^\d{6}$/.test(code)) {
+      const passwordProof = pending.current?.proof;
+      if (!challenge || !passwordProof || challenge.expiresAt <= Date.now() || !isEmailCode(code)) {
         throw new Error("Invalid code.");
       }
       const { data, error } = await identity!.auth.verifyOtp({ email: challenge.email, token: code, type: "email" });
       if (error || !data.session) throw error ?? denied();
       try {
-        if (!(await touch(data.session)) || !(await access(data.session)).publishing) throw denied();
+        const verified = await supabaseRest<boolean>(
+          "rpc/x1_finish_publishing_email",
+          { method: "POST", body: JSON.stringify({ password_proof: passwordProof }) },
+          data.session.access_token,
+        );
+        if (!verified || !(await access(data.session)).publishing) throw denied();
       } catch (error) {
         await signOut("", data.session);
         throw error;
+      } finally {
+        await releasePasswordSession().catch(() => undefined);
       }
       activity.current = lastTouch.current = Date.now();
       setChallenge(null);
@@ -195,7 +236,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return <Context.Provider value={{
     session: view?.session ?? null, isAdmin: view?.administrator ?? false, loading, challenge, notice,
-    sendCode, verifyCode, resetChallenge: () => { setChallenge(null); setNotice(""); },
+    beginLogin, resendCode, verifyCode, resetChallenge: () => {
+      void transaction(async () => {
+        setChallenge(null);
+        await releasePasswordSession().catch(() => undefined);
+      });
+    },
     logout: (message = "You signed out.") => signOut(message),
   }}>{children}</Context.Provider>;
 }
