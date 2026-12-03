@@ -1,233 +1,300 @@
-import {
-  createContext,
-  PropsWithChildren,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import { genericAuthError, hasSupabaseCoreConfig } from "@/lib/config";
-import {
-  AuthSession,
-  discardUnverifiedFactor,
-  SupabaseAuthError,
-  SupabaseConnectionError,
-  SupabaseRequestError,
-  x1TotpName,
-  enrollTotp,
-  getUser,
-  refreshSession,
-  signInWithPassword,
-  supabaseLogout,
-  supabaseRest,
-  verifyTotp,
-} from "@/lib/supabase";
-import { safeStorage } from "@/lib/storage";
+import { createContext, type PropsWithChildren, useContext, useEffect, useRef, useState } from 'react';
+import type { Session } from '@supabase/supabase-js';
+import { authKey, identity, recoveryPath } from '@/lib/authClient';
+import { safeStorage } from '@/lib/storage';
+import { supabaseRest } from '@/lib/supabase';
 
-export class OwnerAccessDeniedError extends Error {}
-
-interface Challenge {
-  token: string;
-  factorId: string;
-  secret?: string;
-  qr?: string;
+type Challenge = { factorId: string; secret?: string; qr?: string };
+type Access = { role: 'registered' | 'administrator' | 'suspended' | 'expired'; publishing: boolean; factor_id?: string };
+const localSession = (session: Session) => {
+  try { return JSON.parse(safeStorage.get(authKey, 'session') ?? 'null')?.access_token === session.access_token; }
+  catch { return false; }
+};
+type AuthView = { session: Session; administrator: boolean };
+type Recovery = 'waiting' | 'invalid' | 'ready' | 'complete';
+const inactivity = 15 * 60_000;
+const recheckInterval = 60_000;
+const recoveryKey = 'x1-password-recovery';
+const recoveryPage = () => window.location.pathname.replace(/\/+$/, '') === recoveryPath.slice(0, -1);
+let recoveryExchange: Promise<Session | null> | undefined;
+function exchangeRecoveryCode() {
+  if (!recoveryExchange) {
+    const callback = new URL(window.location.href);
+    const code = callback.searchParams.get('code');
+    const flowId = callback.searchParams.get('sb_flow_id');
+    window.history.replaceState(window.history.state, '', recoveryPath);
+    recoveryExchange = code && identity
+      ? identity.auth.exchangeCodeForSession(code, flowId ? { flowId } : undefined).then(({ data }) => {
+          // The SDK signals the stored PKCE flow as recovery on the exchange.
+          const result = data as typeof data & { redirectType?: string };
+          return result.redirectType === 'recovery' ? result.session : null;
+        }).catch(() => null)
+      : Promise.resolve(null);
+  }
+  return recoveryExchange;
 }
-interface AuthCtx {
-  session: AuthSession | null;
+const access = (session: Session) => supabaseRest<Access>('rpc/x1_account_access', { method: 'POST', body: '{}' }, session.access_token);
+const touch = (session: Session) => supabaseRest<boolean>('rpc/x1_touch_privileged_session', { method: 'POST', body: '{}' }, session.access_token);
+const failure = (code: string) => Object.assign(new Error('Account verification failed.'), { code });
+const valid = (check: Access) => {
+  if (check.role === 'suspended') throw failure('x1_account_unavailable');
+  if (check.role === 'expired') throw failure('x1_access_expired');
+};
+
+interface AuthContext {
+  session: Session | null;
   isAdmin: boolean;
   loading: boolean;
-  pendingMfa: Pick<Challenge, "secret" | "qr"> | null;
+  pendingMfa: Omit<Challenge, 'factorId'> | null;
   notice: string;
+  recovery: Recovery;
   beginSecureLogin: (email: string, password: string) => Promise<void>;
-  verifyOtpCode: (otp: string) => Promise<void>;
-  cancelPendingLogin: () => void;
-  logout: () => Promise<void>;
+  verifyOtpCode: (code: string) => Promise<void>;
+  requestRecovery: (email: string) => Promise<void>;
+  updatePassword: (password: string, code: string) => Promise<void>;
+  logout: (message?: string) => Promise<void>;
 }
-
-const Ctx = createContext<AuthCtx | undefined>(undefined);
-const key = "x1-auth-session";
-const pendingLifetime = 5 * 60 * 1000;
-const expires = (session: AuthSession) => (session.expires_at ?? 0) * 1000;
-const retryable = (error: unknown) => error instanceof SupabaseConnectionError ||
-  ((error instanceof SupabaseRequestError || error instanceof SupabaseAuthError) && (error.status === 429 || error.status >= 500));
-const allowed = (token: string, rpc: "is_x1_owner" | "can_publish_x1") =>
-  supabaseRest<boolean>("rpc/" + rpc, { method: "POST", body: "{}" }, token);
+const Context = createContext<AuthContext | undefined>(undefined);
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const [session, setSession] = useState<AuthSession | null>(null);
-  const [loading, setLoading] = useState(() =>
-    Boolean(safeStorage.get(key, "session")),
-  );
-  const [pendingMfa, setPending] = useState<Challenge | null>(null);
-  const [notice, setNotice] = useState("");
-  const generation = useRef(0);
-  const active = useRef<AuthSession | null>(null);
-  const timer = useRef<number>();
-  function clear(message = "") {
-    generation.current++;
-    window.clearTimeout(timer.current);
-    safeStorage.remove(key, "both");
-    active.current = null;
+  const [view, setView] = useState<AuthView | null>(null);
+  const [loading, setLoading] = useState(Boolean(identity));
+  const [pending, setPending] = useState<Challenge | null>(null);
+  const [notice, setNotice] = useState('');
+  const [recovery, setRecovery] = useState<Recovery>('waiting');
+  const active = useRef<AuthView | null>(null);
+  const recoveryId = useRef<string | null>(null);
+  const allowRecovery = useRef(recoveryPage());
+  const operation = useRef(false);
+  const activity = useRef(Date.now());
+  const lastTouch = useRef(0);
+  const revision = useRef(0);
+  function show(next: AuthView | null) {
+    active.current = next;
+    setView(next);
+  }
+  function clear(message: string) {
+    ++revision.current;
+    show(null);
     setPending(null);
-    setSession(null);
-    setLoading(false);
     setNotice(message);
   }
-  async function accept(next: AuthSession, revision: number) {
-    if ((await allowed(next.access_token, "can_publish_x1")) !== true)
-      throw new Error(genericAuthError);
-    if (revision !== generation.current) return;
-    if (!next.user?.id) next = {...next, user: await getUser(next.access_token)};
-    if (revision !== generation.current) return;
-    if (!next.expires_at) next = { ...next, expires_at: Math.floor(Date.now() / 1000) + next.expires_in };
-    active.current = next;
-    safeStorage.set(key, JSON.stringify(next), "session");
-    setSession(next);
-    setPending(null);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(
-      () => void renew(next, revision),
-      Math.max(1000, expires(next) - Date.now() - 60_000),
-    );
-  }
-  async function renew(previous: AuthSession, revision: number) {
-    let replacement: AuthSession | undefined;
-    try {
-      replacement = await refreshSession(previous.refresh_token);
-      await accept(replacement, revision);
-    } catch (error) {
-      if (revision !== generation.current) return;
-      if (retryable(error) && expires(previous) > Date.now()) {
-        // A rotated refresh token must never be reused after the server has
-        // already issued a replacement.
-        timer.current = window.setTimeout(() => {
-          if (!replacement) void renew(previous, revision);
-          else void accept(replacement, revision).catch(() => {
-            if (revision === generation.current) clear("Your session could not be restored. Sign in again.");
-          });
-        }, Math.min(5000, expires(previous) - Date.now()));
-      } else clear("Your session expired or could not be restored. Sign in again.");
+  async function logout(message = 'You signed out.') {
+    const userId = active.current?.session.user.id;
+    clear(message);
+    recoveryId.current = null;
+    safeStorage.remove(recoveryKey, 'session');
+    if (userId) {
+      try {
+        for (const key of Object.keys(sessionStorage)) {
+          if (key.startsWith(`x1-editor:${userId}:`)) safeStorage.remove(key, 'session');
+        }
+      } catch { /* Private browser mode may block storage. */ }
+    }
+    const result = await identity?.auth.signOut({ scope: 'local' });
+    if (result?.error) {
+      // signOut preserves local credentials when its network request fails.
+      safeStorage.remove(authKey, 'session');
+      setNotice(`${message} The sign-in service could not confirm remote sign-out.`);
     }
   }
 
   useEffect(() => {
-    safeStorage.remove(key, "local");
-    safeStorage.remove("x1-auth-mfa-pending", "both");
-    const revision = ++generation.current;
-    const raw = safeStorage.get(key, "session");
-    if (raw && hasSupabaseCoreConfig) {
-      // Validate the current grant before mounting the studio. A reload must
-      // not rotate a single-use refresh token twice in React Strict Mode.
-      void Promise.resolve()
-        .then(async () => {
-          if (revision !== generation.current) return;
-          const saved = JSON.parse(raw) as AuthSession;
-          if (expires(saved) > Date.now() + 60_000) await accept(saved, revision);
-          else await accept(await refreshSession(saved.refresh_token), revision);
-        })
-        .catch(() => {
-          if (revision === generation.current) clear("Your session could not be restored. Sign in again.");
-        })
-        .finally(() => {
-          if (revision === generation.current) setLoading(false);
-        });
-    } else setLoading(false);
-    return () => {
-      generation.current++;
-      window.clearTimeout(timer.current);
+    safeStorage.remove('x1-auth-session', 'both');
+    safeStorage.remove('x1-auth-mfa-pending', 'both');
+    if (!identity) { setRecovery('invalid'); return; }
+    let mounted = true;
+    const update = async (session: Session | null, initial: boolean) => {
+      if (!mounted || operation.current) return;
+      const observed = ++revision.current;
+      try {
+        if (allowRecovery.current || safeStorage.get(recoveryKey, 'session')) return;
+        if (!session) { if (initial && active.current) clear('Your session expired. Sign in again.'); return; }
+        const check = await access(session);
+        if (!mounted || observed !== revision.current) return;
+        valid(check);
+        if (check.role === 'administrator' && !check.publishing) {
+          await logout('Your publishing session ended. Sign in and verify your authenticator.');
+          return;
+        }
+        if (active.current?.administrator && check.role !== 'administrator') {
+          await logout('Your access changed. Sign in again.');
+          return;
+        }
+        show({ session, administrator: check.publishing });
+      } catch {
+        if (mounted && observed === revision.current) await logout('Your session could not be restored. Sign in again.');
+      } finally {
+        if (mounted) setLoading(false);
+      }
     };
+    const { data } = identity.auth.onAuthStateChange((event, session) => {
+      if (event === 'INITIAL_SESSION' || (event === 'TOKEN_REFRESHED' && session && localSession(session))) {
+        window.setTimeout(() => void update(session, event === 'INITIAL_SESSION'), 0);
+      } else if (event === 'SIGNED_OUT' && !operation.current && !safeStorage.get(authKey, 'session')) {
+        if (active.current) clear('Your session ended. Sign in again.');
+      }
+    });
+    if (allowRecovery.current) {
+      void exchangeRecoveryCode().then(session => {
+        if (!mounted) return;
+        safeStorage.set(recoveryKey, 'pending', 'session');
+        if (session) {
+          recoveryId.current = session.user.id;
+          show(null);
+          setRecovery('ready');
+        } else setRecovery('invalid');
+        setLoading(false);
+      });
+    }
+    return () => { mounted = false; data.subscription.unsubscribe(); };
   }, []);
 
-  async function beginSecureLogin(email: string, password: string) {
-    clear();
-    const revision = generation.current;
-    setLoading(true);
-    let first: AuthSession | undefined;
-    try {
-      first = await signInWithPassword(email, password);
-      if ((await allowed(first.access_token, "is_x1_owner")) !== true)
-        throw new OwnerAccessDeniedError();
-      const user = await getUser(first.access_token);
-      const verified = user.factors?.find(
-        (f) => f.factor_type === "totp" && f.status === "verified",
-      );
-      if (!verified) {
-        for (const factor of user.factors ?? []) await discardUnverifiedFactor(first.access_token, factor);
+  useEffect(() => {
+    if (!pending) return;
+    const timeout = window.setTimeout(() => void logout('Authenticator verification expired. Sign in again.'), 5 * 60_000);
+    return () => window.clearTimeout(timeout);
+  }, [pending]);
+
+  useEffect(() => {
+    if (!view) return;
+    const check = async () => {
+      const current = active.current;
+      if (!current || operation.current) return;
+      if (current.administrator && Date.now() - activity.current >= inactivity) {
+        await logout('Your publishing session expired after 15 minutes of inactivity.');
+        return;
       }
-      const factor = verified ? null : await enrollTotp(first.access_token);
-      if (revision === generation.current) {
-        setPending({
-          token: first.access_token,
-          factorId: verified?.id ?? factor!.id,
-          secret: factor?.totp.secret,
-          qr: factor?.totp.qr_code,
-        });
-        const token = first.access_token;
-        timer.current = window.setTimeout(() => {
-          clear("Authenticator verification expired. Sign in again to continue.");
-          void supabaseLogout(token).catch(() => undefined);
-        }, pendingLifetime);
-      } else {
-        void supabaseLogout(first.access_token).catch(() => undefined);
-      }
-    } catch (error) {
-      if (first) void supabaseLogout(first.access_token).catch(() => undefined);
-      if (error instanceof OwnerAccessDeniedError || error instanceof SupabaseAuthError || retryable(error)) throw error;
-      throw new Error(genericAuthError);
-    } finally {
-      if (revision === generation.current) setLoading(false);
-    }
-  }
-  async function verifyOtpCode(code: string) {
-    if (!pendingMfa || !/^\d{6}$/.test(code)) throw new Error(genericAuthError);
-    const revision = generation.current;
-    setLoading(true);
-    try {
-      await accept(
-        await verifyTotp(pendingMfa.token, pendingMfa.factorId, code),
-        revision,
-      );
-    } finally {
-      if (revision === generation.current) setLoading(false);
-    }
-  }
-  async function logout() {
-    const token = active.current?.access_token ?? pendingMfa?.token;
-    if (active.current) {
-      const prefix = "x1-editor:" + active.current.user.id + ":";
       try {
-        for (const draft of Object.keys(sessionStorage)) {
-          if (draft.startsWith(prefix)) safeStorage.remove(draft, "session");
+        const result = await access(current.session);
+        if (active.current?.session !== current.session) return;
+        valid(result);
+        if (current.administrator !== result.publishing || (result.role === 'administrator' && !result.publishing)) {
+          await logout('Your access changed. Sign in again.');
         }
-      } catch {
-        /* Storage can be unavailable in private browsing. */
+      } catch (error) {
+        if (active.current?.session === current.session && ['x1_account_unavailable', 'x1_access_expired'].includes((error as {code?: string}).code ?? '')) {
+          await logout('Your session ended. Sign in again.');
+        }
       }
-    }
-    clear(active.current ? "You signed out." : "");
-    if (token) await supabaseLogout(token).catch(() => undefined);
+    };
+    const markActivity = (event: Event) => {
+      const current = active.current;
+      if (!event.isTrusted || !current?.administrator) return;
+      if (Date.now() - activity.current >= inactivity) { void check(); return; }
+      activity.current = Date.now();
+      if (activity.current - lastTouch.current < recheckInterval) return;
+      lastTouch.current = activity.current;
+      void touch(current.session).then((ok) => {
+        if (!ok && active.current?.session === current.session) void logout('Your publishing session ended. Sign in again.');
+      }).catch(() => undefined);
+    };
+    const timer = window.setInterval(() => void check(), recheckInterval);
+    const visible = () => { if (document.visibilityState === 'visible') void check(); };
+    window.addEventListener('pointerdown', markActivity);
+    window.addEventListener('keydown', markActivity);
+    document.addEventListener('visibilitychange', visible);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('pointerdown', markActivity);
+      window.removeEventListener('keydown', markActivity);
+      document.removeEventListener('visibilitychange', visible);
+    };
+  }, [Boolean(view)]);
+
+  async function transaction(action: () => Promise<void>) {
+    if (!identity || operation.current) return;
+    operation.current = true;
+    ++revision.current;
+    setLoading(true);
+    setNotice('');
+    try { await action(); }
+    finally { operation.current = false; setLoading(false); }
   }
-  return (
-    <Ctx.Provider
-      value={{
-        session,
-        isAdmin: Boolean(session),
-        loading,
-        pendingMfa: pendingMfa && { secret: pendingMfa.secret, qr: pendingMfa.qr },
-        notice,
-        beginSecureLogin,
-        verifyOtpCode,
-        cancelPendingLogin: () => {
-          void logout();
-        },
-        logout,
-      }}
-    >
-      {children}
-    </Ctx.Provider>
-  );
+  function beginSecureLogin(email: string, password: string) {
+    return transaction(async () => {
+      safeStorage.remove(recoveryKey, 'session');
+      recoveryId.current = null;
+      allowRecovery.current = false;
+      const auth = identity!.auth;
+      const { data, error } = await auth.signInWithPassword({ email, password });
+      if (error || !data.session) throw error ?? failure('x1_access_expired');
+      try {
+        const check = await access(data.session);
+        valid(check);
+        if (check.role === 'registered') { show({ session: data.session, administrator: false }); return; }
+        const factors = await auth.mfa.listFactors();
+        if (factors.error) throw factors.error;
+        const existing = check.factor_id ? factors.data.totp.find(factor => factor.id === check.factor_id) : factors.data.totp[0];
+        if (check.factor_id && !existing) throw failure('x1_factor_unapproved');
+        if (existing) { setPending({ factorId: existing.id }); return; }
+        for (const factor of factors.data.all) {
+          if (factor.status === 'unverified' && factor.friendly_name === 'X1 Publishing') await auth.mfa.unenroll({ factorId: factor.id });
+        }
+        const setup = await auth.mfa.enroll({ factorType: 'totp', issuer: 'X1 Publishing', friendlyName: 'X1 Publishing' });
+        if (setup.error) throw setup.error;
+        setPending({ factorId: setup.data.id, secret: setup.data.totp.secret, qr: setup.data.totp.qr_code });
+      } catch (error) {
+        await auth.signOut({ scope: 'local' });
+        throw error;
+      }
+    });
+  }
+  function verifyOtpCode(code: string) {
+    return transaction(async () => {
+      if (!pending || !/^\d{6}$/.test(code)) return;
+      const auth = identity!.auth;
+      const result = await auth.mfa.challengeAndVerify({ factorId: pending.factorId, code });
+      if (result.error) throw result.error;
+      const { data, error } = await auth.getSession();
+      if (error || !data.session) throw error ?? failure('x1_access_expired');
+      if (!await touch(data.session)) {
+        await logout('');
+        throw failure('x1_factor_unapproved');
+      }
+      activity.current = lastTouch.current = Date.now();
+      setPending(null);
+      show({ session: data.session, administrator: true });
+    });
+  }
+  function requestRecovery(email: string) {
+    return transaction(async () => {
+      const { error } = await identity!.auth.resetPasswordForEmail(email, { redirectTo: new URL(recoveryPath, window.location.origin).href });
+      if (error && !['user_not_found', 'email_not_confirmed', 'user_banned'].includes(error.code ?? '')) throw error;
+    });
+  }
+  function updatePassword(password: string, code: string) {
+    return transaction(async () => {
+      const auth = identity!.auth;
+      const { data } = await auth.getSession();
+      if (!data.session || recoveryId.current !== data.session.user.id) throw failure('otp_expired');
+      const check = await access(data.session);
+      valid(check);
+      if (check.role === 'administrator') {
+        const factors = await auth.mfa.listFactors();
+        if (factors.error) throw factors.error;
+        const factor = check.factor_id ? factors.data.totp.find(item => item.id === check.factor_id) : null;
+        if (!factor || !/^\d{6}$/.test(code)) throw failure('insufficient_aal');
+        const verification = await auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+        if (verification.error) throw verification.error;
+      }
+      const { error } = await auth.updateUser({ password });
+      if (error) throw error;
+      await auth.signOut({ scope: 'global' });
+      safeStorage.remove(authKey, 'session');
+      safeStorage.remove(recoveryKey, 'session');
+      recoveryId.current = null;
+      setRecovery('complete');
+    });
+  }
+  return <Context.Provider value={{ session: view?.session ?? null, isAdmin: view?.administrator ?? false,
+    loading, pendingMfa: pending, notice, recovery, beginSecureLogin, verifyOtpCode, requestRecovery, updatePassword, logout }}>
+    {children}
+  </Context.Provider>;
 }
+
 export function useAuth() {
-  const ctx = useContext(Ctx);
-  if (!ctx) throw new Error("Authentication context unavailable.");
-  return ctx;
+  const context = useContext(Context);
+  if (!context) throw new Error('Authentication context unavailable.');
+  return context;
 }

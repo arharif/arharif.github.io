@@ -10,6 +10,9 @@ import { pciGuidance } from "../data/pciGuidance";
 import { euStructure } from "../data/euStructure";
 import { aiFunctions, aiOutcomes } from "../data/aiRmf";
 
+import { continuity, continuityGroups } from "../enterprise/continuity";
+import { itgc, itgcGroups } from "../enterprise/itgc";
+import { trustCriteria, trustGroups } from "../enterprise/soc";
 import type { Framework } from "./editions";
 export { frameworkIds, names, type Framework } from "./editions";
 
@@ -33,6 +36,7 @@ export type Control = {
   locator?: string;
   parent?: string;
   withdrawn?: boolean;
+  details?: [string, string][];
 };
 export type Group = {
   id: string;
@@ -41,6 +45,9 @@ export type Group = {
   colour: string;
 };
 export const cases = {
+  "iso-22301": {name:"Northstar Manufacturing", scope:"Industrial production, remanufacturing and flood-related disruption", owner:"Maya Chen", caseId:"smartfactory"},
+  itgc: {name:"Bridgewater Mutual", scope:"Loan servicing, financial close and automated settlement accounting", owner:"Samira Hart", caseId:"paysecure"},
+  "soc-2": {name:"Juniper Payments", scope:"Merchant settlement SaaS, cloud hosting and customer support", owner:"Nadia Vale", caseId:"paysecure"},
   "nist-ai-rmf": { name: "Juniper Payments", scope: "Merchant fraud triage with a third-party model and human review", owner: "Nadia Vale", caseId: "paysecure" },
   "nist-800-53": { name: "Aster Research Services", scope: "Research data platform and software supply chain", owner: "Jo Rivera", caseId: "smartfactory" },
   dora: { name: "Bridgewater Mutual", scope: "EU credit institution’s payments and outsourced ICT settlement", owner: "Samira Hart", caseId: "paysecure" },
@@ -176,6 +183,22 @@ export function catalogue(framework: Framework) {
     items = priorityControls[framework].map((row) => ({
       ...row, group: legalChapter(framework, row.id)!,
       locator: row.id.match(/\d+/)?.[0],
+    }));
+  } else if (framework === "iso-22301") {
+    groups = continuityGroups.map(([id,title],i) => group(id,title,`ISO 22301 Clause ${id}`,i));
+    items = continuity.map(([id,title,explanation,evidence]) => ({
+      id,title,explanation,evidence,group:id.split(".")[0],category:"BCMS requirement",
+      example:`Illustrative exercise: use ${evidence[0].toLowerCase()}${evidence.slice(1)} to assess continuity at a plant exposed to flooding and power loss. Record what would change for a separate site or supplier.`,
+    }));
+  } else if (framework === "itgc") {
+    groups = itgcGroups.map(([id,title],i) => group(id,title,"X1 illustrative controls and assurance procedures",i));
+    items = itgc.map(row => ({id:row.id,title:row.title,group:row.domain,category:row.classification,explanation:row.activity,example:row.example,evidence:row.evidence,
+      details:[["Risk",row.risk],["Objective",row.objective],["Owner",row.owner],["Frequency",row.cadence],["Applicability",row.scope],["Walkthrough",row.walkthrough],["Design test",row.design],["Implementation test",row.implementation],["Operating effectiveness",row.operation],["Population",row.population],["Completeness and accuracy",row.accuracy],["Sampling rationale",row.sampling],["Exception evaluation",row.exception],["Business impact",row.impact],["Compensating controls",row.compensating],["Remediation",row.remediation],["Related guidance",row.mapping]],
+    }));
+  } else if (framework === "soc-2") {
+    groups = trustGroups.map(([id,title],i) => group(id,title,id.startsWith("CC") ? "Common Criteria" : "Additional category",i));
+    items = trustCriteria.map(row => ({id:row.id,title:row.title,group:row.group,category:row.group.startsWith("CC") ? "Common Criteria" : "Additional category",explanation:row.guidance,example:row.example,evidence:row.evidence,
+      details:[["Associated risk",row.risk],["Illustrative control owner",row.owner],["Illustrative frequency",row.cadence],["Assessment question",row.question],["Audit testing concept",row.audit],["Potential deficiency",row.deficiency],["Remediation",row.remediation],["Related guidance",row.mapping]],
     }));
   } else if (framework === "iso-27001") {
     groups = clauses.map(([id, title, description], i) => group("CL-" + id, title, description, i));

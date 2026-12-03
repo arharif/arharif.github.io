@@ -22,7 +22,8 @@ export default function AcademicApp() {
     navigate = useNavigate();
   const path = location.pathname.slice(base.length).replace(/\/+$/, ""),
     query = new URLSearchParams(location.search);
-  const inConsole = primary.includes(path),
+  const enterprise = /^\/frameworks\/(iso-22301|itgc|soc-2)$/.exec(path)?.[1];
+  const inConsole = primary.includes(path) || Boolean(enterprise),
     destination = equivalent[path];
   const previous = useRef(false);
   const [hasPreviousSession, retainPreviousSession] = useState(false);
@@ -61,6 +62,7 @@ export default function AcademicApp() {
     query.set("view", destination[1]);
     return <Navigate replace to={base + "/" + destination[0] + "?" + query} />;
   }
+  if (enterprise) return <Navigate replace to={`${base}?standard=${enterprise}`} />;
   const workspace = path ? <Console /> : <StandardsLanding />;
   return (
     <Suspense fallback={<main role="status">Opening X1 Academic…</main>}>

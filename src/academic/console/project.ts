@@ -14,6 +14,7 @@ import {
   residualScore,
   type RiskRecord,
 } from "../workspace/risk";
+import { isEnterpriseFramework, practiceFields } from "../enterprise/workpapers";
 import { baselineIds, catalogue, frameworkIds, cases, nistActiveIds, nistParent, type Framework } from "./catalogue";
 
 import { frameworkMetadata } from "./editions";
@@ -115,6 +116,8 @@ const projectSchema = z.object({
   name: short.min(1),
   start: isoDate,
   assessments: z.record(short, assessment),
+  workpapers: z.array(z.object({id: z.uuid(), tool: short, values: z.array(z.string().max(2500)).max(20), updated: isoDate})).max(500).default([]),
+  trustCategories: z.array(z.enum(["A","PI","C","P"])).max(4).default([]),
   risks: z.array(riskSchema).max(2000),
   tasks: z.array(taskSchema).max(500),
   automaticEstimates: z.record(short, generatedEstimate).default({}),
@@ -149,6 +152,11 @@ export function parseProject(raw: string) {
   if (raw.length > 3000000)
     throw Error("Projects can contain up to 3 MB of data.");
   const p = projectSchema.parse(JSON.parse(raw));
+  if (new Set(p.workpapers.map(row => row.id)).size !== p.workpapers.length || p.workpapers.some(row => {
+    if (!isEnterpriseFramework(p.framework)) return true;
+    const tool = practiceFields(p.framework,row.tool);
+    return !tool || row.values.length > tool.fields.length || !row.values[0]?.trim();
+  })) throw Error("Invalid practitioner workpapers.");
   const allowed = new Set(catalogue(p.framework).items.map((c) => c.id));
   if (p.framework === "iso-27001") allowed.add("ISO-A.5"); // Retain the historic aggregate in project exports.
   if (p.framework === "nist-800-53" && p.scope.added.some((id) => !nistActiveIds.has(id)))
@@ -175,6 +183,8 @@ export function blank(framework: Framework): Project {
     name: "My assessment",
     start: today(),
     assessments: {},
+    workpapers: [],
+    trustCategories: [],
     risks: [],
     tasks: [],
     automaticEstimates: {},
@@ -350,6 +360,9 @@ export function demoProject(framework: Framework): Project {
     "pci-dss": ["Checkout", "Merchant portal", "Settlement file"],
     "iso-27001": ["Service desk", "Field operations", "Supplier portal"],
     "nist-csf-2": ["Factory sensors", "Operator portal", "Supplier feed"],
+    "iso-22301": ["Priority production", "Backup facility", "Continuity supplier"],
+    itgc: ["General ledger", "Payments platform", "Identity provider"],
+    "soc-2": ["Merchant tenant", "Hosting provider", "Service support"],
   };
   const source = sources[framework];
   const flows: [string, number, string, string, string[]][] = [
@@ -386,6 +399,7 @@ export function stats(p: Project) {
     }),
   ]);
   const rows = items.filter((control) => !control.withdrawn &&
+    (p.framework !== "soc-2" || control.group.startsWith("CC") || p.trustCategories.some(category => category === control.group)) &&
     (p.framework !== "nist-800-53" || scope.baseline === "ALL" || selected.has(control.id)) &&
     (p.framework !== "pci-dss" || !control.id.startsWith("PCI-") || p.assessments[control.id]),
   ).map((c) => ({ ...c, ...(p.assessments[c.id] ?? unassessed) }));

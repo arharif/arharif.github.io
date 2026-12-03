@@ -2,7 +2,6 @@ import { Github, Linkedin, Mail, ShoppingBag } from 'lucide-react';
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
-import { hasSupabaseCoreConfig } from '@/lib/config';
 import { Gateway } from '@/pages/Gateway';
 import { ReplayIntroduction, UniverseTransition } from '@/components/UniverseTransition';
 
@@ -11,6 +10,8 @@ const AuthProvider = lazy(() => import('@/hooks/useAuth').then((m) => ({ default
 const ProtectedRoute = lazy(() => import('@/routes/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute })));
 const AdminPage = lazy(() => import("@/pages/PublishingStudio"));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const AccountPage = lazy(() => import('@/pages/AccountPage'));
+const RecoveryPage = lazy(() => import('@/pages/AccountPage').then(m => ({ default: m.RecoveryPage })));
 const ProfessionalHome = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.ProfessionalHome})));
 const TechnologyBook = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.TechnologyBook})));
 const CuriositiesHub = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriositiesHub})));
@@ -79,10 +80,12 @@ function Shell() {
       '/security-mindmap': { title: 'Security Map', description: 'Explore cybersecurity roles, capabilities and learning pathways.' },
       '/Security_Mindmap': { title: 'Security Map', description: 'Explore cybersecurity roles, capabilities and learning pathways.' },
       '/search': { title: 'Search', description: 'Search X1 topics, articles, resources and collections.' },
-      '/games': { title: 'X1 Arcade', description: 'A collection of lightweight interactive games and challenges.' },
+      '/games': { title: 'X1 Arcade', description: 'Play interactive 3D cybersecurity, racing and puzzle missions.' },
       '/submitting': { title: 'Connect / Contribute', description: 'Connect with X1 or submit an article for editorial review.' },
       '/admin': { title: 'Admin', description: 'X1 content administration.' },
-      '/login': { title: 'Login', description: 'Sign in to X1 administration.' },
+      '/login': { title: 'Sign in', description: 'Sign in to your X1 account.' },
+      '/account': { title: 'Account', description: 'Manage access to your X1 account.' },
+      '/account/recovery': { title: 'Password recovery', description: 'Reset your X1 account password.' },
     };
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const page = pathname.startsWith('/professional/topic/') ? { title: 'Technology Topic', description: pages['/professional'].description }
@@ -102,7 +105,7 @@ function Shell() {
       document.querySelector(`meta[property="${name}"]`)?.setAttribute('content', `https://arharif.github.io/art/${art}.webp`);
     }
     document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', 'X1 ' + art + ' artwork');
-    const privatePage = pathname === '/admin' || pathname === '/login' || !pages[pathname] && !pathname.startsWith('/professional/topic/') && !pathname.startsWith('/personal/post/');
+    const privatePage = pathname === '/admin' || pathname === '/login' || pathname.startsWith('/account') || !pages[pathname] && !pathname.startsWith('/professional/topic/') && !pathname.startsWith('/personal/post/');
     document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.setAttribute('content', privatePage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
   }, [location.pathname]);
 
@@ -139,7 +142,6 @@ function Shell() {
       <a href="#main-content" className="skip-link">Skip to main content</a>
       <Navbar />
       <main id="main-content" ref={mainRef} tabIndex={-1} className="mx-auto max-w-6xl p-4 md:p-8">
-        {!hasSupabaseCoreConfig && ["/login", "/admin"].includes(location.pathname) && <div className="glass mb-4 rounded-xl p-3 text-xs text-amber-300">Configuration is incomplete. Some authenticated features may be unavailable.</div>}
         <div key={location.pathname} data-route={location.pathname}>
             <Suspense fallback={<RouteLoading label="page"/>}><Routes>
               <Route path="/" element={<Gateway />} />
@@ -157,6 +159,8 @@ function Shell() {
               <Route path="/Security_Mindmap" element={<Suspense fallback={<RouteLoading label="security map" />}><SecurityMindmapPage /></Suspense>} />
               <Route path="/security-mindmap" element={<Suspense fallback={<RouteLoading label="security map" />}><SecurityMindmapPage /></Suspense>} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/account" element={<ProtectedRoute administrator={false}><AccountPage /></ProtectedRoute>} />
+              <Route path="/account/recovery" element={<RecoveryPage />} />
               <Route path="/admin" element={<ProtectedRoute><Suspense fallback={<RouteLoading label="publishing studio"/>}><AdminPage /></Suspense></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes></Suspense>
@@ -192,7 +196,7 @@ export default function App() {
   const academic = location.pathname === '/x1-academic' || location.pathname.startsWith('/x1-academic/');
   const usesMotion = /^\/(professional|personal|compliance-frameworks|Security_Mindmap|security-mindmap)(\/|$)/.test(location.pathname);
   const shell = usesMotion ? <MotionConfig reducedMotion="user"><Shell/></MotionConfig> : <Shell/>;
-  const usesAuth = /^\/(admin|login|academic-library)\/?$/.test(location.pathname);
+  const usesAuth = /^\/(admin|login|account(?:\/recovery)?|academic-library)\/?$/.test(location.pathname);
   const [authStarted, setAuthStarted] = useState(usesAuth);
   useEffect(() => {
     if (usesAuth) setAuthStarted(true);

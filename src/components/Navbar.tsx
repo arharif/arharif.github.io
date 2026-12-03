@@ -45,7 +45,7 @@ export function Navbar() {
         <div className="uni-utilities">
           <SiteSearchButton />
           {!arcade && <ThemeSwitcher mode={mode} onChange={setMode} />}
-          <Link to="/admin" aria-label="Owner login" title="Owner login">
+          <Link to="/account" aria-label="X1 account" title="X1 account">
             <UserRound size={19} />
           </Link>
           <button

@@ -18,7 +18,7 @@ export function resolveAssistantSection(path: string): AssistantSectionKey {
   if (pathname === '/games') return 'games';
   if (pathname.startsWith('/search')) return 'search';
   if (pathname.startsWith('/submitting')) return 'submitting';
-  if (pathname.startsWith('/admin') || pathname.startsWith('/login')) return 'admin';
+  if (pathname.startsWith('/admin') || pathname.startsWith('/login') || pathname.startsWith('/account')) return 'admin';
   return 'default';
 }
 
@@ -59,8 +59,8 @@ const welcomes: Record<AssistantSectionKey, AssistantWelcome> = {
   },
   games: {
     section: 'games',
-    title: 'X1 Arcade',
-    body: 'Find arcade games, read the controls or open a learning quiz.',
+    title: 'X1 Games',
+    body: 'Find a 3D mission, look up the controls or explore the game catalogue.',
     hint: 'Try: “Recommend a cybersecurity game.”',
   },
   search: {

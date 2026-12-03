@@ -1,7 +1,5 @@
-import { featureGames } from '@/components/arcade/featureGames';
+import { activeGames } from '@/components/arcade/missionCatalogue';
 import { articlePath } from "@/lib/articlePath";
-import { originals } from '@/components/arcade/catalog';
-import { legacyCatalog } from '@/components/arcade/legacyCatalog';
 import { assistantKnowledge } from '@/data/assistantKnowledge';
 import { resolveAssistantSection } from '@/components/site-assistant/assistantContext';
 import { listPublishedContent, listPublishedTopics } from '@/lib/cms';
@@ -27,7 +25,7 @@ function score(query: string, hay: string) {
 
 const quickBySection = {
   security: [{ label: 'Explore Security Map', route: '/security-mindmap' }, { label: 'Compare GRC and SOC roles', prompt: 'Compare GRC and SOC roles' }, { label: 'Recommend a cybersecurity path', prompt: 'Recommend me a learning path for cybersecurity' }],
-  games: [{ label: 'Explore Games', route: '/games' }, { label: 'Take a quiz', prompt: 'Recommend me a quiz' }],
+  games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Cyber Defense', route: '/games?game=cyber-defense' }],
   professional: [{ label: 'Start with Cybersecurity Career', route: '/security-mindmap' }, { label: 'Compare frameworks', prompt: 'What is the difference between ISO 27001 and SOC 2?' }],
   landing: [{ label: 'Recommend a path', prompt: 'Where should I start?' }, { label: 'Explore Compliance Frameworks', route: '/compliance-frameworks' }],
 };
@@ -38,7 +36,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   const contextual = (quickBySection as Record<string, AssistantReply['quickActions']>)[section] ?? [{ label: 'Guide me through the platform', prompt: 'What content is available on this website?' }];
 
   if (!query) return {
-    text: 'I can explain this page, recommend learning paths, compare frameworks (ISO 27001 vs SOC 2), suggest quizzes, and guide you to the best next page.',
+    text: 'I can explain this page, recommend learning paths, compare frameworks (ISO 27001 vs SOC 2), explain game controls, and guide you to the best next page.',
     sources: assistantKnowledge.slice(0, 5).map((i) => ({ title: i.title, route: i.route, excerpt: i.description })),
     quickActions: contextual,
   };
@@ -47,15 +45,15 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   const answer = (text: string, title: string, route: string): AssistantReply => ({
     text, sources: [{ title, route, excerpt: text }], quickActions: contextual,
   });
-  const playable = [...featureGames, ...originals];
-  const game = playable.find(game => query.includes(game.title.toLowerCase()));
+  const game = activeGames.find(game => query.includes(normalize(game.title)));
   const selected = section === 'games' && /controls?|instructions?|how (do|to)|help me play/.test(query)
-    ? playable.find(item => item.key === activeGame) : undefined;
+    ? activeGames.find(item => item.key === activeGame) : undefined;
   if (!game && selected) return answer(selected.instructions,selected.title,'/games?game='+selected.key);
   if (game) return answer(game.instructions, game.title, '/games?game='+game.key);
-  const classic = legacyCatalog.find(game => query.includes(game.title.toLowerCase()));
-  if (classic) return answer(classic.desc, classic.title, '/games?game='+classic.key);
-  if (/games|arcade/.test(query)) return answer('X1 Originals include '+featureGames.map(g=>g.title).join(', ')+'. Open All Games for the complete catalogue of quizzes and classics.', 'X1 Arcade', '/games');
+  if (/games|arcade/.test(query)) return answer('X1 Games includes defensive missions, 3D racing and an escape room. Choose a mission for objectives and controls.', 'X1 Games', '/games');
+  if (/22301|business continuity/.test(query)) return answer('Explore the BCMS clauses, build a business impact analysis and review recovery exercises.', 'ISO 22301', '/x1-academic?standard=iso-22301');
+  if (/itgc|it general controls/.test(query)) return answer('Scope financial reporting reliance and build ITGC walkthrough, testing and deficiency workpapers.', 'IT General Controls', '/x1-academic?standard=itgc');
+  if (/soc[ -]?2/.test(query) && !/compare|difference|27001/.test(query)) return answer('Select Trust Services Categories, define the service system and track Type I or Type II readiness evidence.', 'SOC 2', '/x1-academic?standard=soc-2');
   if (/privacy/.test(query) && /assess|resource|simulat/.test(query))
     return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/simulate/privacy?previous=1');
   if (/nist|csf/.test(query) && /simulat|assess/.test(query))
