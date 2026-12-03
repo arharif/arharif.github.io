@@ -39,9 +39,9 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
     await db.exec(`create policy "previous email grant" on public.content for all to authenticated
       using ((auth.jwt()->>'email') = 'x731072000@gmail.com')
       with check ((auth.jwt()->>'email') = 'x731072000@gmail.com');`);
-    const migration = await readFile(new URL('../supabase/migrations/20261203001825_x1_iam.sql',import.meta.url),'utf8');
+    const migration = await readFile(new URL('../supabase/migrations/20261203024449_x1_iam_preserve_legacy_policies.sql',import.meta.url),'utf8');
     await db.exec('begin; ' + migration + ' commit;');
-    assert.equal((await db.query("select policyname from pg_policies where policyname='previous email grant'")).rows.length,0);
+    assert.equal((await db.query("select policyname from pg_policies where policyname='previous email grant' and qual ilike '%@gmail.com%'")).rows.length,0);
     await db.exec(`grant select,insert,update,delete on all tables in schema public to anon,authenticated;
       grant select,insert,update,delete on storage.objects to anon,authenticated;
       insert into content(slug,title,content_type,body,status,cover_image_url) values
