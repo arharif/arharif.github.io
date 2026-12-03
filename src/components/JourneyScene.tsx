@@ -2,9 +2,9 @@ import { Gamepad2, BookOpen, BrainCircuit, ShieldCheck, Network, Activity, Orbit
 import { GuidePortrait } from './site-assistant/GuidePortrait';
 
 const scenes = {
-  arcade: {section:'games', art:'games', icons:[Gamepad2,Sparkles,Gamepad2]},
-  insights: {section:'insights', art:'insights', icons:[BookOpen,Orbit,BrainCircuit]},
-  academic: {section:'academic', art:'academic', icons:[Network,ShieldCheck,Activity]},
+  arcade: {section:'games', art:'games', title:'X1 Arcade', icons:[Gamepad2,Sparkles,Gamepad2]},
+  insights: {section:'insights', art:'insights', title:'Insights & Innovation', icons:[BookOpen,Orbit,BrainCircuit]},
+  academic: {section:'academic', art:'academic', title:'X1 Academic', icons:[Network,ShieldCheck,Activity]},
 } as const;
 export type Journey = keyof typeof scenes;
 const towers = [83,135,56,75,121,61,64,39,31,24,23,26,28,40,58,50,94,64,115,78,132,97];
@@ -33,6 +33,10 @@ export default function JourneyScene({world}:{world:Journey}) {
       <g><ellipse cx="696" cy="86" rx="99" ry="26" transform="rotate(-22 696 86)"/><circle cx="696" cy="86" r="36"/><text x="80" y="148" fill="currentColor" stroke="none" fontFamily="Georgia" fontSize="32">∫ f(x) dx</text><text x="610" y="248" fill="currentColor" stroke="none" fontFamily="Georgia" fontSize="28">E = mc²</text><path d="M95 229q46-20 79 2 36-24 85-12l-8 61q-44-12-79 5-31-18-82-3Zm78 2-1 54"/></g>}
     </svg>
     <div className="journey-symbols">{scene.icons.map((Icon,i)=><Icon key={i}/>)}</div>
-    <div className="journey-ring"/><div className="journey-pilot"><GuidePortrait section={scene.section}/></div>
+    <div className="journey-portal" aria-hidden="true">
+      <i/><i/><i/>
+    </div>
+    <div className="journey-pilot"><GuidePortrait section={scene.section}/></div>
+    <div className="journey-brand"><span>{scene.title}</span></div>
   </div>;
 }
