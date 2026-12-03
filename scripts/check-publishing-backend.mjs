@@ -12,6 +12,12 @@ for (const rpc of ['is_x1_owner','can_publish_x1']) {
   console.log(rpc+' anonymous authorization check returned HTTP '+response.status+' and '+(ok?'passed':'failed'));
   if (!ok) failed.push(rpc);
 }
+for (const rpc of ['x1_account_access','x1_touch_privileged_session']) {
+  const response = await fetch(new URL('/rest/v1/rpc/'+rpc,origin), {method:'POST',headers,body:'{}',signal:AbortSignal.timeout(12000)});
+  const ok = response.status === 401 || response.status === 403;
+  console.log(rpc+' anonymous authorization check returned HTTP '+response.status+' and '+(ok?'passed':'failed'));
+  if (!ok) failed.push(rpc);
+}
 const fields = await fetch(new URL('/rest/v1/content?select=id,reading_minutes,tags&status=eq.published&limit=0',origin),{headers,signal:AbortSignal.timeout(12000)});
 console.log('Published article projection returned HTTP '+fields.status);
 if (!fields.ok) failed.push('article schema');

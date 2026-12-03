@@ -173,15 +173,21 @@ language sql stable security invoker set search_path = '' as $$ select x1_privat
 revoke all on function public.x1_account_access(), public.x1_touch_privileged_session() from public, anon, authenticated;
 grant execute on function public.x1_account_access(), public.x1_touch_privileged_session() to authenticated;
 
--- Preserve the guarded public readers and remove redundant email-bound grants.
+-- Replace legacy email grants while preserving their policy objects.
 do $$
 declare p record;
 begin
-  for p in select schemaname, tablename, policyname from pg_policies
+  for p in select schemaname, tablename, policyname, cmd from pg_policies
     where ((schemaname = 'public' and tablename in ('topics', 'content', 'tags', 'collections', 'content_tags', 'content_collections', 'academic_resources'))
            or (schemaname = 'storage' and tablename = 'objects'))
       and concat(qual, with_check) ilike '%x731072000@gmail.com%'
   loop
-    execute format('drop policy %I on %I.%I', p.policyname, p.schemaname, p.tablename);
+    case p.cmd
+      when 'INSERT' then execute format('alter policy %I on %I.%I with check ((select public.can_publish_x1()) and bucket_id = %L)', p.policyname, p.schemaname, p.tablename, 'content-media');
+      when 'DELETE' then execute format('alter policy %I on %I.%I using ((select public.can_publish_x1()) and bucket_id = %L)', p.policyname, p.schemaname, p.tablename, 'content-media');
+      when 'UPDATE' then execute format('alter policy %I on %I.%I using ((select public.can_publish_x1()) and bucket_id = %L) with check ((select public.can_publish_x1()) and bucket_id = %L)', p.policyname, p.schemaname, p.tablename, 'content-media', 'content-media');
+      when 'ALL' then execute format('alter policy %I on %I.%I using ((select public.can_publish_x1())) with check ((select public.can_publish_x1()))', p.policyname, p.schemaname, p.tablename);
+      else raise exception 'Unexpected legacy policy command';
+    end case;
   end loop;
 end $$;
