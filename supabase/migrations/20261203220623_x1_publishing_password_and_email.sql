@@ -2,9 +2,11 @@
 -- Supabase still issues AAL1 tokens. The application grants publishing only
 -- after verifying both methods against the same approved Auth identity.
 create table x1_private.publishing_password_proofs (
-  password_session_id uuid primary key references auth.sessions(id) on delete cascade,
+  subject_id uuid primary key,
+  password_session_id uuid not null,
   proof uuid not null unique,
-  issued_at timestamptz not null
+  issued_at timestamptz not null,
+  consumed_at timestamptz
 );
 alter table x1_private.publishing_password_proofs enable row level security;
 revoke all on table x1_private.publishing_password_proofs from public, anon, authenticated, service_role;
@@ -44,9 +46,11 @@ begin
     or not x1_private.publisher_may_activate(subject)
     or not x1_private.is_publishing_password_session(sid, subject) then return null; end if;
 
-  delete from x1_private.publishing_password_proofs where issued_at <= issued - interval '15 minutes';
-  insert into x1_private.publishing_password_proofs as p values(sid, gen_random_uuid(), issued)
-    on conflict(password_session_id) do update set proof = excluded.proof, issued_at = excluded.issued_at
+  -- The native mail service keeps one current code per mailbox. Match that
+  -- lifecycle with one bounded row per approved identity.
+  insert into x1_private.publishing_password_proofs as p values(subject, sid, gen_random_uuid(), issued, null)
+    on conflict(subject_id) do update set password_session_id = excluded.password_session_id,
+      proof = excluded.proof, issued_at = excluded.issued_at, consumed_at = null
     where p.issued_at <= issued - interval '60 seconds'
     returning proof into next_proof;
   return next_proof;
@@ -64,9 +68,11 @@ begin
 
   -- Bind the original password session and the new provider OTP session.
   -- The send and the verification must both follow issuance of the proof.
-  delete from x1_private.publishing_password_proofs p
-    using auth.sessions email_session, auth.users u
-    where p.proof = password_proof and p.issued_at > observed - interval '5 minutes'
+  update x1_private.publishing_password_proofs p
+    set consumed_at = observed
+    from auth.sessions email_session, auth.users u
+    where p.subject_id = subject and p.proof = password_proof
+      and p.consumed_at is null and p.issued_at > observed - interval '5 minutes'
       and email_session.id = sid and email_session.created_at >= p.issued_at
       and u.id = subject and u.recovery_sent_at >= p.issued_at
       and u.recovery_sent_at <= email_session.created_at
