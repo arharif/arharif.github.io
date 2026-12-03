@@ -24,5 +24,4 @@ export const config: RuntimeConfig = {
 
 export const hasSupabaseCoreConfig = Boolean(config.supabaseUrl && config.supabaseAnonKey);
 
-export const genericAuthError = 'Authentication could not be completed.';
 export const genericAccessDenied = 'Access could not be granted.';

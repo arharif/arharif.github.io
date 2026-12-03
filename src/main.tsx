@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './styles/index.css';
 import './styles/universe.css';
+import './styles/premiumThemes.css';
 
 const restoreGithubPagesRoute = () => {
   const redirectPath = window.location.search.match(/^\?\/([^&]*)/);
@@ -17,19 +18,6 @@ const restoreGithubPagesRoute = () => {
 };
 
 restoreGithubPagesRoute();
-
-// A project whose allowlist only recognizes its Site URL can return the PKCE
-// callback to the home document. Move only an in-progress X1 recovery callback.
-if (window.location.pathname === '/') {
-  const callback = new URL(window.location.href);
-  try {
-    const verifier: unknown = JSON.parse(localStorage.getItem('x1-identity-v1-code-verifier') ?? 'null');
-    if (callback.searchParams.has('code') && typeof verifier === 'string' && verifier.endsWith('/recovery')) {
-      window.history.replaceState(window.history.state, '', '/account/recovery/' + callback.search);
-      document.querySelector('meta[name="referrer"]')?.setAttribute('content', 'no-referrer');
-    }
-  } catch { /* The recovery page can request a new link when browser storage is unavailable. */ }
-}
 
 const root = document.getElementById('root');
 if (!root) {

@@ -1,6 +1,6 @@
 import { Github, Linkedin, Mail, ShoppingBag } from 'lucide-react';
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
-import { Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Gateway } from '@/pages/Gateway';
 import { ReplayIntroduction, UniverseTransition } from '@/components/UniverseTransition';
@@ -11,7 +11,6 @@ const ProtectedRoute = lazy(() => import('@/routes/ProtectedRoute').then((m) => 
 const AdminPage = lazy(() => import("@/pages/PublishingStudio"));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
 const AccountPage = lazy(() => import('@/pages/AccountPage'));
-const RecoveryPage = lazy(() => import('@/pages/AccountPage').then(m => ({ default: m.RecoveryPage })));
 const ProfessionalHome = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.ProfessionalHome})));
 const TechnologyBook = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.TechnologyBook})));
 const CuriositiesHub = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriositiesHub})));
@@ -85,7 +84,7 @@ function Shell() {
       '/admin': { title: 'X1 Publishing Studio', description: 'X1 content administration.' },
       '/login': { title: 'Sign in', description: 'Sign in to your X1 account.' },
       '/account': { title: 'Account', description: 'Manage access to your X1 account.' },
-      '/account/recovery': { title: 'Password recovery', description: 'Reset your X1 account password.' },
+      '/account/recovery': { title: 'Sign in', description: 'Sign in using a code sent to your publishing email.' },
     };
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const page = pathname.startsWith('/professional/topic/') ? { title: 'Technology Topic', description: pages['/professional'].description }
@@ -160,7 +159,7 @@ function Shell() {
               <Route path="/security-mindmap" element={<Suspense fallback={<RouteLoading label="security map" />}><SecurityMindmapPage /></Suspense>} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/account" element={<ProtectedRoute administrator={false}><AccountPage /></ProtectedRoute>} />
-              <Route path="/account/recovery" element={<RecoveryPage />} />
+              <Route path="/account/recovery" element={<Navigate to="/login" replace />} />
               <Route path="/admin" element={<ProtectedRoute><Suspense fallback={<RouteLoading label="publishing studio"/>}><AdminPage /></Suspense></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes></Suspense>

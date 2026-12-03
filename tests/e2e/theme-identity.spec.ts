@@ -13,12 +13,13 @@ for (const width of [1440, 390]) {
     const face = page.locator(".assistant-launcher");
     const shell = page.locator(".universe-shell");
 
-    for (const [id, [name]] of Object.entries(palettes)) {
+    for (const [id, [name, background]] of Object.entries(palettes)) {
       await page.getByRole("button", { name: "Open theme selector" }).click();
       await page.getByRole("menuitemradio", { name: "Activate " + name, exact: true }).click();
-      await expect(shell).toHaveCSS("background-color", id === "onyx-black" ? "rgb(8, 10, 13)" : "rgb(255, 255, 255)");
+      const channel = background.slice(1).match(/../g)!.map(hex => Number.parseInt(hex, 16));
+      await expect(shell).toHaveCSS("background-color", `rgb(${channel.join(", ")})`);
       if (id === "rainbow") await expect(shell).toHaveCSS("background-image", /linear-gradient/);
-      else await expect(shell).toHaveCSS("background-image", "none");
+      else await expect(shell).toHaveCSS("background-image", /radial-gradient/);
       await expect(logo.locator(".mark-word")).toHaveText("X1");
       await expect(logo.locator(".universe-mark")).toHaveCSS("width", "36px");
       // Move keyboard focus back to the brand from the selector, independent of pointer hover.
@@ -42,7 +43,7 @@ for (const width of [1440, 390]) {
         await page.screenshot({ path: `${capture}/${width}-${id}.jpg`, quality: 84 });
       }
     }
-    expect(expressions.size).toBe(3);
+    expect(expressions.size).toBe(4);
     await page.getByRole("button", { name: "Open theme selector" }).click();
     if (capture) await page.screenshot({ path: `${capture}/${width}-selector.jpg`, quality: 84 });
     await page.keyboard.press("Home");

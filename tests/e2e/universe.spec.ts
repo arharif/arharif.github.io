@@ -4,7 +4,7 @@ import { palettes, legacyThemes } from "../../src/lib/palettes";
 
 async function palette(page: Page, name: string) {
   await page.getByRole("button", { name: "Open theme selector" }).click();
-  await expect(page.getByRole("menuitemradio")).toHaveCount(3);
+  await expect(page.getByRole("menuitemradio")).toHaveCount(Object.keys(palettes).length);
   await page
     .getByRole("menuitemradio", { name: "Activate " + name, exact: true })
     .click();
@@ -74,7 +74,7 @@ test("legacy and invalid values migrate before the app mounts", async ({
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(id);
   }
 });
-for (const name of ["Onyx Black", "Mature White", "Rainbow"]) {
+for (const [name] of Object.values(palettes)) {
   test(name + " cinematic round trip and browser history", async ({ page }) => {
     await page.goto("/");
     await palette(page, name);
@@ -145,7 +145,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Open theme selector")).toHaveAttribute(
     "title",
-    "Rainbow",
+    "Champagne Gold",
   );
   for (const [card, path] of [
     [".dest-insights", "/insights-innovation"],
@@ -324,4 +324,32 @@ test("each world opens its compact guide and the game guide follows the active r
   await expect(room.locator('.assistant-launcher')).toBeVisible();
   await room.getByText('Start game',{exact:true}).click();
   await expect(room.getByLabel('Game statistics').or(room.getByRole('alert').filter({hasText:'WebGL could not start'}))).toBeVisible();
+});
+
+test("Arcade appearance stays independent when the selected theme changes", async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/games");
+  await expect(page.getByRole("heading", { name: "X1 Arcade." })).toBeVisible();
+  const appearance = () => page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const look = ["--x1-bg", "--x1-accent", "--accent-2", "--art-filter", "--chart-target"]
+      .map(property => root.getPropertyValue(property).trim());
+    const surface = getComputedStyle(document.querySelector(".universe-shell")!);
+    const banner = getComputedStyle(document.querySelector(".arcade-hero")!);
+    return [...look, root.colorScheme, surface.backgroundImage, banner.borderColor];
+  });
+  const original = await appearance();
+  const other = await context.newPage();
+  await other.goto("/");
+  for (const [id, [name]] of Object.entries(palettes)) {
+    await other.getByRole("button", { name: "Open theme selector" }).click();
+    await other.getByRole("menuitemradio", { name: "Activate " + name, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-palette", id);
+    expect(await appearance()).toEqual(original);
+  }
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(0);
+  await page.getByRole("link", { name: "X1 home", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Champagne Gold");
+  await expect(page.locator("html")).not.toHaveAttribute("data-arcade", "true");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", palettes["champagne-gold"][1]);
 });

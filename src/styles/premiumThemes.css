@@ -1,0 +1,211 @@
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/inter-latin-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root[data-palette] {
+  --accent-2: var(--x1-secondary);
+  --accent-secondary: var(--x1-secondary);
+  --chart-target: var(--x1-comparison);
+}
+
+:root[data-palette]:not([data-arcade="true"]) {
+  --x1-ambient: radial-gradient(ellipse at 14% 4%, var(--x1-glow), transparent 44rem),
+    radial-gradient(ellipse at 93% 19%, var(--x1-wash), transparent 35rem);
+  --x1-card-sheen: linear-gradient(155deg, var(--surface-strong), var(--surface) 62%);
+  --x1-fine-line: color-mix(in srgb, var(--accent) 38%, var(--surface));
+  --x1-primary-ink: light-dark(#fff, var(--x1-bg));
+  --x1-depth: 0 20px 54px light-dark(#24213916, #03020580);
+  --x1-accent-ink: color-mix(in srgb, var(--x1-accent) 79%, var(--x1-text));
+  --x1-focus-ring: var(--x1-accent);
+  --x1-shadow: var(--x1-depth);
+}
+
+:root[data-palette]:not([data-arcade="true"]) .universe-shell {
+  background-image: var(--x1-ambient);
+}
+:root[data-palette="rainbow"]:not([data-arcade="true"]) :is(.universe-shell, .xc[data-theme]) {
+  background-image: linear-gradient(115deg, #7842d119, #71dbe219 47%, #da7ea51b), var(--x1-ambient);
+}
+:root[data-palette="mature-white"]:not([data-arcade="true"]) {
+  --art-filter: saturate(.73) brightness(1.06);
+  --art-tint: #957f5b20;
+}
+:root[data-palette="champagne-gold"]:not([data-arcade="true"]) {
+  --art-filter: sepia(.34) saturate(.85) brightness(.91);
+  --art-tint: #bd8e5843;
+  --x1-accent-ink: #f3d6ab;
+  --x1-card-sheen: linear-gradient(145deg, #2b2119, var(--surface) 64%);
+}
+:root[data-palette]:not([data-arcade="true"]) .x1-mark.universe-mark {
+  background: var(--x1-card-sheen);
+  border-color: var(--x1-fine-line);
+  color: var(--text);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+:root[data-palette]:not([data-arcade="true"]) .uni-nav {
+  background: color-mix(in srgb, var(--bg) 92%, var(--surface));
+}
+:root[data-palette]:not([data-arcade="true"]) .gateway-hero h1 {
+  max-width: 22ch;
+}
+:root[data-palette]:not([data-arcade="true"]) :is(.destination, .executive-hero, .executive-detail, .journey-detail) {
+  background: var(--x1-card-sheen);
+  box-shadow: var(--x1-depth);
+}
+:root[data-palette]:not([data-arcade="true"]) .destination {
+  border-radius: 1.1rem;
+}
+:root[data-palette]:not([data-arcade="true"]) .destination-art {
+  border-bottom: 1px solid var(--x1-fine-line);
+}
+:root[data-palette]:not([data-arcade="true"]) .destination:hover {
+  border-color: var(--accent);
+}
+:root[data-palette]:not([data-arcade="true"]) :is(.destination-action, .executive-contact a, .replay-intro) {
+  color: var(--x1-accent-ink);
+}
+:root[data-palette]:not([data-arcade="true"]) .insights-hero {
+  --insights-scrim: linear-gradient(90deg, var(--surface) 5%,
+    color-mix(in srgb, var(--surface) 94%, transparent) 40%, transparent 98%),
+    linear-gradient(0deg, color-mix(in srgb, var(--bg) 60%, transparent), transparent 60%);
+  --insights-art-filter: var(--art-filter);
+}
+:root[data-palette]:not([data-arcade="true"]) .insights-panorama img {
+  filter: var(--insights-art-filter);
+}
+:root[data-palette="rainbow"]:not([data-arcade="true"]) .insights-hero {
+  --insights-art-filter: hue-rotate(14deg) saturate(1.04);
+}
+:root[data-palette="champagne-gold"]:not([data-arcade="true"]) .insights-hero {
+  --insights-art-filter: sepia(.38) saturate(.87);
+  --insights-scrim: linear-gradient(90deg, #1e1814 4%, #1e1814f0 42%, #21150d42 94%),
+    linear-gradient(0deg, #100d0cb0, transparent 60%);
+}
+
+:root[data-palette]:not([data-arcade="true"]) :is(.xc[data-theme], .xa[data-theme]) {
+  --table-heading: color-mix(in srgb, var(--surface-strong) 91%, var(--accent));
+  --table-hover: color-mix(in srgb, var(--surface) 94%, var(--accent));
+  --panel-edge: color-mix(in srgb, var(--surface) 63%, var(--border-soft));
+}
+:root[data-palette]:not([data-arcade="true"]) :is(.xc[data-theme], .xa[data-theme]) table thead th {
+  background: var(--table-heading);
+}
+:root[data-palette]:not([data-arcade="true"]) :is(.xc[data-theme], .xa[data-theme]) table tbody tr:hover td {
+  background-color: var(--table-hover);
+}
+:root[data-palette="champagne-gold"]:not([data-arcade="true"]) .xc-home-hero {
+  background: var(--x1-card-sheen);
+  border-color: var(--panel-edge);
+}
+.uni-transit[data-to="insights"] {
+  --portal: color-mix(in srgb, var(--accent) 59%, #af87fa);
+}
+.uni-transit[data-to="academic"] {
+  --portal: color-mix(in srgb, var(--accent) 59%, #24c9c0);
+}
+.uni-transit[data-to="academic"] b {
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--portal) 38%, transparent) 1px, transparent 1px),
+    linear-gradient(color-mix(in srgb, var(--portal) 38%, transparent) 1px, transparent 1px);
+}
+
+.palette-menu {
+  min-width: 12.65rem;
+  border-radius: 1rem;
+  padding: .42rem;
+  box-shadow: var(--x1-depth);
+}
+.palette-menu button {
+  min-height: 2.65rem;
+  border-radius: .56rem;
+  padding: .45rem .57rem;
+}
+.palette-menu button span { flex: 1; }
+.palette-menu button svg { flex: none; color: var(--x1-accent-ink); }
+.palette-menu button i { box-shadow: inset 0 0 0 1px var(--surface); }
+
+.owner-login-shell {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  min-height: min(73svh, 48rem);
+  padding: clamp(2.5rem, 9vh, 6.5rem) 0 clamp(2rem, 5vh, 4rem);
+}
+.owner-sign-in {
+  width: min(100%, 29rem);
+  position: relative;
+  overflow: hidden;
+  background: var(--x1-card-sheen);
+  border: 1px solid var(--x1-fine-line);
+  border-radius: 1.32rem;
+  box-shadow: var(--x1-depth), inset 0 1px color-mix(in srgb, var(--accent) 14%, transparent);
+  padding: clamp(1.36rem, 5vw, 2.48rem);
+}
+.owner-sign-in-header {
+  display: grid;
+  gap: .78rem;
+  justify-items: start;
+  margin-bottom: 1.35rem;
+}
+.owner-sign-in-header h1 {
+  margin: .18rem 0 0;
+  font: 400 clamp(1.98rem, 5.7vw, 2.78rem)/1.08 var(--serif);
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.owner-sign-in-header p, .owner-code-address, .owner-login-message {
+  color: var(--muted);
+  font-size: .91rem;
+}
+.owner-sign-in fieldset label { margin-top: 0; font-weight: 600; }
+.owner-sign-in input {
+  min-height: 3rem;
+  padding: .68rem .82rem;
+  line-height: 1.4;
+  background: var(--bg);
+  border-color: var(--control-border);
+}
+.owner-sign-in .owner-otp { letter-spacing: .24em; font-variant-numeric: tabular-nums; font-size: 1.13rem; }
+.owner-code-address { display: flex; overflow-wrap: anywhere; align-items: center; gap: .48rem; margin-top: .54rem; }
+.owner-code-address svg { flex: none; }
+.owner-sign-in .owner-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .54rem;
+  min-height: 3rem;
+  margin-top: .9rem;
+  color: var(--x1-primary-ink);
+  transition: box-shadow var(--motion-quick);
+}
+.owner-sign-in .owner-submit:hover:not(:disabled) { box-shadow: 0 0 0 3px var(--accent-soft); }
+.owner-sign-in button:disabled { cursor: default; }
+.owner-login-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .36rem 1rem;
+  margin-top: .62rem;
+  font-size: .86rem;
+}
+.owner-login-actions button { min-height: 2.75rem; color: var(--x1-accent-ink); text-underline-offset: .2em; }
+.owner-login-actions button:not(:disabled) { text-decoration: underline; }
+.owner-login-actions button:disabled { color: var(--muted); }
+.owner-login-message { margin-top: .66rem; }
+.owner-sign-in [role="alert"] { color: var(--error); }
+
+.publishing-studio :is(.studio-heading, .studio-editor, .studio-library) {
+  background: var(--x1-card-sheen);
+}
+.publishing-studio :is(.studio-heading, .studio-library) { border-color: var(--x1-fine-line); }
+.publishing-studio .studio-heading h1 { font: 400 clamp(1.85rem, 5vw, 3rem)/1.12 var(--serif); letter-spacing: -.032em; }
+.publishing-studio .text-emerald-200 { color: var(--success); }
+.publishing-studio .text-rose-200 { color: var(--error); }
+
+@media (max-width: 620px) {
+  :root[data-palette]:not([data-arcade="true"]) .insights-hero {
+    --insights-scrim: linear-gradient(90deg, var(--surface) 4%, color-mix(in srgb, var(--surface) 90%, transparent) 67%, color-mix(in srgb, var(--surface) 72%, transparent));
+  }
+}

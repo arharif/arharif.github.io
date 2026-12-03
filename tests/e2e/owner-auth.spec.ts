@@ -1,184 +1,169 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from "@playwright/test";
 
-test.skip(process.env.X1_AUTH_FIXTURE !== '1', 'Requires isolated synthetic Supabase Auth');
-const origin = 'https://x1-auth.example';
-const adminEmail = 'owner@example.test';
-const memberEmail = 'member@example.test';
-const password = 'synthetic-password-1';
-const token = '543210';
-const factorId = 'fixture-factor';
+test.skip(process.env.X1_AUTH_FIXTURE !== "1", "Requires isolated synthetic Supabase Auth");
+const origin = "https://x1-auth.example";
+const administrator = "owner@example.test";
+const secondAdministrator = "second@example.test";
+const member = "member@example.test";
+const token = "543210";
 
-async function install(page: Page, initiallyEnrolled = false) {
-  let enrolled = initiallyEnrolled;
-  let denyRefresh = false;
-  let emailVerified = false;
-  let sends = 0;
-  let denyDelivery = false;
+async function install(page: Page) {
+  let refreshDenied = false;
+  let deliveryDenied = false;
   let suspended = false;
-  let recoveryRedirect = '';
-  let resets = 0;
+  let verified = false;
+  let publishing = false;
+  let requested = "";
+  let sent = 0;
   let refreshes = 0;
-  let logoutScope = '';
-  const user = (admin: boolean) => ({id:admin ? 'admin-fixture' : 'member-fixture', email:admin ? adminEmail : memberEmail, aud:'authenticated', role:'authenticated', created_at:'2024-01-01'});
-  const session = (admin: boolean, verified = false) => ({
-    access_token:admin ? verified ? 'admin-aal2-fixture' : 'admin-aal1-fixture' : 'member-aal1-fixture',
-    refresh_token:admin ? 'admin-refresh-fixture' : 'member-refresh-fixture',
-    token_type:'bearer', expires_in:3600, expires_at:Math.floor(Date.now()/1000)+3600, user:user(admin),
+  let logoutScope = "";
+  const authRequests: string[] = [];
+  const permissions = (email: string) => email === administrator || email === secondAdministrator;
+  const session = (email: string) => ({
+    access_token: permissions(email) ? "admin-otp-fixture" : "member-otp-fixture",
+    refresh_token: "native-refresh-fixture",
+    token_type: "bearer", expires_in: 3600, expires_at: Math.floor(Date.now()/1000)+3600,
+    user: { id: permissions(email) ? "admin-fixture" : "member-fixture", email,
+      aud: "authenticated", role: "authenticated", created_at: "2024-01-01", email_confirmed_at: "2025-01-01" },
   });
-  await page.context().route(origin + '/**', async route => {
+  await page.context().route(origin + "/**", async route => {
     const request = route.request();
     const url = new URL(request.url());
     const path = url.pathname;
-    const bearer = request.headers().authorization ?? '';
-    const admin = bearer.includes('admin-aal');
-    const privileged = admin && (emailVerified || bearer.includes('admin-aal2'));
+    const admin = request.headers().authorization === "Bearer admin-otp-fixture";
     const body = request.postDataJSON();
-    const headers = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*','Access-Control-Expose-Headers':'x-supabase-api-version','x-supabase-api-version':'2024-01-01'};
-    const send = (data:unknown, status = 200) => route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
-    if (request.method() === 'OPTIONS') return route.fulfill({status:204,headers});
-    if (path.endsWith('/token')) {
-      const grant = url.searchParams.get('grant_type');
-      if (grant === 'password') {
-        emailVerified = false;
-        return body.password === password ? send(session(body.email === adminEmail)) : send({code:'invalid_credentials',message:'Invalid credentials'},400);
-      }
-      if (grant === 'pkce') return body.auth_code === 'recovery-fixture' && body.code_verifier ? send(session(false)) : send({code:'otp_expired'},400);
+    const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*",
+      "Access-Control-Allow-Methods": "*", "Access-Control-Expose-Headers": "x-supabase-api-version",
+      "x-supabase-api-version": "2024-01-01" };
+    const send = (data: unknown, status = 200) => route.fulfill({status,headers,contentType:"application/json",body:JSON.stringify(data)});
+    if (request.method() === "OPTIONS") return route.fulfill({status:204,headers});
+    if (path.startsWith("/auth/v1/")) authRequests.push(path.slice("/auth/v1/".length));
+    if (path === "/auth/v1/otp") {
+      expect(body.create_user).toBe(false);
+      requested = body.email;
+      sent++;
+      verified = publishing = false;
+      if (deliveryDenied) return send({code:"unexpected_failure",message:"Synthetic mail service failure"},500);
+      return send({});
+    }
+    if (path === "/auth/v1/verify") {
+      expect(body.type).toBe("email");
+      if (verified || deliveryDenied || body.email !== requested || body.token !== token)
+        return send({code:"otp_expired",message:"Invalid code"},403);
+      verified = true;
+      return send(session(body.email));
+    }
+    if (path === "/auth/v1/token") {
+      expect(url.searchParams.get("grant_type")).toBe("refresh_token");
       refreshes++;
-      return denyRefresh ? send({code:'refresh_token_not_found',message:'Refresh token expired'},400) : send(session(body.refresh_token.startsWith('admin')));
+      return refreshDenied ? send({code:"refresh_token_not_found",message:"Refresh token expired"},400) : send(session(requested));
     }
-    if (path.endsWith('/publishing-verification')) {
-      if (!admin || suspended) return send({code:'verification_session'},403);
-      if (body.action === 'send') {
-        sends++;
-        return denyDelivery ? send({code:'verification_delivery'},503)
-          : send({challenge:'fixture-challenge',expiresIn:300,resendAfter:60});
-      }
-      if (body.code !== token) return send({code:'verification_invalid'},400);
-      emailVerified = true;
-      return send({verified:true});
+    if (path.endsWith("/x1_account_access"))
+      return send({role:suspended ? "suspended" : admin ? "administrator" : "registered", publishing:admin && publishing && !suspended});
+    if (path.endsWith("/x1_touch_privileged_session")) {
+      publishing = admin && verified && !suspended;
+      return send(publishing);
     }
-    if (path.endsWith('/x1_account_access')) return send({role:suspended ? 'suspended' : admin ? 'administrator' : 'registered', publishing:privileged, ...(admin && enrolled ? {factor_id:factorId} : {})});
-    if (path.endsWith('/x1_touch_privileged_session')) return send(privileged && !suspended);
-    if (path.endsWith('/user') && request.method() === 'PUT') { resets++; return send(user(false)); }
-    if (path.endsWith('/user')) return send({...user(admin), factors:admin && enrolled ? [{id:factorId, factor_type:'totp', status:'verified', friendly_name:'X1 Publishing'}] : []});
-    if (path.endsWith('/challenge')) return send({id:'challenge-fixture',expires_at:Math.floor(Date.now()/1000)+60});
-    if (path.endsWith('/verify')) {
-      if (body.code !== token) return send({code:body.code === '000000' ? 'mfa_challenge_expired' : 'mfa_verification_failed', message:'Invalid code'},422);
-      enrolled = true; return send(session(true,true));
+    if (path.endsWith("/x1_revoke_privileged_session")) { publishing = false; return send(true); }
+    if (path.endsWith("/logout")) {
+      logoutScope = url.searchParams.get("scope") ?? "";
+      return route.fulfill({status:204,headers});
     }
-    if (path.endsWith('/recover')) { recoveryRedirect = url.searchParams.get('redirect_to') ?? ''; return send({}); }
-    if (path.endsWith('/logout')) { logoutScope = url.searchParams.get('scope') ?? ''; return route.fulfill({status:204,headers}); }
     return send([]);
   });
-  return { recovery:() => recoveryRedirect, resets:() => resets, scope:() => logoutScope,
-    sends:() => sends, verified:() => emailVerified, stopDelivery:() => { denyDelivery = true; },
-    expire:() => { denyRefresh = true; }, refreshes:() => refreshes, suspend:() => { suspended = true; } };
+  return {
+    scope: () => logoutScope, sends: () => sent, verified: () => publishing, requests: () => authRequests,
+    stopDelivery: () => { deliveryDenied = true; },
+    expire: () => { refreshDenied = true; }, refreshes: () => refreshes,
+  };
 }
-async function signIn(page: Page, email: string, supplied = password) {
-  await page.getByLabel('Email',{exact:true}).fill(email);
-  await page.getByLabel('Password',{exact:true}).fill(supplied);
-  await page.getByRole('button',{name:'Continue',exact:true}).click();
+async function signIn(page: Page, email: string) {
+  await page.getByLabel("Email address", { exact: true }).fill(email);
+  await page.getByRole("button", { name:"Send code", exact:true }).click();
 }
 async function verify(page: Page, value: string) {
-  await page.getByLabel('One-time code').fill(value);
-  await page.getByRole('button',{name:'Verify',exact:true}).click();
+  await page.getByLabel("Verification code").fill(value);
+  await page.getByRole("button", { name:"Verify and sign in", exact:true }).click();
 }
 
-test('administrator email verification, invalid code, verified renewal and sign-out', async ({page}) => {
+test("email OTP opens Studio directly, rejects an invalid code and restores only a live session", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   const auth = await install(page);
-  await page.goto('/admin');
+  await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
-  await signIn(page,adminEmail,'incorrect');
-  await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.');
-  await signIn(page,adminEmail);
-  await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
-  await expect(page.getByText(/setup key/i)).toHaveCount(0);
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
+  await signIn(page, administrator);
+  await expect(page.getByRole("heading",{name:"Check your inbox"})).toBeVisible();
   expect(auth.sends()).toBe(1);
-  await expect(page.getByRole('button',{name:/Send another code in/})).toBeDisabled();
-  await verify(page,'000001');
-  await expect(page.getByRole('alert')).toContainText('incorrect or has expired');
+  expect(auth.verified()).toBe(false);
+  await expect(page.getByRole("button",{name:/Resend in/})).toBeDisabled();
+  await verify(page,"000001");
+  await expect(page.getByRole("alert")).toContainText("incorrect or has expired");
   await verify(page,token);
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Logout",exact:true})).toBeVisible();
   const expireStoredSession = () => page.evaluate(() => {
-    const key = 'x1-identity-v1';
+    const key = "x1-identity-v1";
     const session = JSON.parse(sessionStorage.getItem(key)!);
     sessionStorage.setItem(key,JSON.stringify({...session,expires_at:1}));
   });
   await expireStoredSession();
   await page.reload();
-  await expect(page.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Logout",exact:true})).toBeVisible();
   expect(auth.refreshes()).toBeGreaterThan(0);
-  await page.getByRole('button',{name:'Logout',exact:true}).click();
+  await page.getByRole("button",{name:"Logout",exact:true}).click();
   await expect(page).toHaveURL(/\/login$/);
-  await expect.poll(auth.scope).toBe('local');
-  await signIn(page,adminEmail);
-  await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
+  await expect.poll(auth.scope).toBe("local");
+  expect(auth.verified()).toBe(false);
+  await signIn(page, secondAdministrator);
   await verify(page,token);
   await expect(page).toHaveURL(/\/admin$/);
   auth.expire();
   await expireStoredSession();
   await page.reload();
   await expect(page).toHaveURL(/\/login$/);
+  expect(auth.requests()).not.toContain("recover");
+  expect(auth.requests()).not.toContain("factors");
 });
 
-test('new member can sign in, cannot open studio and is rejected after suspension', async ({page}) => {
-  const auth = await install(page, true);
-  await page.goto('/login');
-  await signIn(page,memberEmail);
-  await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByText('Registered user')).toBeVisible();
-  await page.goto('/admin');
-  await expect(page).toHaveURL(/\/account$/);
-  await expect(page.getByRole('status')).toContainText('requires administrator access');
-  auth.suspend();
-  await page.reload();
+test("an existing user who verifies a code still needs the publishing role", async ({page}) => {
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page,member);
+  await verify(page,token);
+  await expect(page.getByRole("alert")).toContainText("could not open Publishing Studio");
+  expect(auth.verified()).toBe(false);
+  await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
 });
 
-test('mail failure keeps Studio private and offers an already approved authenticator', async ({page}) => {
-  const auth = await install(page, true);
+test("an unavailable mail service does not open Studio and permits a later resend", async ({page}) => {
+  const auth = await install(page);
   auth.stopDelivery();
-  await page.goto('/login');
-  await signIn(page,adminEmail);
-  await expect(page.getByRole('alert')).toContainText('could not send or check');
-  await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Logout',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Use approved authenticator'}).click();
-  await verify(page, token);
-  await expect(page).toHaveURL(/\/admin$/);
+  await page.clock.install();
+  await page.goto("/login");
+  await signIn(page,administrator);
+  await expect(page.getByText(/If this address is approved/)).toBeVisible();
+  await verify(page,token);
+  await expect(page.getByRole("alert")).toContainText("incorrect or has expired");
+  expect(auth.verified()).toBe(false);
+  await page.clock.fastForward(61_000);
+  await page.getByRole("button",{name:"Resend code",exact:true}).click();
+  expect(auth.sends()).toBe(2);
 });
 
-test('PKCE recovery opens in a new tab and revokes sessions after password update', async ({page,context}) => {
+test("older recovery URLs return to email sign-in without consuming a legacy token", async ({page}) => {
   const auth = await install(page);
-  await page.goto('/login');
-  await page.getByRole('button',{name:'Forgot your password?'}).click();
-  await page.getByLabel('Email',{exact:true}).fill(memberEmail);
-  await page.getByRole('button',{name:'Send reset link'}).click();
-  await expect(page.getByRole('status')).toContainText('If the address is eligible');
-  expect(new URL(auth.recovery()).pathname).toBe('/account/recovery/');
-  const newTab = await context.newPage();
-  const callback = new URL(auth.recovery());
-  callback.searchParams.set('code','recovery-fixture');
-  // Exercise the Site URL fallback used when recovery returns to the home document.
-  callback.pathname = '/';
-  await newTab.goto(callback.toString());
-  await newTab.getByLabel('New password',{exact:true}).fill('new-synthetic-password');
-  await newTab.getByLabel('Confirm password',{exact:true}).fill('new-synthetic-password');
-  await newTab.getByRole('button',{name:'Update password'}).click();
-  await expect(newTab.getByRole('status')).toContainText('Your password was updated');
-  expect(auth.resets()).toBe(1);
-  expect(auth.scope()).toBe('global');
-  callback.pathname = '/account/recovery/';
-  await newTab.goto(callback.toString());
-  await expect(newTab.getByRole('alert')).toContainText('has expired');
+  await page.goto("/account/recovery/?code=retired-fixture");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("heading",{name:"Sign in to X1 Publishing"})).toBeVisible();
+  expect(auth.requests()).toEqual([]);
 });
 
 test("a verified publisher manages a collection and image, previews, publishes and unpublishes", async ({
   page,
 }) => {
-  const auth = await install(page, true);
+  const auth = await install(page);
   const topic = {
     id: "fixture-topic",
     slug: "technology",
@@ -197,7 +182,7 @@ test("a verified publisher manages a collection and image, previews, publishes a
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
-    const authenticated = request.headers().authorization === "Bearer admin-aal1-fixture" && auth.verified();
+    const authenticated = request.headers().authorization === "Bearer admin-otp-fixture" && auth.verified();
     const headers = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Headers": "*",
@@ -249,7 +234,7 @@ test("a verified publisher manages a collection and image, previews, publishes a
   });
 
   await page.goto("/login");
-  await signIn(page, adminEmail);
+  await signIn(page, administrator);
   await verify(page, token);
   await expect(page).toHaveURL(/\/admin$/);
   await page
