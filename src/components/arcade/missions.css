@@ -1,4 +1,4 @@
-.mission-catalogue,.mission-dialog{--mission-panel:#17162b;--mission-border:#494269;--mission-ink:#fbf8ff;--mission-muted:#cbc6da;--mission-accent:#8ff2fb;color:var(--mission-ink)}
+.mission-catalogue,.mission-dialog{--mission-panel:#17162b;--mission-border:#494269;--mission-ink:#f6f2ff;--mission-muted:#cbc6da;--mission-accent:#8ff2fb;color:var(--mission-ink)}
 .mission-catalogue button,.mission-dialog button,.mission-catalogue select,.mission-dialog select{border:1px solid var(--mission-border);border-radius:8px;padding:.62rem .8rem;background:#211e37;color:var(--mission-ink);line-height:1.25}
 .mission-catalogue button:hover,.mission-dialog button:not(:disabled):hover{background:#33304c;border-color:var(--mission-accent)}
 .mission-catalogue button:focus-visible,.mission-dialog :is(button,select,input,canvas):focus-visible{outline:2px solid var(--mission-accent);outline-offset:3px}

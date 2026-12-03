@@ -75,7 +75,7 @@ export function GamesHub() {
         const best = progress.best[id];
         return <article key={id} className="mission-card" style={{borderTopColor:game.color}}>
           <div><Icon size={25} style={{color:game.color}} aria-hidden="true"/><button type="button" aria-label={`Favorite ${game.title}`} aria-pressed={favorites.has(id)} onClick={() => toggleFavorite(id)}><Heart size={16} fill={favorites.has(id) ? "currentColor" : "none"}/></button></div><p>{game.type}</p><h3>{game.title}</h3><p>{game.objective}</p>
-          <div><button onClick={() => setQuery({game:id})}>Play <span className="sr-only">{game.title}</span><ArrowUpRight size={15}/></button>{best !== undefined && <span>{best >= 85 && <Award size={16} aria-label="Distinction"/>} Best {best}/100</span>}</div>
+          <div><button aria-label={`Play ${game.title}`} onClick={() => setQuery({game:id})}>Play <ArrowUpRight size={15} aria-hidden="true"/></button>{best !== undefined && <span>{best >= 85 && <Award size={16} aria-label="Distinction"/>} Best {best}/100</span>}</div>
         </article>;
       })}
     </div>
