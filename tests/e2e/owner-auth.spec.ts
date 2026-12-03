@@ -11,6 +11,9 @@ const factorId = 'fixture-factor';
 async function install(page: Page, initiallyEnrolled = false) {
   let enrolled = initiallyEnrolled;
   let denyRefresh = false;
+  let emailVerified = false;
+  let sends = 0;
+  let denyDelivery = false;
   let suspended = false;
   let recoveryRedirect = '';
   let resets = 0;
@@ -28,23 +31,36 @@ async function install(page: Page, initiallyEnrolled = false) {
     const path = url.pathname;
     const bearer = request.headers().authorization ?? '';
     const admin = bearer.includes('admin-aal');
-    const privileged = bearer.includes('admin-aal2');
+    const privileged = admin && (emailVerified || bearer.includes('admin-aal2'));
     const body = request.postDataJSON();
     const headers = {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*','Access-Control-Expose-Headers':'x-supabase-api-version','x-supabase-api-version':'2024-01-01'};
     const send = (data:unknown, status = 200) => route.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
     if (request.method() === 'OPTIONS') return route.fulfill({status:204,headers});
     if (path.endsWith('/token')) {
       const grant = url.searchParams.get('grant_type');
-      if (grant === 'password') return body.password === password ? send(session(body.email === adminEmail)) : send({code:'invalid_credentials',message:'Invalid credentials'},400);
+      if (grant === 'password') {
+        emailVerified = false;
+        return body.password === password ? send(session(body.email === adminEmail)) : send({code:'invalid_credentials',message:'Invalid credentials'},400);
+      }
       if (grant === 'pkce') return body.auth_code === 'recovery-fixture' && body.code_verifier ? send(session(false)) : send({code:'otp_expired'},400);
       refreshes++;
-      return denyRefresh ? send({code:'refresh_token_not_found',message:'Refresh token expired'},400) : send(session(body.refresh_token.startsWith('admin'),true));
+      return denyRefresh ? send({code:'refresh_token_not_found',message:'Refresh token expired'},400) : send(session(body.refresh_token.startsWith('admin')));
+    }
+    if (path.endsWith('/publishing-verification')) {
+      if (!admin || suspended) return send({code:'verification_session'},403);
+      if (body.action === 'send') {
+        sends++;
+        return denyDelivery ? send({code:'verification_delivery'},503)
+          : send({challenge:'fixture-challenge',expiresIn:300,resendAfter:60});
+      }
+      if (body.code !== token) return send({code:'verification_invalid'},400);
+      emailVerified = true;
+      return send({verified:true});
     }
     if (path.endsWith('/x1_account_access')) return send({role:suspended ? 'suspended' : admin ? 'administrator' : 'registered', publishing:privileged, ...(admin && enrolled ? {factor_id:factorId} : {})});
     if (path.endsWith('/x1_touch_privileged_session')) return send(privileged && !suspended);
     if (path.endsWith('/user') && request.method() === 'PUT') { resets++; return send(user(false)); }
     if (path.endsWith('/user')) return send({...user(admin), factors:admin && enrolled ? [{id:factorId, factor_type:'totp', status:'verified', friendly_name:'X1 Publishing'}] : []});
-    if (path.endsWith('/factors')) return send({id:factorId,type:'totp',totp:{secret:'SYNTHETICSETUPKEY',qr_code:'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>',uri:'otpauth://totp/test'}});
     if (path.endsWith('/challenge')) return send({id:'challenge-fixture',expires_at:Math.floor(Date.now()/1000)+60});
     if (path.endsWith('/verify')) {
       if (body.code !== token) return send({code:body.code === '000000' ? 'mfa_challenge_expired' : 'mfa_verification_failed', message:'Invalid code'},422);
@@ -55,6 +71,7 @@ async function install(page: Page, initiallyEnrolled = false) {
     return send([]);
   });
   return { recovery:() => recoveryRedirect, resets:() => resets, scope:() => logoutScope,
+    sends:() => sends, verified:() => emailVerified, stopDelivery:() => { denyDelivery = true; },
     expire:() => { denyRefresh = true; }, refreshes:() => refreshes, suspend:() => { suspended = true; } };
 }
 async function signIn(page: Page, email: string, supplied = password) {
@@ -67,7 +84,7 @@ async function verify(page: Page, value: string) {
   await page.getByRole('button',{name:'Verify',exact:true}).click();
 }
 
-test('administrator enrolment, expired and wrong codes, verified renewal and sign-out', async ({page}) => {
+test('administrator email verification, invalid code, verified renewal and sign-out', async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   const auth = await install(page);
   await page.goto('/admin');
@@ -75,11 +92,12 @@ test('administrator enrolment, expired and wrong codes, verified renewal and sig
   await signIn(page,adminEmail,'incorrect');
   await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.');
   await signIn(page,adminEmail);
-  await expect(page.getByRole('img',{name:'Scan with your authenticator app'})).toBeVisible();
-  await verify(page,'000000');
-  await expect(page.getByRole('alert')).toContainText('verification expired');
+  await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
+  await expect(page.getByText(/setup key/i)).toHaveCount(0);
+  expect(auth.sends()).toBe(1);
+  await expect(page.getByRole('button',{name:/Send another code in/})).toBeDisabled();
   await verify(page,'000001');
-  await expect(page.getByRole('alert')).toContainText('fresh six-digit code');
+  await expect(page.getByRole('alert')).toContainText('incorrect or has expired');
   await verify(page,token);
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole('button',{name:'Logout',exact:true})).toBeVisible();
@@ -96,7 +114,7 @@ test('administrator enrolment, expired and wrong codes, verified renewal and sig
   await expect(page).toHaveURL(/\/login$/);
   await expect.poll(auth.scope).toBe('local');
   await signIn(page,adminEmail);
-  await expect(page.getByRole('img',{name:'Scan with your authenticator app'})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
   await verify(page,token);
   await expect(page).toHaveURL(/\/admin$/);
   auth.expire();
@@ -117,6 +135,19 @@ test('new member can sign in, cannot open studio and is rejected after suspensio
   auth.suspend();
   await page.reload();
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test('mail failure keeps Studio private and offers an already approved authenticator', async ({page}) => {
+  const auth = await install(page, true);
+  auth.stopDelivery();
+  await page.goto('/login');
+  await signIn(page,adminEmail);
+  await expect(page.getByRole('alert')).toContainText('could not send or check');
+  await expect(page.getByRole('heading',{name:'Verify your email'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Logout',exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'Use approved authenticator'}).click();
+  await verify(page, token);
+  await expect(page).toHaveURL(/\/admin$/);
 });
 
 test('PKCE recovery opens in a new tab and revokes sessions after password update', async ({page,context}) => {
@@ -147,7 +178,7 @@ test('PKCE recovery opens in a new tab and revokes sessions after password updat
 test("a verified publisher manages a collection and image, previews, publishes and unpublishes", async ({
   page,
 }) => {
-  await install(page, true);
+  const auth = await install(page, true);
   const topic = {
     id: "fixture-topic",
     slug: "technology",
@@ -166,7 +197,7 @@ test("a verified publisher manages a collection and image, previews, publishes a
     const request = route.request();
     const url = new URL(request.url());
     const method = request.method();
-    const authenticated = request.headers().authorization === "Bearer admin-aal2-fixture";
+    const authenticated = request.headers().authorization === "Bearer admin-aal1-fixture" && auth.verified();
     const headers = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Headers": "*",

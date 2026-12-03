@@ -67,7 +67,6 @@ export function RecoveryPage() {
         <button className="owner-submit">{loading ? 'Updating…' : 'Update password'}</button>
       </fieldset>
       {error && <p role="alert" className="mt-3">{error}</p>}
-      {requiresMfa && <p className="mt-3 text-sm">If you lost access to your verified authenticator, <Link className="underline" to="/submitting">contact X1 for identity-verified recovery</Link>.</p>}
     </form>}
     <Link className="mt-4 inline-block underline" to="/login" reloadDocument>Back to sign-in</Link>
   </div></section>;

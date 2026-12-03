@@ -14,9 +14,9 @@ export class SupabaseConnectionError extends Error {
   override name = 'SupabaseConnectionError';
 }
 
-async function request(input: string, init: RequestInit = {}): Promise<Response> {
+async function request(input: string, init: RequestInit = {}, timeoutMs = REQUEST_TIMEOUT_MS): Promise<Response> {
   const timeout = new AbortController();
-  const timer = window.setTimeout(() => timeout.abort(), REQUEST_TIMEOUT_MS);
+  const timer = window.setTimeout(() => timeout.abort(), timeoutMs);
   const abort = () => timeout.abort(init.signal?.reason);
   if (init.signal?.aborted) abort();
   else init.signal?.addEventListener('abort', abort, { once: true });
@@ -47,6 +47,18 @@ export async function supabaseRest<T>(path: string, options?: RequestInit, acces
   }
   const body = await res.text();
   return body ? JSON.parse(body) as T : null as T;
+}
+
+export type EmailVerification = { challenge: string; expiresIn: number; resendAfter: number };
+export async function verifyPublishingEmail<T>(action: { action: 'send' } | { action: 'verify'; challenge: string; code: string }, accessToken: string): Promise<T> {
+  const response = await request(config.supabaseUrl + '/functions/v1/publishing-verification', {
+    method: 'POST',
+    headers: { apikey: config.supabaseAnonKey ?? '', Authorization: 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
+    body: JSON.stringify(action),
+  }, 23_000);
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) throw new SupabaseRequestError(response.status, data?.code);
+  return data as T;
 }
 
 export const privateMediaPrefix = config.supabaseUrl + '/storage/v1/object/x1-editorial/';

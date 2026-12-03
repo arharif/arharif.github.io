@@ -2,9 +2,15 @@ import { createContext, type PropsWithChildren, useContext, useEffect, useRef, u
 import type { Session } from '@supabase/supabase-js';
 import { authKey, identity, recoveryPath } from '@/lib/authClient';
 import { safeStorage } from '@/lib/storage';
-import { supabaseRest } from '@/lib/supabase';
+import { supabaseRest, verifyPublishingEmail, type EmailVerification } from '@/lib/supabase';
 
-type Challenge = { factorId: string; secret?: string; qr?: string };
+type Challenge = {
+  method: 'email' | 'authenticator';
+  factorId?: string;
+  startedAt: number;
+  email?: { challenge: string; expiresAt: number };
+  resendAt: number;
+};
 type Access = { role: 'registered' | 'administrator' | 'suspended' | 'expired'; publishing: boolean; factor_id?: string };
 const localSession = (session: Session) => {
   try { return JSON.parse(safeStorage.get(authKey, 'session') ?? 'null')?.access_token === session.access_token; }
@@ -45,11 +51,13 @@ interface AuthContext {
   session: Session | null;
   isAdmin: boolean;
   loading: boolean;
-  pendingMfa: Omit<Challenge, 'factorId'> | null;
+  pendingVerification: Challenge | null;
   notice: string;
   recovery: Recovery;
   beginSecureLogin: (email: string, password: string) => Promise<void>;
   verifyOtpCode: (code: string) => Promise<void>;
+  resendCode: () => Promise<void>;
+  chooseVerification: (method: Challenge['method']) => void;
   requestRecovery: (email: string) => Promise<void>;
   updatePassword: (password: string, code: string) => Promise<void>;
   logout: (message?: string) => Promise<void>;
@@ -64,6 +72,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [recovery, setRecovery] = useState<Recovery>('waiting');
   const active = useRef<AuthView | null>(null);
   const recoveryId = useRef<string | null>(null);
+  const awaiting = useRef<Session | null>(null);
   const allowRecovery = useRef(recoveryPage());
   const operation = useRef(false);
   const activity = useRef(Date.now());
@@ -76,11 +85,12 @@ export function AuthProvider({ children }: PropsWithChildren) {
   function clear(message: string) {
     ++revision.current;
     show(null);
+    awaiting.current = null;
     setPending(null);
     setNotice(message);
   }
   async function logout(message = 'You signed out.') {
-    const session = active.current?.session;
+    const session = active.current?.session ?? awaiting.current;
     const userId = session?.user.id;
     clear(message);
     recoveryId.current = null;
@@ -114,6 +124,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const observed = ++revision.current;
       try {
         if (allowRecovery.current || safeStorage.get(recoveryKey, 'session')) return;
+        if (awaiting.current && session?.user.id === awaiting.current.user.id) {
+          awaiting.current = session;
+          return;
+        }
         if (!session) {
           if (initial && hadSession) clear('Your session could not be restored. Sign in again.');
           return;
@@ -122,7 +136,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         if (!mounted || observed !== revision.current) return;
         valid(check);
         if (check.role === 'administrator' && !check.publishing) {
-          await logout('Your publishing session ended. Sign in and verify your authenticator.');
+          await logout('Your publishing session ended. Sign in and verify your email.');
           return;
         }
         if (active.current?.administrator && check.role !== 'administrator') {
@@ -140,7 +154,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (event === 'INITIAL_SESSION' || (event === 'TOKEN_REFRESHED' && session && localSession(session))) {
         window.setTimeout(() => void update(session, event === 'INITIAL_SESSION'), 0);
       } else if (event === 'SIGNED_OUT' && !operation.current && !safeStorage.get(authKey, 'session')) {
-        if (active.current) clear('Your session ended. Sign in again.');
+        if (active.current || awaiting.current) clear('Your session ended. Sign in again.');
       }
     });
     if (allowRecovery.current) {
@@ -158,11 +172,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => { mounted = false; data.subscription.unsubscribe(); };
   }, []);
 
+  const verificationStarted = pending?.startedAt;
   useEffect(() => {
-    if (!pending) return;
-    const timeout = window.setTimeout(() => void logout('Authenticator verification expired. Sign in again.'), 5 * 60_000);
+    if (!verificationStarted) return;
+    const timeout = window.setTimeout(() => void logout('Your verification session expired. Sign in again.'),
+      Math.max(0, verificationStarted + 30 * 60_000 - Date.now()));
     return () => window.clearTimeout(timeout);
-  }, [pending]);
+  }, [verificationStarted]);
 
   useEffect(() => {
     if (!view) return;
@@ -219,6 +235,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     try { await action(); }
     finally { operation.current = false; setLoading(false); }
   }
+  async function sendCode(session: Session, current: Challenge) {
+    const started = Date.now();
+    const result = await verifyPublishingEmail<EmailVerification>({ action: 'send' }, session.access_token);
+    if (!result.challenge || !Number.isFinite(result.expiresIn) || !Number.isFinite(result.resendAfter)) {
+      throw failure('verification_delivery');
+    }
+    setPending({ ...current, email: { challenge: result.challenge, expiresAt: started + result.expiresIn * 1000 },
+      resendAt: Date.now() + result.resendAfter * 1000 });
+  }
+
   function beginSecureLogin(email: string, password: string) {
     return transaction(async () => {
       safeStorage.remove(recoveryKey, 'session');
@@ -227,48 +253,81 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const auth = identity!.auth;
       const { data, error } = await auth.signInWithPassword({ email, password });
       if (error || !data.session) throw error ?? failure('x1_access_expired');
+      let check: Access;
       try {
-        const check = await access(data.session);
+        check = await access(data.session);
         valid(check);
-        if (check.role === 'registered') { show({ session: data.session, administrator: false }); return; }
-        const factors = await auth.mfa.listFactors();
-        if (factors.error) throw factors.error;
-        const existing = check.factor_id ? factors.data.totp.find(factor => factor.id === check.factor_id) : factors.data.totp[0];
-        if (check.factor_id && !existing) throw failure('x1_factor_unapproved');
-        if (existing) { setPending({ factorId: existing.id }); return; }
-        for (const factor of factors.data.all) {
-          if (factor.status === 'unverified' && factor.friendly_name === 'X1 Publishing') await auth.mfa.unenroll({ factorId: factor.id });
-        }
-        const setup = await auth.mfa.enroll({ factorType: 'totp', issuer: 'X1 Publishing', friendlyName: 'X1 Publishing' });
-        if (setup.error) throw setup.error;
-        setPending({ factorId: setup.data.id, secret: setup.data.totp.secret, qr: setup.data.totp.qr_code });
       } catch (error) {
         await auth.signOut({ scope: 'local' });
         throw error;
       }
+      if (check.role === 'registered') { show({ session: data.session, administrator: false }); return; }
+      awaiting.current = data.session;
+      const next: Challenge = { method: 'email', factorId: check.factor_id, startedAt: Date.now(), resendAt: 0 };
+      try {
+        await sendCode(data.session, next);
+      } catch (error) {
+        const code = (error as { code?: string }).code;
+        if (code === 'verification_session' && !next.factorId) await logout('');
+        else setPending({ ...next, resendAt: code === 'verification_rate' ? Date.now() + 60_000 : 0 });
+        throw error;
+      }
     });
   }
+
+  function chooseVerification(method: Challenge['method']) {
+    if (operation.current) return;
+    setPending(current => current && (method === 'email' || current.factorId) ? { ...current, method } : current);
+  }
+
+  function resendCode() {
+    return transaction(async () => {
+      if (!pending || !awaiting.current || pending.resendAt > Date.now()) return;
+      try {
+        await sendCode(awaiting.current, pending);
+      } catch (error) {
+        if ((error as { code?: string }).code === 'verification_rate') {
+          setPending({ ...pending, resendAt: Date.now() + 60_000 });
+        }
+        throw error;
+      }
+    });
+  }
+
   function verifyOtpCode(code: string) {
     return transaction(async () => {
-      if (!pending || !/^\d{6}$/.test(code)) return;
-      const auth = identity!.auth;
-      const result = await auth.mfa.challengeAndVerify({ factorId: pending.factorId, code });
-      if (result.error) throw result.error;
-      const { data, error } = await auth.getSession();
-      if (error || !data.session) throw error ?? failure('x1_access_expired');
-      if (!await touch(data.session)) {
+      if (!pending || !awaiting.current || !/^\d{6}$/.test(code)) return;
+      let session = awaiting.current;
+      if (pending.method === 'email') {
+        if (!pending.email || pending.email.expiresAt <= Date.now()) throw failure('verification_invalid');
+        const result = await verifyPublishingEmail<{ verified: boolean }>({
+          action: 'verify', challenge: pending.email.challenge, code,
+        }, session.access_token);
+        if (!result.verified) throw failure('verification_invalid');
+      } else {
+        if (!pending.factorId) throw failure('verification_invalid');
+        const auth = identity!.auth;
+        const result = await auth.mfa.challengeAndVerify({ factorId: pending.factorId, code });
+        if (result.error) throw result.error;
+        const { data, error } = await auth.getSession();
+        if (error || !data.session) throw error ?? failure('x1_access_expired');
+        session = data.session;
+        if (!await touch(session)) throw failure('verification_session');
+      }
+      if (!(await access(session)).publishing) {
         await logout('');
-        throw failure('x1_factor_unapproved');
+        throw failure('verification_session');
       }
       activity.current = lastTouch.current = Date.now();
+      awaiting.current = null;
       setPending(null);
-      show({ session: data.session, administrator: true });
+      show({ session, administrator: true });
     });
   }
   function requestRecovery(email: string) {
     return transaction(async () => {
-      const { error } = await identity!.auth.resetPasswordForEmail(email, { redirectTo: new URL(recoveryPath, window.location.origin).href });
-      if (error && !['user_not_found', 'email_not_confirmed', 'user_banned', 'over_email_send_rate_limit'].includes(error.code ?? '')) throw error;
+      // The public response is uniform, including provider errors affecting only real accounts.
+      await identity!.auth.resetPasswordForEmail(email, { redirectTo: new URL(recoveryPath, window.location.origin).href });
     });
   }
   function updatePassword(password: string, code: string) {
@@ -278,7 +337,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       if (!data.session || recoveryId.current !== data.session.user.id) throw failure('otp_expired');
       const check = await access(data.session);
       valid(check);
-      if (check.role === 'administrator') {
+      if (check.role === 'administrator' && check.factor_id) {
         const factors = await auth.mfa.listFactors();
         if (factors.error) throw factors.error;
         const factor = check.factor_id ? factors.data.totp.find(item => item.id === check.factor_id) : null;
@@ -296,7 +355,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     });
   }
   return <Context.Provider value={{ session: view?.session ?? null, isAdmin: view?.administrator ?? false,
-    loading, pendingMfa: pending, notice, recovery, beginSecureLogin, verifyOtpCode, requestRecovery, updatePassword, logout }}>
+    loading, pendingVerification: pending, notice, recovery, beginSecureLogin, verifyOtpCode, resendCode, chooseVerification, requestRecovery, updatePassword, logout }}>
     {children}
   </Context.Provider>;
 }

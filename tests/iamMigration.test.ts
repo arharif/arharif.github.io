@@ -139,5 +139,96 @@ test('IAM migration enforces live sessions, role isolation, bound TOTP, inactivi
     await login(second,secondSession,'aal2');
     assert.deepEqual(await access(),{role:'expired',publishing:false});
     await assert.rejects(db.exec(publish),{code:'42501'});
+
+    const emailMigration = await readFile(new URL('../supabase/migrations/20261203162749_x1_publishing_email_verification.sql',import.meta.url),'utf8');
+    await db.exec('reset role; begin; ' + emailMigration + ' commit;');
+    const emailSession = '00000000-0000-4000-8000-000000000011';
+    const recoverySession = '00000000-0000-4000-8000-000000000012';
+    const newSession = '00000000-0000-4000-8000-000000000013';
+    const nonce = '00000000-0000-4000-8000-000000000014';
+    const replacement = '00000000-0000-4000-8000-000000000015';
+    const mac = 'fa'.repeat(32);
+    const incorrect = 'ab'.repeat(32);
+
+    await db.exec(`
+      update auth.users set email='second@example.test' where id='${second}';
+      select x1_private.authorize_publishing_identity('second@example.test');
+      insert into auth.sessions values ('${emailSession}','${second}','aal1',null,now(),null),
+        ('${recoverySession}','${second}','aal1',null,now(),null), ('${newSession}','${second}','aal1',null,now(),null);
+      insert into auth.mfa_amr_claims values ('${emailSession}','password',now()),('${recoverySession}','recovery',now()),
+        ('${newSession}','password',now());
+    `);
+    const verifyStep = (op: string, session = emailSession, digest?: string, state = nonce, subject = second) =>
+      db.query<{result:{status:string;mailbox?:string}}>(
+        'select x1_publishing_email_step($1,$2,$3,$4,$5) as result', [op,subject,session,state,digest ?? null],
+      ).then(value => value.rows[0].result);
+    await login(second,emailSession,'aal1');
+    assert.equal(await activate(), false);
+    await assert.rejects(verifyStep('reserve',emailSession,mac),{code:'42501'});
+    await assert.rejects(db.exec(publish),{code:'42501'});
+    assert.deepEqual(await visible(),[{slug:'public'}]);
+    await db.exec('reset role; set role service_role');
+    assert.equal((await verifyStep('reserve',memberSession,mac,nonce,member)).status,'denied');
+    assert.equal((await verifyStep('reserve',recoverySession,mac)).status,'denied');
+    assert.deepEqual(await verifyStep('reserve',emailSession,mac),{status:'reserved',mailbox:'second@example.test'});
+    assert.equal((await verifyStep('reserve',newSession,mac,replacement)).status,'rate');
+    assert.equal((await verifyStep('verify',emailSession,mac)).status,'invalid','Delivery must succeed before checking a code');
+    assert.equal((await verifyStep('delivered')).status,'delivered');
+    assert.equal((await verifyStep('verify',newSession,mac)).status,'invalid');
+    for (let attempt = 0; attempt < 5; attempt++) {
+      assert.equal((await verifyStep('verify',emailSession,incorrect)).status,'invalid');
+    }
+    assert.equal((await verifyStep('verify',emailSession,mac)).status,'rate');
+    await db.exec("reset role; update x1_private.email_challenges set expires_at=now()-interval '1 second', last_sent_at=now()-interval '61 seconds'");
+    await db.exec('set role service_role');
+    assert.equal((await verifyStep('verify',emailSession,mac)).status,'invalid');
+    assert.equal((await verifyStep('reserve',emailSession,mac,replacement)).status,'reserved');
+    assert.equal((await verifyStep('delivered',emailSession,undefined,replacement)).status,'delivered');
+    const double = await Promise.all([
+      verifyStep('verify',emailSession,mac,replacement),
+      verifyStep('verify',emailSession,mac,replacement),
+    ]);
+    assert.deepEqual(double.map(value => value.status).sort(),['denied','verified']);
+    await login(second,newSession,'aal1');
+    assert.equal((await access()).publishing,false);
+    await login(second,emailSession,'aal1');
+    assert.equal((await access()).publishing,true);
+    assert.equal((await db.query('select * from storage.objects')).rows.length,1);
+    assert.equal(await activate(),true);
+    await db.exec("update content set title='Email-verified draft' where slug='approved-story'");
+    await db.exec("reset role; update x1_private.email_sessions set last_activity_at=now()-interval '16 minutes'");
+    await login(second,emailSession,'aal1');
+    assert.equal(await activate(),false);
+    assert.equal((await access()).publishing,false);
+    await db.exec(`reset role;
+      update x1_private.email_challenges set last_sent_at=now()-interval '61 seconds';
+      update x1_private.email_sessions set last_activity_at=now();
+    `);
+    await login(second,emailSession,'aal1');
+    assert.equal((await db.query('select x1_revoke_privileged_session() as revoked')).rows[0].revoked,true);
+    assert.equal((await access()).publishing,false);
+    assert.equal(await activate(),false);
+
+    await db.exec("reset role; select x1_private.require_publishing_rotation('second@example.test'); set role service_role");
+    assert.equal((await verifyStep('reserve',newSession,mac)).status,'denied');
+    await db.exec(`reset role;
+      update auth.users set encrypted_password='rotated-isolated-credential' where id='${second}';
+      update auth.sessions set created_at=clock_timestamp() where id='${newSession}';
+      set role service_role;
+    `);
+    assert.equal((await verifyStep('reserve',newSession,mac)).status,'reserved');
+    assert.equal((await verifyStep('delivered',newSession)).status,'delivered');
+    assert.equal((await verifyStep('verify',newSession,mac)).status,'verified');
+    await login(second,newSession,'aal1');
+    assert.equal((await access()).publishing,true);
+    await db.exec(`reset role; update auth.users set encrypted_password='another-new-credential' where id='${second}';`);
+    await login(second,newSession,'aal1');
+    assert.equal((await access()).publishing,false);
+    await db.exec('reset role');
+    const rollback = await readFile(new URL('../supabase/rollback/x1_publishing_email_verification.sql',import.meta.url),'utf8');
+    await db.exec(rollback);
+    await login(second,newSession,'aal1');
+    assert.equal((await access()).publishing,false);
+    await assert.rejects(db.exec(publish),{code:'42501'});
   } finally { await db.close(); }
 });
