@@ -82,7 +82,7 @@ for(const scenario of cases){
     } else if(scenario.id==='itgc'){
       await page.getByLabel('Selected sample count',{exact:true}).fill('13');
     } else {
-      await page.getByLabel('Status',{exact:true}).selectOption('Verified');
+      await page.getByRole('combobox',{name:'Status',exact:true}).selectOption('Verified');
     }
     await page.getByRole('button',{name:'Save workpaper',exact:true}).click();
     if(scenario.id!=='itgc')await expect(metric.locator('dd')).toHaveText(scenario.id==='soc-2'?'2':'3 of 3');

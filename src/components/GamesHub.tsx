@@ -202,7 +202,11 @@ export function GamesHub() {
   const visible = activeGames.filter(
     (game) =>
       (category === "All games" ||
-        (category === "Favorites" ? favorites.has(game.key) : category === "Featured" ? "featured" in game : category === game.type)) &&
+        (category === "Favorites"
+          ? favorites.has(game.key)
+          : category === "Featured"
+            ? "featured" in game
+            : category === game.type)) &&
       terms.every((term) => [game.title, game.objective, game.type].join(" ").toLowerCase().includes(term)),
   );
   const played = gameIds.filter((id) => id in progress.best).length;

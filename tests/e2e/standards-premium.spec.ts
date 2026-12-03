@@ -5,8 +5,13 @@ const base = "/x1-academic";
 test("frameworks lead to three workspaces and retain the selected theme", async ({ page }) => {
   await page.goto(base);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("X1 Academic.");
-  await expect(page.locator(".standard-primary article")).toHaveCount(4);
-  await expect(page.locator(".standard-compact")).toHaveCount(7);
+  await expect(page.locator(".standard-primary article")).toHaveCount(11);
+  for (const [title, count] of [["Cybersecurity & Governance", 4],["Audit & Assurance", 2],["Operational Resilience & Regulatory Compliance", 3],["Artificial Intelligence Governance", 2]] as const) {
+    await expect(page.getByRole("region",{name:title}).locator(".standard-card")).toHaveCount(count);
+  }
+  await page.getByLabel("Framework category").selectOption("assurance");
+  await expect(page.locator(".standard-card")).toHaveCount(2);
+  await page.getByLabel("Framework category").selectOption("all");
   await expect(page.getByRole("link", { name: "Explore NIST AI RMF", exact: true })).toBeVisible();
   await page.getByRole("link", { name: "Explore PCI DSS", exact: true }).click();
   const choices = page.getByRole("navigation", { name: "PCI DSS workspaces" });

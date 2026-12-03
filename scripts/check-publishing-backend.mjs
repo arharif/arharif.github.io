@@ -30,5 +30,6 @@ if (!authSettings.ok) {
 } else {
   const { disable_signup: signupDisabled } = await authSettings.json();
   console.log('Public sign-up disabled: ' + (typeof signupDisabled === 'boolean' ? signupDisabled : 'not reported'));
+  if (signupDisabled !== true) failed.push('public sign-up');
 }
 if (failed.length) throw new Error('Production prerequisites still pending: '+failed.join(', '));

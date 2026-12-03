@@ -143,3 +143,140 @@ test('PKCE recovery opens in a new tab and revokes sessions after password updat
   await newTab.goto(callback.toString());
   await expect(newTab.getByRole('alert')).toContainText('has expired');
 });
+
+test("a verified publisher manages a collection and image, previews, publishes and unpublishes", async ({
+  page,
+}) => {
+  await install(page, true);
+  const topic = {
+    id: "fixture-topic",
+    slug: "technology",
+    title: "Technology",
+    status: "published",
+    universe: "professional",
+    display_style: "article",
+    order_index: 0,
+  };
+  const collections: Record<string, unknown>[] = [];
+  const rows: Record<string, unknown>[] = [];
+  const objectName = "10000000-0000-4000-8000-000000000000.webp";
+  let images: string[] = [];
+  let sequence = 0;
+  await page.context().route(origin + "/{rest,storage,functions}/v1/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const authenticated = request.headers().authorization === "Bearer admin-aal2-fixture";
+    const headers = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Headers": "*",
+      "Access-Control-Allow-Methods": "*",
+    };
+    const send = (data: unknown, status = 200) => route.fulfill({ status, headers, json: data });
+    const body = request.headers()["content-type"]?.includes("application/json")
+      ? request.postDataJSON()
+      : null;
+    if (method === "OPTIONS") return route.fulfill({ status: 204, headers });
+    if (url.pathname === "/rest/v1/topics") return send([topic]);
+    if (url.pathname === "/rest/v1/collections") {
+      if (method === "POST" && authenticated) collections.push({ ...body, id: "collection-fixture" });
+      return send(collections);
+    }
+    if (url.pathname === "/rest/v1/content") {
+      const id = url.searchParams.get("id")?.slice(3);
+      if (authenticated && method === "POST")
+        rows.push({ ...body, created_at: "2026-12-01T00:00:00Z", updated_at: "revision-" + ++sequence });
+      if (authenticated && method === "PATCH") {
+        const edit = rows.find((row) => row.id === id);
+        if (edit) Object.assign(edit, body, { updated_at: "revision-" + ++sequence });
+      }
+      const visible = rows.filter(
+        (row) => (!id || id === row.id) && (authenticated || row.status === "published"),
+      );
+      return send(visible.map((row) => ({ ...row, topic })));
+    }
+    if (url.pathname === "/functions/v1/editorial-upload" && authenticated) {
+      images = [objectName];
+      return send({ key: objectName });
+    }
+    if (url.pathname === "/storage/v1/object/list/x1-editorial" && authenticated)
+      return send(images.map((name) => ({ name, created_at: "2026-12-01" })));
+    if (url.pathname.endsWith("/" + objectName) && authenticated)
+      return route.fulfill({
+        status: 200,
+        headers,
+        contentType: "image/webp",
+        path: "public/art/arcade/neon-racing.webp",
+      });
+    if (url.pathname.endsWith("/x1_can_remove_editorial_image") && authenticated)
+      return send(!rows.some((row) => String(row.cover_image_url).includes(objectName)));
+    if (url.pathname === "/storage/v1/object/x1-editorial" && authenticated && method === "DELETE") {
+      images = [];
+      return send([{ name: objectName }]);
+    }
+    return route.fallback();
+  });
+
+  await page.goto("/login");
+  await signIn(page, adminEmail);
+  await verify(page, token);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page
+    .locator("summary")
+    .filter({ hasText: /^Collections$/ })
+    .click();
+  await page.getByRole("button", { name: "New collection" }).click();
+  await page.getByLabel("Collection title", { exact: true }).fill("Fixture collection");
+  await page.getByRole("button", { name: "Save collection" }).click();
+  await expect(page.getByRole("button", { name: "Edit collection Fixture collection" })).toBeVisible();
+  await page.getByLabel("Article title", { exact: true }).fill("X1 publishing fixture");
+  await page
+    .getByLabel("Article Markdown", { exact: true })
+    .fill("The fixture content is visible only after publication.");
+  await page.getByLabel("Cover image", { exact: true }).setInputFiles("public/art/arcade/neon-racing.webp");
+  await expect(page.getByRole("img", { name: "Cover preview" })).toBeVisible();
+  await page
+    .locator("summary")
+    .filter({ hasText: /^Publishing details$/ })
+    .click();
+  await page.getByRole("combobox", { name: "Content type", exact: true }).selectOption("blog");
+  await page.getByRole("checkbox", { name: "Fixture collection" }).check();
+  await page
+    .getByRole("navigation", { name: "Publishing workflow" })
+    .getByRole("button", { name: "Preview", exact: true })
+    .click();
+  await expect(page.getByRole("region", { name: "Live preview" })).toContainText("The fixture content");
+  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Draft saved privately and verified." }),
+  ).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search publications" }).fill("does not match");
+  await expect(page.getByText("No publications match.")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search publications" }).fill("X1 publishing fixture");
+  await page
+    .getByRole("combobox", { name: "Filter collection", exact: true })
+    .selectOption("collection-fixture");
+  await expect(
+    page.getByRole("button", { name: "X1 publishing fixture (draft)", exact: true }),
+  ).toBeVisible();
+
+  const visitor = await page.context().newPage();
+  await visitor.goto("/insights-innovation");
+  await expect(visitor.getByRole("link", { name: /X1 publishing fixture/ })).toHaveCount(0);
+  await page
+    .getByRole("group", { name: "Publishing actions" })
+    .getByRole("button", { name: "Publish", exact: true })
+    .click();
+  await expect(page.getByRole("status").filter({ hasText: "Published and verified" })).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByRole("link", { name: /X1 publishing fixture/ })).toBeVisible();
+  await page.getByRole("button", { name: "Unpublish to draft", exact: true }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Draft saved privately" })).toBeVisible();
+  await visitor.reload();
+  await expect(visitor.getByRole("link", { name: /X1 publishing fixture/ })).toHaveCount(0);
+  await page
+    .locator("summary")
+    .filter({ hasText: /^Image library$/ })
+    .click();
+  await expect(page.getByRole("button", { name: "Image 1 as cover" })).toBeVisible();
+});

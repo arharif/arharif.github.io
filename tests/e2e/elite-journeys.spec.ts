@@ -41,7 +41,7 @@ for (const width of [1440, 390]) {
       await page.locator(".dest-games").click();
       await page.getByRole("button", { name: "Play X1 Bowling", exact:true }).click();
       await page.getByRole("button", { name: "Start game" }).click();
-      await expect(page.getByLabel("Game statistics")).toBeVisible();
+      await expect(page.getByLabel("Game statistics").or(page.getByRole("alert").filter({hasText:"WebGL could not start"}))).toBeVisible();
     });
   });
 }

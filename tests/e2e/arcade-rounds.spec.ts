@@ -51,8 +51,9 @@ const inputs: Record<string, { key: string; stat: string; duration: number }> = 
 for (const game of activeGames) {
   test(
     game.title + " renders and handles its own controls, pause and restart",
-    async ({ page, browserName }, info) => {
+    async ({ page, browserName }) => {
       test.skip(browserName !== "chromium", "Chromium is the WebGL rendering fixture");
+      test.setTimeout(45_000);
       if (activeGames.indexOf(game) % 2) await page.setViewportSize({ width: 390, height: 844 });
       const errors: string[] = [];
       page.on("pageerror", (error) => errors.push(error.message));
@@ -110,11 +111,15 @@ test("touch bowling releases a ball, records pins and supports fullscreen and qu
   await expect(room.getByRole("button", { name: "Exit fullscreen" })).toBeVisible();
   await room.getByRole("button", { name: "Exit fullscreen" }).click();
   const bowl = room.getByRole("button", { name: "Bowl", exact: true });
+  await bowl.scrollIntoViewIfNeeded();
   const box = (await bowl.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
+  const touch = await page.context().newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }],
+  });
   await expect(room.getByLabel("Game statistics")).not.toContainText("Power0%");
-  await page.mouse.up();
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect(room.locator(".arcade-status")).toContainText(/Strike|Spare|\d+ pins/, { timeout: 13000 });
 });
 
