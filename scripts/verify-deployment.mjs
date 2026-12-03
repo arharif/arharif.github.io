@@ -87,8 +87,13 @@ for (const asset of assets) {
   await (await request(asset)).arrayBuffer();
   console.log(`Verified compiled asset ${asset}`);
 }
-const cover = await request("/art/arcade/neon-racing.webp");
-assert.match(cover.headers.get("content-type") || "", /^image\/webp/);
+const { activeGames } = await import("../src/components/arcade/entertainment/catalogue.ts");
+await Promise.all(activeGames.map(async ({ key }) => {
+  const cover = await request(`/art/arcade/${key}.webp`);
+  assert.match(cover.headers.get("content-type") || "", /^image\/webp/);
+  assert.ok((await cover.arrayBuffer()).byteLength > 512, `Missing cover image for ${key}`);
+}));
+console.log(`Verified ${activeGames.length} published gameplay covers.`);
 console.log(
   `Verified deployment ${expectedCommit}, ${routes.length} pages and ${assets.size} compiled entry assets.`,
 );

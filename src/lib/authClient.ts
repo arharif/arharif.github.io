@@ -21,8 +21,11 @@ export const identity = config.supabaseUrl && config.supabaseAnonKey
     })
   : null;
 
-export function identityMessage(error: unknown, operation: 'login' | 'mfa' | 'recovery' | 'password') {
+export function identityMessage(error: unknown, operation: 'login' | 'email' | 'mfa' | 'recovery' | 'password') {
   const failure = error as { code?: string; status?: number; name?: string } | null;
+  if (failure?.code === 'verification_delivery') return 'We could not send or check a verification code. Try again shortly.';
+  if (failure?.code === 'verification_invalid') return 'That code is incorrect or has expired. Check your email or request a new code.';
+  if (failure?.code === 'verification_session') return 'Verification could not continue. Sign in again or reset your password.';
   if (failure?.status === 429) return 'Too many attempts. Wait a moment and try again.';
   if (failure?.name === 'AuthRetryableFetchError' || failure?.status === 0 || failure?.name === 'TimeoutError' || failure?.name === 'SupabaseConnectionError') {
     return 'The sign-in service could not be reached. Check your connection and try again.';
@@ -34,7 +37,6 @@ export function identityMessage(error: unknown, operation: 'login' | 'mfa' | 're
     case 'user_banned': return 'Email or password is incorrect.';
     case 'x1_account_unavailable': return 'This account is currently unavailable.';
     case 'x1_access_expired': return 'Your session expired. Sign in again.';
-    case 'x1_factor_unapproved': return 'This authenticator needs to be approved before you can open Publishing Studio.';
     case 'mfa_challenge_expired': return 'That verification expired. Enter a fresh six-digit code.';
     case 'weak_password': return 'Choose a stronger password with at least 12 characters.';
     case 'same_password': return 'Choose a password you haven’t used for this account.';
@@ -43,7 +45,8 @@ export function identityMessage(error: unknown, operation: 'login' | 'mfa' | 're
     case 'flow_state_expired':
     case 'flow_state_not_found': return 'This recovery link has expired. Request a new link.';
   }
-  return operation === 'mfa' ? 'Verification failed. Enter a fresh six-digit code from your authenticator.'
+  return operation === 'email' ? 'Verification could not be completed. Try again shortly.'
+    : operation === 'mfa' ? 'Verification failed. Enter a fresh six-digit code from your authenticator.'
     : operation === 'password' ? 'Your password could not be updated. Try again or request a new link.'
     : operation === 'recovery' ? 'The recovery request could not be completed. Try again shortly.'
     : 'Sign-in could not be completed. Try again shortly.';

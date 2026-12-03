@@ -1,5 +1,5 @@
 import * as T from "three";
-import type { ArcadeGame } from "./catalogue";
+import type { ArcadeGame, ArcadeId } from "./catalogue";
 
 export type Direction = "up" | "down" | "left" | "right";
 export type Key = Direction | "action" | "special";
@@ -10,17 +10,28 @@ export type Input = {
   pointer: { x: number; y: number } | null;
   clicked: boolean;
 };
-export type Frame = { instruction: string; stats: [string, string | number][]; progress: number };
+export type Frame = {
+  instruction: string;
+  stats: [string, string | number][];
+  progress: number;
+};
 export type RoundEnd = { won: boolean; score: number; detail: string };
 export type Game = { update(dt: number, input: Input): void; frame(): Frame };
 type Sfx = "hit" | "collect" | "win" | "miss";
-export type Setup = (world: World, game: ArcadeGame, difficulty: number) => Game;
-export const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
-export const approach = (n: number, target: number, rate: number) => n + clamp(target - n, -rate, rate);
+export type Setup = (
+  world: World,
+  game: ArcadeGame,
+  difficulty: number,
+) => Game;
+export const clamp = (n: number, low: number, high: number) =>
+  Math.min(high, Math.max(low, n));
+export const approach = (n: number, target: number, rate: number) =>
+  n + clamp(target - n, -rate, rate);
 export const smooth = (dt: number, rate = 7) => 1 - Math.exp(-dt * rate);
 export const axis = (input: Input, pos: Key, neg: Key) =>
   Number(input.held.has(pos)) - Number(input.held.has(neg));
-export const distance = (a: T.Vector3, b: T.Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
+export const distance = (a: T.Vector3, b: T.Vector3) =>
+  Math.hypot(a.x - b.x, a.z - b.z);
 export const random = (seed: number) => {
   let state = seed >>> 0;
   return () => {
@@ -40,12 +51,23 @@ export class World {
   private target = new T.Vector3();
   private look = new T.Vector3();
   private cameraReady = false;
+  private textures = new Set<T.Texture>();
+  readonly reducedMotion =
+    typeof matchMedia === "function" &&
+    matchMedia("(prefers-reduced-motion: reduce)").matches;
   constructor(
     readonly end: (result: RoundEnd) => void,
     readonly sound: (sound: Sfx) => void,
+    readonly visit: (id: ArcadeId) => void = () => undefined,
   ) {}
 
-  light(sky: string, floor: string, ambient: string, fog = 0.015, daylight = 3.1) {
+  light(
+    sky: string,
+    floor: string,
+    ambient: string,
+    fog = 0.015,
+    daylight = 3.1,
+  ) {
     this.scene.background = new T.Color(sky);
     this.scene.fog = new T.FogExp2(sky, fog);
     const fill = new T.HemisphereLight(ambient, floor, 2);
@@ -53,7 +75,14 @@ export class World {
     sun.position.set(-22, 38, 20);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 42, bottom: -42, near: 0.1, far: 118 });
+    Object.assign(sun.shadow.camera, {
+      left: -42,
+      right: 42,
+      top: 42,
+      bottom: -42,
+      near: 0.1,
+      far: 118,
+    });
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.04;
     this.scene.add(fill, sun);
@@ -83,7 +112,10 @@ export class World {
     parent: T.Object3D = this.scene,
   ) {
     if (!this.geometries.has(shape)) this.geometries.set(shape, geometry());
-    const mesh = new T.Mesh(this.geometries.get(shape)!, this.material(color, glow));
+    const mesh = new T.Mesh(
+      this.geometries.get(shape)!,
+      this.material(color, glow),
+    );
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     parent.add(mesh);
@@ -101,14 +133,34 @@ export class World {
     glow = 0,
     parent?: T.Object3D,
   ) {
-    const mesh = this.mesh("box", () => new T.BoxGeometry(), color, glow, parent);
+    const mesh = this.mesh(
+      "box",
+      () => new T.BoxGeometry(),
+      color,
+      glow,
+      parent,
+    );
     mesh.position.set(x, y, z);
     mesh.scale.set(sx, sy, sz);
     return mesh;
   }
 
-  ball(x: number, y: number, z: number, r: number, color: string, glow = 0, parent?: T.Object3D) {
-    const mesh = this.mesh("sphere", () => new T.SphereGeometry(1, 20, 14), color, glow, parent);
+  ball(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    color: string,
+    glow = 0,
+    parent?: T.Object3D,
+  ) {
+    const mesh = this.mesh(
+      "sphere",
+      () => new T.SphereGeometry(1, 20, 14),
+      color,
+      glow,
+      parent,
+    );
     mesh.position.set(x, y, z);
     mesh.scale.setScalar(r);
     return mesh;
@@ -124,30 +176,81 @@ export class World {
     glow = 0,
     parent?: T.Object3D,
   ) {
-    const mesh = this.mesh("cylinder", () => new T.CylinderGeometry(1, 1, 1, 18), color, glow, parent);
+    const mesh = this.mesh(
+      "cylinder",
+      () => new T.CylinderGeometry(1, 1, 1, 18),
+      color,
+      glow,
+      parent,
+    );
     mesh.position.set(x, y, z);
     mesh.scale.set(r, h, r);
     return mesh;
   }
 
-  gem(x: number, y: number, z: number, r: number, color: string, parent?: T.Object3D) {
-    const mesh = this.mesh("gem", () => new T.OctahedronGeometry(1), color, 0.4, parent);
+  gem(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    color: string,
+    parent?: T.Object3D,
+  ) {
+    const mesh = this.mesh(
+      "gem",
+      () => new T.OctahedronGeometry(1),
+      color,
+      0.4,
+      parent,
+    );
     mesh.position.set(x, y, z);
     mesh.scale.setScalar(r);
     return mesh;
   }
 
-  ring(x: number, y: number, z: number, r: number, color: string, parent?: T.Object3D) {
-    const mesh = this.mesh("ring", () => new T.TorusGeometry(1, 0.036, 8, 48), color, 0.6, parent);
+  ring(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    color: string,
+    parent?: T.Object3D,
+  ) {
+    const mesh = this.mesh(
+      "ring",
+      () => new T.TorusGeometry(1, 0.036, 8, 48),
+      color,
+      0.6,
+      parent,
+    );
     mesh.position.set(x, y, z);
     mesh.scale.setScalar(r);
     return mesh;
   }
 
-  line(from: T.Vector3, to: T.Vector3, radius: number, color: string, glow = 0, parent?: T.Object3D) {
-    const shape = this.cylinder(0, 0, 0, radius, from.distanceTo(to), color, glow, parent);
+  line(
+    from: T.Vector3,
+    to: T.Vector3,
+    radius: number,
+    color: string,
+    glow = 0,
+    parent?: T.Object3D,
+  ) {
+    const shape = this.cylinder(
+      0,
+      0,
+      0,
+      radius,
+      from.distanceTo(to),
+      color,
+      glow,
+      parent,
+    );
     shape.position.copy(from).lerp(to, 0.5);
-    shape.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+    shape.quaternion.setFromUnitVectors(
+      new T.Vector3(0, 1, 0),
+      to.clone().sub(from).normalize(),
+    );
     return shape;
   }
 
@@ -169,8 +272,13 @@ export class World {
   aim(input: Input, height = 0) {
     if (!input.pointer) return null;
     this.plane.constant = -height;
-    this.ray.setFromCamera(this.screen.set(input.pointer.x, input.pointer.y), this.camera);
-    return this.ray.ray.intersectPlane(this.plane, this.target)?.clone() ?? null;
+    this.ray.setFromCamera(
+      this.screen.set(input.pointer.x, input.pointer.y),
+      this.camera,
+    );
+    return (
+      this.ray.ray.intersectPlane(this.plane, this.target)?.clone() ?? null
+    );
   }
 
   stars(count: number, radius: number, seed: number, color = "#bde1ff") {
@@ -184,29 +292,66 @@ export class World {
     const geometry = new T.BufferGeometry();
     geometry.setAttribute("position", new T.BufferAttribute(data, 3));
     this.scene.add(
-      new T.Points(geometry, new T.PointsMaterial({ color, size: 0.17, sizeAttenuation: true, fog: false })),
+      new T.Points(
+        geometry,
+        new T.PointsMaterial({
+          color,
+          size: 0.17,
+          sizeAttenuation: true,
+          fog: false,
+        }),
+      ),
     );
+  }
+
+  illustrated(
+    width: number,
+    height: number,
+    paint: (ctx: CanvasRenderingContext2D) => void,
+  ) {
+    const panel = document.createElement("canvas");
+    panel.width = width;
+    panel.height = height;
+    paint(panel.getContext("2d")!);
+    const texture = new T.CanvasTexture(panel);
+    texture.colorSpace = T.SRGBColorSpace;
+    this.textures.add(texture);
+    return texture;
   }
 
   dispose() {
     const assets = new Set<T.Material | T.BufferGeometry>();
     this.scene.traverse((object) => {
-      if (object instanceof T.Mesh || object instanceof T.Points || object instanceof T.Line) {
+      if (
+        object instanceof T.Mesh ||
+        object instanceof T.Points ||
+        object instanceof T.Line
+      ) {
         assets.add(object.geometry);
-        for (const material of Array.isArray(object.material) ? object.material : [object.material])
+        for (const material of Array.isArray(object.material)
+          ? object.material
+          : [object.material])
           assets.add(material);
       }
-      if (object instanceof T.Light && "shadow" in object) (object as T.DirectionalLight).shadow.dispose();
+      if (object instanceof T.Light && "shadow" in object)
+        (object as T.DirectionalLight).shadow.dispose();
     });
     this.geometries.forEach((asset) => assets.add(asset));
     this.materials.forEach((asset) => assets.add(asset));
     assets.forEach((asset) => asset.dispose());
+    this.textures.forEach((texture) => texture.dispose());
     this.scene.clear();
   }
 }
 export const v = (x: number, y: number, z: number) => new T.Vector3(x, y, z);
 
-export function figure(world: World, x: number, z: number, suit: string, darker = "#172046") {
+export function figure(
+  world: World,
+  x: number,
+  z: number,
+  suit: string,
+  darker = "#172046",
+) {
   const actor = world.group(x, 0, z);
   world.cylinder(0, 0.78, 0, 0.27, 0.75, suit, 0, actor);
   world.ball(0, 1.38, 0, 0.25, "#ffc595", 0, actor);
@@ -230,7 +375,14 @@ export function figure(world: World, x: number, z: number, suit: string, darker 
   };
 }
 
-export function tree(world: World, x: number, z: number, y: number, size: number, color: string) {
+export function tree(
+  world: World,
+  x: number,
+  z: number,
+  y: number,
+  size: number,
+  color: string,
+) {
   world.cylinder(x, y + size * 0.6, z, size * 0.12, size * 1.2, "#544143");
   const crown = world.mesh("crown", () => new T.ConeGeometry(1, 1, 7), color);
   crown.scale.set(size, size * 2.4, size);

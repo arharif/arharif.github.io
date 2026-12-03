@@ -677,7 +677,8 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 .journey-stage {position:absolute;inset:0;overflow:hidden;background:#0b1023;perspective:650px;}
 .journey-land,.journey-stars,.journey-floor,.journey-diagram,.journey-symbols {position:absolute;inset:0;width:100%;height:100%;}
 .journey-land {background-position:center;background-size:cover;opacity:.55;animation:land-flight var(--duration) ease-in-out both;}
-.journey-stars {background:radial-gradient(1.5px 1.5px at 19% 37%,white 85%,transparent),radial-gradient(1px 1px at 77% 66%,var(--ray) 80%,transparent);background-size:129px 87px,183px 153px;animation:land-flight var(--duration) linear both;}
+.journey-stars {pointer-events:none;background:radial-gradient(1.5px 1.5px at 19% 37%,white 85%,transparent),radial-gradient(1px 1px at 77% 66%,var(--ray) 80%,transparent);background-size:129px 87px,183px 153px;animation:journey-drift var(--duration) linear both;}
+@keyframes journey-drift {from{transform:scale(1.1);opacity:.15}70%{opacity:.65}to{transform:scale(1.36) translateY(-2%);opacity:.38}}
 .journey-floor {top:58%;left:-25%;width:150%;background:repeating-linear-gradient(0deg,transparent 0 47px,var(--ray) 48px 49px),repeating-linear-gradient(90deg,transparent 0 65px,var(--ray) 66px 67px);transform:rotateX(65deg);transform-origin:center top;opacity:.33;}
 .stage-insights .journey-floor {display:none;}
 .journey-diagram {color:var(--ray);filter:drop-shadow(0 0 5px var(--ray));animation:pass-world var(--duration) ease-in both;}
@@ -685,7 +686,23 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 .journey-symbols {display:flex;align-items:center;justify-content:space-around;color:var(--ray);animation:pass-world var(--duration) ease-in both;}
 .journey-symbols svg {width:clamp(32px,5vw,88px);height:auto;filter:drop-shadow(0 0 8px var(--ray));}
 .journey-symbols svg:nth-child(2){align-self:flex-start;margin-top:13vh;}
-.journey-ring {position:absolute;left:50%;top:50%;width:min(32vw,220px);aspect-ratio:1;border:5px double var(--ray);border-radius:50%;box-shadow:0 0 18px var(--ray), inset 0 0 25px var(--ray);animation:portal-flight var(--duration) ease-in both;}
+.journey-portal {position:absolute;left:50%;top:48%;width:clamp(7rem,32vw,15rem);aspect-ratio:1;animation:portal-flight var(--duration) ease-in both;}
+.journey-portal i {position:absolute;inset:0;border:2px solid var(--ray);border-radius:50%;box-shadow:0 0 20px var(--ray),inset 0 0 12px var(--ray);}
+.journey-portal i:nth-child(2) {inset:-12%;border-style:dashed;opacity:.74;transform:rotate(24deg);}
+.journey-portal i:nth-child(3) {inset:14%;border-width:4px;border-style:double;opacity:.62;}
+.stage-academic .journey-portal i {border-radius:15%;transform:rotate(45deg);}
+.stage-academic .journey-land {filter:hue-rotate(-19deg);animation-name:academic-flight;}
+.stage-insights .journey-portal i {transform:rotate(-27deg) scaleY(.58);}
+.stage-insights .journey-portal i:nth-child(2) {transform:rotate(37deg) scaleY(.65);}
+.stage-insights .journey-land {animation-name:insights-flight;}
+.stage-arcade .journey-portal i {border-radius:34% 34% 50% 50%;transform:perspective(300px) rotateX(16deg);}
+.journey-brand {position:absolute;inset:0;display:grid;place-items:center;padding:2rem;text-align:center;pointer-events:none;animation:brand-arrival var(--duration) ease-out both;}
+.journey-brand span {color:#fff8ff;font:750 clamp(2rem,6.8vw,6.15rem)/1.08 var(--sans,system-ui);letter-spacing:-.04em;text-shadow:0 3px 12px #060410,0 0 35px var(--ray);}
+.stage-insights .journey-brand span {font-family:var(--serif);font-weight:600;}
+.stage-arcade .journey-brand span {letter-spacing:.035em;text-transform:uppercase;}
+@keyframes brand-arrival {0%,48%{opacity:0;transform:translateY(.6rem) scale(.94)}65%,87%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:.1;transform:scale(1.035)}}
+@keyframes academic-flight {0%{transform:scale(1.06) translateY(3%)}100%{transform:scale(1.43) translateY(-3%)}}
+@keyframes insights-flight {0%{transform:scale(1.03) rotate(-2deg)}100%{transform:scale(1.34) rotate(2deg) translateX(-2%)}}
 .journey-pilot {position:absolute;left:0;top:0;width:clamp(72px,12vw,160px);animation:pilot-flight var(--duration) ease-in-out both;}
 .journey-pilot svg {width:100%;height:auto;}
 .journey-skip {position:absolute;right:1rem;bottom:max(1rem,env(safe-area-inset-bottom));pointer-events:auto;color:white;background:#19152d;border:1px solid #adb7d9;border-radius:2rem;padding:.65rem 1.1rem;}

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from "react";
 import { useLocation, useNavigationType } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
-import { safeStorage } from "@/lib/storage";
 import { syncBrowserThemeColor } from "@/lib/theme";
 import type { Journey } from "./JourneyScene";
 
@@ -67,7 +66,6 @@ export function UniverseTransition() {
   const navigation = useNavigationType();
   const previous = useRef<Destination>(destination);
   const origin = useRef<{ path: string; accent: string; x: number; y: number }>();
-  const seen = useRef(new Set<Journey>());
   const [travel, setTravel] = useState<Travel | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const closeTravel = useCallback((trigger?: HTMLButtonElement) => {
@@ -123,19 +121,12 @@ export function UniverseTransition() {
     syncBrowserThemeColor();
     const from = previous.current;
     previous.current = destination;
-    const point = origin.current?.path === location.pathname ? origin.current : null;
+    const point = origin.current?.path.replace(/\/$/, "") === location.pathname.replace(/\/$/, "") ? origin.current : null;
     origin.current = undefined;
     setTravel(null);
     if (from === destination || from === "site" || destination === "site" ||
         navigation === "POP" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const candidate = from === "home" && point ? homeEntries[location.pathname.replace(/\/$/, "")] : undefined;
-    let journey: Journey | undefined;
-    if (candidate) {
-      const key = "x1-introduction:" + candidate;
-      if (!seen.current.has(candidate) && !safeStorage.get(key)) journey = candidate;
-      seen.current.add(candidate);
-      safeStorage.set(key, "seen");
-    }
+    const journey = from === "home" && point ? homeEntries[location.pathname.replace(/\/$/, "")] : undefined;
     setTravel({ from, to: destination, journey, accent: destination === "arcade" ? "#7cecf7" : point?.accent, x: point?.x ?? innerWidth / 2, y: point?.y ?? innerHeight / 2 });
   }, [destination, location.pathname, location.key, navigation]);
 

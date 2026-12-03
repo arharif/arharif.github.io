@@ -1,5 +1,5 @@
 // Supabase Edge Function. The service credential is only used after PostgREST
-// verifies the incoming bearer and the immutable owner/AAL2 predicate.
+// verifies the incoming bearer and the shared publishing session predicate.
 import { extensions, imageType, maxImageBytes } from "./imageType.ts";
 const headers = {
   "Access-Control-Allow-Origin": "*",

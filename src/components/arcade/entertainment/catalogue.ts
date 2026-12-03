@@ -17,7 +17,8 @@ const titles = [
     title: "X1 Super Adventure",
     type: "Adventure",
     family: "platform",
-    objective: "Cross floating gardens, gather sunstones and reopen the sky gate.",
+    objective:
+      "Cross floating gardens, gather sunstones and reopen the sky gate.",
     instructions:
       "Move with A/D and W/S or the arrows. Jump with Space and dash with Shift. Collect the sunstones and reach the gate.",
     action: "Jump",
@@ -31,7 +32,8 @@ const titles = [
     title: "Neon Racing",
     type: "Racing",
     family: "drive",
-    objective: "Race a rival through luminous circuits and time your boost out of the corners.",
+    objective:
+      "Race a rival through luminous circuits and time your boost out of the corners.",
     instructions:
       "W or ↑ accelerates, S or ↓ brakes, A/D steers. Space boosts while charge lasts. Shift uses the handbrake.",
     action: "Boost",
@@ -45,7 +47,8 @@ const titles = [
     title: "City Driver",
     type: "Racing",
     family: "drive",
-    objective: "Explore an open city, then make a three-stop delivery without wrecking your coupe.",
+    objective:
+      "Explore an open city, then make a three-stop delivery without wrecking your coupe.",
     instructions:
       "W or ↑ accelerates, S or ↓ brakes or reverses, A/D steers. Stop inside each delivery zone and press Space. Shift uses the handbrake.",
     action: "Deliver",
@@ -58,7 +61,8 @@ const titles = [
     title: "X1 Basketball",
     type: "Sports",
     family: "court",
-    objective: "Find space, read the defender and time your release to beat the clock.",
+    objective:
+      "Find space, read the defender and time your release to beat the clock.",
     instructions:
       "Move with WASD or the arrows. Hold Space to build power, then release near the marker. Shift starts a quick drive. Aim with a court click if you want a bank shot.",
     action: "Shoot",
@@ -71,7 +75,8 @@ const titles = [
     title: "Grand Adventure",
     type: "Adventure",
     family: "world",
-    objective: "Follow survey beacons into the highlands and map the observatory ruins.",
+    objective:
+      "Follow survey beacons into the highlands and map the observatory ruins.",
     instructions:
       "Explore with WASD or the arrows. Click to set a walking destination. Press Space beside a survey beacon to chart it. Shift sprints.",
     action: "Survey",
@@ -84,7 +89,8 @@ const titles = [
     title: "Speed Kart",
     type: "Racing",
     family: "drive",
-    objective: "Chain drifts, dodge bumpers and use charged boosts to beat the kart field.",
+    objective:
+      "Chain drifts, dodge bumpers and use charged boosts to beat the kart field.",
     instructions:
       "W or ↑ accelerates, S or ↓ brakes, A/D steers. Hold Shift through turns to charge a drift boost. Space fires the boost.",
     action: "Boost",
@@ -97,8 +103,10 @@ const titles = [
     title: "Skyline Runner",
     type: "Action",
     family: "platform",
-    objective: "Clear rooftop gaps at speed, slide beneath signs and reach the skyline helipad.",
-    instructions: "You run automatically. A/D shifts lanes. Space jumps and Shift slides beneath overhangs.",
+    objective:
+      "Clear rooftop gaps at speed, slide beneath signs and reach the skyline helipad.",
+    instructions:
+      "You run automatically. A/D shifts lanes. Space jumps and Shift slides beneath overhangs.",
     action: "Jump",
     special: "Slide",
     levels: ["Dusk District", "Signal Towers", "Night Sprint"],
@@ -109,7 +117,8 @@ const titles = [
     title: "Space Explorer",
     type: "Exploration",
     family: "flight",
-    objective: "Recover lost beacons in a scattered asteroid field and return to the relay.",
+    objective:
+      "Recover lost beacons in a scattered asteroid field and return to the relay.",
     instructions:
       "A/D yaws and W/S pitches. Space pulses thrust. Shift brakes. Use the distance and bearing readout to find each beacon.",
     action: "Thrust",
@@ -123,7 +132,8 @@ const titles = [
     title: "Flight Simulator",
     type: "Exploration",
     family: "flight",
-    objective: "Fly the approach rings and put your aircraft down on the marked runway.",
+    objective:
+      "Fly the approach rings and put your aircraft down on the marked runway.",
     instructions:
       "W/S pitches and A/D banks. Hold Space for power. Shift deploys landing flaps. Fly through both approach rings before descending to the runway.",
     action: "Throttle",
@@ -136,7 +146,8 @@ const titles = [
     title: "X1 Tennis",
     type: "Sports",
     family: "court",
-    objective: "Place groundstrokes beyond a rival who reads your court position.",
+    objective:
+      "Place groundstrokes beyond a rival who reads your court position.",
     instructions:
       "Use WASD or the arrows to cover the court. Press Space near the approaching ball to return it. Hold a direction as you swing to place it. Shift dashes.",
     action: "Swing",
@@ -149,7 +160,8 @@ const titles = [
     title: "X1 Chess",
     type: "Puzzles",
     family: "tables",
-    objective: "Find a winning line on a sculpted chessboard against a legal-move AI.",
+    objective:
+      "Find a winning line on a sculpted chessboard against a legal-move AI.",
     instructions:
       "Click or tap a piece then a highlighted square. Use the arrows to move the cursor and Space to select. All promotions become queens.",
     action: "Select",
@@ -162,7 +174,8 @@ const titles = [
     title: "Mountain Rider",
     type: "Racing",
     family: "ride",
-    objective: "Work the brakes, choose a line and keep your balance down a steep ridge.",
+    objective:
+      "Work the brakes, choose a line and keep your balance down a steep ridge.",
     instructions:
       "Steer with A/D and shift weight with W/S. Hold Shift to brake and Space to lift the front wheel over trail hazards.",
     action: "Lift wheel",
@@ -175,7 +188,8 @@ const titles = [
     title: "Lost Kingdom",
     type: "Adventure",
     family: "world",
-    objective: "Read the shrine markings, turn the pillars in sequence and enter the lost vault.",
+    objective:
+      "Read the shrine markings, turn the pillars in sequence and enter the lost vault.",
     instructions:
       "Move with WASD or the arrows. Click to walk. Space turns a nearby rune pillar, and Shift sprints. Follow the rune sequence in the HUD.",
     action: "Turn rune",
@@ -188,7 +202,8 @@ const titles = [
     title: "Battle Arena",
     type: "Action",
     family: "field",
-    objective: "Outmaneuver rival hover bots in a neon sport arena with pulse shots and dash.",
+    objective:
+      "Outmaneuver rival hover bots in a neon sport arena with pulse shots and dash.",
     instructions:
       "Move with WASD or the arrows. Aim by pointing or tapping the arena, then hold Space to pulse. Shift dashes on a short cooldown.",
     action: "Pulse",
@@ -201,7 +216,8 @@ const titles = [
     title: "Neon Maze",
     type: "Puzzles",
     family: "tables",
-    objective: "Follow glowing passages, recover the prism and find the exit before time runs out.",
+    objective:
+      "Follow glowing passages, recover the prism and find the exit before time runs out.",
     instructions:
       "Arrow keys or WASD move from tile to tile. Click an adjacent passage to move. Space sends a hint pulse, and Shift toggles the overhead view.",
     action: "Hint pulse",
@@ -214,7 +230,8 @@ const titles = [
     title: "Ocean Explorer",
     type: "Exploration",
     family: "world",
-    objective: "Dive through coral arches, scan specimens and resupply before the gauge runs low.",
+    objective:
+      "Dive through coral arches, scan specimens and resupply before the gauge runs low.",
     instructions:
       "WASD swims across the reef. Hold Shift to descend. Hold Shift and Up to surface or Shift and Down to dive faster. Space scans nearby specimens or refills at the buoy.",
     action: "Scan / refill",
@@ -227,7 +244,8 @@ const titles = [
     title: "X1 Bowling",
     type: "Sports",
     family: "court",
-    objective: "Control speed and spin, read pin carry and chase a clean bowling card.",
+    objective:
+      "Control speed and spin, read pin carry and chase a clean bowling card.",
     instructions:
       "A/D adjusts your release line and W/S adjusts spin. Hold and release Space to roll. A lane click also sets your release line.",
     action: "Bowl",
@@ -240,7 +258,8 @@ const titles = [
     title: "Gravity Shift",
     type: "Puzzles",
     family: "tables",
-    objective: "Rotate the force field, route the core around baffles and reach the receiver.",
+    objective:
+      "Rotate the force field, route the core around baffles and reach the receiver.",
     instructions:
       "WASD or arrows direct gravity. Space reverses gravity and Shift stabilizes the moving core. Tap the direction controls to reroute the sphere.",
     action: "Reverse",
@@ -253,7 +272,8 @@ const titles = [
     title: "Survival Island",
     type: "Adventure",
     family: "world",
-    objective: "Find water, gather food and build a shelter before the weather closes in.",
+    objective:
+      "Find water, gather food and build a shelter before the weather closes in.",
     instructions:
       "Move with WASD or the arrows, or click to walk. Press Space to gather nearby supplies or build at camp. Shift sprints at a thirst cost.",
     action: "Gather / build",
@@ -261,12 +281,168 @@ const titles = [
     levels: ["Landing Cove", "Trade Wind", "Storm Season"],
     color: "#ffcd83",
   },
+  {
+    key: "x1-grand-casino",
+    title: "X1 Grand Casino",
+    type: "Casino",
+    family: "casino-hall",
+    objective:
+      "Walk the illuminated floor, discover the tables and collect floor stamps.",
+    instructions:
+      "Move with WASD or the arrows. Tap the floor to walk. Approach a table and press Space to open its game or Shift to collect its stamp.",
+    action: "Enter table",
+    special: "Collect stamp",
+    levels: ["Main Floor Tour", "Club Circuit", "Complete Tour"],
+    color: "#ffcf82",
+    featured: true,
+  },
+  {
+    key: "moroccan-carta",
+    title: "Moroccan Carta",
+    type: "Casino",
+    family: "moroccan-cards",
+    objective: "Play Ronda and Hez Jouj with a Moroccan forty-card deck.",
+    instructions:
+      "Choose a card with A/D or tap it. Press Space to play it. In Ronda, pair by rank and capture the ascending run. In Hez Jouj, match suit or rank and use Shift to draw.",
+    action: "Play card",
+    special: "Draw / rules",
+    levels: [
+      "Ronda · 25 points",
+      "Ronda · 41 points",
+      "Ronda · Expert",
+      "Hez Jouj",
+    ],
+    color: "#ffc984",
+    featured: true,
+  },
+  {
+    key: "royal-blackjack",
+    title: "Royal Blackjack",
+    type: "Casino",
+    family: "blackjack",
+    objective:
+      "Read the dealer, make your decisions and finish a series of hands ahead.",
+    instructions:
+      "A/D selects Hit, Stand, Double or Split when available. Press Space to confirm, or Shift to stand. Aces count as 1 or 11. The dealer stands on all 17s.",
+    action: "Confirm",
+    special: "Stand",
+    levels: ["Velvet Room", "Gold Table", "Royal Series"],
+    color: "#87ebbc",
+  },
+  {
+    key: "poker-royale",
+    title: "Poker Royale",
+    type: "Casino",
+    family: "poker",
+    objective:
+      "Read the rival across the table and make the best five-card hold’em hand.",
+    instructions:
+      "Use A/D to choose Check, Call, Raise or Fold and Space to confirm. Shift checks when possible or folds. The board opens across the flop, turn and river.",
+    action: "Confirm",
+    special: "Check / fold",
+    levels: ["Opening Table", "Evening Match", "High Table"],
+    color: "#edbafe",
+  },
+  {
+    key: "golden-roulette",
+    title: "Golden Roulette",
+    type: "Casino",
+    family: "roulette",
+    objective:
+      "Pick a color, parity or single pocket and watch the ball settle.",
+    instructions:
+      "A/D selects Red, Black, Odd, Even or Number. Use W/S to choose the number, or tap a pocket. Space spins the European wheel. Shift clears the selection.",
+    action: "Spin wheel",
+    special: "Reset choice",
+    levels: ["Gilded Room", "Midnight Series", "Royal Wheel"],
+    color: "#ffce78",
+  },
+  {
+    key: "lucky-arcade",
+    title: "Lucky Arcade",
+    type: "Casino",
+    family: "reels",
+    objective:
+      "Spin a neon cabinet and line up original symbols to score points.",
+    instructions:
+      "Press Space to spin. Matching symbols across an active payline earn points. Use Shift to view the symbols and their point values.",
+    action: "Spin reels",
+    special: "Paylines",
+    levels: ["Electric Avenue", "Prism Cabinet", "Midnight Grid"],
+    color: "#ffa4df",
+  },
+  {
+    key: "billiards-pro",
+    title: "Billiards Pro",
+    type: "Table Sports",
+    family: "billiards",
+    objective:
+      "Control pace and angles, clear the colors and sink the black ball last.",
+    instructions:
+      "Aim with A/D or tap the table. Hold and release Space to shoot. Shift cycles the aim assist. Pocket the colored balls before the black ball.",
+    action: "Shoot cue",
+    special: "Aim assist",
+    levels: ["Club Table", "Tournament Felt", "Tight Pockets"],
+    color: "#8cf0bc",
+  },
+  {
+    key: "air-hockey",
+    title: "Air Hockey",
+    type: "Table Sports",
+    family: "air-hockey",
+    objective: "Bank the puck past a fast opposing mallet.",
+    instructions:
+      "Move your mallet with WASD or the arrows, or drag on your half of the table. Space serves or nudges a nearby puck. Shift boosts your mallet briefly.",
+    action: "Serve / tap",
+    special: "Dash",
+    levels: ["Glow Table", "Blue Circuit", "Final Faceoff"],
+    color: "#93ddff",
+    featured: true,
+  },
+  {
+    key: "crazy-golf",
+    title: "Crazy Golf",
+    type: "Table Sports",
+    family: "crazy-golf",
+    objective:
+      "Bank your putts through moving obstacles and finish each course under par.",
+    instructions:
+      "Aim with A/D or tap the course. Hold and release Space to putt. Shift lines up the cup. Advance through three holes on each course.",
+    action: "Putt",
+    special: "Aim at cup",
+    levels: ["Lantern Gardens", "Windmill Run", "Cloud Course"],
+    color: "#e2f48c",
+  },
+  {
+    key: "monster-trucks",
+    title: "Monster Trucks",
+    type: "Racing",
+    family: "monster-trucks",
+    objective:
+      "Survive ramp landings and make each checkpoint across a rough stunt course.",
+    instructions:
+      "W accelerates, S brakes or reverses, A/D steers. Space bursts forward or levels the truck in the air. Shift returns to the last checkpoint.",
+    action: "Burst / level",
+    special: "Reset truck",
+    levels: ["Dust Bowl", "Quarry Rush", "Summit Trial"],
+    color: "#ffaa75",
+    featured: true,
+  },
 ] as const;
 
 export type ArcadeGame = (typeof titles)[number];
 export type ArcadeId = ArcadeGame["key"];
 export const activeGames: readonly ArcadeGame[] = titles;
-export const categories = ["Adventure", "Racing", "Sports", "Exploration", "Action", "Puzzles"] as const;
+export const categories = [
+  "Adventure",
+  "Racing",
+  "Sports",
+  "Exploration",
+  "Action",
+  "Puzzles",
+  "Casino",
+  "Table Sports",
+] as const;
 const aliases: Record<string, ArcadeId> = {
   "neon-velocity": "neon-racing",
   "x1-racing": "neon-racing",
@@ -277,4 +453,5 @@ const aliases: Record<string, ArcadeId> = {
 };
 export const arcadeGame = (id: string | null) =>
   id ? activeGames.find((game) => game.key === (aliases[id] ?? id)) : undefined;
+export const casinoGame = (game: ArcadeGame) => game.type === "Casino";
 export const coverPath = (id: ArcadeId) => `/art/arcade/${id}.webp`;

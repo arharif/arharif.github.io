@@ -71,7 +71,7 @@ test("global search groups results, supports keys and preserves the full search 
   await expect(page.getByRole("link", { name: /Neon Racing/ })).toBeVisible();
 });
 
-test("first intentional entry, interior clicks, repeat visits and replay", async ({ page }) => {
+test("home journeys repeat, internal and history navigation stay immediate", async ({ page }) => {
   await page.goto("/");
   await page.locator(".dest-academic").click();
   const intro = page.getByRole("dialog", { name: "X1 Academic entrance" });
@@ -82,8 +82,9 @@ test("first intentional entry, interior clicks, repeat visits and replay", async
   await expect(intro).toHaveCount(0);
   await page.goBack();
   await page.locator(".dest-academic").click();
+  await expect(intro).toBeVisible();
+  await intro.getByRole("button", { name: "Skip journey" }).click();
   await expect(page.locator(".xc")).toBeVisible();
-  await expect(intro).toHaveCount(0);
   await page.getByRole("button", { name: "Replay introduction" }).click();
   await expect(intro).toBeVisible();
   await page.keyboard.press("Escape");
@@ -94,6 +95,21 @@ test("first intentional entry, interior clicks, repeat visits and replay", async
   await expect(page.locator(".xc")).toBeVisible();
   await expect(intro).toHaveCount(0);
 });
+
+for (const [link, name, world] of [[".dest-games", "X1 Arcade", "arcade"], [".dest-insights", "Insights & Innovation", "insights"]]) {
+  test(name + " shows its own scene on repeated home navigation", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    for (let visit = 0; visit < 2; visit++) {
+      await page.locator(link).click();
+      const intro = page.getByRole("dialog", { name: name + " entrance", exact: true });
+      await expect(intro.locator(".stage-" + world + " .journey-brand")).toHaveText(name);
+      await intro.getByRole("button", { name: "Skip journey" }).click();
+      await expect(intro).toHaveCount(0);
+      await page.goBack();
+    }
+  });
+}
 
 for (const [id, label] of [["onyx-black", "Onyx Black"], ["mature-white", "Mature White"]]) {
   test(label + " search overlay meets automated accessibility rules", async ({ page }) => {

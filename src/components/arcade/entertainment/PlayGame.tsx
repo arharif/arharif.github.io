@@ -12,7 +12,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import type { ArcadeGame } from "./catalogue";
+import type { ArcadeGame, ArcadeId } from "./catalogue";
 import type { Direction, Frame, Input, Key, RoundEnd, Setup } from "./world";
 import { safeStorage } from "@/lib/storage";
 
@@ -24,6 +24,23 @@ const engines = {
   court: () => import("./court").then((engine) => engine.setupCourt),
   world: () => import("./explore").then((engine) => engine.setupExplore),
   flight: () => import("./flight").then((engine) => engine.setupFlight),
+  "casino-hall": () =>
+    import("./casinoHall").then((engine) => engine.setupCasinoHall),
+  "moroccan-cards": () =>
+    import("./moroccanCards").then((engine) => engine.setupMoroccanCards),
+  blackjack: () =>
+    import("./blackjack").then((engine) => engine.setupBlackjack),
+  poker: () => import("./poker").then((engine) => engine.setupPoker),
+  roulette: () => import("./roulette").then((engine) => engine.setupRoulette),
+  reels: () => import("./reels").then((engine) => engine.setupReels),
+  billiards: () =>
+    import("./billiards").then((engine) => engine.setupBilliards),
+  "air-hockey": () =>
+    import("./airHockey").then((engine) => engine.setupAirHockey),
+  "crazy-golf": () =>
+    import("./crazyGolf").then((engine) => engine.setupCrazyGolf),
+  "monster-trucks": () =>
+    import("./monsterTrucks").then((engine) => engine.setupMonsterTrucks),
 };
 const setup = (game: ArcadeGame): Promise<Setup> =>
   game.key === "x1-chess"
@@ -51,17 +68,32 @@ const arrows: [Direction, typeof ArrowUp, string][] = [
   ["down", ArrowDown, "Down"],
   ["right", ArrowRight, "Right"],
 ];
+const lateralControls = new Set([
+  "moroccan-cards",
+  "blackjack",
+  "poker",
+  "billiards",
+  "crazy-golf",
+]);
 const settingsKey = "x1-arcade-video";
 type Quality = "performance" | "balanced" | "high";
 const currentQuality = (): Quality => {
   const stored = safeStorage.get(settingsKey);
   return stored === "performance" || stored === "high" ? stored : "balanced";
 };
-function playTone(state: AudioContext, sound: "hit" | "collect" | "win" | "miss") {
+function playTone(
+  state: AudioContext,
+  sound: "hit" | "collect" | "win" | "miss",
+) {
   if (state.state !== "running") return;
   const source = state.createOscillator(),
     volume = state.createGain();
-  const tones = { hit: [240, 170], collect: [485, 750], win: [540, 810], miss: [155, 107] };
+  const tones = {
+    hit: [240, 170],
+    collect: [485, 750],
+    win: [540, 810],
+    miss: [155, 107],
+  };
   const [from, to] = tones[sound];
   source.type = sound === "hit" ? "triangle" : "sine";
   const at = state.currentTime;
@@ -85,8 +117,16 @@ type Props = {
   finish(result: RoundEnd): void;
   restart(): void;
   advance(): void;
+  visit(id: ArcadeId): void;
 };
-export default function PlayGame({ game, difficulty, finish, restart, advance }: Props) {
+export default function PlayGame({
+  game,
+  difficulty,
+  finish,
+  restart,
+  advance,
+  visit,
+}: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const consoleArea = useRef<HTMLDivElement>(null);
   const input = useRef<Input>({
@@ -96,12 +136,15 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
     pointer: null,
     clicked: false,
   });
+  const pointerLeft = useRef(false);
   const activeSources = useRef(new Map<Key, Set<string>>());
   const pausedRef = useRef(false);
   const soundContext = useRef<AudioContext | null>(null);
   const soundRef = useRef(false);
   const resultRef = useRef<RoundEnd | null>(null);
   const onFinish = useRef(finish);
+  const onVisit = useRef(visit);
+  onVisit.current = visit;
   onFinish.current = finish;
   const refreshQuality = useRef<() => void>();
   const qualityRef = useRef<Quality>(currentQuality());
@@ -113,6 +156,18 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
   const [paused, setPaused] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const directions =
+    game.family === "reels"
+      ? []
+      : lateralControls.has(game.family)
+        ? arrows.filter(([key]) => key === "left" || key === "right")
+        : arrows;
+  const specialLabel =
+    game.key === "moroccan-carta"
+      ? difficulty === 3
+        ? "Draw card"
+        : "Rules"
+      : game.special;
 
   function clearInput() {
     activeSources.current.clear();
@@ -120,6 +175,8 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
     input.current.pressed.clear();
     input.current.released.clear();
     input.current.clicked = false;
+    input.current.pointer = null;
+    pointerLeft.current = false;
   }
   function pause(value: boolean) {
     clearInput();
@@ -172,8 +229,10 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
             onFinish.current(summary);
           },
           (event) => {
-            if (soundRef.current && soundContext.current) playTone(soundContext.current, event);
+            if (soundRef.current && soundContext.current)
+              playTone(soundContext.current, event);
           },
+          (id) => onVisit.current(id),
         );
         let renderer: InstanceType<typeof three.WebGLRenderer>;
         try {
@@ -202,7 +261,12 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
             height = element!.clientHeight;
           if (!width || !height) return;
           renderer.setPixelRatio(
-            mode === "performance" ? 0.76 : Math.min(window.devicePixelRatio, mode === "high" ? 1.75 : 1.15),
+            mode === "performance"
+              ? 0.76
+              : Math.min(
+                  window.devicePixelRatio,
+                  mode === "high" ? 1.75 : 1.15,
+                ),
           );
           renderer.shadowMap.enabled = mode === "high";
           renderer.shadowMap.type = three.PCFShadowMap;
@@ -237,6 +301,10 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
             input.current.pressed.clear();
             input.current.released.clear();
             input.current.clicked = false;
+            if (pointerLeft.current) {
+              input.current.pointer = null;
+              pointerLeft.current = false;
+            }
             accumulator -= fixed;
             if (resultRef.current) break;
           }
@@ -261,20 +329,28 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
       element.removeEventListener("webglcontextlost", contextLost);
       dispose();
       refreshQuality.current = undefined;
-      if (soundContext.current) void soundContext.current.close().catch(() => undefined);
+      if (soundContext.current)
+        void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
     };
   }, [game, difficulty]);
 
   useEffect(() => {
     function keyboard(event: KeyboardEvent) {
-      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, a")) return;
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest("input, textarea, select, a")
+      )
+        return;
       if (event.code === "KeyP" && !event.repeat && !resultRef.current) {
         event.preventDefault();
         pause(!pausedRef.current);
         return;
       }
-      if (event.target instanceof HTMLButtonElement && (event.code === "Space" || event.code === "Enter"))
+      if (
+        event.target instanceof HTMLButtonElement &&
+        (event.code === "Space" || event.code === "Enter")
+      )
         return;
       const key = bindings[event.code];
       if (key && !pausedRef.current && !resultRef.current) {
@@ -328,6 +404,7 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
     const box = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - box.left) / box.width) * 2 - 1,
       y = 1 - ((event.clientY - box.top) / box.height) * 2;
+    pointerLeft.current = false;
     input.current.pointer = { x, y };
     if (click) {
       input.current.clicked = true;
@@ -342,13 +419,15 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
         event.currentTarget.setPointerCapture(event.pointerId);
         setKey(key, "touch:" + event.pointerId, true);
       },
-      onPointerUp: (event: PointerEvent<HTMLButtonElement>) => setKey(key, "touch:" + event.pointerId, false),
+      onPointerUp: (event: PointerEvent<HTMLButtonElement>) =>
+        setKey(key, "touch:" + event.pointerId, false),
       onLostPointerCapture: (event: PointerEvent<HTMLButtonElement>) =>
         setKey(key, "touch:" + event.pointerId, false),
       onPointerCancel: (event: PointerEvent<HTMLButtonElement>) =>
         setKey(key, "touch:" + event.pointerId, false),
       onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-        if (event.detail !== 0 || pausedRef.current || resultRef.current) return;
+        if (event.detail !== 0 || pausedRef.current || resultRef.current)
+          return;
         input.current.pressed.add(key);
         input.current.released.add(key);
       },
@@ -373,9 +452,17 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
     }
   }
   return (
-    <div ref={consoleArea} className="arcade-console" data-expanded={expanded || undefined}>
+    <div
+      ref={consoleArea}
+      className="arcade-console"
+      data-expanded={expanded || undefined}
+    >
       <div className="arcade-console-bar">
-        <button type="button" disabled={ready !== "active" || Boolean(result)} onClick={() => pause(!paused)}>
+        <button
+          type="button"
+          disabled={ready !== "active" || Boolean(result)}
+          onClick={() => pause(!paused)}
+        >
           {paused ? <Play /> : <Pause />}
           {paused ? "Resume" : "Pause"}
         </button>
@@ -423,10 +510,16 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
           tabIndex={0}
           aria-label={game.title + " play area"}
           data-ready={ready === "active" ? "true" : undefined}
+          onPointerDown={(event) => {
+            if (event.pointerType === "touch")
+              event.currentTarget.setPointerCapture(event.pointerId);
+            pointer(event);
+          }}
           onPointerMove={(event) => pointer(event)}
           onPointerUp={(event) => pointer(event, true)}
           onPointerLeave={() => {
-            input.current.pointer = null;
+            if (input.current.clicked) pointerLeft.current = true;
+            else input.current.pointer = null;
           }}
         />
         {ready === "loading" && (
@@ -437,7 +530,8 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
         {ready === "error" && (
           <div className="arcade-stage-message" role="alert">
             <p>
-              WebGL could not start on this device. Enable hardware acceleration or try an updated browser.
+              WebGL could not start on this device. Enable hardware acceleration
+              or try an updated browser.
             </p>
             <button onClick={restart}>Try again</button>
           </div>
@@ -450,12 +544,14 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
         )}
         {result && (
           <section className="arcade-stage-message" aria-label="Round result">
-            <p className="arcade-result-kicker">{result.won ? "Challenge complete" : "Round finished"}</p>
+            <p className="arcade-result-kicker">
+              {result.won ? "Challenge complete" : "Round finished"}
+            </p>
             <h3>{result.score} / 100</h3>
             <p>{result.detail}</p>
             <div>
               <button onClick={restart}>Play again</button>
-              {result.won && difficulty < 2 && (
+              {result.won && difficulty < game.levels.length - 1 && (
                 <button className="arcade-primary" onClick={advance}>
                   Next challenge <ArrowRight size={16} />
                 </button>
@@ -470,25 +566,35 @@ export default function PlayGame({ game, difficulty, finish, restart, advance }:
       )}
       {ready === "active" && !result && (
         <div className="arcade-inputs" aria-label="Touch controls">
-          <div className="arcade-dpad">
-            {arrows.map(([key, Icon, label]) => (
-              <button
-                aria-label={label}
-                key={key}
-                type="button"
-                data-direction={key}
-                disabled={paused}
-                {...touch(key)}
-              >
-                <Icon size={20} />
-              </button>
-            ))}
-          </div>
+          {directions.length > 0 && (
+            <div
+              className="arcade-dpad"
+              data-lateral={directions.length === 2 || undefined}
+            >
+              {directions.map(([key, Icon, label]) => (
+                <button
+                  aria-label={label}
+                  key={key}
+                  type="button"
+                  data-direction={key}
+                  disabled={paused}
+                  {...touch(key)}
+                >
+                  <Icon size={20} />
+                </button>
+              ))}
+            </div>
+          )}
           <div className="arcade-actions">
             <button type="button" disabled={paused} {...touch("special")}>
-              {game.special}
+              {specialLabel}
             </button>
-            <button type="button" disabled={paused} className="arcade-primary" {...touch("action")}>
+            <button
+              type="button"
+              disabled={paused}
+              className="arcade-primary"
+              {...touch("action")}
+            >
               {game.action}
             </button>
           </div>
