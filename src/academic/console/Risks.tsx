@@ -1,5 +1,5 @@
 import { isEnterpriseFramework, practiceMetrics } from "../enterprise/workpapers";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Activity,
   ArrowDownRight,
@@ -304,41 +304,52 @@ export function Heatmap({
   risks: RiskRecord[];
   onPick: (label: string, risks: RiskRecord[]) => void;
 }) {
-  return (
+  const [mode, setMode] = useState<"Residual" | "Inherent">("Residual");
+  const residual = mode === "Residual";
+  const ratings = [1, 2, 3, 4, 5];
+  const cells = new Map<string, RiskRecord[]>();
+  for (const risk of risks) {
+    const likelihood = residual ? risk.residualLikelihood : risk.likelihood;
+    const impact = residual ? risk.residualImpact : risk.impact;
+    const key = likelihood + "-" + impact;
+    const bucket = cells.get(key);
+    if (bucket) bucket.push(risk);
+    else cells.set(key, [risk]);
+  }
+  return <>
+    <div className="xc-heat-mode" role="group" aria-label="Displayed risk assessment">
+      {(["Residual", "Inherent"] as const).map(value => (
+        <button type="button" key={value} aria-pressed={mode === value} onClick={() => setMode(value)}>{value}</button>
+      ))}
+    </div>
     <div className="xc-heat">
       <small>Likelihood ↑</small>
-      <div>
-        {[5, 4, 3, 2, 1].flatMap((l) =>
-          [1, 2, 3, 4, 5].map((i) => {
-            const rows = risks.filter(
-                (r) => r.residualLikelihood === l && r.residualImpact === i,
-              ),
-              score = l * i;
-            return (
-              <button
-                key={l + "-" + i}
-                style={{ background: palette[bands.indexOf(band(score))] }}
-                aria-label={
-                  "Likelihood " +
-                  l +
-                  ", impact " +
-                  i +
-                  ", " +
-                  rows.length +
-                  " risks"
-                }
-                onClick={() => onPick("Residual " + l + " × " + i, rows)}
-              >
-                {rows.length || "·"}
-              </button>
-            );
-          }),
-        )}
+      <div role="group" aria-label={mode + " risk matrix"}>
+        {ratings.slice().reverse().map(likelihood => (
+          <Fragment key={likelihood}>
+            <small aria-hidden="true">{likelihood}</small>
+            {ratings.map(impact => {
+              const rows = cells.get(likelihood + "-" + impact) ?? [];
+              const severity = band(likelihood * impact);
+              return <button
+                type="button"
+                key={impact}
+                style={{ "--risk-cell": palette[bands.indexOf(severity)] } as CSSProperties}
+                aria-label={`Likelihood ${likelihood}, impact ${impact}, ${rows.length} risks`}
+                title={severity + " severity"}
+                onClick={() => onPick(`${mode} ${likelihood} × ${impact} · ${severity}`, rows)}
+              >{rows.length || "·"}</button>;
+            })}
+          </Fragment>
+        ))}
+        <span aria-hidden="true" />
+        {ratings.map(impact => <small key={impact} aria-hidden="true">{impact}</small>)}
       </div>
       <small>Impact →</small>
     </div>
-  );
+  </>;
 }
+
 type Drill = { kind: "risk" | "control"; title: string; ids?: string[] };
 export function RiskDashboard({
   view,

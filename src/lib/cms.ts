@@ -170,7 +170,7 @@ export async function listPublishedContent() {
       (row.topic_id == null || (row.topic as { status?: string } | null)?.status === 'published'),
     ).map(normalizeContent);
   try {
-    return visible(await published([fields, 'tags,reading_minutes,meta_title,meta_description,og_image_url', topic].join(',')));
+    return visible(await published([fields, 'tags,reading_minutes,meta_title,meta_description,og_image_url,featured', topic].join(',')));
   } catch (error) {
     // Older installations can still serve the original public article projection
     // while the optional editorial metadata migration is being applied.

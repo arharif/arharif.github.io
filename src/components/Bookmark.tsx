@@ -1,22 +1,35 @@
 import { Bookmark as Icon } from "lucide-react";
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { safeStorage } from "@/lib/storage";
 
+const keyFor = (id: string) => "x1-bookmark:" + id;
+export const isBookmarked = (id: string) => safeStorage.get(keyFor(id)) === "1";
+const changeEvent = "x1:bookmark";
+
+export function subscribeBookmarks(listener: () => void) {
+  window.addEventListener(changeEvent, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener(changeEvent, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
 export function Bookmark({ id, title }: { id: string; title: string }) {
-  const key = "x1-bookmark:" + id;
-  const [saved, setSaved] = useState(() => safeStorage.get(key) === "1");
+  const saved = useSyncExternalStore(subscribeBookmarks, () => isBookmarked(id));
   return (
     <button
+      type="button"
       className="bookmark"
       aria-label={`${saved ? "Remove bookmark for" : "Bookmark"} ${title}`}
       aria-pressed={saved}
       onClick={() => {
-        if (saved) safeStorage.remove(key);
-        else safeStorage.set(key, "1");
-        setSaved(!saved);
+        if (saved) safeStorage.remove(keyFor(id));
+        else safeStorage.set(keyFor(id), "1");
+        window.dispatchEvent(new Event(changeEvent));
       }}
     >
-      <Icon size={18} fill={saved ? "currentColor" : "none"} />
+      <Icon size={18} fill={saved ? "currentColor" : "none"} aria-hidden="true" />
     </button>
   );
 }

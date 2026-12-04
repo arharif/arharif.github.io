@@ -1,6 +1,6 @@
-import { articlePath } from "@/lib/articlePath";
+import { readerPath } from "@/lib/articlePath";
 import { EditorialImage } from '@/components/EditorialImage';
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -17,9 +17,10 @@ import {
 } from "lucide-react";
 import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
 import type { ContentRecord } from "@/content/types";
-import { Bookmark } from "@/components/Bookmark";
+import { Bookmark, isBookmarked, subscribeBookmarks } from "@/components/Bookmark";
 import "./insights.css";
 import { readingStats } from "@/lib/readingTime";
+import { articleDate } from "@/lib/articleMetadata";
 
 function Philosopher({size}: {size: number}) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -60,12 +61,55 @@ function cover(item: ContentRecord, index: number) {
     ".webp"
   );
 }
+function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index: number; lead?: boolean }) {
+  const date = articleDate(row);
+  const Heading = lead ? "h2" : "h3";
+  return <article className={`editorial-card${lead ? " editorial-lead" : ""}`}>
+    <Bookmark id={row.id} title={row.title} />
+    <Link to={readerPath(row)}>
+      <EditorialImage
+        src={cover(row, index)}
+        fallbackSrc={`/art/editorial-${index % 4}.webp`}
+        alt=""
+        width={760}
+        height={420}
+        loading={lead ? "eager" : "lazy"}
+        decoding="async"
+        onError={event => {
+          if (!event.currentTarget.src.includes("/art/editorial-"))
+            event.currentTarget.src = `/art/editorial-${index % 4}.webp`;
+        }}
+      />
+      <div className="editorial-copy">
+        <p className="editorial-category">{row.topic?.category || row.contentType.replace(/_/g, " ")}</p>
+        <Heading>{row.title}</Heading>
+        {row.excerpt && <p>{row.excerpt}</p>}
+        <div className="editorial-facts">
+          {date && <time dateTime={date.value}>{date.label}</time>}
+          <span>{readingStats(row.body ?? "", row.readingMinutes).minutes} min read</span>
+        </div>
+      </div>
+    </Link>
+  </article>;
+}
+
 export default function Insights() {
   const [items, setItems] = useState<ContentRecord[]>([]);
   const [params, setParams] = useSearchParams();
   const query = (params.get("q") ?? "").slice(0, 160);
-  const setQuery = (value: string) => setParams(value ? { q: value } : {}, { replace: true });
-  const [category, setCategory] = useState("");
+  const category = params.get("category") ?? "";
+  const savedOnly = params.get("view") === "bookmarks";
+  function setFilter(name: string, value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    setParams(next, { replace: true });
+  }
+  const savedIds = useSyncExternalStore(
+    subscribeBookmarks,
+    () => items.filter(item => isBookmarked(item.id)).map(item => item.id).join(","),
+  );
+  const saved = new Set(savedIds ? savedIds.split(",") : []);
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
@@ -85,7 +129,8 @@ export default function Insights() {
             .map((row) => ({
               ...row,
               topic: row.topic || byId.get(row.topicId),
-            })),
+            }))
+            .sort((left, right) => (articleDate(right)?.value ?? "").localeCompare(articleDate(left)?.value ?? "")),
         );
         setStatus("ready");
       })
@@ -100,11 +145,15 @@ export default function Insights() {
   const words = query.trim().toLowerCase().split(/\s+/);
   const filtered = items.filter(
     (row) =>
+      (!savedOnly || saved.has(row.id)) &&
       (!filter || filter[2].test(taxonomy(row))) &&
       words.every((word) =>
         (taxonomy(row) + " " + row.body).toLowerCase().includes(word),
       ),
   );
+  const unfiltered = !query.trim() && !category && !savedOnly;
+  const lead = unfiltered ? filtered.find(item => item.featured) ?? filtered[0] : undefined;
+  const remaining = lead ? filtered.filter(item => item.id !== lead.id) : filtered;
   return (
     <section className="insights">
       <header className="insights-hero">
@@ -128,23 +177,23 @@ export default function Insights() {
           <input
             type="search"
             aria-label="Search insights"
-            placeholder="Search insights, ideas, topics and more..."
+            placeholder="Search articles and topics"
             value={query}
             maxLength={160}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setFilter("q", e.target.value)}
           />
           {query && (
-            <button aria-label="Clear search" onClick={() => setQuery("")}>
+            <button aria-label="Clear search" onClick={() => setFilter("q", "")}>
               <X size={16} />
             </button>
           )}
         </div>
-        <div className="cosmic-filters" aria-label="Article categories">
+        <div className="cosmic-filters" role="group" aria-label="Article categories">
           {topics.map(([name, Icon]) => (
             <button
               key={name}
               aria-pressed={category === name}
-              onClick={() => setCategory(category === name ? "" : name)}
+              onClick={() => setFilter("category", category === name ? "" : name)}
             >
               <Icon size={16} />
               {name}
@@ -152,43 +201,21 @@ export default function Insights() {
           ))}
         </div>
       </div>
-      {status === "ready" && (
-        <div className="editorial-grid">
-          {filtered.map((row) => {
-            const index = items.indexOf(row);
-            return (
-              <article key={row.id} className="editorial-card">
-                <Bookmark id={row.id} title={row.title} />
-                <Link to={articlePath(row)}>
-                  <EditorialImage
-                    src={cover(row, index)}
-                    fallbackSrc={`/art/editorial-${index % 4}.webp`}
-                    alt=""
-                    width="380"
-                    height="210"
-                    loading={index === 0 ? "eager" : "lazy"}
-                    decoding="async"
-                    onError={(e) => {
-                      e.currentTarget.onerror = null;
-                      if (!e.currentTarget.src.includes("/art/editorial-"))
-                        e.currentTarget.src =
-                          "/art/editorial-" + (index % 4) + ".webp";
-                    }}
-                  />
-                  <h2>{row.title}</h2>
-                  <p>{row.excerpt}</p>
-                </Link>
-                <small>
-                  <i />
-                  {row.topic?.category ||
-                    row.contentType.replace(/_/g, " ")} ·{" "}
-                  {readingStats(row.body, row.readingMinutes).minutes} min read
-                </small>
-              </article>
-            );
-          })}
+      {status === "ready" && <>
+        <div className="editorial-toolbar">
+          <p>{unfiltered ? "The latest from X1" : `${filtered.length} ${filtered.length === 1 ? "article" : "articles"}`}</p>
+          <button type="button" aria-pressed={savedOnly} onClick={() => setFilter("view", savedOnly ? "" : "bookmarks")}>
+            Bookmarks{saved.size ? ` (${saved.size})` : ""}
+          </button>
         </div>
-      )}
+        {lead && <div className="editorial-featured"><EditorialCard row={lead} index={items.indexOf(lead)} lead /></div>}
+        {remaining.length > 0 && <section className="editorial-recent" aria-labelledby="recent-articles">
+          <h2 id="recent-articles">{unfiltered ? "Recent articles" : savedOnly ? "Bookmarked articles" : "Matching articles"}</h2>
+          <div className="editorial-grid">
+            {remaining.map(row => <EditorialCard key={row.id} row={row} index={items.indexOf(row)} />)}
+          </div>
+        </section>}
+      </>}
       <div className="insights-status" data-loading={status === "loading"} role="status">
         {status === "loading" ? (
           "Loading published articles…"
@@ -201,10 +228,7 @@ export default function Insights() {
           <>
             No published articles match this selection.{" "}
             <button
-              onClick={() => {
-                setCategory("");
-                setQuery("");
-              }}
+              onClick={() => setParams({}, { replace: true })}
             >
               Clear filters
             </button>

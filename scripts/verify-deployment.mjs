@@ -40,6 +40,8 @@ const routes = [
   "/",
   "/games",
   "/insights-innovation",
+  "/insights-innovation/read",
+  "/about-x1",
   "/login",
   "/admin",
   "/account",

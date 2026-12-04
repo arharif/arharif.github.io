@@ -5,6 +5,12 @@ import { syncArcadeTheme } from "@/lib/theme";
 import { arcadePalette } from "@/lib/palettes";
 import type { Journey } from "./JourneyScene";
 
+export function prepareJourney() {
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    void import("./JourneyScene").catch(() => undefined);
+  }
+}
+
 function Scene({ world }: { world: Journey }) {
   const [Portrait, setPortrait] = useState<ComponentType<{ world: Journey }>>();
   useEffect(() => {
@@ -14,7 +20,9 @@ function Scene({ world }: { world: Journey }) {
     }).catch(() => { /* Navigation and Skip remain available without the scene. */ });
     return () => { active = false; };
   }, []);
-  return Portrait ? <Portrait world={world} /> : null;
+  return Portrait ? <Portrait world={world} /> : <div className="journey-fallback" aria-hidden="true">
+    <i /><span>{names[world]}</span>
+  </div>;
 }
 const journeyMs = { arcade: 3600, insights: 4500, academic: 3100 };
 const briefMs = 240;
@@ -143,7 +151,7 @@ export function UniverseTransition() {
   useLayoutEffect(() => {
     if (!travel) return;
     const node = modal.current;
-    node?.showModal();
+    if (node && !node.open) node.showModal();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const close = () => closeTravel(travel.replayTrigger);
     const timer = window.setTimeout(close, travel.journey ? journeyMs[travel.journey] : briefMs);

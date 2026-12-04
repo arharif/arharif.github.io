@@ -2867,3 +2867,15 @@
 .xc-workpaper-result { padding: .6rem; border: 1px solid var(--border-soft); border-radius: .55rem; }
 .xc-workpaper-result dt { color: var(--muted); font-size: .82rem; }
 .xc-workpaper-result dd { font-size: 1.4rem; font-weight: 650; margin: .25rem 0 0; }
+
+.xc-heat-mode { display: flex; justify-content: center; gap: .4rem; }
+.xc-heat-mode button { min-height: 2.75rem; padding: .36rem .65rem; border-radius: .5rem; border: 1px solid var(--control-border); }
+.xc-heat-mode button[aria-pressed="true"] { background: var(--accent); color: var(--inverse-ink); }
+.xc-heat > div { grid-template-columns: 1.1rem repeat(5, minmax(0, 1fr)); align-items: stretch; }
+.xc-heat > div > small { align-self: center; text-align: center; color: var(--muted); }
+.xc-heat button {
+  background: color-mix(in srgb, var(--risk-cell) 30%, var(--surface));
+  border-bottom: 2px solid var(--risk-cell);
+  color: var(--text);
+  border-radius: .25rem;
+}

@@ -1,22 +1,18 @@
 # X1 publishing access
 
-Publishing Studio uses an email address and a Supabase Auth password, then an email verification code. The same private role check protects articles, drafts, and editorial media. Password and email verification produce native Supabase AAL1 sessions. X1 checks and binds both sessions before granting publishing access.
+1. Open [X1 sign-in](https://arharif.github.io/login/) and enter your approved publishing email.
+2. Select **Send code**. Enter the code from your latest email and select **Verify and sign in**. The form accepts the provider's six- to ten-digit code.
+3. Publishing Studio opens after the database validates the account and the email session.
 
-## Sign in
+## Authorization
 
-1. Use the password provisioned for your approved email address. Open [X1 sign-in](https://arharif.github.io/login), enter your publishing email and password, and select **Continue**.
-2. Enter the code from your newest email. The form accepts six to ten digits and uses the configured provider's exact code. The hosted project has sent eight-digit codes.
+The client uses native Supabase `signInWithOtp` with automatic user creation disabled and `verifyOtp` with the email type. Supabase sends and consumes codes and enforces request and verification limits. The application checks the provider's email issuance timestamp and requires activation within five minutes. The two mailboxes in the private allowlist need confirmed email identities and eligible, unsuspended accounts. The publishing check verifies the live Auth session, its native OTP authentication method, the privilege grant, the eight-hour absolute limit, and the 15-minute inactivity limit. The same database check protects editorial rows, draft media, and uploads. Logout revokes the current publishing grant and signs out of its tab-local Auth session.
 
-## Hosted configuration
+Mail access is the only factor in this flow. A mailbox compromise or a phished current code can result in administrator access. Supabase issues AAL1 sessions. The password method, phone identities, expired sessions and unauthorised mailboxes fail the publishing check.
 
-- Keep Supabase email enabled, public signup disabled, and anonymous access to authenticated publishing disabled. The project's Site URL is `https://arharif.github.io/`.
-- The **Magic Link** template renders `{{ .Token }}`. The supplied [code template](../../supabase/templates/publishing-otp.html) works across supported code lengths. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
-- Keep Supabase mail and verification rate limits enabled. X1 pairs a code sent after password verification with a one-use proof good for five minutes. Supabase manages delivery, replay prevention, and provider rate limits. [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
+## Hosted operations
 
-## Authorization and operations
-
-The private allowlist and explicit account status control eligibility. A fresh password session can issue a short-lived proof. A separate native email-code session for the same approved user consumes the proof and receives a tab-local publishing session. An email session alone cannot access Studio, including when used to recover a password. The database checks inactivity, absolute expiration, suspension and revocation on protected requests.
-
-Use the Auth Admin API or dashboard to rotate a compromised password. An admin password change revokes obsolete Auth sessions and pending tokens. A trusted operator can suspend an identity using `x1_private.set_access(subject_id, 'registered', true)` or remove its approved address from the private registry. The previous custom issuer stays retired.
-
-The Pages build and the password-plus-email migration are released together. The migration invalidates previous publishing grants. If an application rollback is necessary, keep protected publishing closed pending a reviewed backend rollback. Published articles and existing media remain available through the existing public policies.
+- Keep email enabled and public sign-up disabled. Configure `https://arharif.github.io/` as the project Site URL.
+- Use the **Magic Link** [code template](../../supabase/templates/publishing-otp.html), which renders `{{ .Token }}`. Supabase manages provider delivery, native code expiration, replay protection and rate limits. Keep provider expiry and cooldown aligned with the five-minute X1 activation window and one-minute resend delay. [Supabase email OTP documentation](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+- Review deployment and Supabase Auth logs without capturing codes or bearer tokens. Test mailbox receipt by signing in with each approved identity. Disable a publisher with `x1_private.set_access(subject_id, 'registered', true)` when access must be withdrawn.
+- Apply the [Studio access migration](../../supabase/migrations/20261204095429_x1_native_email_studio_access.sql) with the corresponding application release. The migration keeps historical access records, denies old credential pairs and requires a fresh code. The [rollback](../../supabase/rollback/x1_native_email_studio_access.sql) restores the previous publishing requirements after reviewing credentials and the matching application version.

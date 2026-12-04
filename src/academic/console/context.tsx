@@ -24,17 +24,21 @@ type Context = {
   message: string;
   notify: (message: string) => void;
 };
+import { consoleProjectKey, markPersonalProjectSaved } from "./savedProjects";
+
 const Store = createContext<Context | null>(null);
 export function ProjectProvider({
   framework,
   openDemo = false,
+  openPersonal = false,
   children,
 }: {
   framework: Framework;
   openDemo?: boolean;
+  openPersonal?: boolean;
   children: ReactNode;
 }) {
-  const key = "x1-academic-console-v1-" + framework;
+  const key = consoleProjectKey(framework);
   const cache = useRef<Partial<Record<Mode, Project>>>({});
   const last = useRef<Partial<Record<Mode, string | null>>>({});
   function read(mode: Mode) {
@@ -58,7 +62,7 @@ export function ProjectProvider({
   const [initial] = useState(() => {
     try {
       return {
-        p: read(openDemo || localStorage.getItem(key) === "demo" ? "demo" : "work"),
+        p: read(!openPersonal && (openDemo || localStorage.getItem(key) === "demo") ? "demo" : "work"),
         notice: "",
       };
     } catch {
@@ -90,6 +94,7 @@ export function ProjectProvider({
       localStorage.setItem(key + "-" + mode, raw);
       last.current[mode] = raw;
       localStorage.setItem(key, mode);
+      if (mode === "work") markPersonalProjectSaved(framework);
       notify(notice);
     } catch (e) {
       notify(
@@ -114,6 +119,9 @@ export function ProjectProvider({
     }
   }
   const consumedDemoRequest = useRef(false);
+  useEffect(() => {
+    if (openPersonal && current.current.demo) switchMode("work");
+  }, [openPersonal]);
   useEffect(() => {
     if (!openDemo) {
       consumedDemoRequest.current = false;

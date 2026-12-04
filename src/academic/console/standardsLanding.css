@@ -111,7 +111,20 @@
 .standard-category + .standard-category { margin-top: clamp(1.4rem, 3vw, 2.5rem); }
 .standard-category > h3 { font-size: clamp(1.1rem, 2vw, 1.43rem); font-weight: 650; margin-bottom: .75rem; }
 .standard-index-filters { display: flex; flex-wrap: wrap; gap: .55rem; min-width: 0; }
-.standard-index-filters :is(input, select) { min-height: 2.75rem; max-width: 100%; padding: .5rem .75rem; color: var(--text); background: var(--surface); border: 1px solid var(--control-border); border-radius: .65rem; }
-.standard-index-filters input { flex: 1 1 12rem; width: auto; }
+.standard-index-filters :is(input[type="search"], select) { min-height: 2.75rem; max-width: 100%; padding: .5rem .75rem; color: var(--text); background: var(--surface); border: 1px solid var(--control-border); border-radius: .65rem; }
+.standard-index-filters input[type="search"] { flex: 1 1 12rem; width: auto; }
 .standard-index-filters select { flex: 1 1 10rem; width: min(100%, 16rem); }
 .standard-match-count { margin-bottom: 1rem; color: var(--muted); }
+
+.standard-recent { margin-bottom: clamp(1.55rem, 4vw, 2.6rem); }
+.standard-recent h2 { margin-bottom: .7rem; font-size: 1.12rem; font-weight: 700; }
+.standard-recent ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .65rem; }
+.standard-recent a { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; min-height: 3.6rem; border: 1px solid var(--border-soft); border-radius: .82rem; background: var(--surface); }
+.standard-recent a:hover { border-color: var(--accent); }
+.standard-recent a span { min-width: 0; flex: 1; }
+.standard-recent a :is(small,strong) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.standard-recent a small, .standard-recent time { color: var(--muted); font-size: .78rem; }
+.standard-recent svg { flex: none; color: var(--x1-accent-ink); }
+.standard-practice-filter { display: inline-flex; align-items: center; gap: .48rem; min-height: 2.75rem; font-size: .86rem; }
+.standard-filter-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; }
+.standard-filter-summary button { min-height: 2.75rem; color: var(--x1-accent-ink); text-decoration: underline; text-underline-offset: .18em; }

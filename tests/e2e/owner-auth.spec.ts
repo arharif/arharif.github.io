@@ -6,15 +6,12 @@ const administrator = "owner@example.test";
 const secondAdministrator = "second@example.test";
 const member = "member@example.test";
 const token = "54738261";
-const password = "isolated-test-password";
-const proof = "00100000-0000-4000-8000-000000000000";
 
 async function install(page: Page, isolated = false) {
   let refreshDenied = false;
   let deliveryDenied = false;
   let suspended = false;
   let verified = false;
-  let passwordVerified = false;
   let publishing = false;
   let requested = "";
   let sent = 0;
@@ -36,7 +33,6 @@ async function install(page: Page, isolated = false) {
     const path = url.pathname;
     const authHeader = request.headers().authorization;
     const admin = authHeader === "Bearer admin-otp-fixture";
-    const passwordSession = authHeader === "Bearer password-fixture";
     const body = request.postDataJSON();
     const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*",
       "Access-Control-Allow-Methods": "*", "Access-Control-Expose-Headers": "x-supabase-api-version",
@@ -49,42 +45,35 @@ async function install(page: Page, isolated = false) {
       requested = body.email;
       sent++;
       verified = publishing = false;
+      if (requested === "unknown@example.test") return send({code:"signup_disabled",message:"New accounts are disabled"},422);
       if (deliveryDenied) return send({code:"unexpected_failure",message:"Synthetic mail service failure"},500);
       return send({});
     }
     if (path === "/auth/v1/verify") {
       expect(body.type).toBe("email");
-      if (verified || deliveryDenied || body.email !== requested || body.token !== token)
+      if (verified || deliveryDenied || body.email !== requested || requested === "unknown@example.test" || body.token !== token)
         return send({code:"otp_expired",message:"Invalid code"},403);
       verified = true;
       return send(session(body.email));
     }
     if (path === "/auth/v1/token") {
       const grant = url.searchParams.get("grant_type");
-      if (grant === "password") {
-        expect(body.password).toBeDefined();
-        if (body.password !== password) return send({code:"invalid_credentials",message:"Invalid credentials"},400);
-        passwordVerified = true;
-        return send({ ...session(body.email), access_token: "password-fixture" });
-      }
       expect(grant).toBe("refresh_token");
       refreshes++;
       return refreshDenied ? send({code:"refresh_token_not_found",message:"Refresh token expired"},400) : send(session(requested));
     }
-    if (path.endsWith("/x1_begin_publishing_email")) return send(passwordSession && passwordVerified ? proof : null);
-    if (path.endsWith("/x1_finish_publishing_email")) {
-      publishing = admin && passwordVerified && verified && body.password_proof === proof && !suspended;
+    if (path.endsWith("/x1_activate_publishing_email")) {
+      publishing = admin && verified && !suspended;
       return send(publishing);
     }
     if (path.endsWith("/x1_account_access"))
       return send({role:suspended ? "suspended" : admin ? "administrator" : "registered", publishing:admin && publishing && !suspended});
     if (path.endsWith("/x1_touch_privileged_session")) {
-      publishing = admin && verified && !suspended;
-      return send(publishing);
+      return send(admin && publishing && !suspended);
     }
     if (path.endsWith("/x1_revoke_privileged_session")) { publishing = false; return send(true); }
     if (path.endsWith("/logout")) {
-      if (!passwordSession) logoutScope = url.searchParams.get("scope") ?? "";
+      logoutScope = url.searchParams.get("scope") ?? "";
       return route.fulfill({status:204,headers});
     }
     return send([]);
@@ -97,25 +86,19 @@ async function install(page: Page, isolated = false) {
 }
 async function signIn(page: Page, email: string) {
   await page.getByLabel("Email address", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name:"Continue", exact:true }).click();
+  await page.getByRole("button", { name:"Send code", exact:true }).click();
 }
 async function verify(page: Page, value: string) {
   await page.getByLabel("Verification code").fill(value);
   await page.getByRole("button", { name:"Verify and sign in", exact:true }).click();
 }
 
-test("Password and email verification open Studio directly, rejects an invalid code and restores only a live session", async ({page}) => {
+test("Native email verification opens Studio directly, rejects an invalid code and restores only a live session", async ({page}) => {
   await page.setViewportSize({width:390,height:844});
   const auth = await install(page);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.locator('input[type="password"]')).toHaveCount(1);
-  await page.getByLabel("Email address").fill(administrator);
-  await page.getByLabel("Password").fill("wrong-password");
-  await page.getByRole("button", {name:"Continue",exact:true}).click();
-  await expect(page.getByRole("alert")).toContainText("Check your email and password");
-  expect(auth.sends()).toBe(0);
+  await expect(page.locator('input[type="password"]')).toHaveCount(0);
   await signIn(page, administrator);
   await expect(page.getByRole("heading",{name:"Check your inbox"})).toBeVisible();
   expect(auth.sends()).toBe(1);
@@ -159,6 +142,16 @@ test("an existing user who verifies a code still needs the publishing role", asy
   expect(auth.verified()).toBe(false);
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
+});
+
+test("the email step does not reveal whether an unknown address exists", async ({page}) => {
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page, "unknown@example.test");
+  await expect(page.getByRole("heading", {name:"Check your inbox"})).toBeVisible();
+  await verify(page, token);
+  await expect(page.getByRole("alert")).toContainText("incorrect or has expired");
+  expect(auth.verified()).toBe(false);
 });
 
 test("signing out of one Studio tab preserves another tab's session and draft", async ({page}) => {

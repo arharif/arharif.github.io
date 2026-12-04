@@ -107,3 +107,25 @@ for(const scenario of cases){
     await expect(dashboard.getByText('0',{exact:true}).first()).toBeVisible();
   });
 }
+
+test('catalogue filters are shareable and resume opens personal work after a demo', async ({page}) => {
+  await page.goto('/x1-academic');
+  await page.getByRole('checkbox', {name:'Practitioner workpapers'}).check();
+  await expect(page.locator('.standard-card')).toHaveCount(3);
+  await page.reload();
+  await expect(page.getByRole('checkbox', {name:'Practitioner workpapers'})).toBeChecked();
+  await page.getByRole('searchbox', {name:'Search frameworks and standards'}).fill('22301');
+  await expect(page.locator('.standard-card')).toHaveCount(1);
+  await page.goto(`${assessment}?standard=iso-22301&view=workpapers`);
+  await page.getByRole('button', {name:'Add workpaper'}).click();
+  await page.getByLabel('Critical process or service').fill('Personal continuity record');
+  await page.getByRole('button', {name:'Save workpaper'}).click();
+  await page.goto('/x1-academic');
+  await page.getByRole('link', {name:'Try Demo for ISO 22301'}).click();
+  await expect(page.locator('.demo-status')).toHaveText('SAMPLE DATA · Fictional demo');
+  await page.goto('/x1-academic');
+  await page.getByRole('region', {name:'Continue an assessment'}).getByRole('link').click();
+  await expect(page.locator('.xc-workhead')).toContainText('Personal project');
+  await page.getByRole('link', {name:'Practitioner workpapers',exact:true}).last().click();
+  await expect(page.getByRole('button', {name:'Edit Personal continuity record'})).toBeVisible();
+});
