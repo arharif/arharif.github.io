@@ -34,3 +34,12 @@ jobs:
           curl -LsS --max-time 12 -o /dev/null -w 'PREPRINT %{http_code} %{url_effective}\n' 'https://doi.org/10.21203/rs.3.rs-9929399/v1' || true
           curl -LsS --max-time 12 -o /dev/null -w 'CREDENTIAL %{http_code} %{url_effective}\n' 'https://lnkd.in/ez9GFTEP' || true
           curl -LsS --max-time 12 'https://lnkd.in/ez9GFTEP' | python3 -c 'import re,sys,html; txt=html.unescape(sys.stdin.read()); print("\n".join(dict.fromkeys(re.findall(r"https://(?:www\.)?credly.com/badges/[0-9A-Fa-f-]{36}(?:/public_url)?",txt))))' || true
+          curl -fLsS --max-time 15 'https://www.credly.com/badges/016ddb85-86ba-403e-9165-3d265dce7290/public_url' -o /tmp/x1-credential.html
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          import html
+          text = html.unescape(Path('/tmp/x1-credential.html').read_text())
+          print('Badge found:', 'McKinsey.org Forward Program' in text)
+          print('Recipient found:', 'Anass Rharif' in text or 'Rharif Anass' in text)
+          PYTHON
