@@ -25,20 +25,27 @@ export default function PublishingPasswordPage() {
     if (processedLink.current || !recoveryIdentity) return;
     const params = new URLSearchParams(location.search);
     const callback = params.get("code");
-    if (!callback && !params.has("error")) return;
+    const returningFromEmail = Boolean(callback || params.has("error"));
     processedLink.current = true;
-    window.history.replaceState(window.history.state, "", location.pathname);
+    if (returningFromEmail) window.history.replaceState(window.history.state, "", location.pathname);
     setBusy(true);
     void (async () => {
       try {
-        if (!callback || !hasRecentPasswordRequest()) throw new Error();
-        const { data, error } = await recoveryIdentity.auth.exchangeCodeForSession(callback);
-        if (error || !data.session || !await canSetPassword(data.session)) throw new Error();
-        setSession(data.session);
+        if (returningFromEmail && (!callback || !hasRecentPasswordRequest())) throw new Error();
+        const result = callback
+          ? await recoveryIdentity.auth.exchangeCodeForSession(callback)
+          : await recoveryIdentity.auth.getSession();
+        const candidate = result.data.session;
+        if (result.error) throw result.error;
+        if (!candidate && !returningFromEmail) return;
+        if (!candidate || !await canSetPassword(candidate)) throw new Error();
+        setSession(candidate);
         safeStorage.remove(recoveryRequestKey);
       } catch {
         await recoveryIdentity.auth.signOut({ scope: "local" }).catch(() => undefined);
-        setError("This link could not be opened. Request a fresh email and open it in the same browser.");
+        setError(returningFromEmail
+          ? "This link could not be opened. Request a fresh email and open it in the same browser."
+          : "This setup session expired. Request a new email.");
       } finally {
         setBusy(false);
       }

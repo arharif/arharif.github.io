@@ -228,10 +228,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
       try {
         await requestEmailCode(passwordSession.current);
       } catch (error) {
-        if ((error as {code?: string}).code === "x1_password_invalid") {
-          clear("Enter your password again to request a fresh code.");
-          await releasePasswordSession().catch(() => undefined);
-        } else throw error;
+        // A send can fail after the database has already replaced the proof.
+        const restart = (error as {code?: string}).code === "x1_password_invalid";
+        clear(restart ? "Enter your password again to request a fresh code." : "");
+        await releasePasswordSession().catch(() => undefined);
+        if (!restart) throw error;
       }
     });
   }

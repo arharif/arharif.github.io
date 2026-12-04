@@ -219,6 +219,20 @@ test("an unavailable mail service does not open Studio", async ({page}) => {
   expect(auth.verified()).toBe(false);
 });
 
+test("a failed resend returns to password sign-in once the old proof is replaced", async ({page}) => {
+  await page.clock.install();
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page, administrator);
+  await expect(page.getByLabel("Verification code")).toBeVisible();
+  auth.stopDelivery();
+  await page.clock.fastForward(61_000);
+  await page.getByRole("button", {name:"Resend code",exact:true}).click();
+  await expect(page.getByRole("alert")).toContainText("The code could not be sent");
+  await expect(page.getByLabel("Password", {exact:true})).toBeVisible();
+  await expect(page.getByLabel("Verification code")).toHaveCount(0);
+});
+
 test("password setup accepts the recovery email link and returns to regular sign-in", async ({page}) => {
   const auth = await install(page);
   await page.goto("/login");
@@ -230,6 +244,8 @@ test("password setup accepts the recovery email link and returns to regular sign
   expect(auth.requests()).toContain("recover");
   const mailboxTab = await page.context().newPage();
   await mailboxTab.goto("/?code=synthetic-authorization-code");
+  await expect(mailboxTab.getByLabel("New password")).toBeVisible();
+  await mailboxTab.reload();
   await mailboxTab.getByLabel("New password").fill("disposable-custom-password");
   await mailboxTab.getByRole("button", {name:"Save password"}).click();
   await expect(mailboxTab).toHaveURL(/\/login$/);
