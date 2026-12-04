@@ -2,7 +2,7 @@
 
 The Studio accepts the two confirmed email identities already approved in the private publishing registry. An administrator enters their email and password, then verifies the one-time code from Supabase. The database checks both native Auth sessions and grants access to the paired email session. Supabase issues AAL1 for this flow. Email verification depends on mailbox security and lacks the phishing resistance of a passkey.
 
-Use **Set or reset password** on the sign-in page to choose a private password. Open the secure link in the browser that requested it. After saving the password, sign in to receive the separate publishing code.
+For a password change, open the [publishing password setup page](https://arharif.github.io/account/recovery/) directly. Open the secure email link in the browser that requested it. After saving the password, sign in to receive the separate publishing code.
 
 ## Hosted Supabase
 
