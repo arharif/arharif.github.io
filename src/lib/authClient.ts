@@ -26,17 +26,6 @@ export const passwordIdentity = makeIdentity({
   persistSession: false, autoRefreshToken: false, storageKey: "x1-password-proof-v1",
 });
 
-export const recoveryRequestKey = "x1-publishing-password-requested";
-const recoveryStorageMode = (key: string) => key.endsWith("-code-verifier") ? "local" : "session";
-export const recoveryIdentity = makeIdentity({
-  flowType: "pkce", autoRefreshToken: false, storageKey: "x1-publishing-password-recovery",
-  storage: {
-    getItem: key => safeStorage.get(key, recoveryStorageMode(key)),
-    setItem: (key, value) => { safeStorage.set(key, value, recoveryStorageMode(key)); },
-    removeItem: key => { safeStorage.remove(key, recoveryStorageMode(key)); },
-  },
-});
-
 export const otpResendDelay = 60_000;
 export const otpEntryWindow = 5 * 60_000;
 export const isEmailCode = (value: string) => /^\d{6,10}$/.test(value);
@@ -50,7 +39,7 @@ export function identityMessage(error: unknown) {
   const failure = error as { code?: string; status?: number } | null;
   if (connectionFailed(error)) return "The sign-in service could not be reached. Check your connection and try again.";
   if (failure?.status === 429) return "Too many attempts. Wait a minute and try again.";
-  if (failure?.code === "x1_password_invalid") return "Check your email and password, or set a password below.";
+  if (failure?.code === "x1_password_invalid") return "Check your email and password and try again.";
   if (failure?.code === "x1_code_delivery") return "The code could not be sent. Give it a minute and try signing in again.";
   if (failure?.code === "x1_access_denied") return "This sign-in could not open Publishing Studio. Request a new code or use an approved email address.";
   if ((failure?.status ?? 0) >= 500) return "Sign-in is temporarily unavailable. Try again shortly.";

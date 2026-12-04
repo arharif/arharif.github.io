@@ -67,21 +67,10 @@ async function install(page: Page, isolated = false) {
         passwordVerified = true;
         return send({ ...session(body.email), access_token: "password-fixture" });
       }
-      if (grant === "pkce") return send(session(secondAdministrator));
       expect(grant).toBe("refresh_token");
       refreshes++;
       return refreshDenied ? send({code:"refresh_token_not_found",message:"Refresh token expired"},400) : send(session(requested));
     }
-    if (path === "/auth/v1/recover") {
-      expect(body.email).toBe(secondAdministrator);
-      expect(body.code_challenge).toBeTruthy();
-      return send({});
-    }
-    if (path === "/auth/v1/user" && request.method() === "PUT") {
-      expect(body.password).toBe("disposable-custom-password");
-      return send(session(secondAdministrator).user);
-    }
-    if (path.endsWith("/x1_can_set_publishing_password")) return send(admin);
     if (path.endsWith("/x1_begin_publishing_email")) return send(passwordSession && passwordVerified ? proof : null);
     if (path.endsWith("/x1_finish_publishing_email")) {
       publishing = admin && passwordVerified && verified && body.password_proof === proof && !suspended;
@@ -211,21 +200,18 @@ test("an unavailable mail service does not open Studio", async ({page}) => {
   expect(auth.verified()).toBe(false);
 });
 
-test("password setup accepts the recovery email link and returns to regular sign-in", async ({page}) => {
+test("the old setup link opens sign-in and an emailed code works after a mobile tab reload", async ({page}) => {
   const auth = await install(page);
-  await page.goto("/login");
-  await page.getByLabel("Email address").fill(secondAdministrator);
-  await page.getByRole("link", {name:"Set or reset password"}).click();
-  await expect(page.getByLabel("Email address")).toHaveValue(secondAdministrator);
-  await page.getByRole("button", {name:"Send setup email"}).click();
-  await expect(page.getByRole("heading", {name:"Check your inbox"})).toBeVisible();
-  expect(auth.requests()).toContain("recover");
-  await page.goto("/account/recovery?code=synthetic-authorization-code");
-  await page.getByLabel("New password").fill("disposable-custom-password");
-  await page.getByRole("button", {name:"Save password"}).click();
+  await page.goto("/account/recovery?code=retired");
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole("status")).toContainText("Password saved");
-  expect(auth.verified()).toBe(false);
+  await expect(page.getByText(/set or reset password/i)).toHaveCount(0);
+  await signIn(page, secondAdministrator);
+  await expect(page.getByLabel("Verification code")).toBeVisible();
+  await page.reload();
+  await verify(page, token);
+  await expect(page).toHaveURL(/\/admin$/);
+  expect(auth.sends()).toBe(1);
+  expect(auth.requests()).not.toContain("recover");
 });
 
 test("a verified publisher manages a collection and image, previews, publishes and unpublishes", async ({

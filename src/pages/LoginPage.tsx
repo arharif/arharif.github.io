@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate } from "react-router-dom";
 import { ArrowRight, Mail } from "lucide-react";
 import { X1Mark } from "@/components/branding/X1Mark";
 import { useAuth } from "@/hooks/useAuth";
@@ -7,9 +7,8 @@ import { identity, identityMessage, isEmailCode } from "@/lib/authClient";
 
 export default function LoginPage() {
   const auth = useAuth();
-  const location = useLocation();
   const { challenge, loading } = auth;
-  const [email, setEmail] = useState<string>(typeof location.state?.email === "string" ? location.state.email : "");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
@@ -89,13 +88,7 @@ export default function LoginPage() {
           requestAnimationFrame(() => emailInput.current?.focus());
         }}>Use a different email</button>
       </div>}
-      {!challenge && <div className="owner-login-actions"><Link to="/account/recovery" state={{ email }}>
-        Set or reset password
-      </Link></div>}
       {error && <p role="alert" className="owner-login-message text-rose-300">{error}</p>}
-      {location.state?.passwordSaved && !challenge && !error && <p role="status" className="owner-login-message">
-        Password saved. Sign in with your new password.
-      </p>}
       {auth.notice && !error && <p role="status" className="owner-login-message">{auth.notice}</p>}
       {!identity && <p role="status" className="owner-login-message">Sign-in is temporarily unavailable.</p>}
     </form>
