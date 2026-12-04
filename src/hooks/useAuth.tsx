@@ -7,7 +7,19 @@ import { supabaseRest } from "@/lib/supabase";
 type Access = { role: "registered" | "administrator" | "suspended" | "expired"; publishing: boolean };
 type AuthView = { session: Session; administrator: boolean };
 type Challenge = { email: string; resendAt: number; expiresAt: number };
-type PasswordProof = { session: Session; proof: string };
+type EmailChallenge = Challenge & { proof: string };
+const challengeKey = "x1-publishing-email-challenge";
+
+function readEmailChallenge(): EmailChallenge | null {
+  try {
+    const saved = JSON.parse(safeStorage.get(challengeKey, "session") ?? "null");
+    if (saved && typeof saved.email === "string" && typeof saved.proof === "string"
+      && Number.isFinite(saved.resendAt) && Number.isFinite(saved.expiresAt)
+      && saved.expiresAt > Date.now() && saved.expiresAt <= Date.now() + otpEntryWindow) return saved;
+  } catch { /* A damaged entry can be discarded safely. */ }
+  safeStorage.remove(challengeKey, "session");
+  return null;
+}
 const flowError = (code: string) => Object.assign(new Error("Publishing sign-in failed."), { code });
 const inactivity = 15 * 60_000;
 const recheckInterval = 60_000;
@@ -36,17 +48,18 @@ const Context = createContext<AuthContext | undefined>(undefined);
 export function AuthProvider({ children }: PropsWithChildren) {
   const [view, setView] = useState<AuthView | null>(null);
   const [loading, setLoading] = useState(Boolean(identity));
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [challenge, setChallenge] = useState<EmailChallenge | null>(readEmailChallenge);
   const [notice, setNotice] = useState("");
   const active = useRef<AuthView | null>(null);
   const operation = useRef(false);
   const activity = useRef(Date.now());
   const lastTouch = useRef(0);
   const revision = useRef(0);
-  const pending = useRef<PasswordProof | null>(null);
+  const passwordSession = useRef<Session | null>(null);
 
   async function releasePasswordSession() {
-    pending.current = null;
+    passwordSession.current = null;
+    safeStorage.remove(challengeKey, "session");
     await passwordIdentity?.auth.signOut({ scope: "local" });
   }
 
@@ -57,6 +70,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   function clear(message: string) {
     ++revision.current;
     show(null);
+    safeStorage.remove(challengeKey, "session");
     setChallenge(null);
     setNotice(message);
   }
@@ -180,8 +194,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const { error } = await identity!.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     if (error) throw error.status === 429 ? error : flowError("x1_code_delivery");
     const now = Date.now();
-    pending.current = { session, proof };
-    setChallenge({ email, resendAt: now + otpResendDelay, expiresAt: now + otpEntryWindow });
+    passwordSession.current = session;
+    const next = { email, proof, resendAt: now + otpResendDelay, expiresAt: now + otpEntryWindow };
+    safeStorage.set(challengeKey, JSON.stringify(next), "session");
+    setChallenge(next);
   }
 
   function beginLogin(email: string, password: string) {
@@ -202,14 +218,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   function resendCode() {
     return transaction(async () => {
-      if (!challenge || challenge.resendAt > Date.now() || !pending.current) return;
-      await requestEmailCode(pending.current.session);
+      if (!challenge || challenge.resendAt > Date.now()) return;
+      if (!passwordSession.current) {
+        clear("Enter your password again to request a fresh code.");
+        return;
+      }
+      await requestEmailCode(passwordSession.current);
     });
   }
 
   function verifyCode(code: string) {
     return transaction(async () => {
-      const passwordProof = pending.current?.proof;
+      const passwordProof = challenge?.proof;
       if (!challenge || !passwordProof || challenge.expiresAt <= Date.now() || !isEmailCode(code)) {
         throw new Error("Invalid code.");
       }

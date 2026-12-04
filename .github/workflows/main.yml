@@ -30,7 +30,7 @@ jobs:
       - run: npm run test:e2e -- --project=${{ matrix.browser }}
         env:
           X1_ALL_BROWSERS: '1'
-      - name: Exercise account access and recovery with isolated synthetic Auth
+      - name: Exercise publishing sign-in with isolated synthetic Auth
         if: matrix.browser == 'chromium'
         run: |
           npm run build
