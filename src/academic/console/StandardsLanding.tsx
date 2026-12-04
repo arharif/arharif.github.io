@@ -9,7 +9,6 @@ import { LightTrails } from "@/components/LightTrails";
 import { AcademicFrame } from "./AcademicFrame";
 import { editions, frameworkCategories, frameworkIds, frameworkMetadata, names, type Framework } from "./editions";
 import { isEnterpriseFramework } from "../enterprise/workpapers";
-import { savedPersonalProjects } from "./savedProjects";
 import "./standardsLanding.css";
 
 const base = "/x1-academic";
@@ -58,16 +57,6 @@ export default function StandardsLanding() {
   const search = (query.get("q") ?? "").slice(0, 120);
   const category = frameworkCategories.find(group => group.id === query.get("category"))?.id ?? "all";
   const practice = query.get("practice") === "workpapers";
-  const [recent, setRecent] = useState<ReturnType<typeof savedPersonalProjects>>([]);
-  useEffect(() => {
-    const update = () => setRecent(savedPersonalProjects());
-    const deferred = window.setTimeout(update, 0);
-    window.addEventListener("storage", update);
-    return () => {
-      window.clearTimeout(deferred);
-      window.removeEventListener("storage", update);
-    };
-  }, []);
   function filter(key: string, value: string) {
     const next = new URLSearchParams(window.location.search);
     if (value && (key !== "category" || value !== "all")) next.set(key, value);
@@ -132,18 +121,6 @@ export default function StandardsLanding() {
             <p>Apply cybersecurity, resilience, audit, privacy and AI frameworks through guided learning, assessment and implementation planning.</p>
             <LightTrails className="standards-hero-trails" />
           </header>
-          {recent.length > 0 && <section className="standard-recent" aria-labelledby="recent-projects">
-            <h2 id="recent-projects">Continue an assessment</h2>
-            <ul>
-              {recent.slice(0, 3).map(({ framework, name, timestamp }) => <li key={framework}>
-                <Link to={`${base}/assess-simulate?standard=${framework}&view=profile&project=personal`}>
-                  <span><small>{names[framework]}</small><strong>{name}</strong></span>
-                  {timestamp > 0 && <time dateTime={new Date(timestamp).toISOString()}>{new Date(timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric" })}</time>}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </li>)}
-            </ul>
-          </section>}
           <section aria-labelledby="frameworks-and-standards">
             <div className="standard-index-heading">
               <h2 id="frameworks-and-standards" className="standard-featured-title">Frameworks &amp; Standards</h2>
