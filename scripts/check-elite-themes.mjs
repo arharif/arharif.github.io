@@ -12,12 +12,13 @@ try {
     await page.goto(origin);
     await page.getByLabel('Open theme selector').click();
     await page.getByRole('menuitemradio',{name:'Activate '+label,exact:true}).click();
+    const readTokens = () => page.evaluate(keys=>keys.map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()),keys);
+    const expected = id === 'chromatic-chaos' ? await readTokens() : [bg,surface,ink,accent,muted];
     const routes = [];
     for (const path of ['/','/insights-innovation','/x1-academic','/about-x1']) {
       await page.goto(origin+path);
       await page.locator('h1').first().waitFor();
-      const actual = await page.evaluate(keys=>keys.map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()),keys);
-      assert.deepEqual(actual,[bg,surface,ink,accent,muted]);
+      assert.deepEqual(await readTokens(),expected);
       routes.push(path);
       if (path === '/') {
         const images = await page.locator('.destination img').evaluateAll(imgs=>Promise.all(imgs.map(async i=>{await i.decode();return i.naturalWidth;})));

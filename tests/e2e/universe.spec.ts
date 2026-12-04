@@ -211,6 +211,9 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.getByText("Created by Anass Rharif.", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Practical tools for cybersecurity and governance, essays from X1 Insights, and original games.", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "X1 universes" }).getByRole("link")).toHaveCount(3);
   await page.getByLabel("Open theme selector").focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("End");
@@ -229,6 +232,20 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
     await expect(page).toHaveURL(new RegExp(path + "$"));
     await expect(page.locator(".uni-transit")).toBeHidden();
     await page.goBack();
+  }
+});
+test("editorial stories fit a compact grid from mobile to desktop", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/insights-innovation");
+  const lead = page.locator(".editorial-lead");
+  const grid = page.locator(".editorial-grid");
+  await expect(lead).toBeVisible();
+  for (const [width, columns] of [[1440, 4], [900, 3], [700, 2], [390, 1]]) {
+    await page.setViewportSize({ width, height: 850 });
+    const tracks = await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length);
+    expect(tracks).toBe(columns);
+    expect((await lead.locator("img").boundingBox())!.height).toBeLessThanOrEqual(215);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
 test("published discovery, filtering, bookmarks and chapter targets", async ({

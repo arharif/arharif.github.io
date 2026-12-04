@@ -227,6 +227,10 @@ body {
   mix-blend-mode: color;
   pointer-events: none;
 }
+.dest-games .destination-art {
+  --art-filter: none;
+  --art-tint: transparent;
+}
 .destination .destination-copy {
   flex: 1;
   display: flex;

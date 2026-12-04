@@ -123,7 +123,12 @@ test("Password and email verification open Studio directly, rejects an invalid c
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.locator('input[type="password"]')).toHaveCount(1);
   await page.getByLabel("Email address").fill(administrator);
-  await page.getByLabel("Password").fill("wrong-password");
+  const passwordField = page.getByLabel("Password", { exact: true });
+  await passwordField.fill("wrong-password");
+  await page.getByRole("button", { name: "Show password", exact: true }).click();
+  await expect(passwordField).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Hide password", exact: true }).click();
+  await expect(passwordField).toHaveAttribute("type", "password");
   await page.getByRole("button", {name:"Continue",exact:true}).click();
   await expect(page.getByRole("alert")).toContainText("Check your email and password");
   expect(auth.sends()).toBe(0);
