@@ -77,7 +77,7 @@ export function ThemeSwitcher({ mode, onChange }: { mode: ThemeMode; onChange: (
           </button>;
         })}
       </div>}
-      <span className="sr-only" role="status">{announcement}</span>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
     </div>
   );
 }

@@ -42,8 +42,12 @@ function subscribe(listener: () => void) {
   return () => window.removeEventListener(eventName, listener);
 }
 export function syncBrowserThemeColor() {
-  const styles = getComputedStyle(root());
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", styles.backgroundColor);
+  const element = root();
+  const styles = getComputedStyle(element);
+  const color = current() === "chromatic-chaos" && element.dataset.arcade !== "true"
+    ? styles.backgroundColor
+    : styles.getPropertyValue("--x1-bg").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
 }
 
 let paletteFrame = 0;

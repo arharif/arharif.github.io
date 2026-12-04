@@ -11,7 +11,7 @@ for (const width of [1440, 390]) {
       await page.getByRole("link", { name: "About Me", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Cybersecurity Advisory" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Email Anass" })).toHaveAttribute("href", "mailto:rharifanass@gmail.com");
-      await expect(page.getByRole("link", { name: "LinkedIn", exact: true })).toHaveAttribute("href", "https://www.linkedin.com/in/rharif-anass-/");
+      await expect(page.getByRole("link", { name: "LinkedIn ↗", exact: true })).toHaveAttribute("href", "https://www.linkedin.com/in/rharif-anass-/");
       if (width === 390) await page.getByRole("button", { name: "Open navigation menu" }).click();
       await page.getByRole("link", { name: "Contribute", exact: true }).click();
       await expect(page.getByRole("heading", { name: "Submit an Article" })).toBeVisible();

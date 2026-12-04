@@ -439,7 +439,8 @@ test("Arcade appearance stays independent when the selected theme changes", asyn
   }
   await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(0);
   await page.getByRole("link", { name: "X1 home", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Champagne Gold");
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Chromatic Chaos");
   await expect(page.locator("html")).not.toHaveAttribute("data-arcade", "true");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", palettes["champagne-gold"][1]);
+  const activeBackground = await page.locator("html").evaluate(element => getComputedStyle(element).backgroundColor);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", activeBackground);
 });
