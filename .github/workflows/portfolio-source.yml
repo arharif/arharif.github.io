@@ -1,0 +1,23 @@
+name: Verify public portfolio portrait
+on:
+  push:
+    branches: [x1/portfolio-source]
+permissions:
+  contents: read
+jobs:
+  portrait:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve current public profile photos
+        env:
+          PREVIOUS_PORTRAIT: 'https://media.licdn.com/dms/image/v2/D4D03AQHwOA1DG7VJZQ/profile-displayphoto-scale_200_200/B4DZm6CPbRHYAc-/0/1759762774254?e=2147483647&v=beta&t=yzSDalrj20Mgz4WtEfglrPHXInGV8qmiDTLSVTXVzOQ'
+        run: |
+          mkdir -p /tmp/x1-portraits
+          curl -fLsS --max-time 22 -o /tmp/x1-portraits/linkedin.jpg "$PREVIOUS_PORTRAIT" || true
+          curl -fLsS --max-time 22 -o /tmp/x1-portraits/github.png "https://avatars.githubusercontent.com/u/88338613?v=4" || true
+          for img in /tmp/x1-portraits/*; do
+            if test -f "$img" && convert "$img" -strip -thumbnail 320x320 -quality 86 /tmp/x1-portrait.webp; then
+              echo "PHOTO_SOURCE=$(basename "$img")"
+              echo "PHOTO_DATA=$(base64 -w0 /tmp/x1-portrait.webp)"
+            fi
+          done
