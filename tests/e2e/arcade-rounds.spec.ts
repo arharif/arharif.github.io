@@ -13,7 +13,7 @@ test("the catalogue loads original covers, filters and persisted favorites", asy
   await expect(
     featured.getByRole("button", { name: "Monster Trucks" }),
   ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".arcade-hero img")).toHaveAttribute(
+  await expect(page.locator(".arcade-feature-cover")).toHaveAttribute(
     "src",
     "/art/arcade/monster-trucks.webp",
   );

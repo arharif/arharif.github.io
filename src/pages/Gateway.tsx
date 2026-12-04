@@ -36,10 +36,6 @@ export function Gateway() {
     <section className="gateway">
       <header className="gateway-hero">
         <h1>Clear Thinking for a More Intelligent Digital World.</h1>
-        <div className="gateway-byline">
-          <p>Practical tools for cybersecurity and governance, essays from X1 Insights, and original games.</p>
-          <Link to="/about-x1"><span>Created by <strong>Anass Rharif</strong></span><ArrowUpRight size={16} aria-hidden="true" /></Link>
-        </div>
       </header>
       <nav className="destinations" aria-label="X1 universes">
         {worlds.map((world) => (

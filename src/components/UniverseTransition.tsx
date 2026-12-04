@@ -175,7 +175,7 @@ export function UniverseTransition() {
       data-from={travel.from} data-to={travel.to} aria-hidden={travel.journey ? undefined : true}>
       {travel.journey ? <dialog ref={modal} className="journey-modal" aria-label={names[travel.journey] + " entrance"}
         onCancel={(event) => { event.preventDefault(); closeTravel(travel.replayTrigger); }}>
-        <Scene world={travel.journey} />
+        <div className="journey-visual"><Scene world={travel.journey} /></div>
         <button className="journey-skip" onClick={() => closeTravel(travel.replayTrigger)}>Skip journey</button>
       </dialog> : <><i /><b /></>}
     </div>}

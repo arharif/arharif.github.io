@@ -10,6 +10,7 @@ const AuthProvider = lazy(() => import('@/hooks/useAuth').then((m) => ({ default
 const ProtectedRoute = lazy(() => import('@/routes/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute })));
 const AdminPage = lazy(() => import("@/pages/PublishingStudio"));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
+const PublishingPasswordPage = lazy(() => import('@/pages/PublishingPasswordPage'));
 const AccountPage = lazy(() => import('@/pages/AccountPage'));
 const ProfessionalHome = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.ProfessionalHome})));
 const TechnologyBook = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.TechnologyBook})));
@@ -72,7 +73,7 @@ function Shell() {
       '/x1-academic': { title: 'X1 Academic', description: 'Structured cybersecurity knowledge, frameworks and professional learning resources.' },
       '/insights-innovation': { title: 'Insights & Innovation', description: 'Ideas on technology, innovation, philosophy, human behaviour and continuous learning.' },
       '/insights-innovation/read': { title: 'Read an article · X1 Insights', description: 'Read a published article from X1 Insights & Innovation.' },
-      '/about-x1': { title: 'Anass Rharif · Cybersecurity, GRC & AI Security', description: 'Professional advisory work, applied AI security research and publications by Anass Rharif.' },
+      '/about-x1': { title: 'Cybersecurity Capabilities', description: 'An integrated view of cybersecurity strategy, risk, governance, assurance and business resilience.' },
       '/academic-library': { title: 'Course & PDF Library', description: 'Curated cybersecurity courses, framework guidance, research and practitioner resources.' },
       '/compliance-frameworks': { title: 'Compliance Frameworks', description: 'Explore security, privacy, resilience and governance frameworks.' },
       '/professional': { title: 'Technology & Innovation', description: 'Cybersecurity, emerging technology and strategic digital perspectives.' },
@@ -160,7 +161,7 @@ function Shell() {
               <Route path="/security-mindmap" element={<Suspense fallback={<RouteLoading label="security map" />}><SecurityMindmapPage /></Suspense>} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/account" element={<ProtectedRoute administrator={false}><AccountPage /></ProtectedRoute>} />
-              <Route path="/account/recovery" element={<Navigate to="/login" replace />} />
+              <Route path="/account/recovery" element={<PublishingPasswordPage />} />
               <Route path="/admin" element={<ProtectedRoute><Suspense fallback={<RouteLoading label="publishing studio"/>}><AdminPage /></Suspense></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes></Suspense>

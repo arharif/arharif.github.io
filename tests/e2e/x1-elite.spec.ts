@@ -92,21 +92,34 @@ test("a published article renders its cover and a draft stays out of Insights", 
   await expect(page.getByText("Draft cover fixture")).toHaveCount(0);
 });
 
-test("the advisory path supports all six stages with arrow keys and focusable panels", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/about-x1");
-  const journey = page.getByRole("tablist", { name: "Cybersecurity advisory journey" });
-  const tabs = journey.getByRole("tab");
-  await expect(tabs).toHaveCount(6);
-  await tabs.first().focus();
-  for (let stage = 0; stage < 6; stage++) {
-    await expect(tabs.nth(stage)).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel")).toContainText(`Stage ${stage + 1} of 6`);
-    await expect(page.getByRole("tabpanel")).toContainText("Business objective");
-    if (stage < 5) await page.keyboard.press("ArrowRight");
-  }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-});
+for (const width of [1440, 390]) {
+  test(`the original advisory radar and six-stage journey work at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/about-x1");
+    await expect(page.getByRole("heading", { level: 1, name: "Cybersecurity Advisory" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "My Key Advisory Focus" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Research & publications|Professional profile|Practitioner case studies/i })).toHaveCount(0);
+    const portrait = page.getByAltText("Professional portrait of Anass Rharif");
+    await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(200);
+    const risk = page.getByRole("button", { name: /Risk & Assurance/ });
+    await risk.click();
+    await expect(risk).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("#radar-desc")).toContainText("Risk & Assurance");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("button", { name: /Security Architecture & Controls/ })).toHaveAttribute("aria-pressed", "true");
+    const journey = page.getByRole("tablist", { name: "Cybersecurity advisory journey" });
+    const tabs = journey.getByRole("tab");
+    await expect(tabs).toHaveCount(6);
+    await tabs.first().focus();
+    for (let stage = 0; stage < 6; stage++) {
+      await expect(tabs.nth(stage)).toHaveAttribute("aria-selected", "true");
+      await expect(page.getByRole("tabpanel")).toContainText(`Stage ${stage + 1} of 6`);
+      await expect(page.getByRole("tabpanel")).toContainText("Business objective");
+      if (stage < 5) await page.keyboard.press("ArrowRight");
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}
 
 test("mobile control edits show one requirement at a time and update the assessment", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

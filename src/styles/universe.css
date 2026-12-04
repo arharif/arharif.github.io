@@ -168,42 +168,6 @@ body {
   background: var(--surface);
   border: 1px solid var(--border-soft);
 }
-.palette-menu {
-  position: absolute;
-  z-index: 90;
-  right: 0;
-  top: calc(100% + 8px);
-  padding: 6px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 270px;
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  border: 1px solid var(--border-soft);
-}
-.palette-menu button {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 8px;
-  border-radius: 8px;
-  text-align: left;
-  font-size: 13px;
-  color: var(--text);
-}
-.palette-menu button:hover,
-.palette-menu button[aria-checked="true"] {
-  background: var(--accent-soft);
-}
-.palette-menu i {
-  display: inline-block;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--border-soft);
-  border-radius: 50%;
-}
 .mobile-toggle {
   display: none;
 }
@@ -213,11 +177,8 @@ body {
   margin-inline: auto;
 }
 .gateway-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 2.8fr) minmax(13rem, 1fr);
-  align-items: end;
-  gap: clamp(1rem, 4vw, 4.5rem);
-  padding: clamp(3.25rem, 8vw, 7.5rem) 0 clamp(1.8rem, 4vw, 3.7rem);
+  padding: clamp(2.85rem, 6.7vw, 6rem) 0 clamp(1.8rem, 4vw, 3.5rem);
+  text-align: center;
 }
 .gateway h1,
 .insights-hero h1 {
@@ -225,22 +186,7 @@ body {
   letter-spacing: -.043em;
   text-wrap: balance;
 }
-.gateway h1 { max-width: 19ch; margin: 0; }
-.gateway-byline {
-  padding-inline-start: 1.05rem;
-  border-inline-start: 1px solid var(--x1-fine-line);
-  color: var(--muted);
-  font-size: .91rem;
-  line-height: 1.6;
-}
-.gateway-byline a {
-  display: inline-flex;
-  align-items: center;
-  gap: .48rem;
-  min-height: 2.75rem;
-  color: var(--x1-accent-ink);
-}
-.gateway-byline a:hover strong { text-decoration: underline; text-underline-offset: .25em; }
+.gateway h1 { max-width: 22ch; margin: 0 auto; }
 .destinations {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -280,6 +226,10 @@ body {
   background: var(--art-tint);
   mix-blend-mode: color;
   pointer-events: none;
+}
+.dest-games .destination-art {
+  --art-filter: none;
+  --art-tint: transparent;
 }
 .destination .destination-copy {
   flex: 1;
@@ -446,11 +396,6 @@ body {
     flex-direction: column;
   }
 }
-@media (max-width: 820px) {
-  .gateway-hero { grid-template-columns: 1fr; gap: .9rem; }
-  .gateway-byline { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem 1rem; }
-  .gateway-byline p { max-width: 47ch; }
-}
 @media (max-width: 700px) {
   .destinations { grid-template-columns: 1fr; }
   .gateway-hero { padding: 2.35rem 0 1.45rem; }
@@ -607,17 +552,6 @@ body {
 
 
 a:is(:focus-visible,:hover) .universe-mark { border-color: var(--accent); }
-.palette-menu button { justify-content: flex-start; min-height: 37px; padding: 5px 7px; gap: 7px; font-size: .75rem; }
-.palette-menu button[data-foundation="onyx"] { grid-column: 1 / -1; border-top: 1px solid var(--border-soft); border-radius: 0 0 8px 8px; margin-top: 3px; }
-.palette-foundation { grid-column: 1 / -1; padding: 5px 7px; color: var(--muted); font-size: .73rem; font-weight: 650; }
-.palette-menu button i { width: 18px; height: 18px; flex: none; }
-@media (max-width: 480px) {
-  .uni-nav .palette-menu { right: -44px; }
-  .xc .palette-menu { right: -37px; }
-}
-.palette-menu button i { animation: swatch-in .2s ease-out both; }
-.palette-menu button[aria-checked="true"] i { outline: 2px solid var(--accent); outline-offset: 2px; }
-@keyframes swatch-in { from { transform: scale(.75); opacity: .4; } }
 .assistant-launcher, .assistant-welcome-visual {
   color: var(--text); background: radial-gradient(at 25% 18%, var(--surface), var(--accent-soft) 65%, var(--accent));
 }
@@ -686,7 +620,7 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
  .phantom-body {transform-origin:center;animation:gentle-wave 3s ease-in-out infinite;}
  @keyframes gentle-wave {50%{transform:rotate(-5deg) translateY(-1px)}}
 }
-.uni-transit.cinema { z-index:90; animation:journey-arrival var(--duration) linear both; color:#d3f7ff; --ray:color-mix(in srgb,var(--journey-accent,var(--x1-accent)) 32%,#53d4ff); }
+.uni-transit.cinema { z-index:90; animation:none; color:#d3f7ff; --ray:color-mix(in srgb,var(--journey-accent,var(--x1-accent)) 32%,#53d4ff); }
 .cinema[data-to=arcade] {--ray:color-mix(in srgb,var(--journey-accent,#dc77ff) 14%,#dc77ff)}
 .cinema[data-to=insights] {--ray:color-mix(in srgb,var(--journey-accent,var(--x1-accent)) 30%,#be9eff)}
 .journey-stage {position:absolute;inset:0;overflow:hidden;background:#0b1023;perspective:650px;}
@@ -720,7 +654,7 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 @keyframes insights-flight {0%{transform:scale(1.03) rotate(-2deg)}100%{transform:scale(1.34) rotate(2deg) translateX(-2%)}}
 .journey-pilot {position:absolute;left:0;top:0;width:clamp(72px,12vw,160px);animation:pilot-flight var(--duration) ease-in-out both;}
 .journey-pilot svg {width:100%;height:auto;}
-.journey-skip {position:absolute;right:1rem;bottom:max(1rem,env(safe-area-inset-bottom));pointer-events:auto;color:white;background:#19152d;border:1px solid #adb7d9;border-radius:2rem;padding:.65rem 1.1rem;}
+.journey-skip {position:fixed;right:max(1rem,env(safe-area-inset-right));bottom:max(1rem,env(safe-area-inset-bottom));min-height:2.75rem;pointer-events:auto;color:white;background:#19152d;border:1px solid #adb7d9;border-radius:2rem;padding:.65rem 1.1rem;}
 @keyframes journey-arrival {0%{opacity:.4}8%,83%{opacity:1}100%{opacity:0}}
 @keyframes pilot-flight {0%{transform:translate(var(--entry-x),var(--entry-y)) translate(-50%,-50%) scale(.35)}13%{transform:translate(33vw,53vh) rotate(-9deg)}40%{transform:translate(50vw,50vh) translate(-50%,-50%) scale(.38)}68%{transform:translate(35vw,46vh) scale(.8) rotate(6deg)}100%{transform:translate(70vw,25vh) scale(.12)}}
 @keyframes portal-flight {0%,12%{opacity:0;transform:translate(-50%,-50%) scale(.12)}29%{opacity:1;transform:translate(-50%,-50%) scale(.8)}56%,100%{opacity:0;transform:translate(-50%,-50%) scale(9)}}
@@ -741,8 +675,9 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 .stage-arcade .journey-land {background-image:radial-gradient(ellipse at 50% 62%,#7042a6,transparent 47%),linear-gradient(#11112b,#251a4d 60%,#17152c)!important;opacity:1}
 .journey-city {position:absolute;inset:0;width:100%;height:100%;animation:city-flight var(--duration) ease-in both;}
 @keyframes city-flight {0%,30%{transform:scale(.95);opacity:.25}55%{opacity:1}100%{transform:scale(1.25)}}
-.journey-modal[open] {position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;border:0;padding:0;background:transparent;color:inherit;pointer-events:auto;overflow:hidden;animation:journey-arrival var(--duration) linear both;}
+.journey-modal[open] {position:fixed;inset:0;max-width:none;max-height:none;width:100%;height:100%;margin:0;border:0;padding:0;background:transparent;color:inherit;pointer-events:auto;overflow:hidden;}
 .journey-modal::backdrop {background:transparent;}
+.journey-visual {position:absolute;inset:0;pointer-events:none;background:#0b1023;animation:journey-arrival var(--duration) linear both;}
 
 /* A transparent target leaves just the ink of the face visible. */
 .site-guide[data-identity="face"] :is(.assistant-launcher, .assistant-welcome-visual) {
@@ -786,7 +721,6 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 @keyframes face-glance { 0%,30%,55%,100% { transform: none; } 36%,47% { transform: translateX(1.3px) rotate(-2deg); } 71%,78% { transform: translateX(-1px); } }
 @keyframes face-blink { 0%,31%,34%,84%,87%,100% { transform: scaleY(1); } 32.5%,85.5% { transform: scaleY(.12); } }
 @media (prefers-reduced-motion: reduce) {
-  .palette-menu button i { animation: none; }
   a:is(:focus-visible,:hover) .universe-mark { transform: none; }
 }
 
@@ -839,19 +773,10 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 
 .replay-intro { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; font-size: .83rem; color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 .xc-home-footer .replay-intro { color: var(--brand); }
-.journey-modal[open] { background: #0b1023; }
 
 .executive-contact { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-top: 14px; }
 .executive-contact a { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-size: .9rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 
-:root[data-palette="rainbow"]:not([data-arcade="true"]) {
-  --x1-spectrum: linear-gradient(120deg, #7544d625, #42c6df26 51%, #e9589d22);
-  --accent-2: #ac4184;
-  --art-tint: #a385dc47;
-}
-:root[data-palette="rainbow"]:not([data-arcade="true"]) :is(.universe-shell, .xc[data-theme]) {
-  background: var(--x1-spectrum), var(--bg);
-}
 :root[data-palette][data-arcade="true"] {
   --x1-spectrum: radial-gradient(ellipse at 64% 19%, #462071 0%, transparent 66%), var(--bg);
   --accent-2: #ff8ee8;
@@ -861,7 +786,6 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 :root[data-palette][data-arcade="true"] .universe-shell {
   background: var(--x1-spectrum);
 }
-.palette-menu { grid-template-columns: minmax(0, 1fr); min-width: 9.5rem; }
 .standards-replay { margin-top: 1rem; }
 @media (prefers-reduced-motion: no-preference) {
   .assistant-panel .guide-portrait { animation: guide-float 4.6s ease-in-out infinite; }

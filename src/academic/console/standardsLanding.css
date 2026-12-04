@@ -116,15 +116,6 @@
 .standard-index-filters select { flex: 1 1 10rem; width: min(100%, 16rem); }
 .standard-match-count { margin-bottom: 1rem; color: var(--muted); }
 
-.standard-recent { margin-bottom: clamp(1.55rem, 4vw, 2.6rem); }
-.standard-recent h2 { margin-bottom: .7rem; font-size: 1.12rem; font-weight: 700; }
-.standard-recent ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .65rem; }
-.standard-recent a { display: flex; align-items: center; gap: .7rem; padding: .8rem 1rem; min-height: 3.6rem; border: 1px solid var(--border-soft); border-radius: .82rem; background: var(--surface); }
-.standard-recent a:hover { border-color: var(--accent); }
-.standard-recent a span { min-width: 0; flex: 1; }
-.standard-recent a :is(small,strong) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.standard-recent a small, .standard-recent time { color: var(--muted); font-size: .78rem; }
-.standard-recent svg { flex: none; color: var(--x1-accent-ink); }
 .standard-practice-filter { min-height: 2.75rem; padding-inline: .75rem; border: 1px solid var(--control-border); border-radius: .65rem; background: var(--surface); font-size: .86rem; }
 .standard-practice-filter[aria-pressed="true"] { background: var(--accent); color: var(--inverse-ink); }
 .standard-filter-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; }

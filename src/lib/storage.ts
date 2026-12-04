@@ -27,3 +27,9 @@ export const safeStorage = {
     }
   },
 };
+
+export const recoveryRequestKey = "x1-publishing-password-requested-v2";
+export function hasRecentPasswordRequest() {
+  const elapsed = Date.now() - Number(safeStorage.get(recoveryRequestKey));
+  return elapsed >= 0 && elapsed < 15 * 60_000;
+}

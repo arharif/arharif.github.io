@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { palettes, legacyThemes } from "../src/lib/palettes.ts";
+import { palettes, defaultTheme, legacyThemes, paletteFinishes, themeSwatch, type ThemeMode } from "../src/lib/palettes.ts";
 import { makeMaze } from "../src/components/arcade/maze.ts";
 import {
   newRun,
@@ -18,18 +18,24 @@ function luminance(hex: string) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 test("approved palettes provide readable text and cover every historic preference", () => {
-  assert.equal(Object.keys(palettes).length, 4);
-  for (const [label, bg, surface, ink, accent, scheme, muted] of Object.values(palettes)) {
-    assert.equal(bg, label === "Onyx Black" ? "#080A0D" : label === "Champagne Gold" ? "#100D0C" : "#FFFFFF");
-    assert.equal(scheme, ["Onyx Black", "Champagne Gold"].includes(label) ? "dark" : "light");
-    for (const text of [ink, accent, muted]) {
+  assert.equal(defaultTheme, "onyx-black");
+  assert.deepEqual(palettes["mature-white"].slice(1), ["#FFFFFF", "#F3F6FA", "#172536", "#24558A", "light", "#526477"]);
+  const themes = Object.keys(palettes) as ThemeMode[];
+  assert.equal(new Set(themes.map(themeSwatch)).size, 14);
+  for (const id of themes) {
+    if (id === "chromatic-chaos") continue; // Validated over all 360 hues in the browser.
+    const [label, bg, surface, ink, accent, , muted] = palettes[id];
+    const [secondary, , , comparison] = paletteFinishes[id];
+    for (const [text, minimum] of [[ink, 4.5], [accent, 4.5], [muted, 4.5], [secondary, 3], [comparison, 3]] as const) {
       for (const layer of [bg, surface]) {
         const values = [luminance(layer), luminance(text)].sort((a, b) => b - a);
-        assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= 4.5);
+        assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= minimum, `${label} ${text} on ${layer}`);
       }
     }
   }
-  assert.deepEqual(Object.values(palettes).map((entry) => entry[0]), ["Onyx Black", "Mature White", "Rainbow", "Champagne Gold"]);
+  assert.deepEqual(themes, ["onyx-black", "mature-white", "rainbow", "champagne-gold", "deep-space",
+    "imperial-forest", "starry-night", "nordic-pastel", "vintage-retro", "ocean-breeze", "crystal-frost",
+    "crystal-amethyst", "candy-universe", "chromatic-chaos"]);
   for (const id of Object.values(legacyThemes)) assert.ok(id in palettes);
 });
 test("all maze levels connect the player, crystal and exit", () => {
