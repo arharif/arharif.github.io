@@ -790,3 +790,8 @@
 .arcade-inputs > .arcade-actions:only-child {
   margin-left: auto;
 }
+
+/* Keep featured artwork crisp instead of stretching small covers across the hero. */
+.x1-arcade .arcade-hero { min-height: clamp(22rem, 32vw, 29rem); background: radial-gradient(ellipse at 78% 35%,#47236B 0%,#201534 48%,#140D23 80%); }
+.x1-arcade .arcade-hero > img { width: min(66%,800px); max-width: 800px; height: 100%; object-fit: contain; object-position: right center; right: 0; left: auto; filter: none; }
+@media(max-width:720px) { .x1-arcade .arcade-hero > img { width: 100%; height: 58%; top: 0; object-position: center top; } }
