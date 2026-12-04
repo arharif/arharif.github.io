@@ -169,7 +169,8 @@ function Shell() {
       </main>
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
-          <span className="footer-brand">arharif © {new Date().getFullYear()}</span>
+          {/* arharif 2027 */}
+          <span className="footer-brand">arharif © 2027</span>
           <span className="footer-separator" aria-hidden="true">|</span>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">

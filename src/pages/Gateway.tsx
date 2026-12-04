@@ -1,5 +1,6 @@
 import { ArrowUpRight, BookOpen, Gamepad2, ShieldCheck } from "lucide-react";
 import { prepareJourney } from "@/components/UniverseTransition";
+import { activeGames } from "@/components/arcade/entertainment/catalogue";
 import { Link } from "react-router-dom";
 
 const worlds = [
@@ -27,7 +28,7 @@ const worlds = [
     icon: Gamepad2,
     load: () => import("@/components/GamesHub"),
     title: "X1 Arcade",
-    sub: "Race, explore and compete across 30 original browser games.",
+    sub: `Race, explore and compete across ${activeGames.length} original browser games.`,
     action: "Play games",
   },
 ];
