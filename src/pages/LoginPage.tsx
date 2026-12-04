@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Navigate } from "react-router-dom";
-import { ArrowRight, Mail } from "lucide-react";
+import { Link, Navigate, useLocation } from "react-router-dom";
+import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import { X1Mark } from "@/components/branding/X1Mark";
 import { useAuth } from "@/hooks/useAuth";
 import { identity, identityMessage, isEmailCode } from "@/lib/authClient";
 
 export default function LoginPage() {
   const auth = useAuth();
+  const { state } = useLocation();
   const { challenge, loading } = auth;
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState<string>(typeof state?.email === "string" ? state.email : "");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now);
@@ -32,10 +35,15 @@ export default function LoginPage() {
     setError("");
     try {
       if (challenge) await auth.verifyCode(code);
-      else await auth.beginLogin(email);
+      else {
+        await auth.beginLogin(email, password);
+        setShowPassword(false);
+      }
     } catch (failure) {
       setError(identityMessage(failure));
       setCode("");
+    } finally {
+      setPassword("");
     }
   }
 
@@ -53,25 +61,36 @@ export default function LoginPage() {
       <header className="owner-sign-in-header">
         <X1Mark size="lg" />
         <h1 id="owner-sign-in">{challenge ? "Check your inbox" : "Sign in to X1 Publishing"}</h1>
-        <p>{challenge ? "If this address is approved, enter the code from your latest email."
-          : "Enter your publishing email to receive a one-time code."}</p>
+        <p>{challenge ? "Enter the verification code from your newest Supabase email."
+          : "Enter your email and password. We’ll then email you a verification code."}</p>
       </header>
       <fieldset disabled={loading || !identity}>
         {challenge ? <label>Verification code<input ref={codeInput} className="owner-otp" inputMode="numeric" pattern="[0-9]{6,10}"
           maxLength={10} autoComplete="one-time-code" required value={code} aria-describedby="owner-code-address"
           onChange={event => setCode(event.target.value.replace(/\D/g, ""))}
           onPaste={event => {
-            const value = event.clipboardData.getData("text").replace(/[\s-]/g, "");
-            if (!isEmailCode(value)) return;
+            const pasted = event.clipboardData.getData("text").replace(/[\s-]/g, "");
+            if (!isEmailCode(pasted)) return;
             event.preventDefault();
-            setCode(value);
+            setCode(pasted);
           }} /></label>
-          : <label>Email address<input ref={emailInput} type="email" inputMode="email" autoComplete="email"
-            maxLength={254} required value={email} onChange={event => setEmail(event.target.value)} /></label>}
+          : <>
+            <label>Email address<input ref={emailInput} type="email" autoComplete="username" maxLength={254}
+              required value={email} onChange={event => setEmail(event.target.value)} /></label>
+            <label htmlFor="publishing-password">Password</label>
+            <div className="owner-password">
+              <input id="publishing-password" type={showPassword ? "text" : "password"} autoComplete="current-password" required
+                value={password} onChange={event => setPassword(event.target.value)} />
+              <button type="button" className="owner-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword(visible => !visible)}>
+                {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+              </button>
+            </div>
+          </>}
         {challenge && <p className="owner-code-address" id="owner-code-address"><Mail size={15} aria-hidden="true" />{challenge.email}</p>}
         {expired && <p role="status" className="owner-login-message">Request a new code to continue.</p>}
-        <button className="owner-submit" disabled={challenge ? expired || !isEmailCode(code) : !email.trim()}>
-          {loading ? "Please wait…" : challenge ? "Verify and sign in" : "Send code"}
+        <button className="owner-submit" disabled={challenge ? expired || !isEmailCode(code) : !email.trim() || !password}>
+          {loading ? "Please wait…" : challenge ? "Verify and sign in" : "Continue"}
           {!loading && <ArrowRight size={17} aria-hidden="true" />}
         </button>
       </fieldset>
@@ -86,8 +105,13 @@ export default function LoginPage() {
           requestAnimationFrame(() => emailInput.current?.focus());
         }}>Use a different email</button>
       </div>}
+      {!challenge && <div className="owner-login-actions">
+        <Link to="/account/recovery" state={{ email }}>Set or reset password</Link>
+      </div>}
       {error && <p role="alert" className="owner-login-message text-rose-300">{error}</p>}
       {auth.notice && !error && <p role="status" className="owner-login-message">{auth.notice}</p>}
+      {state?.passwordSaved && !challenge && !error && !auth.notice &&
+        <p role="status" className="owner-login-message">Password saved. Sign in with your new password.</p>}
       {!identity && <p role="status" className="owner-login-message">Sign-in is temporarily unavailable.</p>}
     </form>
   </section>;
