@@ -14,7 +14,7 @@ const secondary = [
   ["X1 Insights", "/insights-innovation"],
   ["X1 Arcade", "/games"],
 ];
-export function AcademicFrame({ children, focus = false, title = "X1 Academic", description = "Explore eight cybersecurity, privacy and AI standards with editable assessments and implementation plans." }: {
+export function AcademicFrame({ children, focus = false, title = "X1 Academic", description = "Explore 11 cybersecurity, audit, resilience, privacy and AI frameworks with editable assessments and implementation plans." }: {
   children: ReactNode;
   focus?: boolean;
   title?: string;

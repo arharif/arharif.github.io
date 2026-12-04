@@ -71,7 +71,8 @@ function Shell() {
       '/': { title: 'X1 · Clear Thinking for a More Intelligent Digital World', description: 'Explore interactive cybersecurity tools, articles on technology and philosophy, and browser games.' },
       '/x1-academic': { title: 'X1 Academic', description: 'Structured cybersecurity knowledge, frameworks and professional learning resources.' },
       '/insights-innovation': { title: 'Insights & Innovation', description: 'Ideas on technology, innovation, philosophy, human behaviour and continuous learning.' },
-      '/about-x1': { title: 'Cybersecurity Capabilities', description: 'An integrated view of cybersecurity strategy, risk, governance, assurance and business resilience.' },
+      '/insights-innovation/read': { title: 'Read an article · X1 Insights', description: 'Read a published article from X1 Insights & Innovation.' },
+      '/about-x1': { title: 'Anass Rharif · Cybersecurity, GRC & AI Security', description: 'Professional advisory work, applied AI security research and publications by Anass Rharif.' },
       '/academic-library': { title: 'Course & PDF Library', description: 'Curated cybersecurity courses, framework guidance, research and practitioner resources.' },
       '/compliance-frameworks': { title: 'Compliance Frameworks', description: 'Explore security, privacy, resilience and governance frameworks.' },
       '/professional': { title: 'Technology & Innovation', description: 'Cybersecurity, emerging technology and strategic digital perspectives.' },
@@ -143,6 +144,7 @@ function Shell() {
         <div key={location.pathname} data-route={location.pathname}>
             <Suspense fallback={<RouteLoading label="page"/>}><Routes>
               <Route path="/" element={<Gateway />} />
+              <Route path="/insights-innovation/read" element={<CuriosityPost />} />
               <Route path="/insights-innovation" element={<Suspense fallback={<RouteLoading label="insights" />}><Insights /></Suspense>} />
               <Route path="/search" element={<Suspense fallback={<RouteLoading label="search" />}><SearchPage /></Suspense>} />
               <Route path="/professional" element={<ProfessionalHome />} />
@@ -166,7 +168,7 @@ function Shell() {
       </main>
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
-          <span className="footer-brand">arharif © 2027</span>
+          <span className="footer-brand">arharif © {new Date().getFullYear()}</span>
           <span className="footer-separator" aria-hidden="true">|</span>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">
@@ -194,11 +196,18 @@ export default function App() {
   const academic = location.pathname === '/x1-academic' || location.pathname.startsWith('/x1-academic/');
   const usesMotion = /^\/(professional|personal|compliance-frameworks|Security_Mindmap|security-mindmap)(\/|$)/.test(location.pathname);
   const shell = usesMotion ? <MotionConfig reducedMotion="user"><Shell/></MotionConfig> : <Shell/>;
-  const usesAuth = /^\/(admin|login|account(?:\/recovery)?|academic-library)\/?$/.test(location.pathname);
+  const publishingRoute = /^\/(admin|login|account(?:\/recovery)?)\/?$/.test(location.pathname);
+  const usesAuth = publishingRoute || /^\/academic-library\/?$/.test(location.pathname);
   const [authStarted, setAuthStarted] = useState(usesAuth);
   useEffect(() => {
     if (usesAuth) setAuthStarted(true);
   }, [usesAuth]);
+  if (publishingRoute && window.self !== window.top) {
+    return <main className="owner-login-shell"><div className="owner-login owner-sign-in">
+      <h1>Open X1 in a new tab</h1>
+      <p><a href="/login/" target="_blank" rel="noopener noreferrer">Go to Publishing sign-in</a></p>
+    </div></main>;
+  }
   const page = academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
   return <ErrorBoundary><UniverseTransition/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>

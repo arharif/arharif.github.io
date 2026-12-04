@@ -338,3 +338,15 @@ test("unsupported WebGL gives a recovery message", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("WebGL could not start");
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
 });
+
+test("starting a game updates the recent list across reloads", async ({page, browserName}) => {
+  test.skip(browserName !== "chromium", "Chromium is the WebGL rendering fixture");
+  await page.goto("/games?game=x1-chess");
+  await page.getByRole("button", {name:"Start game",exact:true}).click();
+  await expect(page.locator("canvas[data-ready=true]")).toBeVisible();
+  await page.getByRole("button", {name:"Exit game",exact:true}).click();
+  await page.reload();
+  await page.getByRole("button", {name:"Recently played",exact:true}).click();
+  await expect(page.locator(".arcade-game-card")).toHaveCount(1);
+  await expect(page.locator(".arcade-game-card h3")).toHaveText("X1 Chess");
+});

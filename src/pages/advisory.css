@@ -81,3 +81,32 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--stage-tint) 24%, transparent);
 }
 @media (max-width: 767px) { .advisory-trails { opacity: .19; } }
+
+.executive-about { gap: clamp(2.65rem, 6vw, 5rem); }
+.executive-hero { grid-template-columns: clamp(7rem, 17vw, 12.5rem) minmax(0, 1fr); align-items: center; }
+.executive-portrait { width: 100%; height: auto; aspect-ratio: 1; border-radius: 1.3rem; }
+.portfolio-intro h1 { margin: 0; font: 400 clamp(2.25rem, 5.8vw, 5rem)/1.08 var(--serif); }
+.executive-hero .portfolio-position { color: var(--x1-accent-ink); font-weight: 650; font-size: .95rem; margin-top: .55rem; }
+.executive-contact a { min-height: 2.75rem; gap: .4rem; }
+.portfolio-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.7rem, 2vw, 1.2rem); margin-top: 1rem; }
+.portfolio-panel { padding: clamp(1rem, 3vw, 1.65rem); border-radius: 1rem; border: 1px solid var(--border-soft); background: var(--surface); }
+.portfolio-panel h3 { font: 400 clamp(1.27rem, 2.3vw, 1.6rem)/1.2 var(--serif); }
+.portfolio-panel dl, .portfolio-works { margin-top: .8rem; display: grid; gap: .75rem; }
+.portfolio-panel dl div + div, .portfolio-works li + li { border-top: 1px solid var(--border-soft); padding-top: .68rem; }
+.portfolio-panel dt, .portfolio-works small { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.portfolio-panel dd, .portfolio-panel p { margin-top: .3rem; line-height: 1.55; }
+.portfolio-works a, .portfolio-panel dd a { display: inline-flex; gap: .28rem; align-items: center; text-decoration: underline; text-underline-offset: .16em; }
+.portfolio-works a svg { flex: none; }
+.portfolio-cases { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.portfolio-cases a:hover { border-color: var(--accent); }
+.portfolio-cases svg { color: var(--x1-accent-ink); margin-top: .75rem; }
+.radar-visual svg { max-height: 21rem; }
+.radar-selectors button { min-height: 3.25rem; padding-inline-end: 1.5rem; }
+.executive-detail { border: 1px solid var(--border-soft); border-radius: .85rem; padding: 1rem; }
+@media (max-width: 740px) {
+  .executive-hero { grid-template-columns: 1fr; gap: 1rem; }
+  .executive-portrait { width: clamp(5.5rem, 28vw, 8rem); }
+  .portfolio-grid { grid-template-columns: 1fr; }
+  .radar-visual svg { max-height: 14rem; }
+}
+.radar-axes line { stroke: var(--border-soft); stroke-width: 1.6; }

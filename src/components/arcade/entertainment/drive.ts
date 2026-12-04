@@ -174,6 +174,7 @@ const race: Setup = (world, game, difficulty) => {
   }
   const racer = vehicle(world, kart ? "#fdc645" : "#67dbf2", kart);
   const pos = racer.car.position;
+  const velocity = new T.Vector3();
   const startDirection = track.curve.getTangentAt(0);
   pos.copy(track.nodes[0]).addScaledVector(sideOf(startDirection), -1.8);
   let angle = heading(startDirection),
@@ -191,6 +192,7 @@ const race: Setup = (world, game, difficulty) => {
     ...vehicle(world, ["#ff627d", "#b498f3", "#34d6a1"][i], kart),
     distance: -5 - i * 4,
     lane: 2.1 - i * 2.3,
+    speed: 0,
     pace: (kart ? 15.1 : 18.2) + difficulty * 1.5 - i * 0.68,
   }));
   const place = () =>
@@ -233,7 +235,9 @@ const race: Setup = (world, game, difficulty) => {
       if (handbrake) speed *= Math.exp(-dt * (kart ? 0.34 : 0.9));
       angle +=
         steer * dt * clamp(Math.abs(speed) / 8, 0.26, 1) * (handbrake ? 2.4 : 1.62) * Math.sign(speed || 1);
-      pos.addScaledVector(facing(angle), speed * dt);
+      const grip = handbrake ? (kart ? 3.7 : 4.4) : kart ? 13 : 10;
+      velocity.lerp(facing(angle).multiplyScalar(speed), smooth(dt, grip));
+      pos.addScaledVector(velocity, dt);
       let index = last,
         dist = Infinity;
       for (let sample = -9; sample <= 9; sample++) {
@@ -247,6 +251,8 @@ const race: Setup = (world, game, difficulty) => {
       if (dist > track.width - 1.1) {
         const collision = pos.clone().sub(track.nodes[index]).normalize();
         pos.copy(track.nodes[index]).addScaledVector(collision, track.width - 1.14);
+        const outward = velocity.dot(collision);
+        if (outward > 0) velocity.addScaledVector(collision, -outward * 1.23);
         if (Math.abs(speed) > 8 && time - elapsed > 0.55) {
           elapsed = time;
           speed *= 0.64;
@@ -263,14 +269,21 @@ const race: Setup = (world, game, difficulty) => {
         wheel.rotation.x -= speed * dt * 2.7;
       });
       for (const bot of rivals) {
-        bot.distance += (bot.pace + Math.sin(time * 0.9 + bot.lane) * 1.1) * dt;
-        const t = (((bot.distance / length) % 1) + 1) % 1;
-        const tangent = track.curve.getTangentAt(t);
-        bot.car.position
-          .copy(track.curve.getPointAt(t))
-          .addScaledVector(sideOf(tangent), bot.lane + Math.sin(time * 0.7 + bot.lane) * 0.9);
-        bot.car.rotation.y = -heading(tangent);
+        const position = ((bot.distance / length % 1) + 1) % 1;
+        const tangent = track.curve.getTangentAt(position);
+        const ahead = track.curve.getTangentAt((position + 0.027) % 1);
+        const turn = 1 - clamp(tangent.dot(ahead), -1, 1);
+        const pace = bot.pace * (1 - clamp(turn * 1.4, 0, 0.27));
+        bot.speed = approach(bot.speed, pace, dt * (bot.speed < pace ? 10 : 15));
+        bot.distance += bot.speed * dt;
+        const next = ((bot.distance / length % 1) + 1) % 1;
+        const direction = track.curve.getTangentAt(next);
+        bot.car.position.copy(track.curve.getPointAt(next))
+          .addScaledVector(sideOf(direction), bot.lane + Math.sin(time * 0.7 + bot.lane) * 0.65);
+        bot.car.rotation.y = -heading(direction);
+        bot.tires.forEach(wheel => { wheel.rotation.x -= bot.speed * dt * 2.7; });
         if (distance(pos, bot.car.position) < 1.55 && time - elapsed > 0.65) {
+          velocity.multiplyScalar(0.76);
           speed *= 0.76;
           damage += 3;
           elapsed = time;
@@ -297,7 +310,7 @@ const race: Setup = (world, game, difficulty) => {
         ? "Drift through turns and spend boost on the straight."
         : "Stay inside the curbs and beat the rival pack.",
       stats: [
-        ["Speed", Math.round(Math.abs(speed) * 5) + " km/h"],
+        ["Speed", Math.round(velocity.length() * 3.6) + " km/h"],
         ["Lap", Math.min(laps, Math.floor(Math.max(0, progress) / track.nodes.length) + 1) + "/" + laps],
         ["Position", place() + "/" + (rivals.length + 1)],
         ["Boost", Math.round(effort * 100) + "%"],

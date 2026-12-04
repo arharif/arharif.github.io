@@ -153,3 +153,29 @@ test("executive evidence and effectiveness use the applicable population", async
   await expect(editor.getByLabel("Applicability Art. 5", { exact: true })).toHaveCount(0);
   await expect(editor.getByLabel("Applicability Art. 26", { exact: true })).toHaveCount(0);
 });
+
+test("a bookmarked article has a stable reading URL, correct metadata and a related article", async ({ page }) => {
+  await page.addInitScript(() => {
+    const base = { topicId: "fixture-category", status: "published", contentType: "article", tags: ["resilience"], authorName: "X1", body: "Editorial test content.", publishedAt: "2026-12-01T17:00:00Z" };
+    localStorage.setItem("arharif-local-content", JSON.stringify([
+      { ...base, id: "fixture-featured", slug: "feature-audit", title: "Featured editorial audit", featured: true },
+      { ...base, id: "fixture-related", slug: "related-audit", title: "Related editorial audit" },
+      { ...base, id: "fixture-draft", slug: "private-audit", title: "Private draft", status: "draft" },
+    ]));
+  });
+  await page.goto("/insights-innovation");
+  await page.getByRole("button", {name:"Bookmark Featured editorial audit"}).click();
+  await page.getByRole("button", {name:"Bookmarks (1)",exact:true}).click();
+  await expect(page.getByRole("heading", {name:"Bookmarked articles"})).toBeVisible();
+  await expect(page.locator(".editorial-card")).toHaveCount(1);
+  await page.getByRole("link", {name:/Featured editorial audit/}).click();
+  await expect(page).toHaveURL(/\/insights-innovation\/read\/\?article=feature-audit$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/read\/\?article=feature-audit$/);
+  await expect(page.getByRole("heading", {name:"Featured editorial audit"})).toBeVisible();
+  await expect(page.getByText("1 Dec 2026", {exact:true})).toBeVisible();
+  await expect(page.locator(".article-related").getByRole("link", {name:"Related editorial audit"})).toBeVisible();
+  await expect(page.getByText("Private draft", {exact:true})).toHaveCount(0);
+  const response = await page.reload();
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("button", {name:"Remove bookmark for Featured editorial audit"})).toBeVisible();
+});

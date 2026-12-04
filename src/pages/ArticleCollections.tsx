@@ -1,6 +1,6 @@
-import { Search } from "lucide-react";
+import { Copy, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useParams, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArticleView } from '@/components/ArticleView';
 import { ContentCard } from '@/components/Cards';
@@ -8,6 +8,9 @@ import { TopicFilterBar } from '@/components/TopicFilterBar';
 import { listPublishedTopics, listPublishedContent } from '@/lib/cms';
 import { normalizeUniverse, universeMeta } from '@/lib/universe';
 import { ContentRecord, TopicRecord } from '@/content/types';
+import { articleDate, relatedContent } from '@/lib/articleMetadata';
+import { readerPath } from '@/lib/articlePath';
+
 function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
   useEffect(() => {
     if (!item) return;
@@ -24,17 +27,58 @@ function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
       }
     }
     const image = (isArticle ? item.ogImageUrl || item.coverImageUrl : item.coverImageUrl);
-    try {
-      const cover = new URL(image ?? '');
-      if (cover.protocol === 'https:' && !cover.username && !cover.password &&
-          !cover.pathname.includes('/storage/v1/object/x1-editorial/')) {
-        for (const selector of ['og:image', 'twitter:image']) {
-          document.querySelector(`meta[property="${selector}"]`)?.setAttribute('content', cover.href);
-        }
-        document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', item.title);
-      }
-    } catch { /* The section artwork remains the social preview. */ }
+    const cover = publicCover(image);
+    const sharingImage = cover || new URL("/art/insights.webp", window.location.origin).href;
+    for (const selector of ['og:image', 'twitter:image']) {
+      document.querySelector(`meta[property="${selector}"]`)?.setAttribute('content', sharingImage);
+    }
+    document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', cover ? item.title : "X1 Insights artwork");
+    const url = isArticle
+      ? new URL(readerPath(item), window.location.origin).href
+      : new URL(window.location.pathname, window.location.origin).href;
+    document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
+    if (!isArticle) return;
+    const date = articleDate(item);
+    const tags = {
+      "og:type": "article",
+      "article:published_time": date?.value,
+    };
+    const elements = Object.entries(tags).flatMap(([property, content]) => {
+      if (!content) return [];
+      const el = document.createElement("meta");
+      el.setAttribute("property", property);
+      el.content = content;
+      document.head.append(el);
+      return [el];
+    });
+    const structured = document.createElement("script");
+    structured.type = "application/ld+json";
+    structured.textContent = JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: item.title,
+      description,
+      datePublished: date?.value,
+      mainEntityOfPage: url,
+      author: { "@type": "Person", name: item.authorName || "X1" },
+      ...(cover ? { image: cover } : {}),
+    });
+    document.head.append(structured);
+    return () => {
+      structured.remove();
+      elements.forEach(element => element.remove());
+    };
   }, [item]);
+}
+
+function publicCover(image?: string) {
+  try {
+    const cover = new URL(image ?? "");
+    if (cover.protocol === "https:" && !cover.username && !cover.password &&
+        !cover.pathname.includes("/storage/v1/object/x1-editorial/"))
+      return cover.href;
+  } catch { /* The section artwork remains available for sharing. */ }
 }
 
 const inferUniverseFromContentType = (contentType?: string | null) => normalizeUniverse(contentType);
@@ -262,29 +306,55 @@ export function CuriositiesHub() {
 }
 
 export function CuriosityPost() {
-  const { slug } = useParams();
-  const [item, setItem] = useState<ContentRecord | null>(null);
+  const { slug: legacySlug } = useParams();
+  const [search] = useSearchParams();
+  const slug = legacySlug ?? search.get("article");
+  const [result, setResult] = useState<{ item: ContentRecord; related: ContentRecord[] } | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'not-found' | 'error'>('loading');
   const [attempt, retry] = useState(0);
-  useReadingMetadata(item);
+  const [shareStatus, setShareStatus] = useState<"copied" | "manual" | "">("");
+  useReadingMetadata(result?.item ?? null);
   useEffect(() => {
     let current = true;
+    setResult(null);
+    setShareStatus("");
     setLoadState('loading');
-    listPublishedContent().then((content) => {
+    window.scrollTo(0, 0);
+    listPublishedContent().then(content => {
       if (!current) return;
-      const match = content.find((entry) => entry.slug === slug) || null;
-      setItem(match);
-      setLoadState(match ? 'ready' : 'not-found');
+      const item = content.find(entry => entry.slug === slug && entry.contentType !== "game");
+      setResult(item ? { item, related: relatedContent(item, content) } : null);
+      setLoadState(item ? 'ready' : 'not-found');
     }).catch(() => { if (current) setLoadState('error'); });
     return () => { current = false; };
   }, [slug, attempt]);
+  useEffect(() => {
+    if (loadState === 'not-found') {
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex,follow');
+    } else if (loadState === 'ready') {
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'index,follow,max-image-preview:large');
+    }
+  }, [loadState]);
   if (loadState === 'loading') return <div className="glass rounded-2xl p-6" role="status">Loading article…</div>;
   if (loadState === 'error') return <div className="glass rounded-2xl p-6" role="alert">We couldn’t load this article. <button className="underline" onClick={() => retry(attempt + 1)}>Retry</button></div>;
-  if (loadState === 'not-found' || !item) return <div className="glass rounded-2xl p-6">This published article could not be found. <Link className="underline" to="/insights-innovation">Browse Insights</Link></div>;
-  return <div className="mx-auto max-w-4xl">
-    <Link to="/insights-innovation" className="mb-4 inline-block text-sm underline">Back to Insights</Link>
+  if (!result) return <div className="glass rounded-2xl p-6"><h1>Article unavailable</h1><Link className="underline" to="/insights-innovation">Browse Insights</Link></div>;
+
+  const { item, related } = result;
+  const link = new URL(readerPath(item), window.location.origin).href;
+  return <div className="article-page mx-auto max-w-4xl">
+    <nav className="article-nav" aria-label="Article navigation">
+      <Link to="/insights-innovation">Back to Insights</Link>
+      <button type="button" onClick={async () => {
+        try { await navigator.clipboard.writeText(link); setShareStatus("copied"); }
+        catch { setShareStatus("manual"); }
+      }}><Copy size={15} aria-hidden="true" /> Copy article link</button>
+    </nav>
+    {shareStatus === "manual" && <label className="article-share">Article link<input readOnly value={link} onFocus={event => event.target.select()} /></label>}
+    {shareStatus === "copied" && <p role="status" className="article-share">Article link copied.</p>}
     <ArticleView item={item} />
+    {related.length > 0 && <aside className="article-related" aria-labelledby="related-articles">
+      <h2 id="related-articles">Related articles</h2>
+      <ul>{related.map(row => <li key={row.id}><Link to={readerPath(row)}>{row.title}</Link></li>)}</ul>
+    </aside>}
   </div>;
 }
-
-

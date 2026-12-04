@@ -71,6 +71,7 @@ export const setupAirHockey: Setup = (world, game, level) => {
   let pointerTarget: Vector3 | null = null;
   let message = "Serve the puck and score in the pink goal.";
   world.view(v(0, 15.35, 15.2), v(0, 1, -0.35));
+  const previousPosition = v(0, 0, 0);
   function move(
     body: typeof player,
     target: Vector3,
@@ -79,6 +80,7 @@ export const setupAirHockey: Setup = (world, game, level) => {
     dt: number,
     speed: number,
   ) {
+    previousPosition.copy(body.position);
     body.velocity
       .copy(target)
       .sub(body.position)
@@ -91,6 +93,7 @@ export const setupAirHockey: Setup = (world, game, level) => {
       halfWidth - 0.71,
     );
     body.position.z = clamp(body.position.z, low, high);
+    body.velocity.copy(body.position).sub(previousPosition).divideScalar(dt);
   }
   function point(earned: boolean) {
     if (earned) {

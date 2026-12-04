@@ -76,6 +76,7 @@ const lateralControls = new Set([
   "crazy-golf",
 ]);
 const settingsKey = "x1-arcade-video";
+const soundKey = "x1-arcade-sound";
 type Quality = "performance" | "balanced" | "high";
 const currentQuality = (): Quality => {
   const stored = safeStorage.get(settingsKey);
@@ -84,6 +85,7 @@ const currentQuality = (): Quality => {
 function playTone(
   state: AudioContext,
   sound: "hit" | "collect" | "win" | "miss",
+  family: ArcadeGame["family"],
 ) {
   if (state.state !== "running") return;
   const source = state.createOscillator(),
@@ -95,10 +97,13 @@ function playTone(
     miss: [155, 107],
   };
   const [from, to] = tones[sound];
-  source.type = sound === "hit" ? "triangle" : "sine";
+  const mechanical = family === "drive" || family === "ride" || family === "monster-trucks";
+  const electronic = family === "flight" || family === "world" || family === "reels";
+  const tuning = mechanical ? 0.68 : electronic ? 1.2 : 1;
+  source.type = sound === "hit" || electronic ? "triangle" : "sine";
   const at = state.currentTime;
-  source.frequency.setValueAtTime(from, at);
-  source.frequency.exponentialRampToValueAtTime(to, at + 0.16);
+  source.frequency.setValueAtTime(from * tuning, at);
+  source.frequency.exponentialRampToValueAtTime(to * tuning, at + 0.16);
   volume.gain.setValueAtTime(0.068, at);
   volume.gain.exponentialRampToValueAtTime(0.0006, at + 0.24);
   source.connect(volume);
@@ -140,16 +145,17 @@ export default function PlayGame({
   const activeSources = useRef(new Map<Key, Set<string>>());
   const pausedRef = useRef(false);
   const soundContext = useRef<AudioContext | null>(null);
-  const soundRef = useRef(false);
+  const [sound, setSound] = useState(() => safeStorage.get(soundKey) === "1");
+  const soundRef = useRef(sound);
   const resultRef = useRef<RoundEnd | null>(null);
   const onFinish = useRef(finish);
   const onVisit = useRef(visit);
   onVisit.current = visit;
   onFinish.current = finish;
   const refreshQuality = useRef<() => void>();
-  const qualityRef = useRef<Quality>(currentQuality());
-  const [quality, setQuality] = useState(qualityRef.current);
-  const [sound, setSound] = useState(false);
+  const wakeRenderer = useRef<() => void>();
+  const [quality, setQuality] = useState(currentQuality);
+  const qualityRef = useRef(quality);
   const [ready, setReady] = useState<"loading" | "active" | "error">("loading");
   const [frame, setFrame] = useState<Frame | null>(null);
   const [result, setResult] = useState<RoundEnd | null>(null);
@@ -182,7 +188,10 @@ export default function PlayGame({
     clearInput();
     pausedRef.current = value;
     setPaused(value);
-    if (!value) canvas.current?.focus();
+    if (!value) {
+      canvas.current?.focus({ preventScroll: true });
+      wakeRenderer.current?.();
+    }
   }
   function setKey(key: Key, source: string, down: boolean) {
     const current = activeSources.current.get(key) ?? new Set<string>();
@@ -209,6 +218,9 @@ export default function PlayGame({
     if (!element) return;
     const unavailable = () => {
       pausedRef.current = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      wakeRenderer.current = undefined;
       setReady("error");
     };
     const contextLost = (event: Event) => {
@@ -230,7 +242,7 @@ export default function PlayGame({
           },
           (event) => {
             if (soundRef.current && soundContext.current)
-              playTone(soundContext.current, event);
+              playTone(soundContext.current, event, game.family);
           },
           (id) => onVisit.current(id),
         );
@@ -255,6 +267,9 @@ export default function PlayGame({
         const run = start(world, game, difficulty);
         renderer.toneMapping = three.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
+        let scale = 1;
+        let sample = 0;
+        let frameTime = 0;
         function applyGraphics() {
           const mode = qualityRef.current;
           const width = element!.clientWidth,
@@ -266,7 +281,7 @@ export default function PlayGame({
               : Math.min(
                   window.devicePixelRatio,
                   mode === "high" ? 1.75 : 1.15,
-                ),
+                ) * (mode === "balanced" ? scale : 1),
           );
           renderer.shadowMap.enabled = mode === "high";
           renderer.shadowMap.type = three.PCFShadowMap;
@@ -275,27 +290,51 @@ export default function PlayGame({
           world.camera.updateProjectionMatrix();
           renderer.render(world.scene, world.camera);
         }
-        refreshQuality.current = applyGraphics;
+        refreshQuality.current = () => {
+          scale = 1;
+          sample = 0;
+          frameTime = 0;
+          applyGraphics();
+        };
         resize = new ResizeObserver(applyGraphics);
         resize.observe(element);
         applyGraphics();
-        setFrame(run.frame());
+        let lastFrame = run.frame();
+        setFrame(lastFrame);
         setReady("active");
         element.focus({ preventScroll: true });
         let last = performance.now(),
           lastHud = last,
           accumulator = 0;
         const fixed = 1 / 60;
-        function render(now: number) {
-          if (!stillMounted) return;
-          if (pausedRef.current || resultRef.current || document.hidden) {
-            last = now;
+        function wake() {
+          if (!raf && !pausedRef.current && !resultRef.current && !document.hidden) {
+            last = performance.now();
             accumulator = 0;
-            if (!resultRef.current) raf = requestAnimationFrame(render);
-            return;
+            frameTime = 0;
+            sample = 0;
+            raf = requestAnimationFrame(render);
           }
-          accumulator += Math.min(0.12, Math.max(0, (now - last) / 1000));
+        }
+        function render(now: number) {
+          raf = 0;
+          if (!stillMounted || pausedRef.current || resultRef.current || document.hidden) return;
+          const elapsed = Math.max(0, now - last);
+          accumulator += Math.min(0.12, elapsed / 1000);
           last = now;
+          if (qualityRef.current === "balanced") {
+            frameTime += Math.min(elapsed, 80);
+            if (++sample >= 45) {
+              const average = frameTime / sample;
+              const next = average > 25 ? Math.max(.68, scale - .12) : average < 17.5 ? Math.min(1, scale + .08) : scale;
+              if (next !== scale) {
+                scale = next;
+                applyGraphics();
+              }
+              sample = 0;
+              frameTime = 0;
+            }
+          }
           while (accumulator >= fixed) {
             run.update(fixed, input.current);
             input.current.pressed.clear();
@@ -311,11 +350,19 @@ export default function PlayGame({
           renderer.render(world.scene, world.camera);
           if (now - lastHud >= 105 || resultRef.current) {
             lastHud = now;
-            setFrame(run.frame());
+            const next = run.frame();
+            const changed = next.instruction !== lastFrame.instruction || next.progress !== lastFrame.progress
+              || next.stats.length !== lastFrame.stats.length
+              || next.stats.some(([label, value], index) => label !== lastFrame.stats[index][0] || value !== lastFrame.stats[index][1]);
+            if (changed) {
+              lastFrame = next;
+              setFrame(next);
+            }
           }
           if (!resultRef.current) raf = requestAnimationFrame(render);
         }
-        raf = requestAnimationFrame(render);
+        wakeRenderer.current = wake;
+        wake();
       })
       .catch((error) => {
         if (!stillMounted) return;
@@ -329,6 +376,7 @@ export default function PlayGame({
       element.removeEventListener("webglcontextlost", contextLost);
       dispose();
       refreshQuality.current = undefined;
+      wakeRenderer.current = undefined;
       if (soundContext.current)
         void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
@@ -366,12 +414,19 @@ export default function PlayGame({
       if (document.hidden && !resultRef.current) pause(true);
     }
     const changed = () => setFullscreen(Boolean(document.fullscreenElement));
+    function audioGesture() {
+      if (soundRef.current) enableAudio();
+    }
+    window.addEventListener("pointerdown", audioGesture, { once: true });
+    window.addEventListener("keydown", audioGesture, { once: true });
     addEventListener("keydown", keyboard);
     addEventListener("keyup", release);
     addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", visibility);
     document.addEventListener("fullscreenchange", changed);
     return () => {
+      window.removeEventListener("pointerdown", audioGesture);
+      window.removeEventListener("keydown", audioGesture);
       removeEventListener("keydown", keyboard);
       removeEventListener("keyup", release);
       removeEventListener("blur", clearInput);
@@ -433,23 +488,25 @@ export default function PlayGame({
       },
     };
   }
-  function toggleSound() {
-    const next = !soundRef.current;
-    soundRef.current = next;
-    setSound(next);
-    if (next) {
-      try {
-        soundContext.current ??= new AudioContext();
-        const audio = soundContext.current;
-        void audio
-          .resume()
-          .then(() => playTone(audio, "collect"))
-          .catch(() => undefined);
-      } catch {
-        soundRef.current = false;
-        setSound(false);
-      }
+  function enableAudio(sample = false) {
+    try {
+      soundContext.current ??= new AudioContext();
+      const audio = soundContext.current;
+      void audio.resume().then(() => {
+        if (sample && soundRef.current) playTone(audio, "collect", game.family);
+      }).catch(() => undefined);
+    } catch {
+      soundRef.current = false;
+      safeStorage.remove(soundKey);
+      setSound(false);
     }
+  }
+  function toggleSound() {
+    const enabled = !soundRef.current;
+    soundRef.current = enabled;
+    setSound(enabled);
+    safeStorage.set(soundKey, enabled ? "1" : "0");
+    if (enabled) enableAudio(true);
   }
   return (
     <div
@@ -517,6 +574,11 @@ export default function PlayGame({
           }}
           onPointerMove={(event) => pointer(event)}
           onPointerUp={(event) => pointer(event, true)}
+          onPointerCancel={() => {
+            input.current.pointer = null;
+            input.current.clicked = false;
+            pointerLeft.current = false;
+          }}
           onPointerLeave={() => {
             if (input.current.clicked) pointerLeft.current = true;
             else input.current.pointer = null;

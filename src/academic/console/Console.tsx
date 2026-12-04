@@ -429,18 +429,20 @@ export default function Console() {
     ) ?? spaces[0],
     requested = params.get("standard") as Framework,
     framework = frameworkIds.includes(requested) ? requested : frameworkIds[0],
-    openDemo = params.get("demo") === "1";
+    openPersonal = params.get("project") === "personal",
+    openDemo = !openPersonal && params.get("demo") === "1";
   useEffect(() => {
-    if (openDemo) {
+    if (openDemo || openPersonal) {
       const next = new URLSearchParams(params);
       next.delete("demo");
+      next.delete("project");
       setParams(next, { replace: true });
     }
-  }, [openDemo, params, setParams]);
+  }, [openDemo, openPersonal, params, setParams]);
   useEffect(() => setFocus(false), [loc.pathname]);
   return (
     <AcademicFrame focus={focus} title={space.title + " · X1 Academic"} description={space.desc}>
-      <ProjectProvider key={framework} framework={framework} openDemo={openDemo}>
+      <ProjectProvider key={framework} framework={framework} openDemo={openDemo} openPersonal={openPersonal}>
         <Workspace space={space} view={params.get("view") ?? space.views[0].id} focus={focus} setFocus={setFocus} />
       </ProjectProvider>
     </AcademicFrame>

@@ -12,7 +12,7 @@ for (const rpc of ['is_x1_owner','can_publish_x1']) {
   console.log(rpc+' anonymous authorization check returned HTTP '+response.status+' and '+(ok?'passed':'failed'));
   if (!ok) failed.push(rpc);
 }
-for (const rpc of ['x1_account_access','x1_touch_privileged_session','x1_revoke_privileged_session']) {
+for (const rpc of ['x1_account_access','x1_touch_privileged_session','x1_revoke_privileged_session','x1_activate_publishing_email']) {
   const response = await fetch(new URL('/rest/v1/rpc/'+rpc,origin), {method:'POST',headers,body:'{}',signal:AbortSignal.timeout(12000)});
   const ok = response.status === 401 || response.status === 403;
   console.log(rpc+' anonymous authorization check returned HTTP '+response.status+' and '+(ok?'passed':'failed'));

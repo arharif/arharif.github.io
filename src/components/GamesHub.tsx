@@ -45,6 +45,12 @@ const fiction =
 const queryTerms = (query: string) =>
   query.toLowerCase().trim().split(/\s+/).filter(Boolean);
 const gameIds = activeGames.map((game) => game.key);
+const recentKey = (id: ArcadeId) => "x1-arcade-started:" + id;
+const recentGames = () => gameIds
+  .map(id => ({ id, startedAt: Number(safeStorage.get(recentKey(id))) }))
+  .filter(row => Number.isFinite(row.startedAt) && row.startedAt > 0)
+  .sort((left, right) => right.startedAt - left.startedAt)
+  .map(row => row.id);
 const priorIds: Partial<Record<ArcadeId, string[]>> = {
   "neon-racing": ["neon-velocity", "x1-racing"],
   "x1-super-adventure": ["x1-platform-adventure"],
@@ -65,11 +71,13 @@ function PlayRoom({
   close,
   visit,
   record,
+  started,
 }: {
   game: ArcadeGame;
   close: () => void;
   visit: (id: ArcadeId) => void;
   record: (id: ArcadeId, result: RoundEnd) => void;
+  started: (id: ArcadeId) => void;
 }) {
   const [round, setRound] = useState(0);
   const [mood, setMood] = useState("selected");
@@ -154,6 +162,7 @@ function PlayRoom({
               type="button"
               className="arcade-primary"
               onClick={() => {
+                started(game.key);
                 setMood("playing");
                 setRound(1);
               }}
@@ -213,6 +222,18 @@ export function GamesHub() {
   const [storageNotice, setStorageNotice] = useState(false);
   const [category, setCategory] = useState("All games");
   const [search, setSearch] = useState("");
+  const [recent, setRecent] = useState(recentGames);
+  useEffect(() => {
+    const update = (event: StorageEvent) => {
+      if (event.key === null || event.key.startsWith("x1-arcade-started:")) setRecent(recentGames());
+    };
+    window.addEventListener("storage", update);
+    return () => window.removeEventListener("storage", update);
+  }, []);
+  function started(id: ArcadeId) {
+    safeStorage.set(recentKey(id), String(Date.now()));
+    setRecent(recentGames());
+  }
   const [favorites, setFavorites] = useState(
     () => new Set(gameIds.filter(isFavorite)),
   );
@@ -265,9 +286,10 @@ export function GamesHub() {
     });
   }
   const terms = queryTerms(search);
-  const visible = activeGames.filter(
+  const source = category === "Recently played" ? recent.flatMap(id => arcadeGame(id) ?? []) : activeGames;
+  const visible = source.filter(
     (game) =>
-      (category === "All games" ||
+      (category === "All games" || category === "Recently played" ||
         (category === "Favorites"
           ? favorites.has(game.key)
           : category === "Featured"
@@ -389,7 +411,7 @@ export function GamesHub() {
           role="group"
           aria-label="Game categories"
         >
-          {["All games", "Featured", ...categories, "Favorites"].map((name) => (
+          {["All games", "Featured", "Recently played", ...categories, "Favorites"].map((name) => (
             <button
               key={name}
               type="button"
@@ -405,7 +427,9 @@ export function GamesHub() {
           <p role="status" className="arcade-empty">
             {category === "Favorites" && !search
               ? "Choose the heart on a game to save it here."
-              : "No games match your search."}
+              : category === "Recently played" && !search
+                ? "Games you start will appear here."
+                : "No games match your search."}
           </p>
         )}
         <div className="arcade-catalog-grid">
@@ -490,6 +514,7 @@ export function GamesHub() {
           close={close}
           visit={visit}
           record={record}
+          started={started}
         />
       )}
     </section>

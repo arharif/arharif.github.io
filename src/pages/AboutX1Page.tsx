@@ -1,17 +1,17 @@
-import { Activity, Compass, Network, ScanLine, ShieldCheck, Waypoints } from "lucide-react";
+import { Activity, ArrowUpRight, Compass, Download, Network, ScanLine, ShieldCheck, Waypoints } from "lucide-react";
 import "./advisory.css";
 import { LightTrails } from "@/components/LightTrails";
-import { CSSProperties, KeyboardEvent, SyntheticEvent, useState } from 'react';
-
-const portraitUrl = 'https://media.licdn.com/dms/image/v2/D4D03AQHwOA1DG7VJZQ/profile-displayphoto-scale_200_200/B4DZm6CPbRHYAc-/0/1759762774254?e=2147483647&v=beta&t=yzSDalrj20Mgz4WtEfglrPHXInGV8qmiDTLSVTXVzOQ';
+import { CSSProperties, KeyboardEvent, useState } from 'react';
+import { Link } from "react-router-dom";
+import { profile } from "@/content/portfolio";
 
 const radarCapabilities = [
-  { name: 'Cyber Strategy & Governance', score: 4.6, alignment: 'Business Direction & Accountability', description: 'Connect security priorities, governance and investment to business direction and clear accountability.', focus: 'Strategy · Governance · Investment · Accountability · Enterprise risk' },
-  { name: 'Risk & Assurance', score: 4.0, alignment: 'Risk Visibility & Confidence', description: 'Create visibility over material cyber exposure and confidence in whether controls are working as intended.', focus: 'Risk scenarios · Control assurance · Evidence · Residual risk · Executive reporting' },
-  { name: 'Security Architecture & Controls', score: 4.0, alignment: 'Secure Design & Control Effectiveness', description: 'Translate risk and security requirements into coherent, scalable controls that work in practice.', focus: 'Architecture · Requirements · Control design · Technology patterns · Effectiveness' },
-  { name: 'Identity, Privacy & Trust', score: 3.4, alignment: 'Access, Data & Digital Trust', description: 'Strengthen access, accountability and the protection of sensitive information across digital services.', focus: 'Identity governance · Privileged access · Privacy · Data protection · Accountability' },
-  { name: 'Operational Resilience', score: 3.0, alignment: 'Continuity & Recovery', description: 'Improve the organisation’s ability to withstand disruption and recover its critical services.', focus: 'Critical services · Continuity · Recovery · Dependencies · Crisis readiness' },
-  { name: 'AI Security & Governance', score: 4.2, alignment: 'Responsible Innovation', description: 'Support responsible AI adoption through practical governance, security and assurance.', focus: 'AI governance · Model risk · Security · Assurance · Responsible adoption' },
+  { name: 'Cyber Strategy & Governance', alignment: 'Business Direction & Accountability', description: 'Connect security priorities, governance and investment to business direction and clear accountability.', focus: 'Strategy · Governance · Investment · Accountability · Enterprise risk' },
+  { name: 'Risk & Assurance', alignment: 'Risk Visibility & Confidence', description: 'Create visibility over material cyber exposure and confidence in whether controls are working as intended.', focus: 'Risk scenarios · Control assurance · Evidence · Residual risk · Executive reporting' },
+  { name: 'Security Architecture & Controls', alignment: 'Secure Design & Control Effectiveness', description: 'Translate risk and security requirements into coherent, scalable controls that work in practice.', focus: 'Architecture · Requirements · Control design · Technology patterns · Effectiveness' },
+  { name: 'Identity, Privacy & Trust', alignment: 'Access, Data & Digital Trust', description: 'Strengthen access, accountability and the protection of sensitive information across digital services.', focus: 'Identity governance · Privileged access · Privacy · Data protection · Accountability' },
+  { name: 'Operational Resilience', alignment: 'Continuity & Recovery', description: 'Improve the organisation’s ability to withstand disruption and recover its critical services.', focus: 'Critical services · Continuity · Recovery · Dependencies · Crisis readiness' },
+  { name: 'AI Security & Governance', alignment: 'Responsible Innovation', description: 'Support responsible AI adoption through practical governance, security and assurance.', focus: 'AI governance · Model risk · Security · Assurance · Responsible adoption' },
 ] as const;
 
 const roadmap = [
@@ -24,13 +24,10 @@ const roadmap = [
 ] as const;
 
 const stageIcons = [Compass, ScanLine, Network, Waypoints, ShieldCheck, Activity];
-const axes = ['M250 250V50', 'M250 250L423 150', 'M250 250L423 350', 'M250 250V450', 'M250 250L77 350', 'M250 250L77 150'];
-const radarPoint = (score: number, index: number) => {
+const vertices = radarCapabilities.map((_, index) => {
   const angle = -Math.PI / 2 + index * Math.PI / 3;
-  const radius = 200 * score / 5;
-  return [250 + Math.cos(angle) * radius, 250 + Math.sin(angle) * radius] as const;
-};
-const vertices = radarCapabilities.map(({ score }, index) => radarPoint(score, index));
+  return [250 + Math.cos(angle) * 167, 250 + Math.sin(angle) * 167] as const;
+});
 const radarPoints = vertices.map(([x, y]) => `${x},${y}`).join(' ');
 
 function selectWithArrows(event: KeyboardEvent<HTMLButtonElement>, current: number, total: number, select: (index: number) => void) {
@@ -46,44 +43,80 @@ export function AboutX1Page() {
   const [radar, setRadar] = useState(0);
   const [stage, setStage] = useState(0);
   const [portraitFailed, setPortraitFailed] = useState(false);
-  const imageFailed = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.hidden = true; setPortraitFailed(true); };
   const capability = radarCapabilities[radar];
   const [activeX, activeY] = vertices[radar];
   const currentStage = roadmap[stage];
 
   return <article className="executive-about">
     <header className="executive-hero glass">
-      <figure className={`executive-portrait ${portraitFailed ? 'has-fallback' : ''}`}><img src={portraitUrl} width="96" height="96" loading="eager" decoding="async" referrerPolicy="no-referrer" alt="Professional portrait of Anass Rharif" onError={imageFailed} /><span className="portrait-fallback" aria-hidden={!portraitFailed}>AR</span></figure>
-      <div>
-        <p className="academic-eyebrow">Connecting Business, Risk and Technology</p>
-        <h1>Cybersecurity Advisory</h1>
-        <p>I am a Cybersecurity Governance, Risk &amp; Advisory professional with experience across cybersecurity, enterprise risk, regulatory compliance and technology within the payments and financial services environment. I help organisations translate complex cyber risks, regulatory expectations and technical requirements into clear business priorities, pragmatic control strategies and actionable transformation programmes. My focus is on connecting cybersecurity with business objectives, ensuring that investment, remediation and governance decisions are directed toward the risks that matter most.</p>
-        <p>My approach goes beyond determining whether an organisation is simply compliant or non compliant. I seek to understand what the business is protecting, where material exposure exists, whether controls are appropriately designed and operating effectively, and where management attention is most needed. From there, I help establish clear ownership, prioritise remediation based on risk and business impact, and provide leadership with the visibility, evidence and confidence required to make informed decisions and strengthen long term cyber resilience.</p>
-        <p>Cybersecurity &amp; GRC Consultant specializing in enterprise security strategy, regulatory alignment, digital operational resilience, and AI governance across financial services and payment ecosystems.</p>
-        <p>Backed by an Engineering degree (bac+5)  in AI &amp; Cybersecurity and  ISO 27001 Lead Implementer certification, I help organizations bridge the gap between complex regulatory expectations and practical, business-aligned execution. My advisory work focuses on moving financial and payment institutions from fragmented security controls to structured, measurable, and audit-ready governance programs.</p>
-        <p><strong>Core Advisory &amp; Consulting Capabilities</strong></p>
-        <ul className="list-disc pl-5">
-          <li><strong>Governance, Risk &amp; Compliance (GRC):</strong> Enterprise risk management, security maturity assessments, control mapping, and executive reporting</li>
-          <li><strong>Multi-Framework &amp; Payment Compliance:</strong> ISO/IEC 27001, NIST CSF, NIST SP 800-53, PCI DSS, and SOC 2</li>
-          <li><strong>Regulatory &amp; Resilience Alignment:</strong> DORA (Digital Operational Resilience Act), NIS2, GDPR, and EU AI Act governance</li>
-          <li><strong>Operational Resilience &amp; Continuity:</strong> ICT risk governance, third-party risk management, and BCP/DR testing</li>
-          <li><strong>Identity, Privacy &amp; Emerging Tech:</strong> IAM governance, data protection, and AI security frameworks</li>
-          <li><strong>Pre-Sales &amp; Client Advisory:</strong> Translating regulatory and architectural requirements into clear, risk-based executive roadmaps</li>
-        </ul>
-        <p>I view cybersecurity not merely as a technical control layer, but as a core enabler of institutional trust, resilience, and sustainable growth.</p>
-        <p>Beyond client engagements, I publish practical GRC frameworks, maturity assessment tools, and emerging technology governance resources on my independent platform.</p>
-        <p>Platform · <a href="https://arharif.github.io/">arharif.github.io</a></p>
+      <figure className={`executive-portrait ${portraitFailed ? "has-fallback" : ""}`}>
+        {!portraitFailed && <img src="/profile/anass-rharif.webp" width={200} height={200} decoding="async" alt="Portrait of Anass Rharif" onError={() => setPortraitFailed(true)} />}
+        {portraitFailed && <span className="portrait-fallback" aria-hidden="true">AR</span>}
+      </figure>
+      <div className="portfolio-intro">
+        <h1>{profile.name}</h1>
+        <p className="portfolio-position">{profile.position}</p>
+        <p>{profile.summary}</p>
         <div className="executive-contact" aria-label="Contact Anass Rharif">
-          <a href="mailto:rharifanass@gmail.com">Email Anass</a>
-          <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href="/profile/anass-rharif-cv.pdf" download><Download size={16} aria-hidden="true" /> Download CV (PDF)</a>
+          <a href={`mailto:${profile.email}`}>Email Anass</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
       </div>
     </header>
 
-    <section className="about-section" aria-labelledby="capability-title"><p className="academic-eyebrow">Cybersecurity is a System of Connected Capabilities</p><h2 id="capability-title">My Key Advisory Focus</h2><div className="section-copy"><p>Effective cybersecurity depends on how strategy, risk, architecture, identity, resilience and emerging technology work together.</p><p>My focus is on connecting these disciplines so security supports business priorities, informed risk decisions and resilient operations.</p></div>
-      <div className="radar-layout"><div className="radar-visual"><div className="radar-heading"><span>Cyber capability</span><i aria-hidden="true">↔</i><span>Business / risk alignment</span></div><svg viewBox="0 0 500 500" role="img" aria-labelledby="radar-title radar-desc"><title id="radar-title">Enterprise cybersecurity capability model</title><desc id="radar-desc">Six connected cybersecurity capabilities mapped to strategic business and risk outcomes. The selected axis is {capability.name} at {capability.score} out of 5.</desc><g className="radar-rings"><polygon points="250,210 285,230 285,270 250,290 215,270 215,230"/><polygon points="250,170 319,210 319,290 250,330 181,290 181,210"/><polygon points="250,130 354,190 354,310 250,370 146,310 146,190"/><polygon points="250,90 389,170 389,330 250,410 111,330 111,170"/><polygon points="250,50 423,150 423,350 250,450 77,350 77,150"/></g><g className="radar-axes">{axes.map((path) => <path key={path} d={path} />)}</g><polygon className="radar-field" points={radarPoints}/><line className="radar-active-axis" x1="250" y1="250" x2={activeX} y2={activeY}/><g className="radar-vertices">{vertices.map(([cx, cy], index) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={radar === index ? 8 : 5} className={radar === index ? 'is-active' : ''} />)}</g><circle className="radar-core" cx="250" cy="250" r="68"/><text x="250" y="242" textAnchor="middle">CONNECTED</text><text x="250" y="264" textAnchor="middle">CAPABILITIES</text></svg></div>
-        <div><div className="radar-selectors" aria-label="Explore enterprise cybersecurity capabilities">{radarCapabilities.map(({ name }, index) => <button type="button" key={name} aria-pressed={radar === index} className={radar === index ? 'is-active' : ''} onClick={() => setRadar(index)} onKeyDown={(event) => selectWithArrows(event, index, radarCapabilities.length, setRadar)}><span>{String(index + 1).padStart(2, '0')}</span>{name}<small>{radar === index ? 'Selected' : 'Select capability'}</small></button>)}</div><div className="executive-detail" aria-live="polite"><p className="academic-eyebrow">Selected capability</p><h3>{capability.name}</h3><p>{capability.description}</p><dl><div><dt>Strategic alignment</dt><dd>{capability.alignment}</dd></div><div><dt>Typical focus</dt><dd>{capability.focus}</dd></div></dl></div></div></div>
-      <p className="journey-transition">Connected capabilities establish the foundation. The next step is turning them into better risk and business decisions.</p>
+    <section className="about-section portfolio-record" aria-labelledby="professional-profile">
+      <h2 id="professional-profile">Professional profile</h2>
+      <div className="portfolio-grid">
+        <div className="portfolio-panel">
+          <h3>Experience &amp; education</h3>
+          <dl>
+            <div><dt>Industry</dt><dd><a href={profile.linkedin}>{profile.affiliation}</a></dd></div>
+            <div><dt>Engineering degree</dt><dd>{profile.education}</dd></div>
+            <div><dt>Doctoral research</dt><dd>{profile.research}</dd></div>
+            <div><dt>Verified professional development</dt><dd><a href={profile.development.url}>{profile.development.title}</a></dd></div>
+          </dl>
+        </div>
+        <div className="portfolio-panel">
+          <h3>Research &amp; publications</h3>
+          <ul className="portfolio-works">
+            {profile.publications.map(work => <li key={work.title}>
+              <small>{work.venue}</small>
+              <a href={work.url}>{work.title} <ArrowUpRight size={14} aria-hidden="true" /></a>
+              <p>{work.detail}</p>
+            </li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section className="about-section" aria-labelledby="capability-title">
+      <h2 id="capability-title">Cybersecurity Advisory</h2>
+      <div className="radar-layout">
+        <div className="radar-visual">
+          <svg viewBox="0 0 500 500" role="img" aria-labelledby="radar-title radar-desc">
+            <title id="radar-title">Enterprise cybersecurity capability model</title>
+            <desc id="radar-desc">Six connected advisory areas. The selected area is {capability.name}.</desc>
+            <polygon className="radar-field" points={radarPoints} />
+            <g className="radar-axes">{vertices.map(([x, y]) => <line key={x + ":" + y} x1="250" y1="250" x2={x} y2={y} />)}</g>
+            <line className="radar-active-axis" x1="250" y1="250" x2={activeX} y2={activeY} />
+            <g className="radar-vertices">{vertices.map(([cx, cy], index) => <circle key={index} cx={cx} cy={cy} r={radar === index ? 11 : 6} className={radar === index ? "is-active" : ""} />)}</g>
+            <circle className="radar-core" cx="250" cy="250" r="59" />
+            <text x="250" y="255" textAnchor="middle">ADVISORY</text>
+          </svg>
+        </div>
+        <div>
+          <div className="radar-selectors" role="group" aria-label="Explore enterprise cybersecurity capabilities">
+            {radarCapabilities.map(({ name }, index) => <button type="button" key={name} aria-pressed={radar === index}
+              className={radar === index ? "is-active" : ""} onClick={() => setRadar(index)}
+              onKeyDown={event => selectWithArrows(event, index, radarCapabilities.length, setRadar)}>{name}</button>)}
+          </div>
+          <div className="executive-detail" aria-live="polite">
+            <h3>{capability.name}</h3><p>{capability.description}</p>
+            <dl><div><dt>Strategic alignment</dt><dd>{capability.alignment}</dd></div><div><dt>Typical focus</dt><dd>{capability.focus}</dd></div></dl>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section className="about-section advisory-journey" aria-labelledby="journey-title"><p className="academic-eyebrow">Cybersecurity Advisory Journey</p><h2 id="journey-title">From Business Context to Resilient Outcomes</h2><p className="section-copy">A six-stage journey from business context and risk insight to transformation, assurance and resilience.</p><p className="journey-cue">Select a stage to explore its decision, focus and outcome.</p>
@@ -121,6 +154,19 @@ export function AboutX1Page() {
       </div>
     </section>
 
-    <footer className="executive-objective"><blockquote><strong>My objective is to turn cyber risk into clearer decisions, stronger resilience and greater confidence in the organisation’s ability to operate and transform securely.</strong></blockquote></footer>
+    <section className="about-section" aria-labelledby="portfolio-cases">
+      <h2 id="portfolio-cases">Practitioner case studies</h2>
+      <p className="section-copy">Explore fictional organisations and their editable assessment records in X1 Academic.</p>
+      <div className="portfolio-grid portfolio-cases">
+        {[
+          ["iso-22301", "Payment services continuity", "Evaluate recovery targets, critical dependencies and exercise evidence."],
+          ["itgc", "Financial reporting controls", "Scope systems and test technology controls with a traceable sample."],
+          ["soc-2", "SaaS readiness", "Map Trust Services Criteria to process owners, evidence and remediation."],
+        ].map(([standard, title, description]) => <Link className="portfolio-panel" key={standard}
+          to={`/x1-academic/assess-simulate?standard=${standard}&view=workpapers&demo=1`}>
+          <h3>{title}</h3><p>{description}</p><ArrowUpRight size={17} aria-hidden="true" />
+        </Link>)}
+      </div>
+    </section>
   </article>;
 }
