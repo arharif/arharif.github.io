@@ -30,8 +30,8 @@
   background-image: linear-gradient(115deg, #7842d119, #71dbe219 47%, #da7ea51b), var(--x1-ambient);
 }
 :root[data-palette="mature-white"]:not([data-arcade="true"]) {
-  --art-filter: saturate(.73) brightness(1.06);
-  --art-tint: #957f5b20;
+  --art-filter: saturate(.9) brightness(1.03);
+  --art-tint: #A7C5E014;
 }
 :root[data-palette="champagne-gold"]:not([data-arcade="true"]) {
   --art-filter: sepia(.34) saturate(.85) brightness(.91);
@@ -228,3 +228,5 @@
 .article-related { border-top: 1px solid var(--border-soft); padding-top: 1.2rem; margin-top: 2rem; }
 .article-related h2 { font: 400 1.6rem/1.2 var(--serif); }
 .article-related a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+:root[data-palette="mature-white"]:not([data-arcade="true"]) { --x1-ambient: none; --x1-card-sheen: linear-gradient(155deg,#FFFFFF,var(--surface)); }
