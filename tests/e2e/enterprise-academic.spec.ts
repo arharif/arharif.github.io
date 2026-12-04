@@ -108,7 +108,7 @@ for(const scenario of cases){
   });
 }
 
-test('catalogue filters are shareable and resume opens personal work after a demo', async ({page}) => {
+test('catalogue filters are shareable and a demo preserves personal work', async ({page}) => {
   await page.goto('/x1-academic');
   await page.getByRole('button', {name:'Practitioner workpapers'}).click();
   await expect(page.locator('.standard-card')).toHaveCount(3);
@@ -124,7 +124,9 @@ test('catalogue filters are shareable and resume opens personal work after a dem
   await page.getByRole('link', {name:'Try Demo for ISO 22301'}).click();
   await expect(page.locator('.demo-status')).toHaveText('SAMPLE DATA · Fictional demo');
   await page.goto('/x1-academic');
-  await page.getByRole('region', {name:'Continue an assessment'}).getByRole('link').click();
+  await expect(page.getByRole('region', {name:'Continue an assessment'})).toHaveCount(0);
+  await page.getByRole('link', {name:'Try Demo for ISO 22301'}).click();
+  await page.getByRole('button', {name:'Return to my assessment', exact:true}).click();
   await expect(page.locator('.xc-workhead')).toContainText('Personal project');
   await page.getByRole('link', {name:'Practitioner workpapers',exact:true}).last().click();
   await expect(page.getByRole('button', {name:'Edit Personal continuity record'})).toBeVisible();

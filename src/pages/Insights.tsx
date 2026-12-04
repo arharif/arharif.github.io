@@ -83,7 +83,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
       <div className="editorial-copy">
         <p className="editorial-category">{row.topic?.category || row.contentType.replace(/_/g, " ")}</p>
         <Heading>{row.title}</Heading>
-        {row.excerpt && <p>{row.excerpt}</p>}
+        {row.excerpt && <p className="editorial-excerpt">{row.excerpt}</p>}
         <div className="editorial-facts">
           {date && <time dateTime={date.value}>{date.label}</time>}
           <span>{readingStats(row.body ?? "", row.readingMinutes).minutes} min read</span>

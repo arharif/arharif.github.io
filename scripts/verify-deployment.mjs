@@ -96,6 +96,12 @@ await Promise.all(activeGames.map(async ({ key }) => {
   assert.ok((await cover.arrayBuffer()).byteLength > 512, `Missing cover image for ${key}`);
 }));
 console.log(`Verified ${activeGames.length} published gameplay covers.`);
+for (const asset of ["neon-hall.webp", "neon-hall-mobile.webp"]) {
+  const hero = await request("/art/arcade/" + asset);
+  assert.match(hero.headers.get("content-type") || "", /^image\/webp/);
+  assert.ok((await hero.arrayBuffer()).byteLength > 40_000, `Missing Arcade artwork ${asset}`);
+}
+console.log("Verified both cinematic Arcade hero images.");
 const portrait = await request("/profile/anass-rharif.webp");
 assert.match(portrait.headers.get("content-type") || "", /^image\/webp/);
 const cv = await request("/profile/anass-rharif-cv.pdf");

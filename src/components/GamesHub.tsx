@@ -308,13 +308,19 @@ export function GamesHub() {
   return (
     <section className="x1-arcade" aria-labelledby="arcade-title">
       <header className="arcade-hero">
+        <picture className="arcade-hero-backdrop" aria-hidden="true">
+          <source media="(max-width: 720px)" srcSet="/art/arcade/neon-hall-mobile.webp" />
+          <img src="/art/arcade/neon-hall.webp" alt="" width={1536} height={760} fetchPriority="high" />
+        </picture>
         <img
+          className="arcade-feature-cover"
           key={featured.key}
           src={coverPath(featured.key)}
           alt=""
           width={800}
           height={450}
-          fetchPriority="high"
+          decoding="async"
+          fetchPriority="low"
         />
         <div className="arcade-hero-sparks" aria-hidden="true" />
         <div className="arcade-hero-copy">

@@ -1,55 +1,78 @@
 import { useSyncExternalStore } from "react";
-import { palettes, defaultTheme, legacyThemes, type ThemeMode } from "./palettes";
+import { chaosKey, palettes, defaultTheme, legacyThemes, type ThemeMode } from "./palettes";
 import { safeStorage } from "./storage";
 export type { ThemeMode };
 
+const eventName = "x1-palette";
+const root = () => document.documentElement;
+const chaosProperty = "--x1-chaos-hue";
+const has = (record: object, key: string) => Object.prototype.hasOwnProperty.call(record, key);
+
 function current(): ThemeMode {
-  const name = document.documentElement.dataset.palette || "";
-  return Object.prototype.hasOwnProperty.call(palettes, name)
-    ? (name as ThemeMode)
-    : defaultTheme;
+  const name = root().dataset.palette || "";
+  return has(palettes, name) ? name as ThemeMode : defaultTheme;
 }
-// Theme changes from another tab update the stored preference even in Arcade.
+function hue(value: string | null) {
+  return value !== null && /^\d{1,3}$/.test(value) && Number(value) < 360 ? Number(value) : undefined;
+}
+function syncChaos(value?: number) {
+  if (value === undefined) root().style.removeProperty(chaosProperty);
+  else root().style.setProperty(chaosProperty, String(value));
+}
+function shuffleChaos() {
+  const previous = hue(root().style.getPropertyValue(chaosProperty).trim());
+  const sample = crypto.getRandomValues(new Uint32Array(1))[0];
+  const random = previous === undefined ? sample % 360 : (previous + 50 + sample % 261) % 360;
+  syncChaos(random);
+  safeStorage.set(chaosKey, String(random));
+}
+
+// Preferences may change in another tab while this tab is playing Arcade.
 window.addEventListener("storage", event => {
-  if (event.key !== "theme" && event.key !== null) return;
-  const stored = event.newValue ?? "";
-  const mode = Object.prototype.hasOwnProperty.call(palettes, stored) ? stored as ThemeMode
-    : Object.prototype.hasOwnProperty.call(legacyThemes, stored) ? legacyThemes[stored] : defaultTheme;
-  setTheme(mode, false);
+  if (event.key !== "theme" && event.key !== chaosKey && event.key !== null) return;
+  const stored = safeStorage.get("theme") ?? "";
+  const mode = has(palettes, stored) ? stored as ThemeMode
+    : has(legacyThemes, stored) ? legacyThemes[stored] : defaultTheme;
+  syncChaos(hue(safeStorage.get(chaosKey)));
+  applyTheme(mode);
 });
 
 function subscribe(listener: () => void) {
-  window.addEventListener("x1-palette", listener);
-  return () => window.removeEventListener("x1-palette", listener);
+  window.addEventListener(eventName, listener);
+  return () => window.removeEventListener(eventName, listener);
 }
 export function syncBrowserThemeColor() {
-  const bg = getComputedStyle(document.documentElement).getPropertyValue("--x1-bg").trim();
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", bg);
+  const styles = getComputedStyle(root());
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", styles.backgroundColor);
 }
+
 let paletteFrame = 0;
-function setTheme(theme: ThemeMode, persist = true) {
-  const root = document.documentElement;
-  if (root.dataset.arcade !== "true" && palettes[current()][5] !== palettes[theme][5]) {
-    // Commit readable foregrounds and backgrounds together when reversing polarity.
+function applyTheme(theme: ThemeMode) {
+  const element = root();
+  if (element.dataset.arcade !== "true" && palettes[current()][5] !== palettes[theme][5]) {
     cancelAnimationFrame(paletteFrame);
-    root.dataset.paletteFlip = "true";
+    element.dataset.paletteFlip = "true";
     paletteFrame = requestAnimationFrame(() => {
-      paletteFrame = requestAnimationFrame(() => {
-        delete root.dataset.paletteFlip;
-      });
+      paletteFrame = requestAnimationFrame(() => { delete element.dataset.paletteFlip; });
     });
   }
-  root.dataset.palette = theme;
+  element.dataset.palette = theme;
   syncBrowserThemeColor();
-  if (persist) safeStorage.set("theme", theme);
-  window.dispatchEvent(new Event("x1-palette"));
+  window.dispatchEvent(new Event(eventName));
+}
+function setTheme(theme: ThemeMode) {
+  if (theme === "chromatic-chaos" &&
+      (theme === current() || hue(root().style.getPropertyValue(chaosProperty).trim()) === undefined))
+    shuffleChaos();
+  safeStorage.set("theme", theme);
+  applyTheme(theme);
 }
 export function syncArcadeTheme(arcade: boolean) {
-  const root = document.documentElement;
+  const element = root();
   if (arcade) {
-    root.dataset.arcade = "true";
-    delete root.dataset.paletteFlip;
-  } else delete root.dataset.arcade;
+    element.dataset.arcade = "true";
+    delete element.dataset.paletteFlip;
+  } else delete element.dataset.arcade;
   syncBrowserThemeColor();
 }
 

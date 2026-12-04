@@ -13,12 +13,14 @@ for (const width of [1440, 390]) {
     const face = page.locator(".assistant-launcher");
     const shell = page.locator(".universe-shell");
 
-    for (const [id, [name, background]] of Object.entries(palettes)) {
+    for (const id of ["onyx-black", "mature-white", "rainbow", "champagne-gold"] as const) {
+      const [name, background] = palettes[id];
       await page.getByRole("button", { name: "Open theme selector" }).click();
       await page.getByRole("menuitemradio", { name: "Activate " + name, exact: true }).click();
       const channel = background.slice(1).match(/../g)!.map(hex => Number.parseInt(hex, 16));
       await expect(shell).toHaveCSS("background-color", `rgb(${channel.join(", ")})`);
-      if (id === "rainbow") await expect(shell).toHaveCSS("background-image", /linear-gradient/);
+      if (id === "mature-white") await expect(shell).toHaveCSS("background-image", "none");
+      else if (id === "rainbow") await expect(shell).toHaveCSS("background-image", /linear-gradient/);
       else await expect(shell).toHaveCSS("background-image", /radial-gradient/);
       await expect(logo.locator(".mark-word")).toHaveText("X1");
       await expect(logo.locator(".universe-mark")).toHaveCSS("width", "36px");

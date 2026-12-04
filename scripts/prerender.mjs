@@ -193,7 +193,10 @@ const publicRouteAssets = {
   },
   "/games": {
     entry: "src/components/GamesHub.tsx",
-    links: ['<link rel="preload" as="image" href="/art/arcade/x1-grand-casino.webp" fetchpriority="high">'],
+    links: [
+      '<link rel="preload" as="image" href="/art/arcade/neon-hall-mobile.webp" media="(max-width: 720px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/arcade/neon-hall.webp" media="(min-width: 721px)" fetchpriority="high">',
+    ],
   },
   "/about-x1": { entry: "src/pages/AboutX1Page.tsx", links: [headlineFont] },
 };
