@@ -15,9 +15,17 @@ jobs:
           mkdir -p /tmp/x1-portraits
           curl -fLsS --max-time 22 -o /tmp/x1-portraits/linkedin.jpg "$PREVIOUS_PORTRAIT" || true
           curl -fLsS --max-time 22 -o /tmp/x1-portraits/github.png "https://avatars.githubusercontent.com/u/88338613?v=4" || true
-          for img in /tmp/x1-portraits/*; do
-            if test -f "$img" && convert "$img" -strip -thumbnail 320x320 -quality 86 /tmp/x1-portrait.webp; then
-              echo "PHOTO_SOURCE=$(basename "$img")"
-              echo "PHOTO_DATA=$(base64 -w0 /tmp/x1-portrait.webp)"
-            fi
-          done
+          python3 -m pip install --quiet --target /tmp/x1-pillow Pillow
+          PYTHONPATH=/tmp/x1-pillow python3 - <<'PYTHON'
+          from pathlib import Path
+          from PIL import Image
+          from io import BytesIO
+          import base64
+          for path in Path('/tmp/x1-portraits').iterdir():
+              with Image.open(path) as photo:
+                  photo.thumbnail((320,320),Image.Resampling.LANCZOS)
+                  out=BytesIO()
+                  photo.convert('RGB').save(out,format='WEBP',quality=84)
+                  print('PHOTO_SOURCE='+path.name)
+                  print('PHOTO_DATA='+base64.b64encode(out.getvalue()).decode())
+          PYTHON
