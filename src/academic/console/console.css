@@ -1088,6 +1088,7 @@
   align-items: center;
 }
 .xc-bars button {
+  min-block-size: 25px;
   display: grid;
   grid-template-columns: 1fr 1.3fr 3em;
   gap: 0.5em;

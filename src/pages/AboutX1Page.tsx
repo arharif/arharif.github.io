@@ -60,7 +60,7 @@ export function AboutX1Page() {
         <div className="executive-contact" aria-label="Contact Anass Rharif">
           <a href="/profile/anass-rharif-cv.pdf" download><Download size={16} aria-hidden="true" /> Download CV (PDF)</a>
           <a href={`mailto:${profile.email}`}>Email Anass</a>
-          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
       </div>
     </header>
