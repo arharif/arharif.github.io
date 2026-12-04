@@ -29,3 +29,7 @@ jobs:
                   print('PHOTO_SOURCE='+path.name)
                   print('PHOTO_DATA='+base64.b64encode(out.getvalue()).decode())
           PYTHON
+      - name: Check named publication and program credential links
+        run: |
+          curl -LsS --max-time 12 -o /dev/null -w 'PREPRINT %{http_code} %{url_effective}\n' 'https://doi.org/10.21203/rs.3.rs-9929399/v1' || true
+          curl -LsS --max-time 12 -o /dev/null -w 'CREDENTIAL %{http_code} %{url_effective}\n' 'https://lnkd.in/ez9GFTEP' || true
