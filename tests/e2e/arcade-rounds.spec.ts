@@ -7,7 +7,7 @@ test("the catalogue loads original covers, filters and persisted favorites", asy
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/games");
   await expect(page.getByRole("heading", { name: "X1 Arcade." })).toBeVisible();
-  await expect(page.locator(".arcade-game-card")).toHaveCount(30);
+  await expect(page.locator(".arcade-game-card")).toHaveCount(35);
   const featured = page.getByRole("group", { name: "Featured games" });
   await featured.getByRole("button", { name: "Monster Trucks" }).click();
   await expect(
@@ -74,6 +74,11 @@ const inputs: Record<string, { key: string; stat: string; duration: number }> =
     "air-hockey": { key: "ArrowUp", stat: "Mallet", duration: 460 },
     "crazy-golf": { key: "ArrowRight", stat: "Aim", duration: 460 },
     "monster-trucks": { key: "ArrowUp", stat: "Speed", duration: 580 },
+    "midnight-service": { key: "Space", stat: "Station", duration: 500 },
+    "scrap-carnival": { key: "Space", stat: "Polarity", duration: 500 },
+    "lockdown-relay": { key: "Shift", stat: "Decoys", duration: 500 },
+    "dead-air": { key: "Shift", stat: "Lantern", duration: 500 },
+    "clockwork-courier": { key: "Shift", stat: "Bridge", duration: 500 },
   };
 
 for (const game of activeGames) {

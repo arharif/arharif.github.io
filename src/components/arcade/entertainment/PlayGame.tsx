@@ -41,6 +41,11 @@ const engines = {
     import("./crazyGolf").then((engine) => engine.setupCrazyGolf),
   "monster-trucks": () =>
     import("./monsterTrucks").then((engine) => engine.setupMonsterTrucks),
+  kitchen: () => import("./kitchen").then((engine) => engine.setupKitchen),
+  scrap: () => import("./scrap").then((engine) => engine.setupScrap),
+  lockdown: () => import("./lockdown").then((engine) => engine.setupLockdown),
+  "dead-air": () => import("./deadAir").then((engine) => engine.setupDeadAir),
+  clockwork: () => import("./clockwork").then((engine) => engine.setupClockwork),
 };
 const setup = (game: ArcadeGame): Promise<Setup> =>
   game.key === "x1-chess"
@@ -74,6 +79,7 @@ const lateralControls = new Set([
   "poker",
   "billiards",
   "crazy-golf",
+  "clockwork",
 ]);
 const settingsKey = "x1-arcade-video";
 const soundKey = "x1-arcade-sound";

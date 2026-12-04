@@ -211,6 +211,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await expect(page.locator(".footer-brand")).toHaveText("arharif © 2027");
   await expect(page.getByText("Created by Anass Rharif.", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Practical tools for cybersecurity and governance, essays from X1 Insights, and original games.", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "X1 universes" }).getByRole("link")).toHaveCount(3);
