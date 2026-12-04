@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, Navigate, useLocation } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import { X1Mark } from "@/components/branding/X1Mark";
 import { useAuth } from "@/hooks/useAuth";
@@ -104,9 +104,6 @@ export default function LoginPage() {
           setError("");
           requestAnimationFrame(() => emailInput.current?.focus());
         }}>Use a different email</button>
-      </div>}
-      {!challenge && <div className="owner-login-actions">
-        <Link to="/account/recovery" state={{ email }}>Set or reset password</Link>
       </div>}
       {error && <p role="alert" className="owner-login-message text-rose-300">{error}</p>}
       {auth.notice && !error && <p role="status" className="owner-login-message">{auth.notice}</p>}
