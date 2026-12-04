@@ -21,3 +21,21 @@ The production baseline is `ba130aa1e21e9b0db350a984b6aad36e17825105`. Preserve 
 Use clean builds with the same environment and HTML compression, Chromium with a cold profile, the Lighthouse default mobile emulation and simulated throttling, and a loopback Pages server. Record Performance, Accessibility, Best Practices and SEO in that order. Treat WebGL gameplay separately with Playwright running the genuine game renderer. Record which tests use disposable accounts and which requests touch production.
 
 For the credential and professional review, use publisher/issuer records and the site owner's existing public profile. Retain edition identifiers and the distinction between training data, readiness and independent attestation.
+
+### Mobile Lighthouse results
+
+Lighthouse 13.7.0 and Chromium 156 used one cold run per route for each revision. These lab results measure the public landing pages. Game controls were exercised separately in real Chromium WebGL scenes.
+
+| Page | Baseline P/A/BP/SEO | Release candidate P/A/BP/SEO |
+|---|---|---|
+| Home | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| X1 Academic | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100 |
+| Insights & Innovation | 98 / 100 / 100 / 100 | 98 / 100 / 100 / 100 |
+| About Me | 93 / 100 / 96 / 100 | 96 / 100 / 100 / 100 |
+| X1 Arcade | 94 / 100 / 100 / 100 | 97 / 100 / 100 / 100 |
+
+### External references
+
+The framework review used the publisher editions and amendments. Automated link checks received publisher interstitials on some standards URLs. The ISO amendments, PCAOB audit guidance, AICPA Trust Services Criteria and consolidated EU AI Act were also checked in their publisher listings. [ISO 22301 amendment](https://committee.iso.org/standard/88412.html) · [ISO/IEC 27001 amendment](https://www.iso.org/standard/88435.html) · [PCAOB AS 2201](https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201) · [AICPA Trust Services Criteria](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022) · [EUR-Lex AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng)
+
+The locally hosted portrait is the previously published X1 portrait. The CV uses the same profile facts and includes public issuer and publisher links. [Issuer badge](https://www.credly.com/badges/016ddb85-86ba-403e-9165-3d265dce7290/public_url) · [Preprint](https://www.researchsquare.com/article/rs-9929399/v1) · [Conference programme](https://icactceconf.com/program/)

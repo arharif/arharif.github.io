@@ -789,6 +789,8 @@
   color: var(--soft);
 }
 .xc-legend button {
+  min-block-size: 25px;
+  min-inline-size: 25px;
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
