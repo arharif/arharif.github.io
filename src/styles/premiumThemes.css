@@ -215,7 +215,9 @@
 .article-reader-header h2 { font: 400 clamp(1.65rem, 4vw, 2.85rem)/1.11 var(--serif); }
 .article-section { margin-bottom: .55rem; font-size: .76rem; font-weight: 700; letter-spacing: .09em; color: var(--x1-accent-ink); text-transform: uppercase; }
 .article-byline { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .85rem; margin-top: .65rem; font-size: .88rem; color: var(--muted); }
-.article-byline .bookmark { position: static; min-width: 2.75rem; min-height: 2.75rem; }
+.bookmark { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; color: var(--x1-accent-ink); border-radius: .65rem; }
+.bookmark:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.article-byline .bookmark { position: static; }
 .article-cover { overflow: hidden; border-radius: 1rem; border: 1px solid var(--border-soft); background: var(--surface); }
 .article-cover img { width: 100%; height: auto; aspect-ratio: 2.04; object-fit: cover; }
 .article-prose { max-width: 70ch; margin-block: 1.4rem; font-size: clamp(1rem, 1.65vw, 1.15rem); line-height: 1.75; overflow-wrap: anywhere; }

@@ -145,7 +145,8 @@ export default function PlayGame({
   const activeSources = useRef(new Map<Key, Set<string>>());
   const pausedRef = useRef(false);
   const soundContext = useRef<AudioContext | null>(null);
-  const soundRef = useRef(safeStorage.get(soundKey) === "1");
+  const [sound, setSound] = useState(() => safeStorage.get(soundKey) === "1");
+  const soundRef = useRef(sound);
   const resultRef = useRef<RoundEnd | null>(null);
   const onFinish = useRef(finish);
   const onVisit = useRef(visit);
@@ -153,9 +154,8 @@ export default function PlayGame({
   onFinish.current = finish;
   const refreshQuality = useRef<() => void>();
   const wakeRenderer = useRef<() => void>();
-  const qualityRef = useRef<Quality>(currentQuality());
-  const [quality, setQuality] = useState(qualityRef.current);
-  const [sound, setSound] = useState(soundRef.current);
+  const [quality, setQuality] = useState(currentQuality);
+  const qualityRef = useRef(quality);
   const [ready, setReady] = useState<"loading" | "active" | "error">("loading");
   const [frame, setFrame] = useState<Frame | null>(null);
   const [result, setResult] = useState<RoundEnd | null>(null);
@@ -299,7 +299,8 @@ export default function PlayGame({
         resize = new ResizeObserver(applyGraphics);
         resize.observe(element);
         applyGraphics();
-        setFrame(run.frame());
+        let lastFrame = run.frame();
+        setFrame(lastFrame);
         setReady("active");
         element.focus({ preventScroll: true });
         let last = performance.now(),
@@ -349,7 +350,14 @@ export default function PlayGame({
           renderer.render(world.scene, world.camera);
           if (now - lastHud >= 105 || resultRef.current) {
             lastHud = now;
-            setFrame(run.frame());
+            const next = run.frame();
+            const changed = next.instruction !== lastFrame.instruction || next.progress !== lastFrame.progress
+              || next.stats.length !== lastFrame.stats.length
+              || next.stats.some(([label, value], index) => label !== lastFrame.stats[index][0] || value !== lastFrame.stats[index][1]);
+            if (changed) {
+              lastFrame = next;
+              setFrame(next);
+            }
           }
           if (!resultRef.current) raf = requestAnimationFrame(render);
         }

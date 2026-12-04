@@ -1,4 +1,4 @@
-import { readerPath } from "@/lib/articlePath";
+import { articlePath, readerPath } from "@/lib/articlePath";
 import { EditorialImage } from '@/components/EditorialImage';
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -66,7 +66,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
   const Heading = lead ? "h2" : "h3";
   return <article className={`editorial-card${lead ? " editorial-lead" : ""}`}>
     <Bookmark id={row.id} title={row.title} />
-    <Link to={readerPath(row)}>
+    <Link to={row.topic?.universe === "professional" ? articlePath(row) : readerPath(row)}>
       <EditorialImage
         src={cover(row, index)}
         fallbackSrc={`/art/editorial-${index % 4}.webp`}
@@ -100,7 +100,7 @@ export default function Insights() {
   const category = params.get("category") ?? "";
   const savedOnly = params.get("view") === "bookmarks";
   function setFilter(name: string, value: string) {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(name, value);
     else next.delete(name);
     setParams(next, { replace: true });

@@ -178,7 +178,7 @@ export function Ring({
           </g>
         )}
       </svg>
-      <button aria-label={"Inspect " + caption} onClick={() => onPick(-1)}>
+      <button aria-label={`Inspect ${center} ${caption}`} onClick={() => onPick(-1)}>
         <b>{center}</b>
         <small>{caption}</small>
       </button>

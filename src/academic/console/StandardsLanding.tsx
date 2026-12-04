@@ -56,7 +56,7 @@ function Card({ id }: { id: Framework }) {
 export default function StandardsLanding() {
   const [query, setQuery] = useSearchParams();
   const search = (query.get("q") ?? "").slice(0, 120);
-  const category = query.get("category") ?? "all";
+  const category = frameworkCategories.find(group => group.id === query.get("category"))?.id ?? "all";
   const practice = query.get("practice") === "workpapers";
   const [recent, setRecent] = useState<ReturnType<typeof savedPersonalProjects>>([]);
   useEffect(() => {
@@ -69,8 +69,8 @@ export default function StandardsLanding() {
     };
   }, []);
   function filter(key: string, value: string) {
-    const next = new URLSearchParams(query);
-    if (value && value !== "all") next.set(key, value);
+    const next = new URLSearchParams(window.location.search);
+    if (value && (key !== "category" || value !== "all")) next.set(key, value);
     else next.delete(key);
     setQuery(next, { replace: true });
   }
@@ -153,7 +153,9 @@ export default function StandardsLanding() {
                   <option value="all">All categories</option>
                   {frameworkCategories.map(group => <option key={group.id} value={group.id}>{group.title}</option>)}
                 </select>
-                <label className="standard-practice-filter"><input type="checkbox" checked={practice} onChange={event => filter("practice", event.target.checked ? "workpapers" : "")} /> Practitioner workpapers</label>
+                <button type="button" className="standard-practice-filter" aria-pressed={practice} onClick={() => filter("practice", practice ? "" : "workpapers")}>
+                  Practitioner workpapers
+                </button>
               </div>
             </div>
             {(search || category !== "all" || practice) && <div className="standard-filter-summary">

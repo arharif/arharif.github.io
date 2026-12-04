@@ -125,6 +125,7 @@
 .standard-recent a :is(small,strong) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .standard-recent a small, .standard-recent time { color: var(--muted); font-size: .78rem; }
 .standard-recent svg { flex: none; color: var(--x1-accent-ink); }
-.standard-practice-filter { display: inline-flex; align-items: center; gap: .48rem; min-height: 2.75rem; font-size: .86rem; }
+.standard-practice-filter { min-height: 2.75rem; padding-inline: .75rem; border: 1px solid var(--control-border); border-radius: .65rem; background: var(--surface); font-size: .86rem; }
+.standard-practice-filter[aria-pressed="true"] { background: var(--accent); color: var(--inverse-ink); }
 .standard-filter-summary { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; }
 .standard-filter-summary button { min-height: 2.75rem; color: var(--x1-accent-ink); text-decoration: underline; text-underline-offset: .18em; }

@@ -96,6 +96,12 @@ await Promise.all(activeGames.map(async ({ key }) => {
   assert.ok((await cover.arrayBuffer()).byteLength > 512, `Missing cover image for ${key}`);
 }));
 console.log(`Verified ${activeGames.length} published gameplay covers.`);
+const portrait = await request("/profile/anass-rharif.webp");
+assert.match(portrait.headers.get("content-type") || "", /^image\/webp/);
+const cv = await request("/profile/anass-rharif-cv.pdf");
+assert.match(cv.headers.get("content-type") || "", /^application\/pdf/);
+assert.equal(Buffer.from(await cv.arrayBuffer()).subarray(0, 5).toString(), "%PDF-");
+console.log("Verified the local portrait and downloadable CV.");
 console.log(
   `Verified deployment ${expectedCommit}, ${routes.length} pages and ${assets.size} compiled entry assets.`,
 );

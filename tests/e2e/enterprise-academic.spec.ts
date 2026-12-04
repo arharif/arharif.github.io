@@ -110,10 +110,10 @@ for(const scenario of cases){
 
 test('catalogue filters are shareable and resume opens personal work after a demo', async ({page}) => {
   await page.goto('/x1-academic');
-  await page.getByRole('checkbox', {name:'Practitioner workpapers'}).check();
+  await page.getByRole('button', {name:'Practitioner workpapers'}).click();
   await expect(page.locator('.standard-card')).toHaveCount(3);
   await page.reload();
-  await expect(page.getByRole('checkbox', {name:'Practitioner workpapers'})).toBeChecked();
+  await expect(page.getByRole('button', {name:'Practitioner workpapers'})).toHaveAttribute("aria-pressed", "true");
   await page.getByRole('searchbox', {name:'Search frameworks and standards'}).fill('22301');
   await expect(page.locator('.standard-card')).toHaveCount(1);
   await page.goto(`${assessment}?standard=iso-22301&view=workpapers`);
