@@ -41,6 +41,16 @@ export default function Resources() {
           metadata. The original published resource library remains available.
         </p>
       </Header>
+      <article className="xa-card" aria-labelledby="x1-grc-toolkits-title">
+        <h2 id="x1-grc-toolkits-title">Cybersecurity &amp; GRC Toolkits</h2>
+        <p>
+          Preview downloadable templates for access reviews and vendor risk
+          decisions. Paid kits start at $15.
+        </p>
+        <Source href="https://payhip.com/CyberSecAIStore/collection/cybersecurity-grc-toolkits">
+          Preview the toolkits on Payhip
+        </Source>
+      </article>
       <div className="xa-segmented" aria-label="Resource collection">
         <button
           aria-pressed={collection === "curated"}
