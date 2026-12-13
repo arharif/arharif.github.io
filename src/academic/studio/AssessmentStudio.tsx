@@ -969,6 +969,17 @@ export default function AssessmentStudio() {
                   Export complete selected profile
                 </button>
               </div>
+              <p>
+                Need evidence that access was removed?{" "}
+                <a
+                  href="https://payhip.com/preview/Y0Wma"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Preview the Access Review Closeout Kit
+                </a>{" "}
+                (free sample; full kit $15).
+              </p>
               <button
                 disabled={!profile.length}
                 onClick={() =>
