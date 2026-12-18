@@ -18,6 +18,9 @@ export function RecoveryBench({ preview = false }: {preview?: boolean}) {
       <span className="x1-kicker">{preview ? "X1 Decision Lab  /  Live preview" : "01   /   Scenario inputs"}</span>
       {preview && <><h2>Can a payment queue recover in an hour?</h2>
         <p>After a 30-minute outage, 3,600 payments are waiting. Another 200 arrive every minute. Adjust capacity to see when the queue clears.</p></>}
+      {!preview && <div className="x1-compact-result" aria-hidden="true">
+        <span>Full recovery</span><strong>{minutes(result.total)}</strong>
+      </div>}
       {(preview ? keys.filter(k => k === "capacity") : keys).map(k => {
         const [name, unit, min, max, step] = settings[k];
         return <label className="x1-lever" key={k}>

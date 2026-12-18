@@ -50,7 +50,7 @@ jobs:
              await page.setViewportSize({width,height:840});
              await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
              const diff=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
-             if(diff>0)overflow.push([width,diff]);
+             if(diff>0) {overflow.push([width,diff]); console.log(await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth).slice(0,6).map(el=>[el.tagName,el.className?.toString().slice(0,60)])))}
            }
            console.log(path,'overflow',JSON.stringify(overflow));
           }
@@ -103,7 +103,7 @@ jobs:
           await goto('/search?q=knowledge%20atlas');
           await role('link',/X1 Knowledge Atlas/).first().waitFor();
           await goto("/insights-innovation");
-          await link(/Research/);
+          await link("Research");
           await page.locator('#research').waitFor();
           console.log('Search and research anchor passed');
           await page.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(...args){if(String(args[0]).includes('webgl'))throw new Error('disabled');return f.apply(this,args)}});
@@ -121,10 +121,14 @@ jobs:
           finally{await browser.close()}
           })();
           JS
-          node check.cjs || echo 'Inspect smoke result before release'
+          node check.cjs || touch review/smoke-failed
+          CI='' npx playwright test --project=chromium tests/e2e/x1-universe.spec.ts || touch review/regression-failed
+          for attempt in 1 2 3; do
           for page in about-x1 knowledge-atlas decision-lab insights-innovation games home; do
-            npx --yes lighthouse@13 "http://127.0.0.1:4174/${page/home/}" --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path="review/$page.json"
+            npx --yes lighthouse@13 "http://127.0.0.1:4174/${page/home/}" --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path="review/$attempt-$page.json"
           done
+          done
+          test ! -f review/smoke-failed && test ! -f review/regression-failed
       - uses: actions/upload-artifact@v4
         if: always()
         with:

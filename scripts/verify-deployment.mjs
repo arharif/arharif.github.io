@@ -38,6 +38,11 @@ assert.equal(
 
 const routes = [
   "/",
+  "/search",
+  "/professional",
+  "/personal",
+  "/knowledge-atlas",
+  "/decision-lab",
   "/games",
   "/insights-innovation",
   "/insights-innovation/read",
@@ -102,6 +107,11 @@ for (const asset of ["neon-hall.webp", "neon-hall-mobile.webp"]) {
   assert.ok((await hero.arrayBuffer()).byteLength > 40_000, `Missing Arcade artwork ${asset}`);
 }
 console.log("Verified both cinematic Arcade hero images.");
+for (const name of ["cosmos", "cosmos-small", "x1-racing", "x1-racing-small"]) {
+  const art = await request("/art/" + name + ".webp");
+  assert.match(art.headers.get("content-type") || "", /^image\/webp/);
+  assert.ok((await art.arrayBuffer()).byteLength > 512, "Missing hero art " + name);
+}
 const portrait = await request("/profile/anass-rharif.webp");
 assert.match(portrait.headers.get("content-type") || "", /^image\/webp/);
 const cv = await request("/profile/anass-rharif-cv.pdf");
