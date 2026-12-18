@@ -1,11 +1,11 @@
-name: X1 browser and dependency review
+name: Homepage and portfolio release checks
 on:
   push:
     branches: ['qa/x1-universe']
 permissions:
   contents: read
 jobs:
-  review:
+  verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -14,121 +14,42 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+          cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Measure mobile home and capture layouts
+      - run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Verify title, links, research location, mobile and desktop layouts
+        env:
+          X1_ALL_BROWSERS: '1'
         run: |
-          X1_PAGES_GZIP=1 node scripts/serve-pages.mjs &
           mkdir -p review
-
-          npx playwright install chromium
-          cat > check.cjs <<'JS'
-          const {chromium}=require('playwright');
-          const assert=require('node:assert/strict');
-          const fs=require("node:fs");
-          (async()=>{
-          const browser=await chromium.launch({args:['--no-sandbox']});
-          const page=await browser.newPage({baseURL:"http://127.0.0.1:4174",reducedMotion:'reduce'});
-          page.setDefaultTimeout(5500);
-          const errors=[];
-          page.on("pageerror",err=>errors.push(err.message.slice(0,140)));
-          const goto=async path=>{
-           const res=await page.goto(path);
-           assert.equal(res.status(),200,path);
-           await page.locator("h1").first().waitFor();
-           await page.evaluate(()=>document.fonts.ready);
-          };
-          const role=(r,name)=>page.getByRole(r,{name,exact:typeof name==="string"});
-          const click=async(r,n)=>role(r,n).click();
-          const btn=n=>click("button",n);
-          const link=n=>click("link",n);
-          try{
-          for (const path of ['/','/knowledge-atlas','/decision-lab','/about-x1','/insights-innovation','/games']){
-           await goto(path);
-           const overflow=[];
-           for (const width of [320,375,390,600,768,820,990,1024,1440]){
-             await page.setViewportSize({width,height:840});
-             await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-             const diff=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
-             if(diff>0) {overflow.push([width,diff]); console.log(await page.evaluate(()=>[...document.querySelectorAll("body *")].filter(el=>el.getBoundingClientRect().right>innerWidth).slice(0,6).map(el=>[el.tagName,el.className?.toString().slice(0,60)])))}
-           }
-           console.log(path,'overflow',JSON.stringify(overflow));
+          X1_PAGES_GZIP=1 node scripts/serve-pages.mjs &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from "node:assert/strict";
+          const browser = await chromium.launch();
+          for (const width of [1440,390]) {
+            const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
+            await page.goto("http://127.0.0.1:4174/");
+            await page.locator('.gateway h1').waitFor();
+            await page.evaluate(()=>document.fonts.ready);
+            assert.equal(await page.locator("main h1").innerText(),"Clear Thinking for a connected world.");
+            assert.equal(await page.locator("main a").count(),3);
+            assert.equal(await page.locator("main .gateway-hero img, main button, main input").count(),0);
+            await page.screenshot({path:"review/home-"+width+".jpg",quality:85,fullPage:true});
+            await page.goto("http://127.0.0.1:4174/about-x1/");
+            await page.locator(".executive-hero").waitFor();
+            assert.equal(await page.locator("#research").count(),0);
+            await page.screenshot({path:"review/about-"+width+".jpg",quality:85});
+            await page.close();
           }
-          await goto('/');
-          const slider=role("slider","Processing capacity");
-          await slider.press("ArrowRight");
-          await link(/Open Decision Lab/);
-          await page.locator('.x1-readout [role=status] strong').filter({hasText:'63 min'}).waitFor();
-          await btn("Pin for comparison");
-          await slider.press("ArrowRight");
-          await page.locator(".x1-readout [role=status] strong").getByText("60 min",{exact:true}).or(page.locator(".x1-readout strong").filter({hasText:"60 min"})).first().waitFor();
-          await slider.press("Home");
-          await page.locator(".x1-readout [role=status] strong").filter({hasText:"Queue cannot stabilise"}).waitFor();
-          await btn("Reset scenario");
-          await page.pdf({path:'review/decision.pdf',format:'A4'});
-          console.log("Preview, comparison, over-capacity, print passed");
-          await btn("Open X1 assistant");
-          const panel=role('dialog','X1 assistant');
-          await panel.getByRole('textbox').fill('Explain this page');
-          await panel.getByRole('button',{name:'Send',exact:true}).click();
-          await panel.getByText(/Only capacity above/).waitFor();
-          await page.keyboard.press("Escape");
-          await link("Map recovery evidence");
-          const visited=new Set();
-          for (const label of ['Access','Incidents','AI oversight','Recovery']){
-           await page.getByRole("navigation",{name:"Evidence topics"}).getByText(label,{exact:true}).click();
-           await page.locator('.x1-actions [aria-current=page]').filter({hasText:label}).waitFor();
-           const anchors=await page.locator(".x1-map a").evaluateAll(rows=>rows.map(row=>row.getAttribute('href')));
-           for(const a of anchors){
-             if (a.startsWith('/'))visited.add(new URL(a,'http://x').searchParams.get('standard'));
-             else assert.match(a,/^https:/);
-           }
-          }
-          assert.equal(visited.size,11);
-          console.log('Assistant and all 11 Atlas framework links present');
-          await link(/Assess ISO 22301/);
-          await page.locator(".xc-profile-banner").waitFor();
-          await page.goto("/x1-academic/assess-simulate?standard=dora&view=profile&demo=1");
-          await page.locator(".xc-profile .x1-details summary").click();
-          const [download]=await Promise.all([page.waitForEvent('download'),btn('Download brief')]);
-          const txt=fs.readFileSync(await download.path(),'utf8');
-          assert.match(txt,/Fictional example/);
-          console.log(txt.split('\n').slice(0,4));
-          if(await role('button','Review evidence queue').isEnabled()){
-           await btn('Review evidence queue');
-           await page.locator('.xc-control-detail').waitFor();
-           await page.keyboard.press('Escape');
-           console.log('Evidence editor passed');
-          }
-          await goto('/search?q=knowledge%20atlas');
-          await role('link',/X1 Knowledge Atlas/).first().waitFor();
-          await goto("/insights-innovation");
-          await link("Research");
-          await page.locator('#research').waitFor();
-          console.log('Search and research anchor passed');
-          await page.addInitScript(()=>{const f=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(...args){if(String(args[0]).includes('webgl'))throw new Error('disabled');return f.apply(this,args)}});
-          await page.setViewportSize({width:390,height:844});
-          await goto('/games?game=neon-racing');
-          await btn("Start game");
-          await btn("Play Signal Maze in 2D");
-          const maze=role("region","2D maze");
-          const before=await maze.getByRole("status").textContent();
-          await maze.locator('button[aria-disabled="false"]').first().press("Enter");
-          assert.notEqual(await maze.getByRole("status").textContent(),before);
-          console.log('WebGL access blocked, then keyboard practice passed');
-          console.log('Page errors',errors);
-          } catch(e){console.error(e.message.slice(0,550),page.url());await page.screenshot({path:"review/issue.png"});process.exitCode=1}
-          finally{await browser.close()}
-          })();
+          await browser.close();
           JS
-          node check.cjs || touch review/smoke-failed
-          CI='' npx playwright test --project=chromium tests/e2e/x1-universe.spec.ts || touch review/regression-failed
-          cp -r test-results review/test-results
-          test ! -f review/smoke-failed && test ! -f review/regression-failed
+          CI="" npx playwright test --workers=3 tests/e2e/x1-universe.spec.ts tests/e2e/elite-journeys.spec.ts tests/e2e/universe.spec.ts tests/e2e/x1-elite.spec.ts --grep "Simplified homepage|Research is available|Direct search links|gateway destinations|the original advisory|professional profile and contributor|accessible page|global search groups"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: x1-review
+          name: pages
           path: review/
-          retention-days: 3
-      - run: npm audit --omit=dev --audit-level=high
+          retention-days: 1

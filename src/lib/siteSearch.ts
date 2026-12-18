@@ -12,7 +12,7 @@ type Result = { id: string; title: string; path: string; description?: string; k
 const tools: Result[] = [
   {id:"atlas",title:"X1 Knowledge Atlas",path:"/knowledge-atlas",description:"Map framework evidence for recovery, access, incidents and AI oversight.",keywords:["framework mapping","crosswalk"]},
   {id:"lab",title:"X1 Decision Lab",path:"/decision-lab",description:"Simulate payment recovery, compare capacity and print a decision brief.",keywords:["backlog","operational resilience"]},
-  {id:"research-shelf",title:"Research by Anass Rharif",path:"/about-x1#research",description:"AI for IoT and IIoT security, intrusion detection research, preprint and conference programme."},
+  {id:"research-shelf",title:"Research by Anass Rharif",path:"/insights-innovation#research",description:"AI for IoT and IIoT security, intrusion detection research, preprint and conference programme."},
   { id: "risk", title: "Cyber risk simulator", path: "/x1-academic/assess-simulate?view=risk", description: "Estimate loss exposure and compare risk treatments.", keywords: ["demo", "risk", "security"] },
   { id: "profile", title: "Framework profile", path: "/x1-academic/explore?view=profile", description: "Assess controls and requirements across X1 Academic." },
   { id: "ai", title: "AI experiment", path: "/x1-academic/assess-simulate?view=experiment", description: "Compare AI governance and risk scenarios." },
