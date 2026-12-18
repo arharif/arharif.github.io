@@ -9,8 +9,8 @@ export interface AssistantWelcome {
 
 export function resolveAssistantSection(path: string): AssistantSectionKey {
   const pathname = path.replace(/\/+$/, "") || "/";
-  if (pathname.startsWith('/x1-academic')) return 'academic';
-  if (pathname === '/insights-innovation') return 'insights';
+  if (pathname === '/knowledge-atlas' || pathname === '/decision-lab' || pathname.startsWith('/x1-academic')) return 'academic';
+  if (pathname.startsWith('/insights-innovation')) return 'insights';
   if (pathname === '/') return 'landing';
   if (pathname.startsWith('/professional')) return 'professional';
   if (pathname.startsWith('/personal')) return 'personal';
@@ -90,5 +90,16 @@ const welcomes: Record<AssistantSectionKey, AssistantWelcome> = {
 };
 
 export function getAssistantWelcome(pathname: string): AssistantWelcome {
+  const page = pathname.replace(/\/+$/, "");
+  if (page === "/decision-lab") return {
+    section:"academic", title:"Recovery guide",
+    body:"Compare service restart with full recovery. Pin the first scenario before moving a slider.",
+    hint:"Try “Why does the backlog keep growing?”",
+  };
+  if (page === "/knowledge-atlas") return {
+    section:"academic", title:"Evidence guide",
+    body:"Choose a question to see where evidence overlaps across standards.",
+    hint:"Try “Explain this page” or “Show the evidence queue”.",
+  };
   return welcomes[resolveAssistantSection(pathname)];
 }

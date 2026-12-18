@@ -37,7 +37,8 @@ export function Navbar() {
         <nav id="gateway-nav" aria-label="Primary navigation" data-open={open}>
           {links.map(([to, label]) => {
             const withinInsights = to === "/insights-innovation" && /^\/(professional|personal)(\/|$)/.test(location.pathname);
-            return withinInsights
+            const withinAcademic = to === "/x1-academic" && ["/knowledge-atlas","/decision-lab"].includes(location.pathname.replace(/\/$/, ""));
+            return withinInsights || withinAcademic
               ? <Link key={to} to={to} className="active" aria-current="location" onClick={() => setOpen(false)}>{label}</Link>
               : <NavLink key={to} to={to} onClick={() => setOpen(false)}>{label}</NavLink>;
           })}

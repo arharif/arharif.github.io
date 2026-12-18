@@ -14,18 +14,13 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Resolve patched workbook dependency
-        run: |
-          npm pkg set overrides.exceljs.unzipper=0.12.5
-          npm install --ignore-scripts --package-lock-only --no-audit
-          git diff -- package-lock.json
-          npm ci
+      - run: npm ci
       - run: npm run build
       - name: Measure mobile home and capture layouts
         run: |
           node scripts/serve-pages.mjs &
           mkdir -p review
-          cp package-lock.json review/
+          cp -r dist review/site
           npx playwright install chromium
           node --input-type=module <<'JS'
           import {chromium} from 'playwright';
@@ -35,16 +30,17 @@ jobs:
             for (const path of ['/', '/knowledge-atlas','/decision-lab','/about-x1','/insights-innovation','/games']) {
               await page.goto('http://127.0.0.1:4174'+path);
               await page.waitForSelector("h1");
-              await page.evaluate(()=>document.fonts.ready);
+              await page.evaluate(()=>document.fonts.ready); await page.waitForTimeout(650);
               const name = path.slice(1)||'home';
-              await page.screenshot({path:'review/'+name+'-'+width+'.jpg',quality:75});
+              await page.screenshot({path:'review/'+name+'-'+width+'.jpg',quality:86,fullPage:true});
               console.log(name,width,await page.evaluate(()=>document.documentElement.scrollWidth));
             }
           }
           await browser.close();
           JS
-          npx --yes lighthouse@13 http://127.0.0.1:4174/ --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path=review/lh.json
-          node -e "const l=require('./review/lh.json'); console.log('Results',Object.values(l.categories).map(c=>[c.title,c.score]), Object.values(l.audits).filter(a=>a.score!==null&&a.score<0.9).map(a=>[a.id,a.displayValue]))"
+          for page in home knowledge-atlas decision-lab insights-innovation about-x1 games; do
+            npx --yes lighthouse@13 "http://127.0.0.1:4174/${page/home/}" --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path="review/$page.json"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

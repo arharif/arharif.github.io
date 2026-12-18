@@ -16,3 +16,11 @@ test('a missing topic index preserves public articles and excludes drafts',async
 test('an empty live publication stays empty',async()=>{
   assert.deepEqual(await assembleCatalogue(Promise.resolve([]),Promise.resolve([])),{topics:[],rows:[],limited:false});
 });
+
+import {matchesTerms, searchTerms} from '../src/lib/searchTerms.ts';
+test('Search matches acronyms, Unicode and punctuation consistently', () => {
+  assert.equal(matchesTerms('ISO/IEC 27001 – résilience',searchTerms('resilience ISO 27001')),true);
+  assert.equal(matchesTerms('NIST SP 800-53',searchTerms('NIST 800.53')),true);
+  assert.equal(matchesTerms('أمن المعلومات',searchTerms('المعلومات')),true);
+  assert.equal(matchesTerms('NIST CSF',searchTerms('NIST 800.53')),false);
+});

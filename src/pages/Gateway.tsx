@@ -72,8 +72,8 @@ export function Gateway() {
                 sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1260px) 32vw, 400px"
                 width="768"
                 height="341"
-                loading={world.id === "academic" ? "eager" : "lazy"}
-                fetchPriority="auto"
+                loading="lazy"
+                fetchPriority={world.id === "academic" ? "auto" : "low"}
                 decoding="async"
               />
             </div>

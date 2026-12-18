@@ -1,3 +1,4 @@
+import { matchesTerms, searchTerms } from "@/lib/searchTerms";
 import { ResearchShelf } from "@/components/ResearchShelf";
 import { articlePath, readerPath } from "@/lib/articlePath";
 import { EditorialImage } from '@/components/EditorialImage';
@@ -46,6 +47,7 @@ function taxonomy(item: ContentRecord) {
     item.topic?.subcategory,
     item.contentType,
     ...(item.tags || []),
+    item.authorName,
     item.title,
     item.excerpt,
   ].join(" ");
@@ -87,6 +89,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
         {row.excerpt && <p className="editorial-excerpt">{row.excerpt}</p>}
         <div className="editorial-facts">
           {date && <time dateTime={date.value}>{date.label}</time>}
+          {row.authorName && <span>{row.authorName}</span>}
           <span>{readingStats(row.body ?? "", row.readingMinutes).minutes} min read</span>
         </div>
       </div>
@@ -145,14 +148,12 @@ export default function Insights() {
     };
   }, [attempt]);
   const filter = topics.find(([name]) => name === category);
-  const words = query.trim().toLowerCase().split(/\s+/);
+  const words = searchTerms(query);
   const filtered = items.filter(
     (row) =>
       (!savedOnly || saved.has(row.id)) &&
       (!filter || filter[2].test(taxonomy(row))) &&
-      words.every((word) =>
-        (taxonomy(row) + " " + row.body).toLowerCase().includes(word),
-      ),
+      matchesTerms(taxonomy(row) + " " + row.body, words),
   );
   const unfiltered = !query.trim() && !category && !savedOnly;
   const lead = unfiltered ? filtered.find(item => item.featured) ?? filtered[0] : undefined;
@@ -171,6 +172,7 @@ export default function Insights() {
         </p>
         <div className="insights-hero-actions">
           <a href="#published-insights">Explore Insights <ArrowUpRight size={16} aria-hidden="true" /></a>
+          {unfiltered && <a href="#research">Research <ArrowUpRight size={16} aria-hidden="true" /></a>}
         </div>
         </div>
       </header>

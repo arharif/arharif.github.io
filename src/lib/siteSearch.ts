@@ -1,3 +1,4 @@
+import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { useEffect, useMemo, useState } from "react";
@@ -51,7 +52,7 @@ function publications() {
         })),
         articles: rows.filter((row) => row.status === "published" && row.contentType !== "game").map((row) => {
           const topic = row.topic ?? byId.get(row.topicId);
-          return { id: row.id, title: row.title, description: row.excerpt, path: articlePath(row, topic), keywords: [...(row.tags ?? []), topic?.title ?? "", topic?.category ?? "", row.body] };
+          return { id: row.id, title: row.title, description: row.excerpt, path: articlePath(row, topic), keywords: [...(row.tags ?? []), topic?.title ?? "", topic?.category ?? "", row.authorName ?? "", row.body] };
         }),
       };
     })
@@ -75,12 +76,10 @@ export function useSiteSearch(query: string, limit = 16) {
   }, [attempt]);
 
   const groups = useMemo(() => {
-    const normal = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-    const terms = normal(query).split(" ").filter(Boolean);
-    const find = (items: Result[]) => items.filter((item) => {
-      const haystack = normal([item.title, item.description, ...(item.keywords ?? [])].join(" "));
-      return terms.every((term) => haystack.includes(term));
-    }).slice(0, limit);
+    const terms = searchTerms(query);
+    const find = (items: Result[]) => items.filter(item => matchesTerms(
+      [item.title, item.description, ...(item.keywords ?? [])].join(" "), terms
+    )).slice(0, limit);
     return [
       { title: "Tools", items: find(tools) },
       { title: "Articles", items: find(published.articles) },
