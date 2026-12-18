@@ -58,12 +58,12 @@ jobs:
           const slider=role("slider","Processing capacity");
           await slider.press("ArrowRight");
           await link(/Open Decision Lab/);
-          await page.getByText("63 min",{exact:true}).waitFor();
+          await page.locator('.x1-readout [role=status] strong').filter({hasText:'63 min'}).waitFor();
           await btn("Pin for comparison");
           await slider.press("ArrowRight");
-          await page.getByText("60 min",{exact:true}).first().waitFor();
+          await page.locator(".x1-readout [role=status] strong").getByText("60 min",{exact:true}).or(page.locator(".x1-readout strong").filter({hasText:"60 min"})).first().waitFor();
           await slider.press("Home");
-          await page.getByText("Queue cannot stabilise",{exact:true}).first().waitFor();
+          await page.locator(".x1-readout [role=status] strong").filter({hasText:"Queue cannot stabilise"}).waitFor();
           await btn("Reset scenario");
           await page.pdf({path:'review/decision.pdf',format:'A4'});
           console.log("Preview, comparison, over-capacity, print passed");
@@ -123,11 +123,7 @@ jobs:
           JS
           node check.cjs || touch review/smoke-failed
           CI='' npx playwright test --project=chromium tests/e2e/x1-universe.spec.ts || touch review/regression-failed
-          for attempt in 1 2 3; do
-          for page in about-x1 knowledge-atlas decision-lab insights-innovation games home; do
-            npx --yes lighthouse@13 "http://127.0.0.1:4174/${page/home/}" --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path="review/$attempt-$page.json"
-          done
-          done
+          cp -r test-results review/test-results
           test ! -f review/smoke-failed && test ! -f review/regression-failed
       - uses: actions/upload-artifact@v4
         if: always()
