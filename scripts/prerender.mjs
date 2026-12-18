@@ -241,7 +241,7 @@ for (const accountPath of ["/login", "/account", "/account/recovery", "/admin"])
 }
 
 // This image is immediately visible and otherwise discoverable only after React starts.
-const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/cosmos-small.webp 600w, /art/cosmos.webp 1440w" imagesizes="(max-width: 1260px) 100vw, 1260px" fetchpriority="high">';
+const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/academic-small.webp 448w, /art/academic.webp 768w" imagesizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1260px) 32vw, 400px" fetchpriority="high">';
 await writeFile("dist/index.html", template.replace("</head>", heroPreload + headlineFont + readingFont + "</head>"));
 const existing = await readFile("public/sitemap.xml", "utf8");
 const additional = pages
