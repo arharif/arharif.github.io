@@ -1,6 +1,8 @@
 import { cases, catalogue, names } from "./catalogue";
 import { editions, frameworkMetadata } from "./editions";
-import { riskControls, stats, type Project } from "./project";
+import { traceProject } from "./trace";
+import { addDays } from "../studio/engines";
+import { resources, riskControls, type Project } from "./project";
 import { band, inherentScore, residualScore } from "../workspace/risk";
 import { isoClauses } from "../data/isoClauses";
 import legislation from "../data/eu-article-index.json";
@@ -17,7 +19,8 @@ export async function createAssessmentWorkbook(project: Project) {
   workbook.creator = "X1 Academic";
   const edition = editions[project.framework];
   const metadata = frameworkMetadata[project.framework];
-  const { rows, applicable, scored, current, target, reviewed, gaps, met } = stats(project);
+  const trace = traceProject(project);
+  const { rows, applicable, scored, current, target, reviewed, gaps, met } = trace.summary;
   const { items } = catalogue(project.framework);
   const risks = project.risks;
   const law = project.framework === "gdpr" || project.framework === "dora" || project.framework === "eu-ai-act"
@@ -65,6 +68,10 @@ export async function createAssessmentWorkbook(project: Project) {
     ["Rated applicable items", scored.length], ["Below target", gaps.length], ["At or above target", met],
     ["Evidence reviewed or tested", reviewed.length], ["Mean X1 implementation index", scored.length ? current : null],
     ["Mean target index", applicable.length ? target : null],
+    ["Snapshot date (UTC)", trace.day], ["Current passes", trace.current.length],
+    ["Supported at target", trace.supported.length], ["Evidence requests", trace.requests.length],
+    ["Decisions due", trace.decisions.length], ["Validated tasks", trace.validated.length],
+    ["Planned cost (USD)", trace.schedule.cost], ["Schedule warning", project.planIssue],
     ["Recorded risks", risks.length], ["Verified source date", metadata.verified],
     ...(isEnterpriseFramework(project.framework) ? practiceMetrics(project.framework, project.workpapers) : []),
   ]);
@@ -95,11 +102,44 @@ export async function createAssessmentWorkbook(project: Project) {
     ]));
   sheet("Risk Register", ["Risk ID", "Asset", "Scenario", "Impact rationale", "Inherent", "Residual", "Band", "Requirements", "Treatment", "Owner", "Status", "Evidence", "Inherent likelihood", "Inherent impact", "Residual likelihood", "Residual impact", "Vulnerability", "Business unit", "Opened", "Review date"],
     risks.map(risk => [risk.id, risk.asset, risk.threat, risk.businessImpact, inherentScore(risk), residualScore(risk), band(residualScore(risk)), risk.controls, risk.treatment, risk.owner, risk.status, risk.evidence, risk.likelihood, risk.impact, risk.residualLikelihood, risk.residualImpact, risk.vulnerability, risk.unit, risk.openedDate, risk.reviewDate]));
+  const catalogueEvidence = new Map(items.map(c => [c.id, c.evidence]));
+  sheet("Evidence Requests", ["Requirement", "Subject", "Control owner", "Review state", "Evidence to request", "Existing reference", "Valid through"],
+    trace.requests.map(({control:c,review}) => [c.id, c.title, c.owner, review, c.evidence === "Tested" && review === "Failed" ? "Retest after remediation. " + catalogueEvidence.get(c.id) : catalogueEvidence.get(c.id), c.note, c.validUntil]));
+  sheet("Control Tests", ["Requirement", "Reference", "Reviewer", "Reviewed", "Valid through", "Procedure and sample", "Outcome", "Review state", "Finding", "Linked risks", "Linked tasks"],
+    trace.rows.map(({control:c,review,risks,tasks}) => [c.id, c.note, c.reviewer, c.reviewedOn, c.validUntil, c.procedure, c.outcome, review, c.finding, risks.map(r => r.id).join(", "), tasks.map(t => t.task.id).join(", ")]));
+  sheet("Management Decisions", ["Requirement", "Finding", "Current", "Target", "Owner", "Response", "Decision maker", "Decision date", "Rationale", "Action required"],
+    trace.rows.filter(r => r.needsDecision || r.control.finding || r.gap || r.control.decisionNote || r.control.decisionBy || r.control.decisionDate || r.decision !== "Pending")
+      .map(({control:c,decision,needsDecision}) => [c.id, c.finding, c.current, c.target, c.owner, decision, c.decisionBy, c.decisionDate, c.decisionNote, needsDecision ? "Yes" : "No"]));
+  sheet("Remediation Roadmap", ["Task ID", "Workstream", "Activity", "Owner", "Status", "Progress (%)", "Start", "Finish", "Deadline", "Effort (hours)", "Cost (USD)", "Dependencies", "Source IDs", "Evidence", "Validation", "Reviewer", "Resource", "Milestone"],
+    trace.schedule.rows.map(({task:t, start, end, cost}) => [t.id, t.stage, t.title, t.owner, t.status, t.progress, start, end, t.deadline, t.effort, cost, t.dependencies.join(", "), t.sourceIds.join(", "), t.evidence, t.validation, t.reviewer, t.resourceId, t.milestone ? "Yes" : "No"]));
+  if (trace.schedule.rows.length) {
+    const days = Math.round((Date.parse(trace.schedule.finish) - Date.parse(project.start)) / 86400000) + 1;
+    const period = 7 * Math.ceil(days / (7 * 26));
+    const dates = Array.from({length: Math.ceil(days / period)}, (_,i) => addDays(project.start, i * period));
+    const gantt = sheet("Gantt", ["Activity", "Owner", "Start", "Finish", ...dates],
+      trace.schedule.rows.map(({task:t,start,end}) => [t.title, t.owner, start, end,
+        ...dates.map(date => date <= end && addDays(date, period - 1) >= start ? t.milestone ? "◆" : "●" : null)]));
+    gantt.views = [{state:"frozen", xSplit:2, ySplit:2}];
+    gantt.eachRow((row,i) => {
+      if (i <= 2) return;
+      row.eachCell((cell,col) => {
+        if (col < 5 || !cell.value) return;
+        cell.alignment = {horizontal:"center"};
+        cell.font = {color:{argb:"FFFFFFFF"}};
+        cell.fill = {type:"pattern",pattern:"solid",fgColor:{argb:cell.value === "◆" ? "FF754995" : "FF096A66"}};
+      });
+    });
+  }
   sheet("Method and Sources", ["Topic", "Method or source"], [
     ["Implementation scale", "0 absent, 1 planned, 2 partial, 3 operating, 4 consistently operating. Ratings are user assertions."],
     ["Implementation index", "Arithmetic mean of rated applicable entries. Withdrawn, excluded and unrated entries are omitted."],
     ["Target index", "Arithmetic mean of target ratings for all applicable entries."],
     ["Gap", "Applicable and rated entries only. Gap = max(0, target minus current)."],
+    ["Evidence", "Current pass requires a named reviewer, dated and unexpired reference, procedure, Tested status and passed result. Document review alone does not count as a pass."],
+    ["Decision", "A gap, finding or failed test requires a dated, named management response with rationale."],
+    ["Gantt", "Column labels are period starts in calendar days. Filled circles show activity spans, diamonds mark milestones. Use the roadmap for exact scheduled dates."],
+    ["Schedule", "Monday to Friday, no holidays. Cost is planned hours multiplied by the assigned hourly rate. Zero effort milestones cost zero."],
+    ...resources.map(r => [r.id, r.name + " · " + r.hoursPerDay + " hours/day · USD " + r.rate + "/hour"]),
     ["Risk score", "Likelihood × impact on separate integer scales from 1 to 5. Residual ratings are separately recorded."],
     ["Risk bands", "Scores 1–4 are Low, 5–9 Medium, 10–16 High and 17–25 Critical."],
     ["Interpretation", "Implementation ratings, evidence coverage and risk are distinct measures. Publisher and legal criteria govern formal assurance."],

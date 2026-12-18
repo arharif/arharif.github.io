@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { newTask } from "../studio/model";
+import { reviewState, decisionState } from "./review";
+import { newTask, today } from "../studio/model";
 import type { ReactNode } from "react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import {
@@ -68,7 +69,16 @@ export function ControlTable({
       ...p,
       assessments: {
         ...p.assessments,
-        [id]: { ...(p.assessments[id] ?? unassessed), ...changes },
+        [id]: {
+          ...(p.assessments[id] ?? unassessed),
+          // A changed artefact or method needs a fresh test result.
+          ...(("note" in changes || "evidence" in changes || "procedure" in changes) ?
+            { outcome: "Pending" as const } : {}),
+          ...("note" in changes ? { reviewedOn: "", validUntil: "", reviewer: "" } : {}),
+          ...(("finding" in changes || "target" in changes || "current" in changes) ?
+            { decision: "Pending" as const } : {}),
+          ...changes,
+        },
       },
     }));
   }
@@ -212,6 +222,46 @@ export function ControlTable({
                 onChange={(e) => patch(control.id, { note: e.target.value })}
               />
             </label>
+            <details className="xc-review-fields">
+              <summary>Validation and decision · {reviewState(selected, today())}</summary>
+              <p>Use references only. Keep sensitive artefacts outside this browser. Changing a reference requires a fresh review.</p>
+              <div className="xc-fields">
+                <label>Reviewer
+                  <input value={selected.reviewer ?? ""} maxLength={240} onChange={e => patch(control.id, {reviewer:e.target.value})} />
+                </label>
+                <label>Reviewed on
+                  <input type="date" max={today()} value={selected.reviewedOn ?? ""} onChange={e => patch(control.id, {reviewedOn:e.target.value})} />
+                </label>
+                <label>Valid through
+                  <input type="date" min={selected.reviewedOn} value={selected.validUntil ?? ""} onChange={e => patch(control.id, {validUntil:e.target.value})} />
+                </label>
+                <label>Test procedure and sample
+                  <textarea value={selected.procedure ?? ""} maxLength={2000} onChange={e => patch(control.id, {procedure:e.target.value})} />
+                </label>
+                <label>Test outcome
+                  <select value={selected.outcome ?? "Pending"} disabled={selected.evidence !== "Tested"}
+                    onChange={e => patch(control.id, {outcome:e.target.value as Assessment["outcome"]})}>
+                    <option>Pending</option><option>Passed</option><option>Failed</option>
+                  </select>
+                </label>
+                <p role="status">Evidence check · {reviewState(selected, today())}. A current pass needs Tested status, a reference, reviewer, valid dates, procedure and passed outcome.</p>
+                <label>Decision maker
+                  <input value={selected.decisionBy ?? ""} maxLength={240} onChange={e => patch(control.id, {decisionBy:e.target.value})} />
+                </label>
+                <label>Decision date
+                  <input type="date" max={today()} value={selected.decisionDate ?? ""} onChange={e => patch(control.id, {decisionDate:e.target.value})} />
+                </label>
+                <label>Decision and rationale
+                  <textarea value={selected.decisionNote ?? ""} maxLength={2000} onChange={e => patch(control.id, {decisionNote:e.target.value})} />
+                </label>
+                <label>Management response
+                  <select value={selected.decision ?? "Pending"} onChange={e => patch(control.id, {decision:e.target.value as Assessment["decision"]})}>
+                    <option>Pending</option><option>Approved</option><option>Rejected</option>
+                  </select>
+                </label>
+                <p>Recorded decision · {decisionState(selected, today())}. A decision requires a name, rationale and date. Changes to the finding or rating reopen it.</p>
+              </div>
+            </details>
             {(["unit", "location", "asset"] as const).map((k) => (
               <label key={k}>
                 {k === "unit"
@@ -355,6 +405,7 @@ export function Profile() {
         <p>{s.scored.length} rated of {s.applicable.length} applicable items · {s.rows.length - s.applicable.length} excluded</p>
         <nav className="xc-profile-actions" aria-label="Assessment outputs">
           <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=matrix`}>Open risk heatmap</Link>
+          <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=assurance`}>Validate evidence and report</Link>
           <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=executive`}>Executive dashboard</Link>
           <Link to={`/x1-academic/implement-plan?standard=${project.framework}`}>Remediation schedule</Link>
         </nav>

@@ -12,7 +12,7 @@ import {
 import { useProject } from "./context";
 import { makePlan, phaseNames, plan, resources, riskControls, stats, syncPlan, unassessed } from "./project";
 import { addDays } from "../studio/engines";
-import { newTask, stages, today, type Task } from "../studio/model";
+import { newTask, stages, today, taskSchema, type Task } from "../studio/model";
 import { Dialog, Empty, Panel, Ring, Trend, fmtDate } from "./ui";
 import { catalogue, names } from "./catalogue";
 import { frameworkMetadata } from "./editions";
@@ -104,6 +104,11 @@ export function Planner() {
     try {
       if (!t.title.trim() || !t.owner.trim())
         throw Error("Enter a task name and owner.");
+      if (t.validation === "Passed" && (t.progress !== 100 || !t.evidence.trim() || !t.reviewer.trim()))
+        throw Error("A passed validation requires 100% completion, a test reference and reviewer.");
+      if (t.validation === "Passed") t = { ...t, status: "Validated" };
+      else if (t.status === "Validated") t = { ...t, status: "Implemented" };
+      if (!taskSchema.safeParse(t).success) throw Error("Check task dates, lengths and numeric limits.");
       const tasks = project.tasks.some((v) => v.id === t.id)
         ? project.tasks.map((v) => (v.id === t.id ? t : v))
         : [...project.tasks, t];
@@ -123,6 +128,7 @@ export function Planner() {
           ? {
               ...t,
               status: lane,
+              validation: "Not tested",
               progress:
                 lane === "Implemented"
                   ? 100
@@ -640,6 +646,7 @@ export function Planner() {
                     const v = +e.target.value;
                     edit({
                       ...draft,
+                      validation: "Not tested",
                       progress: v,
                       status:
                         v === 100
@@ -650,6 +657,17 @@ export function Planner() {
                     });
                   }}
                 />
+              </label>
+              <label>Validation evidence or test reference
+                <textarea value={draft.evidence} maxLength={4000} onChange={e => edit({...draft, evidence:e.target.value, validation:"Not tested"})} />
+              </label>
+              <label>Validation reviewer
+                <input value={draft.reviewer} maxLength={240} onChange={e => edit({...draft, reviewer:e.target.value, validation:"Not tested"})} />
+              </label>
+              <label>Validation result
+                <select value={draft.validation} onChange={e => edit({...draft, validation:e.target.value as Task["validation"]})}>
+                  <option>Not tested</option><option>Failed</option><option>Passed</option>
+                </select>
               </label>
             </div>
             <label>

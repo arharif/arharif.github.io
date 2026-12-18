@@ -28,7 +28,9 @@ test("AI RMF demo preserves the learning figure and assessment tab, with an actu
   expect(file.suggestedFilename()).toBe("nist-ai-rmf-sample-assessment.xlsx");
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile((await file.path())!);
-  expect(workbook.worksheets).toHaveLength(7);
+  expect(workbook.worksheets).toHaveLength(12);
+  for (const name of ["Evidence Requests", "Control Tests", "Management Decisions", "Remediation Roadmap", "Gantt"])
+    expect(workbook.getWorksheet(name)?.rowCount).toBeGreaterThan(2);
   expect(workbook.getWorksheet("Framework Requirements")?.rowCount).toBe(74);
   const risks = workbook.getWorksheet("Risk Register")!;
   expect(risks.getColumn("H").values).toContain("MEASURE 2.11");

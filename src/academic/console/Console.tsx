@@ -40,6 +40,7 @@ import { Planner } from "./Planner";
 import { Experiment } from "./Experiment";
 
 import { isEnterpriseFramework } from "../enterprise/workpapers";
+const Assurance = lazy(() => import("./Assurance"));
 const Practice = lazy(() => import("../enterprise/Practice"));
 
 const base = "/x1-academic";
@@ -66,6 +67,7 @@ const spaces = [
     views: [
       { id: "risk", label: "Cyber risk", icon: Activity },
       { id: "profile", label: "Control assessment", icon: ShieldCheck },
+      { id: "assurance", label: "Assurance Studio", icon: ShieldCheck },
       { id: "matrix", label: "Risk matrix", icon: LayoutDashboard },
       {
         id: "executive",
@@ -204,7 +206,7 @@ function Workspace({
                   ))}
                 </select>
                 {demoButton()}
-                {space.path === "assess-simulate" && <button disabled={exporting} onClick={async () => {
+                {space.path === "assess-simulate" && selected.id !== "assurance" && <button disabled={exporting} onClick={async () => {
                   setExporting(true);
                   try {
                     const { downloadAssessment } = await import("./assessmentWorkbook");
@@ -303,6 +305,8 @@ function Workspace({
             <Planner />
           ) : selected.id === "flow" ? (
             <DataFlow />
+          ) : selected.id === "assurance" ? (
+            <Suspense fallback={<p role="status">Preparing evidence register…</p>}><Assurance /></Suspense>
           ) : selected.id === "workpapers" ? (
             <Suspense fallback={<p role="status">Opening workpapers…</p>}><Practice /></Suspense>
           ) : selected.id === "experiment" ? (
