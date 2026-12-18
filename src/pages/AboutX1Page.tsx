@@ -1,4 +1,3 @@
-import { ResearchShelf } from "@/components/ResearchShelf";
 import {profile} from "@/content/portfolio";
 import { Activity, Compass, Network, ScanLine, ShieldCheck, Waypoints } from "lucide-react";
 import "./advisory.css";
@@ -86,7 +85,6 @@ export function AboutX1Page() {
         </div>
       </div>
     </header>
-    <ResearchShelf portfolio />
 
     <section className="about-section" aria-labelledby="capability-title"><p className="academic-eyebrow">Cybersecurity is a System of Connected Capabilities</p><h2 id="capability-title">My Key Advisory Focus</h2><div className="section-copy"><p>Effective cybersecurity depends on how strategy, risk, architecture, identity, resilience and emerging technology work together.</p><p>My focus is on connecting these disciplines so security supports business priorities, informed risk decisions and resilient operations.</p></div>
       <div className="radar-layout"><div className="radar-visual"><div className="radar-heading"><span>Cyber capability</span><i aria-hidden="true">↔</i><span>Business / risk alignment</span></div><svg viewBox="0 0 500 500" role="img" aria-labelledby="radar-title radar-desc"><title id="radar-title">Enterprise cybersecurity capability model</title><desc id="radar-desc">Six connected cybersecurity capabilities mapped to strategic business and risk outcomes. The selected axis is {capability.name} at {capability.score} out of 5.</desc><g className="radar-rings"><polygon points="250,210 285,230 285,270 250,290 215,270 215,230"/><polygon points="250,170 319,210 319,290 250,330 181,290 181,210"/><polygon points="250,130 354,190 354,310 250,370 146,310 146,190"/><polygon points="250,90 389,170 389,330 250,410 111,330 111,170"/><polygon points="250,50 423,150 423,350 250,450 77,350 77,150"/></g><g className="radar-axes">{axes.map((path) => <path key={path} d={path} />)}</g><polygon className="radar-field" points={radarPoints}/><line className="radar-active-axis" x1="250" y1="250" x2={activeX} y2={activeY}/><g className="radar-vertices">{vertices.map(([cx, cy], index) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={radar === index ? 8 : 5} className={radar === index ? 'is-active' : ''} />)}</g><circle className="radar-core" cx="250" cy="250" r="68"/><text x="250" y="242" textAnchor="middle">CONNECTED</text><text x="250" y="264" textAnchor="middle">CAPABILITIES</text></svg></div>

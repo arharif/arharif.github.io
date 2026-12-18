@@ -2,14 +2,21 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 for (const width of [390, 1440]) {
-  test("Recovery preview, scenario comparison and framework handoff at " + width, async ({page}) => {
+  test("Simplified homepage, scenario comparison and framework handoff at " + width, async ({page}) => {
     await page.setViewportSize({width, height: 844});
     await page.emulateMedia({reducedMotion:"reduce"});
     await page.goto("/");
+    const home = page.locator(".gateway");
+    await expect(home.locator("h1")).toHaveText("Clear Thinking for a connected world.");
+    await expect(home.locator("header")).toHaveText("Clear Thinking for a connected world.");
+    await expect(home.locator(":scope > *")).toHaveCount(2);
+    await expect(home.getByRole("link")).toHaveCount(3);
+    await expect(home.locator(".destination h2")).toHaveText(["X1 Academic","X1 Insights & Innovation","X1 Arcade"]);
+    await page.locator(".dest-academic").click();
+    await page.getByRole("link",{name:/Test recovery in Decision Lab/}).click();
     const capacity = page.getByRole("slider",{name:"Processing capacity"});
     await capacity.press("ArrowRight");
     await expect(capacity).toHaveValue("310");
-    await page.getByRole("link",{name:"Open Decision Lab",exact:false}).click();
     await expect(page.locator(".x1-readout [role=status]")).toContainText("63 min");
     await page.getByRole("button",{name:"Pin for comparison"}).click();
     await capacity.press("ArrowRight");
@@ -74,4 +81,16 @@ test("Direct search links have a real Pages document", async ({page}) => {
   const response = await page.goto("/search/?q=knowledge%20atlas");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("link",{name:/X1 Knowledge Atlas/})).toHaveAttribute("href","/knowledge-atlas");
+});
+
+
+test("Research is available through Insights and absent from About Me", async ({page}) => {
+  await page.goto("/about-x1/");
+  await expect(page.getByRole("heading",{name:"Cybersecurity Advisory"})).toBeVisible();
+  await expect(page.locator("#research")).toHaveCount(0);
+  await expect(page.getByText("Can we trust the detector?")).toHaveCount(0);
+  await page.goto("/search/?q=research%20anass");
+  await page.getByRole("link",{name:/Research by Anass Rharif/}).click();
+  await expect(page).toHaveURL(/insights-innovation#research$/);
+  await expect(page.locator("#research h2")).toHaveText("Can we trust the detector?");
 });
