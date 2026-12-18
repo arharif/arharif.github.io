@@ -24,6 +24,7 @@ function score(query: string, hay: string) {
 }
 
 const quickBySection = {
+  academic: [{label:"Check evidence", route:"/knowledge-atlas"}, {label:"Compare recovery plans",route:"/decision-lab"}, {label:"Explore standards",route:"/x1-academic"}],
   security: [{ label: 'Explore Security Map', route: '/security-mindmap' }, { label: 'Compare GRC and SOC roles', prompt: 'Compare GRC and SOC roles' }, { label: 'Recommend a cybersecurity path', prompt: 'Recommend me a learning path for cybersecurity' }],
   games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Neon Racing', route: '/games?game=neon-racing' }],
   professional: [{ label: 'Start with Cybersecurity Career', route: '/security-mindmap' }, { label: 'Compare frameworks', prompt: 'What is the difference between ISO 27001 and SOC 2?' }],
@@ -67,7 +68,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/simulate/privacy?previous=1');
   if (/nist|csf/.test(query) && /simulat|assess/.test(query))
     return answer('Open Assess & Simulate with NIST CSF selected to explore risk scenarios.', 'NIST CSF simulator', '/x1-academic/assess-simulate?standard=nist-csf-2&view=risk');
-  if (/contribut|submi/.test(query)) return answer('Email the complete article in plain text for editorial review. The Contribute page provides the address, format and submission guidelines.', 'Contribute', '/submitting');
+  if (/contribut|submi/.test(query)) return answer('Send your name, email, title, category and complete article as plain text. Leave out attachments and external links. Contribute opens an addressed email template for editorial review.', 'Contribute', '/submitting');
   if (/academic/.test(query)) return answer('Explore standards, assess risk or build implementation plans in X1 Academic.', 'X1 Academic', '/x1-academic');
   if (/insights/.test(query) && !/find|about|article/.test(query)) return answer('Search published X1 articles and browse by topic.', 'Insights & Innovation', '/insights-innovation');
 

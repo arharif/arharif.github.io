@@ -236,10 +236,14 @@ export default function PlayGame({
       unavailable();
     };
     element.addEventListener("webglcontextlost", contextLost);
-    const context = element.getContext("webgl2", {
+    let acquired: WebGL2RenderingContext | null = null;
+    try {
+      acquired = element.getContext("webgl2", {
       alpha: true, antialias: qualityRef.current !== "performance",
       powerPreference: qualityRef.current === "high" ? "high-performance" : "default"
-    });
+      });
+    } catch { /* A browser policy may block canvas access. Offer the same fallback. */ }
+    const context = acquired;
     if (!context) {
       unavailable();
       return () => element.removeEventListener("webglcontextlost", contextLost);
