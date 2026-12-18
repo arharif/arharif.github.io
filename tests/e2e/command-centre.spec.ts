@@ -66,3 +66,36 @@ test("new gateway responds to pointing, respects reduced motion and passes autom
     expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
   }
 });
+
+test("reading history and saved articles follow the reader into the command centre", async ({ page }) => {
+  await page.goto("/insights-innovation");
+  await page.getByRole("button", { name: "Bookmark Freedom and Identity in Anime" }).click();
+  await page.getByRole("link", { name: /Freedom and Identity in Anime/ }).click();
+  await expect(page.getByRole("button", {name:/Remove bookmark/})).toHaveAttribute("aria-pressed","true");
+  await page.goto("/");
+  await page.getByLabel("Search website").click();
+  const dialog = page.getByRole("dialog", { name: "Search X1" });
+  await dialog.getByRole("button", { name:"Saved", exact:true }).click();
+  await dialog.getByRole("button", { name:"Unsave Freedom and Identity in Anime" }).click();
+  await dialog.getByRole("button", { name:"Continue", exact:true }).click();
+  await dialog.getByRole("link", { name:"Freedom and Identity in Anime" }).click();
+  await expect(page.getByRole("button", { name:/^Bookmark/ }).first()).toHaveAttribute("aria-pressed","false");
+});
+
+test("sound requires a gesture and stops on game entry", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Chromium headless audio fixture");
+  await page.emulateMedia({ reducedMotion:"reduce" });
+  await page.goto("/");
+  const command = page.getByLabel("Search website");
+  await command.click();
+  const sound = page.getByRole("button", {name:"Ambient sound"});
+  await expect(sound).toHaveAttribute("aria-pressed","false");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed","true");
+  await page.keyboard.press("Escape");
+  await page.locator(".dest-games").click();
+  await page.getByRole("button",{ name:"Play X1 Bowling", exact:true }).click();
+  await page.getByLabel("Exit game").click();
+  await command.click();
+  await expect(sound).toHaveAttribute("aria-pressed","false");
+});

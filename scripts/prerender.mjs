@@ -241,8 +241,11 @@ for (const accountPath of ["/login", "/account", "/account/recovery", "/admin"])
 }
 
 // This image is immediately visible and otherwise discoverable only after React starts.
-const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/academic-small.webp 448w, /art/academic.webp 768w" imagesizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1260px) 32vw, 400px" fetchpriority="high">';
-await writeFile("dist/index.html", template.replace("</head>", heroPreload + headlineFont + readingFont + "</head>"));
+const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/gateway/academic-small.webp 256w, /art/gateway/academic.webp 506w" imagesizes="(max-width: 740px) 43vw, (max-width: 1080px) 31vw, 370px" fetchpriority="high">';
+const gatewayFonts = ["normal", "italic"].map(style =>
+  `<link rel="preload" as="font" href="/fonts/newsreader-${style}.woff2" type="font/woff2" crossorigin>`
+).join("");
+await writeFile("dist/index.html", template.replace("</head>", heroPreload + gatewayFonts + readingFont + "</head>"));
 const existing = await readFile("public/sitemap.xml", "utf8");
 const additional = pages
   .filter((page) => page.path !== "/progress")

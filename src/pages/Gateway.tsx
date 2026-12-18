@@ -72,6 +72,8 @@ export function Gateway() {
             <div className="destination-art">
               <img
                 src={`/art/gateway/${world.id}.webp`}
+                srcSet={`/art/gateway/${world.id}-small.webp 256w, /art/gateway/${world.id}.webp 506w`}
+                sizes="(max-width: 740px) 43vw, (max-width: 1080px) 31vw, 370px"
                 alt=""
                 width="506"
                 height="850"
