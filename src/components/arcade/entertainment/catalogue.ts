@@ -1,3 +1,4 @@
+import { odysseyTitles } from "../odyssey.ts";
 const titles = [
   {
     key: "x1-football",
@@ -18,12 +19,12 @@ const titles = [
     type: "Adventure",
     family: "platform",
     objective:
-      "Cross floating gardens, gather sunstones and reopen the sky gate.",
+      "Restore the Celestial Gate with NOVA or revisit the original sky gardens.",
     instructions:
       "Move with A/D and W/S or the arrows. Jump with Space and dash with Shift. Collect the sunstones and reach the gate.",
     action: "Jump",
     special: "Dash",
-    levels: ["Sunken Gardens", "Windmill Reach", "Aurora Bridge"],
+    levels: ["Sunken Gardens", "Windmill Reach", "Aurora Bridge", ...odysseyTitles],
     color: "#ffcc79",
     featured: true,
   },

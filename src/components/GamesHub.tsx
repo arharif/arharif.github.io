@@ -30,7 +30,8 @@ import {
 } from "./arcade/entertainment/catalogue";
 import { gameIds, isFavorite, recentGames, recentKey, toggleGameFavorite, favoriteChanged } from "./arcade/library";
 import { safeStorage } from "@/lib/storage";
-import { emptyProgress, playerProgress, utcDay } from "./arcade/progress";
+import { validCheckpoint, timeGoals, type Checkpoint } from "./arcade/odyssey";
+import { emptyProgress, playerProgress, utcDay, type Progress } from "./arcade/progress";
 import { supports3D } from "./arcade/entertainment/graphics";
 import { QuietMaze } from "./arcade/entertainment/QuietMaze";
 import type { RoundEnd } from "./arcade/entertainment/world";
@@ -42,6 +43,7 @@ const highlights = [
   "neon-racing",
   "moroccan-carta",
   "monster-trucks",
+  "x1-super-adventure",
 ].map((key) => arcadeGame(key)!);
 const fiction =
   "Casino games use fictional points with no purchase, redemption or monetary value.";
@@ -55,12 +57,18 @@ function PlayRoom({
   close,
   visit,
   record,
+  gardens,
+  storageNotice,
+  save,
   started,
 }: {
   game: ArcadeGame;
   close: () => void;
   visit: (id: ArcadeId) => void;
   record: (id: ArcadeId, result: RoundEnd) => void;
+  gardens: Progress["gardens"];
+  storageNotice: boolean;
+  save: (checkpoint: Checkpoint) => void;
   started: (id: ArcadeId) => void;
 }) {
   const [supported, setSupported] = useState<boolean>();
@@ -71,7 +79,15 @@ function PlayRoom({
   }, []);
   const [round, setRound] = useState(0);
   const [mood, setMood] = useState("selected");
-  const [level, setLevel] = useState(0);
+  const adventure = game.key === "x1-super-adventure";
+  const [level, setLevel] = useState(adventure ? 3 : 0);
+  const [resume, setResume] = useState<Checkpoint>();
+  const checkpoint = adventure && validCheckpoint(gardens?.checkpoint) ? gardens.checkpoint : undefined;
+  const mission = adventure && level >= 3;
+  const instructions = mission
+    ? "Move with WASD or arrows. Jump twice with Space, hold to glide and dash with Shift. Each gold fragment saves a checkpoint."
+    : game.instructions;
+  const best = mission ? gardens?.records?.[level-3] : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -110,12 +126,17 @@ function PlayRoom({
           <X size={22} />
         </button>
       </header>
+      {storageNotice && <p role="status">Local saving is unavailable. Your progress may be lost when you exit.</p>}
       {practice ? <QuietMaze restart={() => { setPractice(false); setRound(1); setMood("playing"); }} /> : round === 0 ? (
         <div className="arcade-ready">
           <img src={coverPath(game.key)} alt="" width={800} height={450} />
           <div>
             <p className="arcade-objective">{game.objective}</p>
-            <p>{game.instructions}</p>
+            <p>{instructions}</p>
+            {mission && <p><strong>Celestial Odyssey · Sunken Gardens</strong><br/>
+              Earn stars for reaching the gate, keeping all hearts and finishing within {timeGoals[level-3]} seconds.
+              {best && Number.isInteger(best.stars) && Number.isFinite(best.seconds) && <><br/>Best · {best.stars} / 3 stars · {best.seconds.toFixed(1)} s</>}
+            </p>}
             {casinoGame(game) && <p className="arcade-fiction">{fiction}</p>}
             {game.key === "moroccan-carta" && (
               <p className="arcade-rules">
@@ -142,12 +163,13 @@ function PlayRoom({
             <label>
               Challenge
               <select
+                aria-label="Challenge"
                 value={level}
                 onChange={(event) => setLevel(Number(event.target.value))}
               >
                 {game.levels.map((name, index) => (
                   <option key={name} value={index}>
-                    {name}
+                    {adventure ? (index < 3 ? "Classic · " : (index - 2) + " · ") : ""}{name}
                   </option>
                 ))}
               </select>
@@ -163,13 +185,19 @@ function PlayRoom({
               <Play size={16} fill="currentColor" />
               Start game
             </button>
+            {checkpoint && <button type="button" onClick={() => {
+              setLevel(checkpoint.stage + 3);
+              setResume(checkpoint);
+              setMood("playing");
+              setRound(1);
+            }}>Continue {game.levels[checkpoint.stage+3]} · {checkpoint.found} collected</button>}
           </div>
         </div>
       ) : (
         <>
           <details className="arcade-help">
             <summary>Controls &middot; {game.levels[level]}</summary>
-            <p>{game.instructions} Press P to pause or resume.</p>
+            <p>{instructions} Press P to pause or resume.</p>
           </details>
           <Suspense
             fallback={
@@ -183,16 +211,19 @@ function PlayRoom({
               game={game}
               started={() => started(game.key)}
               difficulty={level}
+              campaign={mission ? {resume, save} : undefined}
               visit={visit}
               finish={(result) => {
                 setMood(result.won ? "win" : "loss");
                 record(game.key, result);
               }}
               restart={() => {
+                setResume(undefined);
                 setMood("playing");
                 setRound((value) => value + 1);
               }}
               advance={() => {
+                setResume(undefined);
                 setMood("playing");
                 setLevel((value) =>
                   Math.min(game.levels.length - 1, value + 1),
@@ -261,7 +292,7 @@ export function GamesHub() {
     requestAnimationFrame(() => trigger.current?.focus());
   }
   function record(id: ArcadeId, result: RoundEnd) {
-    const round = { game: id, score: result.score, won: result.won };
+    const round = { game: id, score: result.score, won: result.won, stageRecord:result.stageRecord };
     void playerProgress(round)
       .then(setProgress)
       .catch(() => setStorageNotice(true));
@@ -510,6 +541,11 @@ export function GamesHub() {
           close={close}
           visit={visit}
           record={record}
+          storageNotice={storageNotice}
+          gardens={progress.gardens?.version === 1 ? progress.gardens : undefined}
+          save={checkpoint => {
+            void playerProgress({checkpoint}).then(setProgress).catch(()=>setStorageNotice(true));
+          }}
           started={started}
         />
       )}

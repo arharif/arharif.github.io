@@ -15,6 +15,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
+import type { Campaign } from "../odyssey";
 import type { ArcadeGame, ArcadeId } from "./catalogue";
 import type { Direction, Frame, Input, Key, RoundEnd, Setup } from "./world";
 import { safeStorage } from "@/lib/storage";
@@ -50,12 +51,15 @@ const engines = {
   "dead-air": () => import("./deadAir").then((engine) => engine.setupDeadAir),
   clockwork: () => import("./clockwork").then((engine) => engine.setupClockwork),
 };
-const setup = (game: ArcadeGame): Promise<Setup> =>
-  game.key === "x1-chess"
-    ? import("./chess").then((engine) => engine.setupChess)
-    : game.family === "tables"
-      ? import("./puzzles").then((engine) => engine.setupPuzzles)
-      : engines[game.family]();
+function setup(game: ArcadeGame, level: number): Promise<Setup> {
+  if (game.key === "x1-super-adventure" && level >= 3)
+    return import("./celestial").then((engine) => engine.celestial);
+  if (game.key === "x1-chess")
+    return import("./chess").then((engine) => engine.setupChess);
+  if (game.family === "tables")
+    return import("./puzzles").then((engine) => engine.setupPuzzles);
+  return engines[game.family]();
+}
 
 const bindings: Record<string, Key> = {
   ArrowUp: "up",
@@ -124,6 +128,7 @@ function playTone(
 type Props = {
   game: ArcadeGame;
   difficulty: number;
+  campaign?: Campaign;
   started(): void;
   finish(result: RoundEnd): void;
   restart(): void;
@@ -133,12 +138,14 @@ type Props = {
 export default function PlayGame({
   game,
   difficulty,
+  campaign,
   started,
   finish,
   restart,
   advance,
   visit,
 }: Props) {
+  const mission = useRef(campaign);
   const [practice, setPractice] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const consoleArea = useRef<HTMLDivElement>(null);
@@ -277,7 +284,7 @@ export default function PlayGame({
     element.addEventListener("webglcontextlost", contextLost);
     element.addEventListener("webglcontextrestored", contextRestored);
     let loading = true;
-    const load = () => Promise.all([setup(game), import("three"), import("./world")])
+    const load = () => Promise.all([setup(game, difficulty), import("three"), import("./world")])
       .then(([start, three, { World }]) => {
         if (!stillMounted) return;
         if (lost || context.isContextLost()) { loading = false; return; }
@@ -313,7 +320,7 @@ export default function PlayGame({
           renderer.dispose();
           renderer.forceContextLoss();
         };
-        const run = start(world, game, difficulty);
+        const run = start(world, game, difficulty, mission.current);
         renderer.toneMapping = three.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.15;
         let scale = 1;
@@ -685,7 +692,7 @@ export default function PlayGame({
             <p>{result.detail}</p>
             <div>
               <button onClick={restart}>Play again</button>
-              {result.won && difficulty < game.levels.length - 1 && (
+              {result.won && difficulty < game.levels.length - 1 && !(game.key === "x1-super-adventure" && difficulty === 2) && (
                 <button className="arcade-primary" onClick={advance}>
                   Next challenge <ArrowRight size={16} />
                 </button>
