@@ -1,0 +1,54 @@
+name: X1 browser and dependency review
+on:
+  push:
+    branches: ['qa/x1-universe']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Resolve patched workbook dependency
+        run: |
+          npm pkg set overrides.exceljs.unzipper=0.12.5
+          npm install --ignore-scripts --package-lock-only --no-audit
+          git diff -- package-lock.json
+          npm ci
+      - run: npm run build
+      - name: Measure mobile home and capture layouts
+        run: |
+          node scripts/serve-pages.mjs &
+          mkdir -p review
+          cp package-lock.json review/
+          npx playwright install chromium
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          const browser = await chromium.launch({args:['--no-sandbox']});
+          for (const width of [1440,390]) {
+            const page = await browser.newPage({viewport:{width,height:900},reducedMotion:'reduce'});
+            for (const path of ['/', '/knowledge-atlas','/decision-lab','/about-x1','/insights-innovation','/games']) {
+              await page.goto('http://127.0.0.1:4174'+path);
+              await page.waitForSelector("h1");
+              await page.evaluate(()=>document.fonts.ready);
+              const name = path.slice(1)||'home';
+              await page.screenshot({path:'review/'+name+'-'+width+'.jpg',quality:75});
+              console.log(name,width,await page.evaluate(()=>document.documentElement.scrollWidth));
+            }
+          }
+          await browser.close();
+          JS
+          npx --yes lighthouse@13 http://127.0.0.1:4174/ --quiet --chrome-flags="--headless --no-sandbox" --output=json --output-path=review/lh.json
+          node -e "const l=require('./review/lh.json'); console.log('Results',Object.values(l.categories).map(c=>[c.title,c.score]), Object.values(l.audits).filter(a=>a.score!==null&&a.score<0.9).map(a=>[a.id,a.displayValue]))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: x1-review
+          path: review/
+          retention-days: 3
+      - run: npm audit --omit=dev --audit-level=high
