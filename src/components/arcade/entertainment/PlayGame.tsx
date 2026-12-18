@@ -1,3 +1,5 @@
+import { defaultQuality, graphicsContext } from "./graphics";
+import type { Quality } from "./graphics";
 import { QuietMaze } from './QuietMaze';
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
@@ -84,11 +86,7 @@ const lateralControls = new Set([
 ]);
 const settingsKey = "x1-arcade-video";
 const soundKey = "x1-arcade-sound";
-type Quality = "performance" | "balanced" | "high";
-const currentQuality = (): Quality => {
-  const stored = safeStorage.get(settingsKey);
-  return stored === "performance" || stored === "high" ? stored : "balanced";
-};
+const currentQuality = () => defaultQuality(safeStorage.get(settingsKey));
 function playTone(
   state: AudioContext,
   sound: "hit" | "collect" | "win" | "miss",
@@ -126,6 +124,7 @@ function playTone(
 type Props = {
   game: ArcadeGame;
   difficulty: number;
+  started(): void;
   finish(result: RoundEnd): void;
   restart(): void;
   advance(): void;
@@ -134,6 +133,7 @@ type Props = {
 export default function PlayGame({
   game,
   difficulty,
+  started,
   finish,
   restart,
   advance,
@@ -156,6 +156,8 @@ export default function PlayGame({
   const [sound, setSound] = useState(() => safeStorage.get(soundKey) === "1");
   const soundRef = useRef(sound);
   const resultRef = useRef<RoundEnd | null>(null);
+  const onStart = useRef(started);
+  onStart.current = started;
   const onFinish = useRef(finish);
   const onVisit = useRef(visit);
   onVisit.current = visit;
@@ -164,7 +166,8 @@ export default function PlayGame({
   const wakeRenderer = useRef<() => void>();
   const [quality, setQuality] = useState(currentQuality);
   const qualityRef = useRef(quality);
-  const [ready, setReady] = useState<"loading" | "active" | "error">("loading");
+  const [ready, setReady] = useState<"loading" | "active" | "lost" | "unsupported" | "failed">("loading");
+  const [fps, setFps] = useState<number>();
   const [frame, setFrame] = useState<Frame | null>(null);
   const [result, setResult] = useState<RoundEnd | null>(null);
   const [paused, setPaused] = useState(false);
@@ -224,33 +227,60 @@ export default function PlayGame({
       dispose = () => {};
     const element = canvas.current;
     if (!element) return;
-    const unavailable = () => {
+    let lost = false, failed = false;
+    const stop = () => {
+      clearInput();
       pausedRef.current = true;
       cancelAnimationFrame(raf);
       raf = 0;
-      wakeRenderer.current = undefined;
-      setReady("error");
+      setFps(undefined);
     };
+    const fail = (error: unknown) => {
+      if (!stillMounted || failed) return;
+      if (import.meta.env.DEV) console.warn("Arcade renderer", error);
+      failed = true;
+      stop();
+      refreshQuality.current = wakeRenderer.current = undefined;
+      setReady("failed");
+      dispose();
+      dispose = () => {};
+    };
+    const context = graphicsContext(element, qualityRef.current);
+    if (!context) {
+      stop();
+      setReady("unsupported");
+      return;
+    }
     const contextLost = (event: Event) => {
       event.preventDefault();
-      unavailable();
+      if (failed || resultRef.current) return;
+      lost = true;
+      stop();
+      setPaused(true);
+      setReady("lost");
+    };
+    const contextRestored = () => {
+      // Let Three.js rebuild its GL state first. Keep the simulation and
+      // input clock paused until the player chooses to resume.
+      requestAnimationFrame(() => {
+        if (!stillMounted || !lost || failed || context.isContextLost()) return;
+        lost = false;
+        if (!refreshQuality.current) {
+          setReady("loading");
+          if (!loading) void load().catch(fail);
+          return;
+        }
+        refreshQuality.current();
+        if (!failed) setReady("active");
+      });
     };
     element.addEventListener("webglcontextlost", contextLost);
-    let acquired: WebGL2RenderingContext | null = null;
-    try {
-      acquired = element.getContext("webgl2", {
-      alpha: true, antialias: qualityRef.current !== "performance",
-      powerPreference: qualityRef.current === "high" ? "high-performance" : "default"
-      });
-    } catch { /* A browser policy may block canvas access. Offer the same fallback. */ }
-    const context = acquired;
-    if (!context) {
-      unavailable();
-      return () => element.removeEventListener("webglcontextlost", contextLost);
-    }
-    void Promise.all([setup(game), import("three"), import("./world")])
+    element.addEventListener("webglcontextrestored", contextRestored);
+    let loading = true;
+    const load = () => Promise.all([setup(game), import("three"), import("./world")])
       .then(([start, three, { World }]) => {
         if (!stillMounted) return;
+        if (lost || context.isContextLost()) { loading = false; return; }
         const world = new World(
           (summary) => {
             if (resultRef.current) return;
@@ -290,6 +320,10 @@ export default function PlayGame({
         let sample = 0;
         let frameTime = 0;
         function applyGraphics() {
+          if (lost || failed || !stillMounted) return;
+          try { resizeScene(); } catch (error) { fail(error); }
+        }
+        function resizeScene() {
           const mode = qualityRef.current;
           const width = element!.clientWidth,
             height = element!.clientHeight;
@@ -317,18 +351,23 @@ export default function PlayGame({
         };
         resize = new ResizeObserver(applyGraphics);
         resize.observe(element);
-        applyGraphics();
+        resizeScene();
         let lastFrame = run.frame();
         setFrame(lastFrame);
-        setReady("active");
+        if (!context.isContextLost()) {
+          onStart.current();
+          setReady("active");
+        }
         element.focus({ preventScroll: true });
         let last = performance.now(),
           lastHud = last,
           accumulator = 0;
         const fixed = 1 / 60;
+        let measuredAt = last, frames = 0;
         function wake() {
           if (!raf && !pausedRef.current && !resultRef.current && !document.hidden) {
-            last = performance.now();
+            last = measuredAt = performance.now();
+            frames = 0;
             accumulator = 0;
             frameTime = 0;
             sample = 0;
@@ -336,8 +375,17 @@ export default function PlayGame({
           }
         }
         function render(now: number) {
+          try { tick(now); } catch (error) { fail(error); }
+        }
+        function tick(now: number) {
           raf = 0;
-          if (!stillMounted || pausedRef.current || resultRef.current || document.hidden) return;
+          if (!stillMounted || lost || failed || pausedRef.current || resultRef.current || document.hidden) return;
+          frames++;
+          if (now - measuredAt >= 1000) {
+            setFps(Math.round(1000 * frames / (now - measuredAt)));
+            frames = 0;
+            measuredAt = now;
+          }
           const elapsed = Math.max(0, now - last);
           accumulator += Math.min(0.12, elapsed / 1000);
           last = now;
@@ -348,7 +396,7 @@ export default function PlayGame({
               const next = average > 25 ? Math.max(.68, scale - .12) : average < 17.5 ? Math.min(1, scale + .08) : scale;
               if (next !== scale) {
                 scale = next;
-                applyGraphics();
+                resizeScene();
               }
               sample = 0;
               frameTime = 0;
@@ -382,17 +430,14 @@ export default function PlayGame({
         }
         wakeRenderer.current = wake;
         wake();
-      })
-      .catch((error) => {
-        if (!stillMounted) return;
-        if (import.meta.env.DEV) console.warn("Arcade renderer", error);
-        unavailable();
       });
+    void load().catch(fail);
     return () => {
       stillMounted = false;
       cancelAnimationFrame(raf);
       clearInput();
       element.removeEventListener("webglcontextlost", contextLost);
+      element.removeEventListener("webglcontextrestored", contextRestored);
       dispose();
       refreshQuality.current = undefined;
       wakeRenderer.current = undefined;
@@ -403,7 +448,7 @@ export default function PlayGame({
   }, [game, difficulty, practice]);
 
   useEffect(() => {
-    if (practice) return;
+    if (practice || ready !== "active") return;
     function keyboard(event: KeyboardEvent) {
       if (
         event.target instanceof HTMLElement &&
@@ -453,7 +498,7 @@ export default function PlayGame({
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("fullscreenchange", changed);
     };
-  }, [practice]);
+  }, [practice, ready]);
 
   async function toggleFull() {
     if (document.fullscreenElement) {
@@ -567,6 +612,8 @@ export default function PlayGame({
             <option value="high">High</option>
           </select>
         </label>
+        {ready === "active" && !paused && !result && fps !== undefined &&
+          <span className="arcade-fps" title="Frames rendered per second over the last sample">{fps} FPS</span>}
         <button type="button" onClick={() => void toggleFull()}>
           {fullscreen || expanded ? <Minimize /> : <Maximize />}
           {fullscreen || expanded ? "Exit fullscreen" : "Fullscreen"}
@@ -610,10 +657,14 @@ export default function PlayGame({
             Preparing {game.title}…
           </div>
         )}
-        {ready === "error" && (
+        {(ready === "unsupported" || ready === "lost" || ready === "failed") && (
           <div className="arcade-stage-message" role="alert">
             <p>
-              WebGL could not start. Check WebGL 2 support or try a 2D puzzle.
+              {ready === "lost"
+                ? "Graphics interrupted. Your round is paused while the browser restores WebGL. Restarting discards this round."
+                : ready === "unsupported"
+                  ? "WebGL could not start. Enable hardware acceleration or try a browser with WebGL 2 support."
+                  : "The game could not load or render. Check your connection, select Performance and try again."}
             </p>
             <button onClick={restart}>Try again</button>
             <button className="arcade-primary" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>

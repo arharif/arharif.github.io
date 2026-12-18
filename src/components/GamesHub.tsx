@@ -30,6 +30,8 @@ import {
 } from "./arcade/entertainment/catalogue";
 import { safeStorage } from "@/lib/storage";
 import { emptyProgress, playerProgress, utcDay } from "./arcade/progress";
+import { supports3D } from "./arcade/entertainment/graphics";
+import { QuietMaze } from "./arcade/entertainment/QuietMaze";
 import type { RoundEnd } from "./arcade/entertainment/world";
 import "./arcade/entertainment/arcadePremium.css";
 
@@ -79,6 +81,12 @@ function PlayRoom({
   record: (id: ArcadeId, result: RoundEnd) => void;
   started: (id: ArcadeId) => void;
 }) {
+  const [supported, setSupported] = useState<boolean>();
+  const [practice, setPractice] = useState(false);
+  useEffect(() => {
+    const check = requestAnimationFrame(() => setSupported(supports3D()));
+    return () => cancelAnimationFrame(check);
+  }, []);
   const [round, setRound] = useState(0);
   const [mood, setMood] = useState("selected");
   const [level, setLevel] = useState(0);
@@ -120,7 +128,7 @@ function PlayRoom({
           <X size={22} />
         </button>
       </header>
-      {round === 0 ? (
+      {practice ? <QuietMaze restart={() => { setPractice(false); setRound(1); setMood("playing"); }} /> : round === 0 ? (
         <div className="arcade-ready">
           <img src={coverPath(game.key)} alt="" width={800} height={450} />
           <div>
@@ -145,6 +153,10 @@ function PlayRoom({
                 </a>
               </p>
             )}
+            {supported === false && <>
+              <p role="status">WebGL 2 is unavailable here. Enable hardware acceleration, try another browser or play without 3D.</p>
+              <button type="button" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>
+            </>}
             <label>
               Challenge
               <select
@@ -162,7 +174,6 @@ function PlayRoom({
               type="button"
               className="arcade-primary"
               onClick={() => {
-                started(game.key);
                 setMood("playing");
                 setRound(1);
               }}
@@ -188,6 +199,7 @@ function PlayRoom({
             <PlayGame
               key={round}
               game={game}
+              started={() => started(game.key)}
               difficulty={level}
               visit={visit}
               finish={(result) => {
