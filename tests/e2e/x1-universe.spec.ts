@@ -46,3 +46,31 @@ test("A missing WebGL context offers keyboard-accessible practice", async ({page
   await maze.locator('button[aria-disabled="false"]').first().press("Enter");
   await expect(maze.getByRole("status")).not.toHaveText(before!);
 });
+
+test("An evidence gap can be turned into a linked implementation task", async ({page}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/x1-academic/assess-simulate?standard=dora&view=profile");
+  const brief = page.locator(".xc-profile .x1-details");
+  await brief.locator("summary").click();
+  await brief.getByRole("button",{name:"Review evidence queue"}).click();
+  const editor = page.getByRole("dialog");
+  await editor.getByLabel("Choose control").selectOption("Art. 19");
+  await editor.getByLabel("current Art. 19",{exact:true}).selectOption("0");
+  await editor.getByLabel("target Art. 19",{exact:true}).selectOption("3");
+  await editor.getByLabel("Evidence status Art. 19",{exact:true}).selectOption("Requested");
+  await page.keyboard.press("Escape");
+  await expect(brief).toContainText("Art. 19 · 0 → 3 · Requested · Plan needed");
+  await brief.getByRole("button",{name:"Plan unlinked gaps"}).click();
+  await editor.getByRole("button",{name:"Create remediation task"}).click();
+  await expect(editor.getByRole("link",{name:/Open remediation plan/})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(brief.getByRole("button",{name:"Plan unlinked gaps"})).toBeDisabled();
+  await expect(brief).toContainText("Art. 19 · 0 → 3 · Requested · Linked");
+});
+
+test("Direct search links have a real Pages document", async ({page}) => {
+  const response = await page.goto("/search/?q=knowledge%20atlas");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("link",{name:/X1 Knowledge Atlas/})).toHaveAttribute("href","/knowledge-atlas");
+});

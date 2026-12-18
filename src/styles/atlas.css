@@ -108,3 +108,25 @@
 @media(max-width:740px) {
   .gateway>.x1-bench {contain-intrinsic-block-size:auto 720px}
 }
+.x1-compact-result {display:none}
+@media screen and (max-width:740px) {
+  .x1-compact-result {
+    display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;
+    position:sticky;top:66px;z-index:2;background:var(--bg);padding:.6rem 0;
+    border-bottom:1px solid var(--border-soft);font-variant-numeric:tabular-nums;
+  }
+  .x1-lever input {scroll-margin-block:9rem 5rem}
+}
+@media(max-width:600px) {
+  .executive-about .executive-hero {grid-template-columns:minmax(0,1fr);gap:1rem}
+  .executive-hero .executive-portrait {width:72px;height:72px}
+  .executive-about .executive-hero h1 {font-size:clamp(1.65rem,7.4vw,2.3rem);overflow-wrap:anywhere}
+  .executive-about .executive-hero .academic-eyebrow {line-height:1.55}
+  .executive-hero .x1-details {overflow-wrap:anywhere}
+}
+.executive-about {grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.executive-about :is(.about-section,.radar-layout,.radar-visual,.executive-detail,.radar-selectors,.advisory-journey,.roadmap) {min-width:0}
+@media(max-width:600px) {
+  .executive-about .radar-layout {grid-template-columns:minmax(0,1fr)}
+  .executive-about .radar-heading {flex-wrap:wrap}
+}
