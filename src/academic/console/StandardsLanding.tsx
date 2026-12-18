@@ -121,6 +121,10 @@ export default function StandardsLanding() {
             <p>Apply cybersecurity, resilience, audit, privacy and AI frameworks through guided learning, assessment and implementation planning.</p>
             <LightTrails className="standards-hero-trails" />
           </header>
+          <nav className="x1-actions" aria-label="X1 tools">
+            <Link to="/knowledge-atlas">Map evidence in Knowledge Atlas →</Link>
+            <Link to="/decision-lab">Test recovery in Decision Lab →</Link>
+          </nav>
           <section aria-labelledby="frameworks-and-standards">
             <div className="standard-index-heading">
               <h2 id="frameworks-and-standards" className="standard-featured-title">Frameworks &amp; Standards</h2>

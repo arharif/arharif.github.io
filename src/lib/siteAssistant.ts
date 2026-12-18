@@ -45,6 +45,15 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   const answer = (text: string, title: string, route: string): AssistantReply => ({
     text, sources: [{ title, route, excerpt: text }], quickActions: contextual,
   });
+  const here = /this page|explain this|where am i|how does this|help me/.test(query);
+  if (/knowledge atlas|map (the )?(frameworks|evidence)|crosswalk/.test(query) || (here && pathname.startsWith('/knowledge-atlas')))
+    return answer('Choose recovery, access, incidents or AI oversight. Read the evidence prompt, verify scope against the linked source and open its assessment. Connections are thematic, not proof of compliance.', 'X1 Knowledge Atlas', '/knowledge-atlas');
+  if (/decision lab|queue clearance|recovery time|backlog/.test(query) || (here && pathname.startsWith('/decision-lab')))
+    return answer('Set the waiting queue at restart. Only capacity above incoming work can clear a backlog. Pin a scenario, change throughput and compare the two recovery times before printing a brief.', 'X1 Decision Lab', '/decision-lab');
+  if (/evidence queue|unplanned gaps|decision brief/.test(query))
+    return answer('Open Decision brief in a framework profile. Choose a queue to check missing evidence, assign an owner or link an implementation task.', 'Framework assessment', '/x1-academic/assess-simulate?view=profile');
+  if (/research papers|publications|preprint/.test(query))
+    return answer('The research section links to the preprint and conference programme. Check the status above each title before citing it.', 'Research by Anass Rharif', '/about-x1#research');
   const game = activeGames.find(game => query.includes(normalize(game.title)));
   const selected = section === 'games' && /controls?|instructions?|how (do|to)|help me play/.test(query)
     ? activeGames.find(item => item.key === activeGame) : undefined;

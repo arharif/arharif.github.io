@@ -1,3 +1,4 @@
+import { ResearchShelf } from "@/components/ResearchShelf";
 import { articlePath, readerPath } from "@/lib/articlePath";
 import { EditorialImage } from '@/components/EditorialImage';
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -238,6 +239,7 @@ export default function Insights() {
           </>
         ) : null}
       </div>
+      {unfiltered && <ResearchShelf />}
       <nav
         className="collection-links"
         aria-label="Browse existing collections"

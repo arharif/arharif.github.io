@@ -164,6 +164,8 @@ for (const page of pages) {
 }
 // Give shared destinations their own Pages documents and social metadata.
 const publicPages = [
+  ["/knowledge-atlas", "X1 Knowledge Atlas", "Map common evidence to framework questions.", "academic"],
+  ["/decision-lab", "X1 Decision Lab", "Compare payment recovery scenarios and print a decision brief.", "academic"],
   ["/insights-innovation", "X1 Insights & Innovation", "Articles on technology, philosophy, human behaviour and emerging trends.", "insights"],
   ["/insights-innovation/read", "Read an article · X1 Insights", "Read a published article from X1 Insights & Innovation.", "insights"],
   ["/about-x1", "Cybersecurity Advisory · Anass Rharif", "Anass Rharif’s approach to cybersecurity governance, enterprise risk and advisory.", "academic"],
@@ -194,8 +196,8 @@ const publicRouteAssets = {
   "/games": {
     entry: "src/components/GamesHub.tsx",
     links: [
-      '<link rel="preload" as="image" href="/art/arcade/neon-hall-mobile.webp" media="(max-width: 720px)" fetchpriority="high">',
-      '<link rel="preload" as="image" href="/art/arcade/neon-hall.webp" media="(min-width: 721px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/x1-racing-small.webp" media="(max-width: 720px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/x1-racing.webp" media="(min-width: 721px)" fetchpriority="high">',
     ],
   },
   "/about-x1": { entry: "src/pages/AboutX1Page.tsx", links: [headlineFont] },
@@ -230,7 +232,7 @@ for (const accountPath of ["/login", "/account", "/account/recovery", "/admin"])
 }
 
 // This image is immediately visible and otherwise discoverable only after React starts.
-const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/academic-small.webp 448w, /art/academic.webp 768w" imagesizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1260px) 32vw, 400px" fetchpriority="high">';
+const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/cosmos-small.webp 600w, /art/cosmos.webp 1440w" imagesizes="(max-width: 1260px) 100vw, 1260px" fetchpriority="high">';
 await writeFile("dist/index.html", template.replace("</head>", heroPreload + headlineFont + "</head>"));
 const existing = await readFile("public/sitemap.xml", "utf8");
 const additional = pages
@@ -247,6 +249,7 @@ await writeFile(
       /<url>\s*<loc>https:\/\/arharif.github.io\/x1-academic<\/loc>[\s\S]*?<\/url>/g,
       "",
     )
+    .replace("</urlset>", "<url><loc>https://arharif.github.io/knowledge-atlas</loc></url><url><loc>https://arharif.github.io/decision-lab</loc></url></urlset>")
     .replace("</urlset>", `${additional}\n</urlset>`),
 );
 console.log(

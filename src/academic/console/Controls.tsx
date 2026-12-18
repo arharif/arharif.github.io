@@ -286,6 +286,18 @@ export function Profile() {
     [guide, setGuide] = useState(true);
   const open = (title: string, rows: { id: string }[]) =>
     pick({ title, ids: rows.map((c) => c.id) });
+  const linked = new Set(project.tasks.flatMap(task => task.sourceIds));
+  const unplanned = s.gaps.filter(row => !linked.has(row.id));
+  const unowned = s.gaps.filter(row => !row.owner.trim() || row.owner.trim().toLowerCase() === "unassigned");
+  const priorities = [...s.gaps].sort((a,b) => (b.target - b.current!) - (a.target - a.current!)).slice(0, 5);
+  const brief = [
+    names[project.framework] + (project.demo ? " · Fictional example" : " · Assessment brief"),
+    s.scored.length + " of " + s.applicable.length + " applicable items rated. " + s.met + " at target.",
+    s.outstanding.length + " evidence requests missing or outstanding.",
+    s.gaps.length + " rated gaps. " + unowned.length + " without an owner. " + unplanned.length + " without a directly linked task.",
+    "Largest implementation gaps (up to five). Validate business impact before prioritising.",
+    ...priorities.map(row => row.id + " · " + row.current + " → " + row.target + " · " + row.evidence + (linked.has(row.id) ? " · Linked" : " · Plan needed")),
+  ];
   const cards = [
     {
       title: "Controls assessed",
@@ -346,6 +358,23 @@ export function Profile() {
           <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=executive`}>Executive dashboard</Link>
           <Link to={`/x1-academic/implement-plan?standard=${project.framework}`}>Remediation schedule</Link>
         </nav>
+        <details className="x1-details">
+          <summary>Decision brief · {s.outstanding.length} evidence items to check</summary>
+          {brief.slice(0, 4).map(line => <p key={line}>{line}</p>)}
+          {priorities.length > 0 && <><p>{brief[4]}</p><ol>{brief.slice(5).map(line => <li key={line}>{line}</li>)}</ol></>}
+          <p>Open a queue to record evidence, assign responsibility or create a linked task.</p>
+          <button disabled={!s.outstanding.length} onClick={() => open("Evidence queue", s.outstanding)}>Review evidence queue</button>
+          <button disabled={!unowned.length} onClick={() => open("Unowned gaps", unowned)}>Assign owners</button>
+          <button disabled={!unplanned.length} onClick={() => open("Unplanned gaps", unplanned)}>Plan unlinked gaps</button>
+          <button onClick={() => {
+            const file = URL.createObjectURL(new Blob([brief.join("\n")], {type: "text/plain;charset=utf-8"}));
+            const a = document.createElement("a");
+            a.href = file;
+            a.download = project.framework + "-decision-brief.txt";
+            a.click();
+            window.setTimeout(() => URL.revokeObjectURL(file), 1500);
+          }}>Download brief</button>
+        </details>
         <div className="xc-kpis">
           {cards.map((c) => (
             <button key={c.title} onClick={() => open(c.title, c.rows)}>

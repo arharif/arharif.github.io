@@ -7,6 +7,7 @@ import { safeStorage } from './lib/storage';
 import './styles/index.css';
 import './styles/universe.css';
 import './styles/premiumThemes.css';
+import './styles/atlas.css';
 
 const restoreGithubPagesRoute = () => {
   const redirectPath = window.location.search.match(/^\?\/([^&]*)/);

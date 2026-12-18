@@ -609,7 +609,7 @@ export default function PlayGame({
         {ready === "error" && (
           <div className="arcade-stage-message" role="alert">
             <p>
-              The 3D game could not start. Check WebGL 2 support or try a 2D puzzle.
+              WebGL could not start. Check WebGL 2 support or try a 2D puzzle.
             </p>
             <button onClick={restart}>Try again</button>
             <button className="arcade-primary" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>

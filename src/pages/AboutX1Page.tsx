@@ -1,3 +1,5 @@
+import { ResearchShelf } from "@/components/ResearchShelf";
+import {profile} from "@/content/portfolio";
 import { Activity, Compass, Network, ScanLine, ShieldCheck, Waypoints } from "lucide-react";
 import "./advisory.css";
 import { LightTrails } from "@/components/LightTrails";
@@ -55,12 +57,16 @@ export function AboutX1Page() {
     <header className="executive-hero glass">
       <figure className={`executive-portrait ${portraitFailed ? 'has-fallback' : ''}`}><img src={portraitUrl} width="96" height="96" loading="eager" decoding="async" referrerPolicy="no-referrer" alt="Professional portrait of Anass Rharif" onError={imageFailed} /><span className="portrait-fallback" aria-hidden={!portraitFailed}>AR</span></figure>
       <div>
-        <p className="academic-eyebrow">Connecting Business, Risk and Technology</p>
+        <p className="academic-eyebrow">{profile.name} · {profile.position}</p>
         <h1>Cybersecurity Advisory</h1>
+        <p>{profile.summary}</p>
+        <p>{profile.education}</p>
+        <a className="x1-link" href={profile.development.url}>{profile.development.title} · View credential ↗</a>
+        <details className="x1-details"><summary>Advisory approach and capabilities</summary>
         <p>I am a Cybersecurity Governance, Risk &amp; Advisory professional with experience across cybersecurity, enterprise risk, regulatory compliance and technology within the payments and financial services environment. I help organisations translate complex cyber risks, regulatory expectations and technical requirements into clear business priorities, pragmatic control strategies and actionable transformation programmes. My focus is on connecting cybersecurity with business objectives, ensuring that investment, remediation and governance decisions are directed toward the risks that matter most.</p>
         <p>My approach goes beyond determining whether an organisation is simply compliant or non compliant. I seek to understand what the business is protecting, where material exposure exists, whether controls are appropriately designed and operating effectively, and where management attention is most needed. From there, I help establish clear ownership, prioritise remediation based on risk and business impact, and provide leadership with the visibility, evidence and confidence required to make informed decisions and strengthen long term cyber resilience.</p>
         <p>Cybersecurity &amp; GRC Consultant specializing in enterprise security strategy, regulatory alignment, digital operational resilience, and AI governance across financial services and payment ecosystems.</p>
-        <p>Backed by an Engineering degree (bac+5)  in AI &amp; Cybersecurity and  ISO 27001 Lead Implementer certification, I help organizations bridge the gap between complex regulatory expectations and practical, business-aligned execution. My advisory work focuses on moving financial and payment institutions from fragmented security controls to structured, measurable, and audit-ready governance programs.</p>
+        <p>I help organizations bridge the gap between complex regulatory expectations and practical, business-aligned execution. My advisory work focuses on moving financial and payment institutions from fragmented security controls to structured, measurable, and audit-ready governance programs.</p>
         <p><strong>Core Advisory &amp; Consulting Capabilities</strong></p>
         <ul className="list-disc pl-5">
           <li><strong>Governance, Risk &amp; Compliance (GRC):</strong> Enterprise risk management, security maturity assessments, control mapping, and executive reporting</li>
@@ -73,12 +79,14 @@ export function AboutX1Page() {
         <p>I view cybersecurity not merely as a technical control layer, but as a core enabler of institutional trust, resilience, and sustainable growth.</p>
         <p>Beyond client engagements, I publish practical GRC frameworks, maturity assessment tools, and emerging technology governance resources on my independent platform.</p>
         <p>Platform · <a href="https://arharif.github.io/">arharif.github.io</a></p>
+        </details>
         <div className="executive-contact" aria-label="Contact Anass Rharif">
           <a href="mailto:rharifanass@gmail.com">Email Anass</a>
           <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
         </div>
       </div>
     </header>
+    <ResearchShelf portfolio />
 
     <section className="about-section" aria-labelledby="capability-title"><p className="academic-eyebrow">Cybersecurity is a System of Connected Capabilities</p><h2 id="capability-title">My Key Advisory Focus</h2><div className="section-copy"><p>Effective cybersecurity depends on how strategy, risk, architecture, identity, resilience and emerging technology work together.</p><p>My focus is on connecting these disciplines so security supports business priorities, informed risk decisions and resilient operations.</p></div>
       <div className="radar-layout"><div className="radar-visual"><div className="radar-heading"><span>Cyber capability</span><i aria-hidden="true">↔</i><span>Business / risk alignment</span></div><svg viewBox="0 0 500 500" role="img" aria-labelledby="radar-title radar-desc"><title id="radar-title">Enterprise cybersecurity capability model</title><desc id="radar-desc">Six connected cybersecurity capabilities mapped to strategic business and risk outcomes. The selected axis is {capability.name} at {capability.score} out of 5.</desc><g className="radar-rings"><polygon points="250,210 285,230 285,270 250,290 215,270 215,230"/><polygon points="250,170 319,210 319,290 250,330 181,290 181,210"/><polygon points="250,130 354,190 354,310 250,370 146,310 146,190"/><polygon points="250,90 389,170 389,330 250,410 111,330 111,170"/><polygon points="250,50 423,150 423,350 250,450 77,350 77,150"/></g><g className="radar-axes">{axes.map((path) => <path key={path} d={path} />)}</g><polygon className="radar-field" points={radarPoints}/><line className="radar-active-axis" x1="250" y1="250" x2={activeX} y2={activeY}/><g className="radar-vertices">{vertices.map(([cx, cy], index) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={radar === index ? 8 : 5} className={radar === index ? 'is-active' : ''} />)}</g><circle className="radar-core" cx="250" cy="250" r="68"/><text x="250" y="242" textAnchor="middle">CONNECTED</text><text x="250" y="264" textAnchor="middle">CAPABILITIES</text></svg></div>

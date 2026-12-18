@@ -309,8 +309,8 @@ export function GamesHub() {
     <section className="x1-arcade" aria-labelledby="arcade-title">
       <header className="arcade-hero">
         <picture className="arcade-hero-backdrop" aria-hidden="true">
-          <source media="(max-width: 720px)" srcSet="/art/arcade/neon-hall-mobile.webp" />
-          <img src="/art/arcade/neon-hall.webp" alt="" width={1536} height={760} fetchPriority="high" />
+          <source media="(max-width: 720px)" srcSet="/art/x1-racing-small.webp" />
+          <img src="/art/x1-racing.webp" alt="" width={1536} height={760} fetchPriority="high" />
         </picture>
         <img
           className="arcade-feature-cover"
