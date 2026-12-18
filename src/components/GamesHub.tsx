@@ -215,7 +215,7 @@ function PlayRoom({
 
 export function GamesHub() {
   const [query, setQuery] = useSearchParams();
-  const [featuredIndex, setFeaturedIndex] = useState(0);
+  const [featuredIndex, setFeaturedIndex] = useState(1);
   const featured = highlights[featuredIndex];
   const selected = arcadeGame(query.get("game"));
   const [progress, setProgress] = useState(emptyProgress);

@@ -2,7 +2,7 @@ import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { articlePath } from "@/lib/articlePath";
 import { assistantKnowledge } from '@/data/assistantKnowledge';
 import { resolveAssistantSection } from '@/components/site-assistant/assistantContext';
-import { listPublishedContent, listPublishedTopics } from '@/lib/cms';
+import { publicCatalogue } from '@/lib/cms';
 
 export interface AssistantSource { title: string; route: string; excerpt: string }
 export interface AssistantReply { text: string; unavailable?: boolean; sources: AssistantSource[]; quickActions?: { label: string; route?: string; prompt?: string }[] }
@@ -68,7 +68,8 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   let liveKnowledge: typeof assistantKnowledge = [];
   let retrievalAvailable = true;
   try {
-    const [topics, content] = await Promise.all([listPublishedTopics(), listPublishedContent()]);
+    const {topics, rows: content, limited} = await publicCatalogue();
+    retrievalAvailable = !limited;
     const publicTopics = new Map(topics.map(topic => [topic.id,topic]));
     liveKnowledge = [
       ...topics.map((item) => ({ title: item.title, route: item.universe === 'professional' ? `/professional/topic/${encodeURIComponent(item.slug)}` : '/personal', description: item.description, categories: [item.category], tags: [], keywords: [item.title, item.category, item.description] })),

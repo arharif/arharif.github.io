@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ArticleView } from '@/components/ArticleView';
 import { ContentCard } from '@/components/Cards';
 import { TopicFilterBar } from '@/components/TopicFilterBar';
+import { fieldNotes } from '@/lib/publicCatalogue';
 import { listPublishedTopics, listPublishedContent } from '@/lib/cms';
 import { normalizeUniverse, universeMeta } from '@/lib/universe';
 import { ContentRecord, TopicRecord } from '@/content/types';
@@ -320,7 +321,8 @@ export function CuriosityPost() {
     setShareStatus("");
     setLoadState('loading');
     window.scrollTo(0, 0);
-    listPublishedContent().then(content => {
+    const bundled = fieldNotes.some(note => note.slug === slug);
+    (bundled ? Promise.resolve(fieldNotes) : listPublishedContent()).then(content => {
       if (!current) return;
       const item = content.find(entry => entry.slug === slug && entry.contentType !== "game");
       setResult(item ? { item, related: relatedContent(item, content) } : null);

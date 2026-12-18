@@ -15,7 +15,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
+import { publicCatalogue } from "@/lib/cms";
 import type { ContentRecord } from "@/content/types";
 import { Bookmark, isBookmarked, subscribeBookmarks } from "@/components/Bookmark";
 import "./insights.css";
@@ -113,13 +113,15 @@ export default function Insights() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
+  const [limited, setLimited] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let live = true;
     setStatus("loading");
-    Promise.all([listPublishedContent(), listPublishedTopics()])
-      .then(([rows, taxonomies]) => {
+    publicCatalogue()
+      .then(({rows, topics: taxonomies, limited}) => {
         if (!live) return;
+        setLimited(limited);
         const byId = new Map(taxonomies.map((topic) => [topic.id, topic]));
         setItems(
           rows
@@ -202,6 +204,7 @@ export default function Insights() {
         </div>
       </div>
       {status === "ready" && <>
+        {limited && <p role="status" className="py-3">Showing a limited edition while the live catalogue is unavailable. <button className="underline" onClick={() => retry(attempt + 1)}>Retry</button></p>}
         <div className="editorial-toolbar">
           <p>{unfiltered ? "The latest from X1" : `${filtered.length} ${filtered.length === 1 ? "article" : "articles"}`}</p>
           <button type="button" aria-pressed={savedOnly} onClick={() => setFilter("view", savedOnly ? "" : "bookmarks")}>

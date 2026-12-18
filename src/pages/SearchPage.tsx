@@ -12,7 +12,7 @@ export default function SearchPage() {
         <span className="sr-only">Search the website</span>
         <input type="search" maxLength={120} placeholder="Search tools, articles, topics and games" className="w-full bg-transparent" value={query} onChange={(event) => setParams(event.target.value ? { q: event.target.value } : {}, { replace: true })} />
       </label>
-      {status === "error" && <p role="alert">Published content could not be loaded. <button className="underline" onClick={retry}>Retry</button></p>}
+      {status === "error" && <p role="alert">Live catalogue incomplete. Showing available results. <button className="underline" onClick={retry}>Retry</button></p>}
       {status === "loading" && <p role="status" className="text-muted">Loading published content…</p>}
       <div className="grid gap-5 md:grid-cols-2">
         {groups.map(({ title, items }) => <section key={title}>

@@ -1,7 +1,7 @@
 import { editions } from '@/academic/console/editions';
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { useEffect, useMemo, useState } from "react";
-import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
+import { publicCatalogue } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";
 import { articlePath } from "@/lib/articlePath";
 import type { TopicRecord } from "@/content/types";
@@ -30,17 +30,17 @@ const games: Result[] = activeGames.map((game) => ({
   id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.objective, keywords: ["game", "play"],
 }));
 
-type Published = { topics: Result[]; articles: Result[] };
+type Published = { limited?: boolean; topics: Result[]; articles: Result[] };
 const empty: Published = { topics: [], articles: [] };
 let inFlight: Promise<Published> | undefined;
 
 function publications() {
   if (inFlight) return inFlight;
-  inFlight = Promise.all([listPublishedTopics(), listPublishedContent()])
-    .then(([topics, rows]) => {
+  inFlight = publicCatalogue()
+    .then(({topics, rows, limited}) => {
       const byId = new Map(topics.map((topic) => [topic.id, topic]));
       return {
-        topics: topics.map((topic: TopicRecord) => ({
+        limited, topics: topics.map((topic: TopicRecord) => ({
           id: topic.id, title: topic.title, description: topic.description, keywords: [topic.category],
           path: topic.universe === "professional"
             ? "/professional/topic/" + encodeURIComponent(topic.slug)
@@ -65,16 +65,17 @@ export function useSiteSearch(query: string, limit = 16) {
     publications().then((result) => {
       if (current) {
         setPublished(result);
-        setStatus("ready");
+        setStatus(result.limited ? "error" : "ready");
       }
     }).catch(() => { if (current) setStatus("error"); });
     return () => { current = false; };
   }, [attempt]);
 
   const groups = useMemo(() => {
-    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const normal = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const terms = normal(query).split(" ").filter(Boolean);
     const find = (items: Result[]) => items.filter((item) => {
-      const haystack = [item.title, item.description, ...(item.keywords ?? [])].join(" ").toLowerCase();
+      const haystack = normal([item.title, item.description, ...(item.keywords ?? [])].join(" "));
       return terms.every((term) => haystack.includes(term));
     }).slice(0, limit);
     return [
