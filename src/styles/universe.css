@@ -749,3 +749,4 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
   .command-modes { gap: 0; justify-content: space-between; }
   .command-modes button { padding-inline: .28rem; font-size: .78rem; }
 }
+.command-wide p a { display: inline; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: .16em; }

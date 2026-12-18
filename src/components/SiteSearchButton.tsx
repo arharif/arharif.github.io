@@ -6,15 +6,25 @@ const loadSearch = () => import("./GlobalSearch");
 const openEvent = "x1:commands";
 
 export function SiteSearchButton() {
-  const preload = () => { void loadSearch().catch(() => undefined); };
+  const preload = () => {
+    void loadSearch().catch(() => undefined);
+  };
   return (
-    <Link to="/search" className="site-search-trigger" title="Command Centre · Ctrl / ⌘ K"
-      aria-label="Search website" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
-      onFocus={preload} onPointerEnter={preload} onClick={event => {
+    <Link
+      to="/search"
+      className="site-search-trigger"
+      title="Command Centre · Ctrl / ⌘ K"
+      aria-label="Search website"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Control+k Meta+k"
+      onFocus={preload}
+      onPointerEnter={preload}
+      onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         event.preventDefault();
         window.dispatchEvent(new CustomEvent(openEvent, { detail: event.currentTarget }));
-      }}>
+      }}
+    >
       <Search size={18} aria-hidden="true" />
     </Link>
   );
@@ -35,8 +45,16 @@ export function CommandCentre() {
       setOpening(true);
     };
     const shortcut = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing || event.repeat || event.shiftKey || event.altKey ||
-          !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.repeat ||
+        event.shiftKey ||
+        event.altKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== "k"
+      )
+        return;
       event.preventDefault();
       open(event);
     };
@@ -50,17 +68,30 @@ export function CommandCentre() {
   useEffect(() => {
     if (!opening || Dialog) return;
     let active = true;
-    loadSearch().then(({ default: SearchDialog }) => {
-      if (active) setDialog(() => SearchDialog);
-    }).catch(() => {
-      if (active) window.location.assign("/search");
-    });
-    return () => { active = false; };
+    loadSearch()
+      .then(({ default: SearchDialog }) => {
+        if (active) setDialog(() => SearchDialog);
+      })
+      .catch(() => {
+        if (active) window.location.assign("/search");
+      });
+    return () => {
+      active = false;
+    };
   }, [opening, Dialog]);
   if (!opening) return null;
-  if (!Dialog) return <span className="sr-only" role="status">Opening search…</span>;
-  return <Dialog close={(restoreFocus = true) => {
-    setOpening(false);
-    if (restoreFocus) requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
-  }} />;
+  if (!Dialog)
+    return (
+      <span className="sr-only" role="status">
+        Opening search…
+      </span>
+    );
+  return (
+    <Dialog
+      close={(restoreFocus = true) => {
+        setOpening(false);
+        if (restoreFocus) requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+      }}
+    />
+  );
 }

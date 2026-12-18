@@ -5,11 +5,14 @@ export function graphicsContext(canvas: HTMLCanvasElement, mode: Quality) {
   for (const antialias of mode === "performance" ? [false] : [true, false]) {
     try {
       const gl = canvas.getContext("webgl2", {
-        alpha: true, antialias,
+        alpha: true,
+        antialias,
         powerPreference: mode === "high" && antialias ? "high-performance" : "default",
       });
       if (gl && !gl.isContextLost()) return gl;
-    } catch { /* Policy or driver refused this configuration. */ }
+    } catch {
+      /* Policy or driver refused this configuration. */
+    }
   }
   return null;
 }
