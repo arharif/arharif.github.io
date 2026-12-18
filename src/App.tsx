@@ -1,6 +1,7 @@
 import { Github, Linkedin, Mail, ShoppingBag } from 'lucide-react';
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
+import { CommandCentre } from "@/components/SiteSearchButton";
 import { Navbar } from '@/components/Navbar';
 import { Gateway } from '@/pages/Gateway';
 import { ReplayIntroduction, UniverseTransition } from '@/components/UniverseTransition';
@@ -216,7 +217,7 @@ export default function App() {
     </div></main>;
   }
   const page = academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
-  return <ErrorBoundary><UniverseTransition/>
+  return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>
       {usesAuth || authStarted ? <AuthProvider>{page}</AuthProvider> : page}
     </Suspense>

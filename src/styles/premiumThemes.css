@@ -133,20 +133,11 @@
 :root[data-palette]:not([data-arcade="true"]) .uni-nav {
   background: color-mix(in srgb, var(--bg) 92%, var(--surface));
 }
-:root[data-palette]:not([data-arcade="true"]) :is(.destination, .executive-hero, .executive-detail, .journey-detail, .editorial-card, .xc-home-hero) {
+:root[data-palette]:not([data-arcade="true"]) :is(.executive-hero, .executive-detail, .journey-detail, .editorial-card, .xc-home-hero) {
   background: var(--x1-card-sheen);
   box-shadow: var(--x1-depth);
 }
-:root[data-palette]:not([data-arcade="true"]) .destination {
-  border-radius: 1.1rem;
-}
-:root[data-palette]:not([data-arcade="true"]) .destination-art {
-  border-bottom: 1px solid var(--x1-fine-line);
-}
-:root[data-palette]:not([data-arcade="true"]) .destination:hover {
-  border-color: var(--accent);
-}
-:root[data-palette]:not([data-arcade="true"]) :is(.destination-action, .executive-contact a, .replay-intro) {
+:root[data-palette]:not([data-arcade="true"]) :is(.executive-contact a, .replay-intro) {
   color: var(--x1-accent-ink);
 }
 :root[data-palette]:not([data-arcade="true"]) .insights-hero {
@@ -199,7 +190,7 @@
   right: -.45rem;
   top: calc(100% + .55rem);
   display: grid;
-  grid-template-columns: repeat(7, 2.75rem);
+  grid-template-columns: repeat(8, 2.75rem);
   gap: .14rem;
   max-width: calc(100vw - 1.5rem);
   background: var(--surface);
@@ -240,8 +231,8 @@
 @media (max-width: 620px) {
   .palette-menu { position: fixed; inset: 3.7rem .75rem auto auto; }
 }
-@media (max-width: 355px) {
-  .palette-menu { grid-template-columns: repeat(5, 2.75rem); }
+@media (max-width: 416px) {
+  .palette-menu { grid-template-columns: repeat(4, 2.75rem); }
 }
 
 .owner-login-shell {

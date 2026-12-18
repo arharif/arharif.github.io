@@ -4,10 +4,10 @@ import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { useEffect, useMemo, useState } from "react";
 import { publicCatalogue } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";
-import { articlePath } from "@/lib/articlePath";
+import { articlePath, readerPath } from "@/lib/articlePath";
 import type { TopicRecord } from "@/content/types";
 
-type Result = { id: string; title: string; path: string; description?: string; keywords?: string[] };
+export type Result = { reader?: string; id: string; title: string; path: string; description?: string; keywords?: string[] };
 
 const tools: Result[] = [
   {id:"atlas",title:"X1 Knowledge Atlas",path:"/knowledge-atlas",description:"Map framework evidence for recovery, access, incidents and AI oversight.",keywords:["framework mapping","crosswalk"]},
@@ -52,7 +52,7 @@ function publications() {
         })),
         articles: rows.filter((row) => row.status === "published" && row.contentType !== "game").map((row) => {
           const topic = row.topic ?? byId.get(row.topicId);
-          return { id: row.id, title: row.title, description: row.excerpt, path: articlePath(row, topic), keywords: [...(row.tags ?? []), topic?.title ?? "", topic?.category ?? "", row.authorName ?? "", row.body] };
+          return { id: row.id, title: row.title, description: row.excerpt, path: articlePath(row, topic), reader: readerPath(row), keywords: [...(row.tags ?? []), topic?.title ?? "", topic?.category ?? "", row.authorName ?? "", row.body] };
         }),
       };
     })
@@ -60,7 +60,7 @@ function publications() {
   return inFlight;
 }
 
-export function useSiteSearch(query: string, limit = 16) {
+export function useSiteSearch(query: string, limit = 16, saved?: (group: string, item: Result) => boolean) {
   const [published, setPublished] = useState(empty);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -77,16 +77,16 @@ export function useSiteSearch(query: string, limit = 16) {
 
   const groups = useMemo(() => {
     const terms = searchTerms(query);
-    const find = (items: Result[]) => items.filter(item => matchesTerms(
+    const find = (group: string, items: Result[]) => items.filter(item => (!saved || saved(group, item)) && matchesTerms(
       [item.title, item.description, ...(item.keywords ?? [])].join(" "), terms
     )).slice(0, limit);
     return [
-      { title: "Tools", items: find(tools) },
-      { title: "Articles", items: find(published.articles) },
-      { title: "Topics", items: find(published.topics) },
-      { title: "Games", items: find(games) },
+      { title: "Tools", items: find("Tools", tools) },
+      { title: "Articles", items: find("Articles", published.articles) },
+      { title: "Topics", items: find("Topics", published.topics) },
+      { title: "Games", items: find("Games", games) },
     ];
-  }, [query, published, limit]);
+  }, [query, published, limit, saved]);
 
-  return { groups, status, retry: () => { setStatus("loading"); setAttempt((value) => value + 1); } };
+  return { groups, articles: published.articles, status, retry: () => { setStatus("loading"); setAttempt((value) => value + 1); } };
 }

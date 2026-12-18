@@ -28,6 +28,7 @@ import {
   type ArcadeGame,
   type ArcadeId,
 } from "./arcade/entertainment/catalogue";
+import { gameIds, isFavorite, recentGames, recentKey, toggleGameFavorite, favoriteChanged } from "./arcade/library";
 import { safeStorage } from "@/lib/storage";
 import { emptyProgress, playerProgress, utcDay } from "./arcade/progress";
 import { supports3D } from "./arcade/entertainment/graphics";
@@ -46,25 +47,6 @@ const fiction =
   "Casino games use fictional points with no purchase, redemption or monetary value.";
 const queryTerms = (query: string) =>
   query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-const gameIds = activeGames.map((game) => game.key);
-const recentKey = (id: ArcadeId) => "x1-arcade-started:" + id;
-const recentGames = () => gameIds
-  .map(id => ({ id, startedAt: Number(safeStorage.get(recentKey(id))) }))
-  .filter(row => Number.isFinite(row.startedAt) && row.startedAt > 0)
-  .sort((left, right) => right.startedAt - left.startedAt)
-  .map(row => row.id);
-const priorIds: Partial<Record<ArcadeId, string[]>> = {
-  "neon-racing": ["neon-velocity", "x1-racing"],
-  "x1-super-adventure": ["x1-platform-adventure"],
-  "skyline-runner": ["phantom-dash"],
-  "neon-maze": ["neon-maze-escape"],
-};
-const isFavorite = (id: ArcadeId) =>
-  safeStorage.get("x1-arcade-favorite:" + id) === "1" ||
-  (!safeStorage.get("x1-arcade-favorite:" + id) &&
-    priorIds[id]?.some(
-      (old) => safeStorage.get("x1-arcade-favorite:" + old) === "1",
-    ));
 const artwork = (game: ArcadeGame) =>
   ({ "--game-color": game.color }) as CSSProperties;
 
@@ -284,19 +266,15 @@ export function GamesHub() {
       .then(setProgress)
       .catch(() => setStorageNotice(true));
   }
-  function toggleFavorite(id: ArcadeId) {
-    setFavorites((previous) => {
-      const next = new Set(previous);
-      if (next.has(id)) {
-        next.delete(id);
-        safeStorage.set("x1-arcade-favorite:" + id, "0");
-      } else {
-        next.add(id);
-        safeStorage.set("x1-arcade-favorite:" + id, "1");
-      }
-      return next;
-    });
-  }
+  useEffect(() => {
+    const refresh = () => setFavorites(new Set(gameIds.filter(isFavorite)));
+    window.addEventListener(favoriteChanged, refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener(favoriteChanged, refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
   const terms = queryTerms(search);
   const source = category === "Recently played" ? recent.flatMap(id => arcadeGame(id) ?? []) : activeGames;
   const visible = source.filter(
@@ -479,7 +457,7 @@ export function GamesHub() {
                       aria-label={`${label} · ${game.title}`}
                       title={label}
                       aria-pressed={favorites.has(game.key)}
-                      onClick={() => toggleFavorite(game.key)}
+                      onClick={() => { if (!toggleGameFavorite(game.key)) setStorageNotice(true); }}
                     >
                       <Heart
                         size={17}
