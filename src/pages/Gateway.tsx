@@ -3,6 +3,8 @@ import { prepareJourney } from "@/components/UniverseTransition";
 import { activeGames } from "@/components/arcade/entertainment/catalogue";
 import { Link } from "react-router-dom";
 
+import { RecoveryBench } from "@/components/RecoveryBench";
+
 const worlds = [
   {
     id: "academic",
@@ -35,8 +37,15 @@ const worlds = [
 export function Gateway() {
   return (
     <section className="gateway">
-      <header className="gateway-hero">
-        <h1>Clear Thinking for a More Intelligent Digital World.</h1>
+      <header className="gateway-hero x1-horizon">
+        <img src="/art/cosmos.webp" srcSet="/art/cosmos-small.webp 600w, /art/cosmos.webp 1440w" sizes="(max-width: 1260px) 100vw, 1260px" alt="" fetchPriority="high" />
+        <span className="x1-kicker">X1 Universe</span>
+        <h1>Clear Thinking for a<br />connected world.</h1>
+        <p>Investigate risk, explore new ideas and put your decisions to the test.</p>
+        <div className="x1-actions">
+          <Link to="/x1-academic">Launch X1 Academic <ArrowUpRight size={18} aria-hidden="true"/></Link>
+          <Link to="/knowledge-atlas">Knowledge Atlas</Link>
+        </div>
       </header>
       <nav className="destinations" aria-label="X1 universes">
         {worlds.map((world) => (
@@ -63,8 +72,8 @@ export function Gateway() {
                 sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1260px) 32vw, 400px"
                 width="768"
                 height="341"
-                loading={world.id === "academic" ? "eager" : "lazy"}
-                fetchPriority={world.id === "academic" ? "high" : "auto"}
+                loading="lazy"
+                fetchPriority={world.id === "academic" ? "auto" : "low"}
                 decoding="async"
               />
             </div>
@@ -79,6 +88,7 @@ export function Gateway() {
           </Link>
         ))}
       </nav>
+      <RecoveryBench preview />
     </section>
   );
 }

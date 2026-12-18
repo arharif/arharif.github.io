@@ -2,7 +2,7 @@ import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { articlePath } from "@/lib/articlePath";
 import { assistantKnowledge } from '@/data/assistantKnowledge';
 import { resolveAssistantSection } from '@/components/site-assistant/assistantContext';
-import { listPublishedContent, listPublishedTopics } from '@/lib/cms';
+import { publicCatalogue } from '@/lib/cms';
 
 export interface AssistantSource { title: string; route: string; excerpt: string }
 export interface AssistantReply { text: string; unavailable?: boolean; sources: AssistantSource[]; quickActions?: { label: string; route?: string; prompt?: string }[] }
@@ -24,6 +24,7 @@ function score(query: string, hay: string) {
 }
 
 const quickBySection = {
+  academic: [{label:"Check evidence", route:"/knowledge-atlas"}, {label:"Compare recovery plans",route:"/decision-lab"}, {label:"Explore standards",route:"/x1-academic"}],
   security: [{ label: 'Explore Security Map', route: '/security-mindmap' }, { label: 'Compare GRC and SOC roles', prompt: 'Compare GRC and SOC roles' }, { label: 'Recommend a cybersecurity path', prompt: 'Recommend me a learning path for cybersecurity' }],
   games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Neon Racing', route: '/games?game=neon-racing' }],
   professional: [{ label: 'Start with Cybersecurity Career', route: '/security-mindmap' }, { label: 'Compare frameworks', prompt: 'What is the difference between ISO 27001 and SOC 2?' }],
@@ -45,6 +46,15 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   const answer = (text: string, title: string, route: string): AssistantReply => ({
     text, sources: [{ title, route, excerpt: text }], quickActions: contextual,
   });
+  const here = /this page|explain this|where am i|how does this|help me/.test(query);
+  if (/knowledge atlas|map (the )?(frameworks|evidence)|crosswalk/.test(query) || (here && pathname.startsWith('/knowledge-atlas')))
+    return answer('Choose recovery, access, incidents or AI oversight. Read the evidence prompt, verify scope against the linked source and open its assessment. Connections are thematic, not proof of compliance.', 'X1 Knowledge Atlas', '/knowledge-atlas');
+  if (/decision lab|queue clearance|recovery time|backlog/.test(query) || (here && pathname.startsWith('/decision-lab')))
+    return answer('Set the waiting queue at restart. Only capacity above incoming work can clear a backlog. Pin a scenario, change throughput and compare the two recovery times before printing a brief.', 'X1 Decision Lab', '/decision-lab');
+  if (/evidence queue|unplanned gaps|decision brief/.test(query))
+    return answer('Open Decision brief in a framework profile. Choose a queue to check missing evidence, assign an owner or link an implementation task.', 'Framework assessment', '/x1-academic/assess-simulate?view=profile');
+  if (/research papers|publications|preprint/.test(query))
+    return answer('The research section links to the preprint and conference programme. Check the status above each title before citing it.', 'Research by Anass Rharif', '/about-x1#research');
   const game = activeGames.find(game => query.includes(normalize(game.title)));
   const selected = section === 'games' && /controls?|instructions?|how (do|to)|help me play/.test(query)
     ? activeGames.find(item => item.key === activeGame) : undefined;
@@ -58,7 +68,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/simulate/privacy?previous=1');
   if (/nist|csf/.test(query) && /simulat|assess/.test(query))
     return answer('Open Assess & Simulate with NIST CSF selected to explore risk scenarios.', 'NIST CSF simulator', '/x1-academic/assess-simulate?standard=nist-csf-2&view=risk');
-  if (/contribut|submi/.test(query)) return answer('Email the complete article in plain text for editorial review. The Contribute page provides the address, format and submission guidelines.', 'Contribute', '/submitting');
+  if (/contribut|submi/.test(query)) return answer('Send your name, email, title, category and complete article as plain text. Leave out attachments and external links. Contribute opens an addressed email template for editorial review.', 'Contribute', '/submitting');
   if (/academic/.test(query)) return answer('Explore standards, assess risk or build implementation plans in X1 Academic.', 'X1 Academic', '/x1-academic');
   if (/insights/.test(query) && !/find|about|article/.test(query)) return answer('Search published X1 articles and browse by topic.', 'Insights & Innovation', '/insights-innovation');
 
@@ -68,7 +78,8 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   let liveKnowledge: typeof assistantKnowledge = [];
   let retrievalAvailable = true;
   try {
-    const [topics, content] = await Promise.all([listPublishedTopics(), listPublishedContent()]);
+    const {topics, rows: content, limited} = await publicCatalogue();
+    retrievalAvailable = !limited;
     const publicTopics = new Map(topics.map(topic => [topic.id,topic]));
     liveKnowledge = [
       ...topics.map((item) => ({ title: item.title, route: item.universe === 'professional' ? `/professional/topic/${encodeURIComponent(item.slug)}` : '/personal', description: item.description, categories: [item.category], tags: [], keywords: [item.title, item.category, item.description] })),

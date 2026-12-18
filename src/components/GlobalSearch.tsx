@@ -57,7 +57,7 @@ export default function GlobalSearch({ close }: { close: (restoreFocus?: boolean
           <div role="status">
             {status === "loading" && "Loading published content…"}
             {status === "ready" && !shown.length && "No results match your search."}
-            {status === "error" && <>Published content is unavailable. <button type="button" onClick={retry}>Retry</button></>}
+            {status === "error" && <>Live catalogue incomplete. Showing available results. <button type="button" onClick={retry}>Retry</button></>}
           </div>
         </div>
         <Link data-full-search className="site-search-all" to={"/search" + (query.trim() ? "?q=" + encodeURIComponent(query.trim()) : "")} onClick={() => close(false)}>Open full search <ArrowUpRight size={16} aria-hidden="true" /></Link>

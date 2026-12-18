@@ -218,7 +218,7 @@ export async function updateContent(id: string, input: ContentInput, accessToken
 
 export async function isPublicArticle(id: string) {
   const rows = await supabaseRest<{id:string}[]>(`content?id=eq.${encodeURIComponent(id)}&select=id&status=eq.published`);
-  return rows.length === 1;
+  return rows.length === 1 && (await listPublishedContent()).some(item => item.id === id);
 }
 
 export async function deleteContent(id: string, accessToken: string) {
@@ -236,4 +236,9 @@ export async function uploadMedia(file: File, accessToken: string) {
   decoded.close();
   if (!isSupabaseConfigured) throw new Error('Configure media storage.');
   return supabaseUpload(file, accessToken);
+}
+
+import { assembleCatalogue } from './publicCatalogue';
+export function publicCatalogue() {
+  return assembleCatalogue(listPublishedTopics(), listPublishedContent());
 }

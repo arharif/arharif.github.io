@@ -1,3 +1,5 @@
+import { matchesTerms, searchTerms } from "@/lib/searchTerms";
+import { ResearchShelf } from "@/components/ResearchShelf";
 import { articlePath, readerPath } from "@/lib/articlePath";
 import { EditorialImage } from '@/components/EditorialImage';
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -15,7 +17,7 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
-import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
+import { publicCatalogue } from "@/lib/cms";
 import type { ContentRecord } from "@/content/types";
 import { Bookmark, isBookmarked, subscribeBookmarks } from "@/components/Bookmark";
 import "./insights.css";
@@ -45,6 +47,7 @@ function taxonomy(item: ContentRecord) {
     item.topic?.subcategory,
     item.contentType,
     ...(item.tags || []),
+    item.authorName,
     item.title,
     item.excerpt,
   ].join(" ");
@@ -86,6 +89,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
         {row.excerpt && <p className="editorial-excerpt">{row.excerpt}</p>}
         <div className="editorial-facts">
           {date && <time dateTime={date.value}>{date.label}</time>}
+          {row.authorName && <span>{row.authorName}</span>}
           <span>{readingStats(row.body ?? "", row.readingMinutes).minutes} min read</span>
         </div>
       </div>
@@ -113,13 +117,15 @@ export default function Insights() {
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
+  const [limited, setLimited] = useState(false);
   const [attempt, retry] = useState(0);
   useEffect(() => {
     let live = true;
     setStatus("loading");
-    Promise.all([listPublishedContent(), listPublishedTopics()])
-      .then(([rows, taxonomies]) => {
+    publicCatalogue()
+      .then(({rows, topics: taxonomies, limited}) => {
         if (!live) return;
+        setLimited(limited);
         const byId = new Map(taxonomies.map((topic) => [topic.id, topic]));
         setItems(
           rows
@@ -142,14 +148,12 @@ export default function Insights() {
     };
   }, [attempt]);
   const filter = topics.find(([name]) => name === category);
-  const words = query.trim().toLowerCase().split(/\s+/);
+  const words = searchTerms(query);
   const filtered = items.filter(
     (row) =>
       (!savedOnly || saved.has(row.id)) &&
       (!filter || filter[2].test(taxonomy(row))) &&
-      words.every((word) =>
-        (taxonomy(row) + " " + row.body).toLowerCase().includes(word),
-      ),
+      matchesTerms(taxonomy(row) + " " + row.body, words),
   );
   const unfiltered = !query.trim() && !category && !savedOnly;
   const lead = unfiltered ? filtered.find(item => item.featured) ?? filtered[0] : undefined;
@@ -168,6 +172,7 @@ export default function Insights() {
         </p>
         <div className="insights-hero-actions">
           <a href="#published-insights">Explore Insights <ArrowUpRight size={16} aria-hidden="true" /></a>
+          {unfiltered && <a href="#research">Research <ArrowUpRight size={16} aria-hidden="true" /></a>}
         </div>
         </div>
       </header>
@@ -202,6 +207,7 @@ export default function Insights() {
         </div>
       </div>
       {status === "ready" && <>
+        {limited && <p role="status" className="py-3">Showing a limited edition while the live catalogue is unavailable. <button className="underline" onClick={() => retry(attempt + 1)}>Retry</button></p>}
         <div className="editorial-toolbar">
           <p>{unfiltered ? "The latest from X1" : `${filtered.length} ${filtered.length === 1 ? "article" : "articles"}`}</p>
           <button type="button" aria-pressed={savedOnly} onClick={() => setFilter("view", savedOnly ? "" : "bookmarks")}>
@@ -235,6 +241,7 @@ export default function Insights() {
           </>
         ) : null}
       </div>
+      {unfiltered && <ResearchShelf />}
       <nav
         className="collection-links"
         aria-label="Browse existing collections"

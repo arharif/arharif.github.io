@@ -110,6 +110,8 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
           <div className="assistant-body">
             {welcome.section === 'academic' && !messages.length && <nav aria-label="Academic guidance" className="flex flex-wrap gap-2 p-2">
               <Link className="assistant-source" to="/x1-academic" onClick={onClose}>Browse standards</Link>
+              {!location.pathname.startsWith("/knowledge-atlas") && <Link className="assistant-source" to="/knowledge-atlas" onClick={onClose}>Knowledge Atlas</Link>}
+              {!location.pathname.startsWith("/decision-lab") && <Link className="assistant-source" to="/decision-lab" onClick={onClose}>Decision Lab</Link>}
               <Link className="assistant-source" to="/x1-academic/assess-simulate?standard=dora&view=profile&demo=1" onClick={onClose}>Open the DORA demo</Link>
             </nav>}
             {welcome.section === 'landing' && !messages.length && <nav aria-label="Explore X1" className="flex flex-wrap gap-2 p-2">

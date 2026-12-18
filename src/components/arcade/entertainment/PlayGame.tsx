@@ -1,3 +1,4 @@
+import { QuietMaze } from './QuietMaze';
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowDown,
@@ -138,6 +139,7 @@ export default function PlayGame({
   advance,
   visit,
 }: Props) {
+  const [practice, setPractice] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const consoleArea = useRef<HTMLDivElement>(null);
   const input = useRef<Input>({
@@ -234,6 +236,18 @@ export default function PlayGame({
       unavailable();
     };
     element.addEventListener("webglcontextlost", contextLost);
+    let acquired: WebGL2RenderingContext | null = null;
+    try {
+      acquired = element.getContext("webgl2", {
+      alpha: true, antialias: qualityRef.current !== "performance",
+      powerPreference: qualityRef.current === "high" ? "high-performance" : "default"
+      });
+    } catch { /* A browser policy may block canvas access. Offer the same fallback. */ }
+    const context = acquired;
+    if (!context) {
+      unavailable();
+      return () => element.removeEventListener("webglcontextlost", contextLost);
+    }
     void Promise.all([setup(game), import("three"), import("./world")])
       .then(([start, three, { World }]) => {
         if (!stillMounted) return;
@@ -256,8 +270,7 @@ export default function PlayGame({
         try {
           renderer = new three.WebGLRenderer({
             canvas: element,
-            antialias: true,
-            powerPreference: "high-performance",
+            context,
           });
         } catch (error) {
           world.dispose();
@@ -387,9 +400,10 @@ export default function PlayGame({
         void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
     };
-  }, [game, difficulty]);
+  }, [game, difficulty, practice]);
 
   useEffect(() => {
+    if (practice) return;
     function keyboard(event: KeyboardEvent) {
       if (
         event.target instanceof HTMLElement &&
@@ -439,7 +453,7 @@ export default function PlayGame({
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("fullscreenchange", changed);
     };
-  }, []);
+  }, [practice]);
 
   async function toggleFull() {
     if (document.fullscreenElement) {
@@ -514,6 +528,7 @@ export default function PlayGame({
     safeStorage.set(soundKey, enabled ? "1" : "0");
     if (enabled) enableAudio(true);
   }
+  if (practice) return <QuietMaze restart={restart} />;
   return (
     <div
       ref={consoleArea}
@@ -598,10 +613,10 @@ export default function PlayGame({
         {ready === "error" && (
           <div className="arcade-stage-message" role="alert">
             <p>
-              WebGL could not start on this device. Enable hardware acceleration
-              or try an updated browser.
+              WebGL could not start. Check WebGL 2 support or try a 2D puzzle.
             </p>
             <button onClick={restart}>Try again</button>
+            <button className="arcade-primary" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>
           </div>
         )}
         {paused && ready === "active" && !result && (

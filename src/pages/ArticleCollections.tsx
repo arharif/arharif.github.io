@@ -5,7 +5,8 @@ import { motion } from 'framer-motion';
 import { ArticleView } from '@/components/ArticleView';
 import { ContentCard } from '@/components/Cards';
 import { TopicFilterBar } from '@/components/TopicFilterBar';
-import { listPublishedTopics, listPublishedContent } from '@/lib/cms';
+import { fieldNotes } from '@/lib/publicCatalogue';
+import { publicCatalogue, listPublishedContent } from '@/lib/cms';
 import { normalizeUniverse, universeMeta } from '@/lib/universe';
 import { ContentRecord, TopicRecord } from '@/content/types';
 import { articleDate, relatedContent } from '@/lib/articleMetadata';
@@ -84,15 +85,10 @@ function publicCover(image?: string) {
 const inferUniverseFromContentType = (contentType?: string | null) => normalizeUniverse(contentType);
 
 async function loadPublishedGraph(): Promise<{ topics: TopicRecord[]; content: ContentRecord[] }> {
-  // A failed public query is not an empty data set. Let consumers render an
-  // explicit error and retry rather than silently discarding the failure.
-  const [topics, content] = await Promise.all([listPublishedTopics(), listPublishedContent()]);
-  const topicFromContent = content
-    .map((item) => item.topic)
-    .filter((item): item is TopicRecord => Boolean(item));
-  const topicMap = new Map<string, TopicRecord>();
-  [...topics, ...topicFromContent].forEach((topic) => topicMap.set(topic.id, topic));
-  return { topics: [...topicMap.values()], content };
+  const {topics, rows:content, limited} = await publicCatalogue();
+  // Keep retry available if a missing feed or taxonomy would imply an empty collection.
+  if (limited && (content === fieldNotes || !topics.length)) throw new Error("Collection unavailable");
+  return { topics, content };
 }
 
 export function ProfessionalHome() {
@@ -320,7 +316,8 @@ export function CuriosityPost() {
     setShareStatus("");
     setLoadState('loading');
     window.scrollTo(0, 0);
-    listPublishedContent().then(content => {
+    const bundled = fieldNotes.some(note => note.slug === slug);
+    (bundled ? Promise.resolve(fieldNotes) : listPublishedContent()).then(content => {
       if (!current) return;
       const item = content.find(entry => entry.slug === slug && entry.contentType !== "game");
       setResult(item ? { item, related: relatedContent(item, content) } : null);

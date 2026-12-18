@@ -16,6 +16,8 @@ const ProfessionalHome = lazy(() => import('@/pages/ArticleCollections').then(m 
 const TechnologyBook = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.TechnologyBook})));
 const CuriositiesHub = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriositiesHub})));
 const CuriosityPost = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriosityPost})));
+const KnowledgeAtlas = lazy(() => import('@/pages/KnowledgeAtlas'));
+const DecisionLab = lazy(() => import('@/components/RecoveryBench'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const Insights = lazy(() => import('@/pages/Insights'));
 const AcademicApp = lazy(() => import('@/academic/app/AcademicApp'));
@@ -69,11 +71,13 @@ function Shell() {
   const mainRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const pages: Record<string, { title: string; description: string }> = {
-      '/': { title: 'X1 · Clear Thinking for a More Intelligent Digital World', description: 'Explore interactive cybersecurity tools, articles on technology and philosophy, and browser games.' },
+      '/': { title: 'X1 Universe · Clear Thinking for a connected world', description: 'Explore interactive cybersecurity tools, articles on technology and philosophy, and browser games.' },
+      '/decision-lab': { title: 'X1 Decision Lab', description: 'Compare recovery scenarios and print a decision brief.' },
+      '/knowledge-atlas': { title: 'X1 Knowledge Atlas', description: 'Explore cybersecurity frameworks through shared evidence and assessment questions.' },
       '/x1-academic': { title: 'X1 Academic', description: 'Structured cybersecurity knowledge, frameworks and professional learning resources.' },
       '/insights-innovation': { title: 'Insights & Innovation', description: 'Ideas on technology, innovation, philosophy, human behaviour and continuous learning.' },
       '/insights-innovation/read': { title: 'Read an article · X1 Insights', description: 'Read a published article from X1 Insights & Innovation.' },
-      '/about-x1': { title: 'Cybersecurity Capabilities', description: 'An integrated view of cybersecurity strategy, risk, governance, assurance and business resilience.' },
+      '/about-x1': { title: 'Cybersecurity Advisory · Anass Rharif', description: 'An integrated view of cybersecurity strategy, risk, governance, assurance and business resilience.' },
       '/academic-library': { title: 'Course & PDF Library', description: 'Curated cybersecurity courses, framework guidance, research and practitioner resources.' },
       '/compliance-frameworks': { title: 'Compliance Frameworks', description: 'Explore security, privacy, resilience and governance frameworks.' },
       '/professional': { title: 'Technology & Innovation', description: 'Cybersecurity, emerging technology and strategic digital perspectives.' },
@@ -147,6 +151,8 @@ function Shell() {
               <Route path="/" element={<Gateway />} />
               <Route path="/insights-innovation/read" element={<CuriosityPost />} />
               <Route path="/insights-innovation" element={<Suspense fallback={<RouteLoading label="insights" />}><Insights /></Suspense>} />
+              <Route path="/knowledge-atlas" element={<KnowledgeAtlas />} />
+              <Route path="/decision-lab" element={<DecisionLab />} />
               <Route path="/search" element={<Suspense fallback={<RouteLoading label="search" />}><SearchPage /></Suspense>} />
               <Route path="/professional" element={<ProfessionalHome />} />
               <Route path="/professional/topic/:slug" element={<TechnologyBook />} />
@@ -169,8 +175,7 @@ function Shell() {
       </main>
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
-          {/* arharif 2027 */}
-          <span className="footer-brand">arharif © 2027</span>
+          <span className="footer-brand">arharif © {new Date().getFullYear()}</span>
           <span className="footer-separator" aria-hidden="true">|</span>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">

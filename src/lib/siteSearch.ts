@@ -1,7 +1,8 @@
+import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { useEffect, useMemo, useState } from "react";
-import { listPublishedContent, listPublishedTopics } from "@/lib/cms";
+import { publicCatalogue } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";
 import { articlePath } from "@/lib/articlePath";
 import type { TopicRecord } from "@/content/types";
@@ -9,6 +10,9 @@ import type { TopicRecord } from "@/content/types";
 type Result = { id: string; title: string; path: string; description?: string; keywords?: string[] };
 
 const tools: Result[] = [
+  {id:"atlas",title:"X1 Knowledge Atlas",path:"/knowledge-atlas",description:"Map framework evidence for recovery, access, incidents and AI oversight.",keywords:["framework mapping","crosswalk"]},
+  {id:"lab",title:"X1 Decision Lab",path:"/decision-lab",description:"Simulate payment recovery, compare capacity and print a decision brief.",keywords:["backlog","operational resilience"]},
+  {id:"research-shelf",title:"Research by Anass Rharif",path:"/about-x1#research",description:"AI for IoT and IIoT security, intrusion detection research, preprint and conference programme."},
   { id: "risk", title: "Cyber risk simulator", path: "/x1-academic/assess-simulate?view=risk", description: "Estimate loss exposure and compare risk treatments.", keywords: ["demo", "risk", "security"] },
   { id: "profile", title: "Framework profile", path: "/x1-academic/explore?view=profile", description: "Assess controls and requirements across X1 Academic." },
   { id: "ai", title: "AI experiment", path: "/x1-academic/assess-simulate?view=experiment", description: "Compare AI governance and risk scenarios." },
@@ -30,17 +34,17 @@ const games: Result[] = activeGames.map((game) => ({
   id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.objective, keywords: ["game", "play"],
 }));
 
-type Published = { topics: Result[]; articles: Result[] };
+type Published = { limited?: boolean; topics: Result[]; articles: Result[] };
 const empty: Published = { topics: [], articles: [] };
 let inFlight: Promise<Published> | undefined;
 
 function publications() {
   if (inFlight) return inFlight;
-  inFlight = Promise.all([listPublishedTopics(), listPublishedContent()])
-    .then(([topics, rows]) => {
+  inFlight = publicCatalogue()
+    .then(({topics, rows, limited}) => {
       const byId = new Map(topics.map((topic) => [topic.id, topic]));
       return {
-        topics: topics.map((topic: TopicRecord) => ({
+        limited, topics: topics.map((topic: TopicRecord) => ({
           id: topic.id, title: topic.title, description: topic.description, keywords: [topic.category],
           path: topic.universe === "professional"
             ? "/professional/topic/" + encodeURIComponent(topic.slug)
@@ -48,7 +52,7 @@ function publications() {
         })),
         articles: rows.filter((row) => row.status === "published" && row.contentType !== "game").map((row) => {
           const topic = row.topic ?? byId.get(row.topicId);
-          return { id: row.id, title: row.title, description: row.excerpt, path: articlePath(row, topic), keywords: [...(row.tags ?? []), topic?.title ?? "", topic?.category ?? "", row.body] };
+          return { id: row.id, title: row.title, description: row.excerpt, path: articlePath(row, topic), keywords: [...(row.tags ?? []), topic?.title ?? "", topic?.category ?? "", row.authorName ?? "", row.body] };
         }),
       };
     })
@@ -65,18 +69,17 @@ export function useSiteSearch(query: string, limit = 16) {
     publications().then((result) => {
       if (current) {
         setPublished(result);
-        setStatus("ready");
+        setStatus(result.limited ? "error" : "ready");
       }
     }).catch(() => { if (current) setStatus("error"); });
     return () => { current = false; };
   }, [attempt]);
 
   const groups = useMemo(() => {
-    const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-    const find = (items: Result[]) => items.filter((item) => {
-      const haystack = [item.title, item.description, ...(item.keywords ?? [])].join(" ").toLowerCase();
-      return terms.every((term) => haystack.includes(term));
-    }).slice(0, limit);
+    const terms = searchTerms(query);
+    const find = (items: Result[]) => items.filter(item => matchesTerms(
+      [item.title, item.description, ...(item.keywords ?? [])].join(" "), terms
+    )).slice(0, limit);
     return [
       { title: "Tools", items: find(tools) },
       { title: "Articles", items: find(published.articles) },
