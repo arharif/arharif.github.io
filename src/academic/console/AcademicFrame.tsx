@@ -29,7 +29,7 @@ export function AcademicFrame({ children, focus = false, title = "X1 Academic", 
   }, [loc.pathname, loc.hash]);
   useEffect(() => {
     document.title = title;
-    const url = "https://arharif.github.io" + loc.pathname;
+    const url = "https://arharif.github.io" + (loc.pathname.replace(/\/$/, "") || "/");
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", url);
     document
       .querySelector('meta[name="description"]')

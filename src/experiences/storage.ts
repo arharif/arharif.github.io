@@ -3,6 +3,10 @@ import { z } from "zod";
 import { safeStorage } from "@/lib/storage";
 
 const prefix = "x1:experiences:v1:";
+// Mission completion is a single JSON boolean. Keep the validation library off the service map path.
+export function readFlag(key: string) {
+  return safeStorage.get(prefix + key)?.trim() === "true";
+}
 export function read<T>(key: string, schema: z.ZodType<T>, fallback: T): T {
   try {
     const data = schema.safeParse(JSON.parse(safeStorage.get(prefix + key) ?? "null"));
