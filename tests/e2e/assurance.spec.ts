@@ -83,7 +83,8 @@ test("mobile assurance view can filter, search and inspect the fictional project
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const audit = await new AxeBuilder({ page }).include(".assurance").analyze();
   expect(
-    audit.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id),
+    audit.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => [v.id, v.nodes.map((n) => [n.target, n.failureSummary])]),
   ).toEqual([]);
 });
 

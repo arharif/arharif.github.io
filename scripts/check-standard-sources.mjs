@@ -4,13 +4,22 @@ import { mkdtemp, readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { standards } from "../src/academic/studio/standards.ts";
+import { shows } from "../src/experiences/exhibitions.ts";
+
+// Check the reading list from CI using the same advisory publisher review.
+const gallerySources = new Map();
+for (const show of shows) {
+  gallerySources.set("doi-" + show.doi, "https://doi.org/" + show.doi);
+  gallerySources.set("reference-" + show.philosophy, "https://plato.stanford.edu/entries/" + show.philosophy + "/");
+}
+const sources = [...standards, ...Array.from(gallerySources, ([id, url]) => ({ id, url }))];
 const run = promisify(execFile),
   directory = await mkdtemp(join(tmpdir(), "x1-publisher-review-"));
 try {
   const results = [];
-  for (const standard of standards) {
+  for (const [index, standard] of sources.entries()) {
     try {
-      const path = join(directory, `${standard.id}.html`);
+      const path = join(directory, `${index}.html`);
       const { stdout } = await run("curl", [
         "--silent",
         "--show-error",

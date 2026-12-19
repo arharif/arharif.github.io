@@ -1,3 +1,4 @@
+import {routes} from "../experiences/registry";
 import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
@@ -14,6 +15,7 @@ const tools: Result[] = [
   {id:"lab",title:"X1 Decision Lab",path:"/decision-lab",description:"Simulate payment recovery, compare capacity and print a decision brief.",keywords:["backlog","operational resilience"]},
   { id: "assurance", title: "Assurance Studio", path: "/x1-academic/assess-simulate?view=assurance", description: "Validate evidence, track decisions and export executive reports." },
   { id: "risk", title: "Cyber risk simulator", path: "/x1-academic/assess-simulate?view=risk", description: "Estimate loss exposure and compare risk treatments.", keywords: ["demo", "risk", "security"] },
+  ...routes.map(({id,title,path,description,terms}) => ({id,title:"X1 "+title,path,description,keywords:terms})),
   { id: "profile", title: "Framework profile", path: "/x1-academic/explore?view=profile", description: "Assess controls and requirements across X1 Academic." },
   { id: "ai", title: "AI experiment", path: "/x1-academic/assess-simulate?view=experiment", description: "Compare AI governance and risk scenarios." },
   { id: "planner", title: "Project dashboard", path: "/x1-academic/implement-plan?view=planner", description: "Plan and track control implementation." },

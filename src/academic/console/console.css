@@ -1848,13 +1848,12 @@
 .xc-plan-empty p {
   margin: 0.5em 0 1em;
 }
+/* Keep labels at full contrast on every frame of the workspace entrance. */
 @keyframes xc-reveal {
   from {
-    opacity: 0.6;
     transform: translateY(3px);
   }
   to {
-    opacity: 1;
     transform: translateY(0);
   }
 }

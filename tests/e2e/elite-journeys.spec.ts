@@ -72,7 +72,12 @@ test("global search groups results, supports keys and preserves the full search 
 });
 
 test("home journeys repeat, internal and history navigation stay immediate", async ({ page }) => {
+  // The entrance closes after 3.1 seconds. Keep the Skip assertions independent
+  // of how long the browser takes to resolve and click the controls.
+  await page.clock.install();
   await page.goto("/");
+  await page.locator(".dest-academic").waitFor();
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
   await page.locator(".dest-academic").click();
   const intro = page.getByRole("dialog", { name: "X1 Academic entrance" });
   await expect(intro).toBeVisible();
@@ -85,7 +90,13 @@ test("home journeys repeat, internal and history navigation stay immediate", asy
   await expect(intro).toBeVisible();
   await intro.getByRole("button", { name: "Skip journey" }).click();
   await expect(page.locator(".xc")).toBeVisible();
-  await page.getByRole("button", { name: "Replay introduction" }).click();
+  const replay = page.getByRole("button", { name: "Replay introduction" });
+  await replay.click();
+  await expect(intro).toBeVisible();
+  await page.clock.fastForward(3200);
+  await expect(intro).toHaveCount(0);
+  await page.clock.resume();
+  await replay.click();
   await expect(intro).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(intro).toHaveCount(0);

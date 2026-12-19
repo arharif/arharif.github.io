@@ -1,3 +1,4 @@
+import {routes as experiences,routeFor} from "@/experiences/registry";
 import { Github, Linkedin, Mail, ShoppingBag } from 'lucide-react';
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
@@ -18,6 +19,7 @@ const TechnologyBook = lazy(() => import('@/pages/ArticleCollections').then(m =>
 const CuriositiesHub = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriositiesHub})));
 const CuriosityPost = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriosityPost})));
 const KnowledgeAtlas = lazy(() => import('@/pages/KnowledgeAtlas'));
+const Experience = lazy(() => import('@/experiences/Experience'));
 const DecisionLab = lazy(() => import('@/components/RecoveryBench'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const Insights = lazy(() => import('@/pages/Insights'));
@@ -73,6 +75,7 @@ function Shell() {
   useEffect(() => {
     const pages: Record<string, { title: string; description: string }> = {
       '/': { title: 'X1 Universe · Clear Thinking for a connected world', description: 'Explore interactive cybersecurity tools, articles on technology and philosophy, and browser games.' },
+      ...Object.fromEntries(experiences.map(r => [r.path, {title: "X1 " + r.title, description: r.description}])),
       '/decision-lab': { title: 'X1 Decision Lab', description: 'Compare recovery scenarios and print a decision brief.' },
       '/knowledge-atlas': { title: 'X1 Knowledge Atlas', description: 'Explore cybersecurity frameworks through shared evidence and assessment questions.' },
       '/x1-academic': { title: 'X1 Academic', description: 'Structured cybersecurity knowledge, frameworks and professional learning resources.' },
@@ -105,7 +108,7 @@ function Shell() {
     document.querySelector<HTMLMetaElement>('meta[property="twitter:title"]')?.setAttribute('content', document.title);
     document.querySelector<HTMLMetaElement>('meta[property="twitter:description"]')?.setAttribute('content', page.description);
     document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.setAttribute('href', url.href);
-    const art = pathname === '/games' ? 'games' : /^\/(insights-innovation|personal|professional|submitting)(\/|$)/.test(pathname) ? 'insights' : 'academic';
+    const art = routeFor(pathname)?.art ?? (pathname === '/games' ? 'games' : /^\/(insights-innovation|personal|professional|submitting)(\/|$)/.test(pathname) ? 'insights' : 'academic');
     for (const name of ['og:image', 'twitter:image']) {
       document.querySelector(`meta[property="${name}"]`)?.setAttribute('content', `https://arharif.github.io/art/${art}.webp`);
     }
@@ -154,6 +157,7 @@ function Shell() {
               <Route path="/insights-innovation" element={<Suspense fallback={<RouteLoading label="insights" />}><Insights /></Suspense>} />
               <Route path="/knowledge-atlas" element={<KnowledgeAtlas />} />
               <Route path="/decision-lab" element={<DecisionLab />} />
+              {experiences.map(route => <Route key={route.id} path={route.path} element={<Experience route={route} />} />)}
               <Route path="/search" element={<Suspense fallback={<RouteLoading label="search" />}><SearchPage /></Suspense>} />
               <Route path="/professional" element={<ProfessionalHome />} />
               <Route path="/professional/topic/:slug" element={<TechnologyBook />} />

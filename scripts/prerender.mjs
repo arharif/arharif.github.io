@@ -1,3 +1,4 @@
+import {routes as experiences} from "../src/experiences/registry.ts";
 import { readFile, mkdir, writeFile, unlink } from "node:fs/promises";
 import { modules, tracks } from "../src/academic/data/curriculum.ts";
 import { labLinks } from "../src/academic/data/cases.ts";
@@ -164,6 +165,7 @@ for (const page of pages) {
 }
 // Give shared destinations their own Pages documents and social metadata.
 const publicPages = [
+  ...experiences.map(r => [r.path, "X1 " + r.title, r.description, r.art]),
   ["/search", "Search X1 Universe", "Find tools, frameworks, published work and games.", "academic"],
   ["/professional", "Technology & Innovation", "Read published articles and guides on technology and cybersecurity.", "insights"],
   ["/personal", "Curiosities & Philosophy", "Explore writing on culture, ideas and human behaviour.", "insights"],
@@ -191,7 +193,19 @@ function publicEntry([path, title, description, art]) {
 }
 const headlineFont = '<link rel="preload" as="font" href="/fonts/dm-serif-text-latin.woff" type="font/woff" crossorigin>';
 const readingFont = '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>';
+// For a cold deep link the router and the selected activity can load together.
+// Keep unrelated exercises and all query-dependent artwork on demand.
+const activityModules = {
+  "crisis-room": "Service",
+  "industry-twins": "Service",
+  "arcade-trials": "Trials",
+};
 const publicRouteAssets = {
+  ...Object.fromEntries(experiences.map(({path, id}) => [path, {
+    entry: "src/experiences/Experience.tsx",
+    activity: activityModules[id] && "src/experiences/" + activityModules[id] + ".tsx",
+    links: [],
+  }])),
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
@@ -216,12 +230,18 @@ function routeAssets(path) {
   const name = config.entry.split("/").pop().replace(/\.tsx$/, "");
   const route = manifest[config.entry] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === name);
   if (!route) throw new Error(`Missing route chunk for ${config.entry}`);
+  const preloads = new Set([route.file, ...(route.imports ?? []).map(key => manifest[key].file)]);
+  if (config.activity) {
+    const activity = manifest[config.activity];
+    if (!activity) throw new Error("Missing activity chunk for " + path);
+    preloads.add(activity.file);
+    for (const key of activity.imports ?? []) preloads.add(manifest[key].file);
+  }
   return [
     ...config.links,
     readingFont,
     ...(route.css ?? []).map((file) => `<link rel="stylesheet" href="/${file}">`),
-    `<link rel="modulepreload" href="/${route.file}" crossorigin>`,
-    ...(route.imports ?? []).map((file) => `<link rel="modulepreload" href="/${manifest[file].file}" crossorigin>`),
+    ...Array.from(preloads, file => `<link rel="modulepreload" href="/${file}" crossorigin>`),
   ].join("");
 }
 for (const page of publicPages) {
@@ -262,6 +282,7 @@ await writeFile(
       "",
     )
     .replace("</urlset>", "<url><loc>https://arharif.github.io/knowledge-atlas</loc></url><url><loc>https://arharif.github.io/decision-lab</loc></url></urlset>")
+    .replace("</urlset>", experiences.map(r => "<url><loc>https://arharif.github.io" + r.path + "</loc></url>").join("") + "</urlset>")
     .replace("</urlset>", `${additional}\n</urlset>`),
 );
 console.log(

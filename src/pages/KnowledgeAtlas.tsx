@@ -51,6 +51,7 @@ export default function KnowledgeAtlas() {
     <Link className="x1-kicker" to="/x1-academic">X1 Academic / Framework explorer</Link>
     <h1>X1 Knowledge Atlas</h1>
     <p>Start with a question. Follow the same evidence across standards and decide what still needs testing.</p>
+    <Link className="x1-link" to="/evidence-passport">Build an Evidence Passport →</Link>
     <nav className="x1-actions" aria-label="Evidence topics">{topics.map(t =>
       <Link key={t.id} to={"?topic=" + t.id} aria-current={t === topic ? "page" : undefined}>{t.label}</Link>)}</nav>
     <section className="x1-inquiry" aria-live="polite">

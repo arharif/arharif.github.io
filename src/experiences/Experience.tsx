@@ -1,0 +1,56 @@
+import { lazy, Suspense } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { areas, routes, type Destination } from "./registry";
+import "./experiences.css";
+const Gallery = lazy(() => import("./Gallery"));
+const pages = {
+  "crisis-room": lazy(() => import("./Service").then((m) => ({ default: m.Crisis }))),
+  "industry-twins": lazy(() => import("./Service").then((m) => ({ default: m.Twins }))),
+  "evidence-passport": lazy(() => import("./Passport")),
+  boardroom: lazy(() => import("./Boardroom")),
+  "idea-museum": Gallery,
+  counterargument: () => <Gallery debate />,
+  observatory: lazy(() => import("./Observatory")),
+  "arcade-trials": lazy(() => import("./Trials")),
+  "world-tour": lazy(() => import("./Tour")),
+  "field-missions": lazy(() => import("./Progress")),
+};
+export default function Experience({ route }: { route: Destination }) {
+  const Page = pages[route.id as keyof typeof pages];
+  const [params] = useSearchParams();
+  const [verb, label, parent] = areas[route.area];
+  const links =
+    route.area === "field"
+      ? routes.filter((r) => ["idea-museum", "crisis-room", "arcade-trials"].includes(r.id))
+      : routes.filter((r) => r.area === route.area || r.area === "field");
+  return (
+    <article className="xp" data-area={route.area}>
+      <header>
+        <div className="xp-label">
+          <Link to={parent}>← {label}</Link> / {verb}
+        </div>
+        <h1>{route.title}</h1>
+        <p>{route.description}</p>
+        <nav aria-label="Related experiences">
+          {links.map((r) => (
+            <Link
+              key={r.id}
+              aria-current={r.id === route.id ? "page" : undefined}
+              to={
+                r.path +
+                (r.area === "field" && params.has("week")
+                  ? "?week=" + encodeURIComponent(params.get("week") ?? "")
+                  : "")
+              }
+            >
+              {r.title}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      <Suspense fallback={<p role="status">Opening {route.title}…</p>}>
+        <Page />
+      </Suspense>
+    </article>
+  );
+}
