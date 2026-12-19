@@ -1,0 +1,155 @@
+[
+  {
+    "name": "home",
+    "width": 1440,
+    "status": 200,
+    "cls": 0,
+    "lcp": 496,
+    "events": [],
+    "overflow": 0,
+    "bytes": 453562,
+    "sample": [
+      40,
+      40,
+      40
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "academy",
+    "width": 1440,
+    "status": 200,
+    "cls": 0.00012178096064814815,
+    "lcp": 528,
+    "events": [],
+    "overflow": 0,
+    "bytes": 208256,
+    "sample": [
+      32,
+      32,
+      32
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "arcade",
+    "width": 1440,
+    "status": 200,
+    "cls": 0,
+    "lcp": 608,
+    "events": [],
+    "overflow": 0,
+    "bytes": 467957,
+    "sample": [
+      16,
+      16,
+      16
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "home",
+    "width": 390,
+    "status": 200,
+    "cls": 0,
+    "lcp": 400,
+    "events": [],
+    "overflow": 0,
+    "bytes": 290672,
+    "sample": [
+      24,
+      24,
+      24
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "academy",
+    "width": 390,
+    "status": 200,
+    "cls": 0,
+    "lcp": 436,
+    "events": [],
+    "overflow": 0,
+    "bytes": 208256,
+    "sample": [
+      40,
+      40,
+      40
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "arcade",
+    "width": 390,
+    "status": 200,
+    "cls": 0,
+    "lcp": 504,
+    "events": [],
+    "overflow": 0,
+    "bytes": 325673,
+    "sample": [
+      40,
+      40,
+      40
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "home",
+    "width": 820,
+    "status": 200,
+    "cls": 0,
+    "lcp": 428,
+    "events": [],
+    "overflow": 0,
+    "bytes": 290672,
+    "sample": [
+      32,
+      32,
+      32
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "academy",
+    "width": 820,
+    "status": 200,
+    "cls": 0.00015051662921905518,
+    "lcp": 480,
+    "events": [],
+    "overflow": 0,
+    "bytes": 208256,
+    "sample": [
+      32,
+      32,
+      32
+    ],
+    "errors": [],
+    "violations": []
+  },
+  {
+    "name": "arcade",
+    "width": 820,
+    "status": 200,
+    "cls": 0,
+    "lcp": 576,
+    "events": [],
+    "overflow": 0,
+    "bytes": 457685,
+    "sample": [
+      32,
+      32,
+      32
+    ],
+    "errors": [],
+    "violations": []
+  }
+]
