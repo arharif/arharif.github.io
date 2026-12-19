@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { z } from "zod";
+import { z } from "@/academic/studio/schema";
 import { editions, names } from "@/academic/console/editions";
 import { freshness, records } from "./evidence";
 import { useLocal, csv, download } from "./storage";

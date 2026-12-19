@@ -193,8 +193,19 @@ function publicEntry([path, title, description, art]) {
 }
 const headlineFont = '<link rel="preload" as="font" href="/fonts/dm-serif-text-latin.woff" type="font/woff" crossorigin>';
 const readingFont = '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>';
+// For a cold deep link the router and the selected activity can load together.
+// Keep unrelated exercises and all query-dependent artwork on demand.
+const activityModules = {
+  "crisis-room": "Service",
+  "industry-twins": "Service",
+  "arcade-trials": "Trials",
+};
 const publicRouteAssets = {
-  ...Object.fromEntries(experiences.map(r => [r.path, { entry: "src/experiences/Experience.tsx", links: [] }])),
+  ...Object.fromEntries(experiences.map(({path, id}) => [path, {
+    entry: "src/experiences/Experience.tsx",
+    activity: activityModules[id] && "src/experiences/" + activityModules[id] + ".tsx",
+    links: [],
+  }])),
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
@@ -219,12 +230,18 @@ function routeAssets(path) {
   const name = config.entry.split("/").pop().replace(/\.tsx$/, "");
   const route = manifest[config.entry] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === name);
   if (!route) throw new Error(`Missing route chunk for ${config.entry}`);
+  const preloads = new Set([route.file, ...(route.imports ?? []).map(key => manifest[key].file)]);
+  if (config.activity) {
+    const activity = manifest[config.activity];
+    if (!activity) throw new Error("Missing activity chunk for " + path);
+    preloads.add(activity.file);
+    for (const key of activity.imports ?? []) preloads.add(manifest[key].file);
+  }
   return [
     ...config.links,
     readingFont,
     ...(route.css ?? []).map((file) => `<link rel="stylesheet" href="/${file}">`),
-    `<link rel="modulepreload" href="/${route.file}" crossorigin>`,
-    ...(route.imports ?? []).map((file) => `<link rel="modulepreload" href="/${manifest[file].file}" crossorigin>`),
+    ...Array.from(preloads, file => `<link rel="modulepreload" href="/${file}" crossorigin>`),
   ].join("");
 }
 for (const page of publicPages) {

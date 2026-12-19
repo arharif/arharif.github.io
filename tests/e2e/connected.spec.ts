@@ -50,6 +50,11 @@ async function exported(page: Page, label: string) {
   return readFile(await d.path(), "utf8");
 }
 test("evidence inventory, safe export, framework handoff and executive decisions", async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      if (event.blockedURI === "eval") document.documentElement.dataset.blockedEval = "true";
+    });
+  });
   await page.goto("/evidence-passport/");
   await page.getByText("Fill fictional example").click();
   await page.getByLabel("Owner", { exact: true }).fill("=1+1");
@@ -57,6 +62,7 @@ test("evidence inventory, safe export, framework handoff and executive decisions
   await expect(page.getByText("Saved on this device.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Owner", { exact: true })).toHaveValue("=1+1");
+  await expect(page.locator("html")).not.toHaveAttribute("data-blocked-eval", "true");
   await page.getByRole("button", { name: /AC-2/ }).click();
   await expect(page.getByRole("link", { name: /Assessment →/ })).toHaveAttribute(
     "href",
