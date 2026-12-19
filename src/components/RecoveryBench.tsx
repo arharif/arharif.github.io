@@ -63,6 +63,10 @@ export default function DecisionLab() {
     <p>Failover and validation run in sequence. The queue at restart already includes work received during the outage. Divide it by processing capacity minus ongoing arrivals and round up to whole minutes. Rates stay constant. A growing queue cannot recover.</p>
     <p>This exercise excludes retries, data loss and dependency delays. Confirm feasibility with a timed rehearsal before making a service commitment.</p>
     <nav className="x1-actions"><Link to="/knowledge-atlas?topic=recovery">Map recovery evidence</Link>
-      <Link to="/x1-academic/implement-plan?standard=iso-22301">Plan an ISO 22301 exercise</Link></nav>
+      <Link to="/x1-academic/implement-plan?standard=iso-22301">Plan an ISO 22301 exercise</Link>
+            <Link to="/crisis-room">Crisis Room →</Link>
+            <Link to="/industry-twins">Industry Digital Twins →</Link>
+            <Link to="/boardroom">Executive Boardroom →</Link>
+    </nav>
   </article>;
 }

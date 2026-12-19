@@ -1,3 +1,4 @@
+import {routeFor} from "../../experiences/registry.ts";
 export type AssistantSectionKey = 'landing' | 'academic' | 'insights' | 'professional' | 'personal' | 'security' | 'games' | 'search' | 'submitting' | 'admin' | 'default';
 
 export interface AssistantWelcome {
@@ -9,6 +10,8 @@ export interface AssistantWelcome {
 
 export function resolveAssistantSection(path: string): AssistantSectionKey {
   const pathname = path.replace(/\/+$/, "") || "/";
+  const route = routeFor(pathname);
+  if (route) return route.area === "field" ? "landing" : route.area;
   if (pathname === '/knowledge-atlas' || pathname === '/decision-lab' || pathname.startsWith('/x1-academic')) return 'academic';
   if (pathname.startsWith('/insights-innovation')) return 'insights';
   if (pathname === '/') return 'landing';
@@ -91,6 +94,8 @@ const welcomes: Record<AssistantSectionKey, AssistantWelcome> = {
 
 export function getAssistantWelcome(pathname: string): AssistantWelcome {
   const page = pathname.replace(/\/+$/, "");
+  const route = routeFor(page);
+  if (route) return {section: resolveAssistantSection(page), title: route.title + " guide", body: route.guide, hint: "Ask for a related activity or help with this page."};
   if (page === "/decision-lab") return {
     section:"academic", title:"Recovery guide",
     body:"Compare service restart with full recovery. Pin the first scenario before moving a slider.",

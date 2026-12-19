@@ -1,3 +1,4 @@
+import {routes as experiences} from "../src/experiences/registry.ts";
 import assert from "node:assert/strict";
 
 const origin = "https://arharif.github.io";
@@ -37,6 +38,7 @@ assert.equal(
 );
 
 const routes = [
+  ...experiences.map(r => r.path),
   "/",
   "/search",
   "/professional",
@@ -112,6 +114,12 @@ for (const name of ["cosmos", "cosmos-small", "x1-racing", "x1-racing-small"]) {
   assert.match(art.headers.get("content-type") || "", /^image\/webp/);
   assert.ok((await art.arrayBuffer()).byteLength > 512, "Missing hero art " + name);
 }
+for (let i = 0; i < 6; i++) {
+  const image = await request("/art/museum/" + i + ".webp");
+  assert.match(image.headers.get("content-type") || "", /^image\/webp/);
+  assert.ok((await image.arrayBuffer()).byteLength > 512, "Missing exhibition art " + i);
+}
+console.log("Verified all six museum illustrations.");
 const portrait = await request("/profile/anass-rharif.webp");
 assert.match(portrait.headers.get("content-type") || "", /^image\/webp/);
 const cv = await request("/profile/anass-rharif-cv.pdf");

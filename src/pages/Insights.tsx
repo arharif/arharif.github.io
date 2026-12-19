@@ -174,6 +174,12 @@ export default function Insights() {
         </div>
         </div>
       </header>
+      <nav className="x1-actions" aria-label="Explore ideas">
+            <Link to="/idea-museum">Idea Museum →</Link>
+            <Link to="/observatory">Research Observatory →</Link>
+            <Link to="/counterargument">Counterargument →</Link>
+            <Link to="/field-missions">Field Missions →</Link>
+      </nav>
       <div className="insights-discovery" id="published-insights">
         <div className="insights-search">
           <Search size={19} aria-hidden="true" />

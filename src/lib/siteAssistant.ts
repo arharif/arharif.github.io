@@ -1,3 +1,5 @@
+import {routeFor,routes} from "../experiences/registry";
+import {rules,trials} from "../experiences/puzzles";
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { articlePath } from "@/lib/articlePath";
 import { assistantKnowledge } from '@/data/assistantKnowledge';
@@ -47,6 +49,16 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     text, sources: [{ title, route, excerpt: text }], quickActions: contextual,
   });
   const here = /this page|explain this|where am i|how does this|help me/.test(query);
+  if (/\b(creator|author|anass|rharif|credentials|qualifications)\b/.test(query) && !/article|book/.test(query))
+    return {text:"I can help with public X1 activities. I cannot verify personal details.",sources:[]};
+  const current = routeFor(pathname);
+  const trial = trials.findIndex(t => query.includes(normalize(t)));
+  if (trial >= 0) return answer(rules[trial] + " Use Tab and Enter or tap. Pause hides the board.",trials[trial],"/arcade-trials?id="+trial);
+  const related = current && /related|what next/.test(query);
+  const match = related ? routes.find(r => r.area===current.area && r!==current) ?? routes[0]
+    : routes.find(r => [r.title,...r.terms].some(t=>query.includes(normalize(t))))
+      ?? (here || /help|instructions|how to|controls/.test(query) ? current : undefined);
+  if (match) return answer(match.description+" Suggested approach — "+match.guide,"X1 "+match.title,match.path);
   if (/knowledge atlas|map (the )?(frameworks|evidence)|crosswalk/.test(query) || (here && pathname.startsWith('/knowledge-atlas')))
     return answer('Choose recovery, access, incidents or AI oversight. Read the evidence prompt, verify scope against the linked source and open its assessment. Connections are thematic, not proof of compliance.', 'X1 Knowledge Atlas', '/knowledge-atlas');
   if (/decision lab|queue clearance|recovery time|backlog/.test(query) || (here && pathname.startsWith('/decision-lab')))
@@ -106,7 +118,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   const text = top.length
     ? explainPage
       ? `You're on ${section}. Summary: ${top[0]?.excerpt}. Next, explore ${top.slice(1, 3).map((s) => s.title).join(' and ')} for a stronger learning path.`
-      : `Best X1 matches for “${query}”: ${top.map((t) => t.title).join(', ')}. I can also compare topics and suggest your next step.`
+      : `Best X1 matches: ${top.map((t) => t.title).join(', ')}. I can also compare topics and suggest your next step.`
     : retrievalAvailable
       ? `I could not verify that information in published X1 content. Try a topic, article title, or platform section instead.`
       : `I cannot retrieve reliable platform context right now, so I will not guess. The public website remains available; please browse the main navigation or try again later.`;

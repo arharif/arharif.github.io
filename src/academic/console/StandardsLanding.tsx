@@ -124,6 +124,11 @@ export default function StandardsLanding() {
           <nav className="x1-actions" aria-label="X1 tools">
             <Link to="/knowledge-atlas">Map evidence in Knowledge Atlas →</Link>
             <Link to="/decision-lab">Test recovery in Decision Lab →</Link>
+            <Link to="/crisis-room">Crisis Room →</Link>
+            <Link to="/industry-twins">Industry Digital Twins →</Link>
+            <Link to="/boardroom">Executive Boardroom →</Link>
+            <Link to="/evidence-passport">Evidence Passport →</Link>
+            <Link to="/field-missions">Field Missions →</Link>
           </nav>
           <section aria-labelledby="frameworks-and-standards">
             <div className="standard-index-heading">

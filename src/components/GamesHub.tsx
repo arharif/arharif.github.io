@@ -6,7 +6,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowDown,
   ArrowRight,
@@ -383,6 +383,11 @@ export function GamesHub() {
           </div>
         </div>
       </header>
+      <nav className="x1-actions" aria-label="Explore Arcade">
+            <Link to="/arcade-trials">Arcade Trials →</Link>
+            <Link to="/world-tour">World Tour →</Link>
+            <Link to="/field-missions">Field Missions →</Link>
+      </nav>
       <div className="arcade-player" aria-label="Player statistics">
         <div>
           <Zap aria-hidden="true" />

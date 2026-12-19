@@ -1,3 +1,4 @@
+import {routes as experiences} from "../src/experiences/registry.ts";
 import { readFile, mkdir, writeFile, unlink } from "node:fs/promises";
 import { modules, tracks } from "../src/academic/data/curriculum.ts";
 import { labLinks } from "../src/academic/data/cases.ts";
@@ -164,6 +165,7 @@ for (const page of pages) {
 }
 // Give shared destinations their own Pages documents and social metadata.
 const publicPages = [
+  ...experiences.map(r => [r.path, "X1 " + r.title, r.description, r.art]),
   ["/search", "Search X1 Universe", "Find tools, frameworks, published work and games.", "academic"],
   ["/professional", "Technology & Innovation", "Read published articles and guides on technology and cybersecurity.", "insights"],
   ["/personal", "Curiosities & Philosophy", "Explore writing on culture, ideas and human behaviour.", "insights"],
@@ -192,6 +194,7 @@ function publicEntry([path, title, description, art]) {
 const headlineFont = '<link rel="preload" as="font" href="/fonts/dm-serif-text-latin.woff" type="font/woff" crossorigin>';
 const readingFont = '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>';
 const publicRouteAssets = {
+  ...Object.fromEntries(experiences.map(r => [r.path, { entry: "src/experiences/Experience.tsx", links: [] }])),
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
@@ -262,6 +265,7 @@ await writeFile(
       "",
     )
     .replace("</urlset>", "<url><loc>https://arharif.github.io/knowledge-atlas</loc></url><url><loc>https://arharif.github.io/decision-lab</loc></url></urlset>")
+    .replace("</urlset>", experiences.map(r => "<url><loc>https://arharif.github.io" + r.path + "</loc></url>").join("") + "</urlset>")
     .replace("</urlset>", `${additional}\n</urlset>`),
 );
 console.log(
