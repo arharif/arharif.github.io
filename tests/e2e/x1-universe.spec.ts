@@ -84,13 +84,14 @@ test("Direct search links have a real Pages document", async ({page}) => {
 });
 
 
-test("Research is available through Insights and absent from About Me", async ({page}) => {
-  await page.goto("/about-x1/");
-  await expect(page.getByRole("heading",{name:"Cybersecurity Advisory"})).toBeVisible();
-  await expect(page.locator("#research")).toHaveCount(0);
-  await expect(page.getByText("Can we trust the detector?")).toHaveCount(0);
+test("Personal research and its links are absent from Insights, Academic and About Me", async ({page}) => {
+  for (const path of ["/insights-innovation/", "/x1-academic/", "/about-x1/"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", {level: 1}).first()).toBeVisible();
+    await expect(page.locator('#research, a[href$="#research"]')).toHaveCount(0);
+    await expect(page.getByText("Can we trust the detector?")).toHaveCount(0);
+  }
   await page.goto("/search/?q=research%20anass");
-  await page.getByRole("link",{name:/Research by Anass Rharif/}).click();
-  await expect(page).toHaveURL(/insights-innovation#research$/);
-  await expect(page.locator("#research h2")).toHaveText("Can we trust the detector?");
+  await expect(page.getByRole("searchbox")).toHaveValue("research anass");
+  await expect(page.getByRole("link",{name:/Research by Anass Rharif/})).toHaveCount(0);
 });

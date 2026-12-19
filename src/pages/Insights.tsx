@@ -1,5 +1,4 @@
 import { matchesTerms, searchTerms } from "@/lib/searchTerms";
-import { ResearchShelf } from "@/components/ResearchShelf";
 import { articlePath, readerPath } from "@/lib/articlePath";
 import { EditorialImage } from '@/components/EditorialImage';
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -172,7 +171,6 @@ export default function Insights() {
         </p>
         <div className="insights-hero-actions">
           <a href="#published-insights">Explore Insights <ArrowUpRight size={16} aria-hidden="true" /></a>
-          {unfiltered && <a href="#research">Research <ArrowUpRight size={16} aria-hidden="true" /></a>}
         </div>
         </div>
       </header>
@@ -241,7 +239,6 @@ export default function Insights() {
           </>
         ) : null}
       </div>
-      {unfiltered && <ResearchShelf />}
       <nav
         className="collection-links"
         aria-label="Browse existing collections"
