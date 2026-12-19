@@ -142,32 +142,160 @@ export default function Scene(p: Props) {
       halo(hub, 0.67, 0.32, mint);
       spin.push(hub);
     } else {
-      for (let j = 0; j < 30; j++) {
-        const a = new T.Group();
-        scene.add(a);
-        a.position.set(
-          (j % 2 ? 1 : -1) * (5.6 + Math.sin(j) * 0.63),
-          -0.85,
-          (j % 15) - 7,
-        );
-        const h = 0.5 + ((j * 13) % 7) * 0.28;
-        add(a, box, night, 0, h / 2, 0, 0.68, h, 0.77);
-        add(a, box, j % 2 ? ice : purple, 0, h, 0, 0.69, 0.05, 0.78, true);
-        if (!p.low)
-          for (let k = 1; k < h * 4; k++)
-            add(
-              a,
-              box,
-              k % 3 ? 0x504695 : ice,
+      // Batch the stationary scenery by material. Keep interactive pieces
+      // separate so the raycaster can identify the selected service.
+      const set = new T.Group();
+      for (const side of [-1, 1]) {
+        if (g === 2) {
+          // Tracking arrays and orbital lanes.
+          for (let j = 0; j < 4; j++) {
+            const track = add(
+              set,
+              ring,
+              j % 2 ? 0x514587 : 0x356d93,
+              side * 10,
+              -1,
               0,
-              k * 0.23,
-              0.39,
-              0.47,
-              0.04,
-              0.02,
+              4.3 + j * 0.19,
+              4.3 + j * 0.19,
+              0.38,
               true,
             );
+            track.rotation.x = Math.PI / 2;
+          }
+          for (let j = -2; j <= 2; j++) {
+            const x = side * (5.25 + Math.abs(j) * 0.24);
+            add(set, box, 0x777fa9, x, 0, j * 2, 0.11, 0.2, 1.96);
+            for (let k = -3; k <= 3; k++)
+              add(
+                set,
+                box,
+                k === 0 ? ice : 0x423980,
+                x,
+                0.12,
+                j * 2 + k * 0.23,
+                0.9,
+                0.06,
+                0.2,
+                k === 0,
+              );
+          }
+        } else if (g === 3) {
+          for (let j = -2; j <= 2; j++) {
+            const x = side * 5.7;
+            add(set, cyl, 0x48347d, x, -0.6, j * 2.6, 0.64, 1.45, 0.64);
+            for (let k = 0; k < 3; k++)
+              haloAt(
+                x,
+                j * 2.6,
+                k * 0.22,
+                0.55 - k * 0.08,
+                k === 0 ? purple : 0x705aba,
+              );
+            add(set, prism, 0xa578e9, x, 0.65, j * 2.6, 0.27, 0.62, 0.27);
+          }
+        } else if (g === 4) {
+          for (let j = -2; j <= 2; j++) {
+            const x = side * 5.72,
+              z = j * 2.6;
+            for (let k = 0; k < 4; k++)
+              add(
+                set,
+                box,
+                k === 3 ? 0x67978a : 0x998168,
+                x,
+                k * 0.18 - 0.64,
+                z,
+                1.5 - k * 0.2,
+                0.2,
+                2.5 - k * 0.33,
+              );
+            add(set, box, 0xab926e, x, 0.36, z, 0.44, 0.95, 0.44);
+            add(set, box, gold, x, 0.85, z, 0.49, 0.05, 0.49, true);
+            add(set, prism, 0xffbb53, x, 1.13, z, 0.25, 0.33, 0.25);
+          }
+        } else if (g === 5) {
+          for (let j = -3; j <= 3; j++) {
+            const x = side * 5.75,
+              z = j * 1.9;
+            add(set, box, 0x4c3053, x, 0, z, 0.79, 1.55, 1.87);
+            for (let k = 0; k < 3; k++) {
+              add(set, box, 0xb58a56, x, k * 0.61 - 0.37, z, 0.98, 0.08, 1.87);
+              for (let m = 0; m < 7; m++)
+                add(
+                  set,
+                  box,
+                  [0x8552b0, 0x19797e, 0xc4585c, 0x435393, 0xa88848][
+                    (m + 3 * k) % 5
+                  ],
+                  x - side * 0.39,
+                  k * 0.61 - 0.1,
+                  z + (m - 3) * 0.24,
+                  0.18,
+                  0.42 + (m % 2) * 0.1,
+                  0.21,
+                );
+            }
+            if (j % 2 === 0)
+              add(set, sphere, 0xffca7f, x, 1.16, z, 0.19, 0.27, 0.19, true);
+          }
+        } else {
+          for (let j = 0; j < 15; j++) {
+            const x = side * (5.65 + Math.sin(j) * 0.41),
+              z = j - 7,
+              h = 0.5 + ((j * 13) % 7) * 0.28;
+            add(set, box, night, x, h / 2 - 0.85, z, 0.68, h, 0.77);
+            add(
+              set,
+              box,
+              j % 2 ? 0x5673aa : 0x72549d,
+              x,
+              h - 0.85,
+              z,
+              0.69,
+              0.05,
+              0.78,
+              true,
+            );
+            if (!p.low)
+              for (let k = 1; k < h * 4; k++)
+                add(
+                  set,
+                  box,
+                  k % 3 ? 0x504695 : ice,
+                  x,
+                  k * 0.23 - 0.85,
+                  z + 0.39,
+                  0.47,
+                  0.04,
+                  0.02,
+                  true,
+                );
+          }
+        }
       }
+      function haloAt(x: number, z: number, y: number, r: number, c: number) {
+        const m = halo(set, r, y, c);
+        m.position.set(x, y, z);
+      }
+      const batches = new Map<T.BufferGeometry, Map<T.Material, T.Mesh[]>>();
+      for (const o of set.children) {
+        if (!(o instanceof T.Mesh)) continue;
+        if (!batches.has(o.geometry)) batches.set(o.geometry, new Map());
+        const group = batches.get(o.geometry)!;
+        if (!group.has(o.material)) group.set(o.material, []);
+        group.get(o.material)!.push(o);
+      }
+      for (const [geometry, group] of batches)
+        for (const [mat, objects] of group) {
+          const batch = new T.InstancedMesh(geometry, mat, objects.length);
+          objects.forEach((o, i) => {
+            o.updateMatrix();
+            batch.setMatrixAt(i, o.matrix);
+          });
+          scene.add(batch);
+        }
+      set.clear();
     }
     for (let i = 0; i < count; i++) {
       const a = new T.Group();
@@ -285,6 +413,18 @@ export default function Scene(p: Props) {
         ),
       );
     }
+    // The courier crosses the chosen orbital lane after each dispatch.
+    const packet =
+      g === 2 ? add(scene, prism, gold, 0, 0, 0, 0.18, 0.27, 0.18, true) : null;
+    if (packet) {
+      for (const z of [-3.45, 3.45]) {
+        add(scene, box, 0x544891, 0, 0, z, 7.1, 0.12, 0.11);
+        for (const x of [-3.3, 0, 3.3])
+          add(scene, cyl, ice, x, 0.02, z, 0.24, 0.15, 0.24, true);
+      }
+      for (const x of [-3.3, 0, 3.3])
+        add(scene, box, 0x746cb1, x, -0.2, 0, 0.055, 0.05, 6.9, true);
+    }
     const edges = new T.Group();
     scene.add(edges);
     let lines: T.Line[] = [],
@@ -380,6 +520,15 @@ export default function Scene(p: Props) {
               : 0
           : 0;
       });
+      if (packet) {
+        packet.visible = current.current.last >= 0;
+        const progress = animate ? Math.min(1, (t - stamp) / 750) : 1;
+        packet.position.set(
+          (current.current.last - 1) * 3.3,
+          0.37 + Math.sin(progress * Math.PI) * 1.55,
+          3.45 - progress * 6.9,
+        );
+      }
       beads.forEach((b, k) => {
         const v = lines[k].geometry.getAttribute("position");
         b.position
@@ -442,13 +591,15 @@ export default function Scene(p: Props) {
       motion.removeEventListener("change", update);
       canvas.removeEventListener("webglcontextlost", lost);
       canvas.remove();
+      const used = new Set<T.BufferGeometry>([box, cyl, prism, ring, sphere]);
       scene.traverse((o) => {
         if (o instanceof T.InstancedMesh) o.dispose();
         if (o instanceof T.Mesh || o instanceof T.Line) {
-          o.geometry.dispose();
-          o.material.dispose();
+          used.add(o.geometry);
+          if (o instanceof T.Line) o.material.dispose();
         }
       });
+      used.forEach((g) => g.dispose());
       kit.dispose();
       mats.forEach((m) => m.dispose());
       stars.dispose();

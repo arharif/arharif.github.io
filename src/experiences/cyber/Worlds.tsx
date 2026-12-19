@@ -56,6 +56,14 @@ const stages = ["Scout", "Pilot", "Expert"];
 const symbols = ["☾", "◆", "♛", "❖", "★", "≈"];
 export default function Worlds({ legacy }: { legacy: ReactNode }) {
   const [q, set] = useSearchParams();
+  // Paint the keyboard and touch targets before loading the GPU renderer.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setReady(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const g = paths.indexOf(q.get("mission") || ""),
     map = g < 0;
   const [selected, select] = useState(0),
@@ -81,7 +89,8 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     : state.cells;
   const active = map ? selected : home[g];
   const flatView = flat || failed;
-  const main = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLElement>(null);
+  const result = useRef<HTMLHeadingElement>(null);
   useEffect(
     () => () => {
       audio.current?.close();
@@ -94,9 +103,13 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     if (!map) {
       select(home[g]);
       difficulty(l);
-      main.current?.scrollIntoView({ block: "start" });
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
   }, [g, l]);
+  useEffect(() => {
+    if (!map && done) result.current?.focus();
+  }, [done, g, l]);
   function beep(won = false) {
     if (mute || !window.AudioContext) return;
     try {
@@ -145,10 +158,12 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
   const list = home.flatMap((v, i) => (v === active ? [i] : []));
   return (
     <>
-      <div className="xp-split cw" ref={main}>
+      <div className="xp-split cw">
         <div className="cw-bar">
           {!map && <button onClick={() => set({})}>← World Tour</button>}
-          <strong>{map ? "✦ Cyber Worlds" : titles[g]}</strong>
+          <strong ref={heading} tabIndex={-1}>
+            {map ? "✦ Cyber Worlds" : titles[g]}
+          </strong>
           <span>{total} / 18 cleared</span>
           {!map && !done && (
             <button onClick={() => pause(!paused)}>
@@ -183,7 +198,7 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                   }
             }
           >
-            {!flatView && (
+            {ready && !flatView && (
               <Suspense fallback={<span className="cw-wait">Opening 3D…</span>}>
                 <Scene
                   key={g}
@@ -323,6 +338,9 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
               </div>
               {list.map((i) => {
                 const save = records[i][level];
+                const finished =
+                  save.moves.length > 0 &&
+                  run(i, level, save.moves, save.seed).status !== "playing";
                 return (
                   <section key={i}>
                     <h3>{titles[i]}</h3>
@@ -335,7 +353,12 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                           : "Stage " + (level + 1) + " of 3"}
                     </small>
                     <button className="cw-go" onClick={() => open(i, level)}>
-                      {save.moves.length ? "Resume" : "Play"} {titles[i]} →
+                      {finished
+                        ? "Review"
+                        : save.moves.length
+                          ? "Resume"
+                          : "Play"}{" "}
+                      {titles[i]} →
                     </button>
                   </section>
                 );
@@ -354,7 +377,7 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
               <small>
                 {worlds[active]} · {stages[l]}
               </small>
-              <h2>
+              <h2 ref={result} tabIndex={-1} aria-live="polite">
                 {done
                   ? state.status === "won"
                     ? "Mission clear"
@@ -427,6 +450,38 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                   <details key={g} open={!slot.moves.length}>
                     <summary>How to play</summary>
                     <p>{guide[g]}</p>
+                    {g === 3 && (
+                      <table className="cw-truth">
+                        <caption>Gate outputs for each input pair</caption>
+                        <thead>
+                          <tr>
+                            <th scope="col">Bits</th>
+                            <th scope="col">XOR</th>
+                            <th scope="col">{l ? "AND" : "OR"}</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {[0, 1, 2, 3].map((pair) => {
+                            const a = pair >> 1,
+                              b = pair & 1;
+                            const current = cells
+                              .map((c) => Number(c.on))
+                              .join("");
+                            const label = "" + a + b;
+                            return (
+                              <tr
+                                key={pair}
+                                data-match={current.includes(label)}
+                              >
+                                <th scope="row">{label}</th>
+                                <td>{a ^ b}</td>
+                                <td>{l ? a & b : a | b}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
                   </details>
                 </>
               )}

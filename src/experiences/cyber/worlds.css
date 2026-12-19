@@ -320,3 +320,57 @@
   width: 100%;
   max-width: 100%;
 }
+/* The guide sits beside the title, below the sticky site navigation. */
+@media (max-width: 1240px) {
+  body:has(.cw) .site-guide .assistant-launcher {
+    z-index: 45;
+  }
+}
+@media (min-width: 621px) and (max-width: 1240px) {
+  .xp:has(.cw) > header nav {
+    margin-right: 60px;
+  }
+}
+.cw-side h2,
+.cw-bar strong {
+  scroll-margin-top: 90px;
+}
+.cw-info small,
+.cw-controls small,
+.cw-flat small {
+  display: block;
+}
+.cw-side .cw-truth {
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 14px;
+}
+.cw-side .cw-truth :is(th, td) {
+  text-align: center;
+  color: inherit;
+  background: #160f34;
+  padding: 6px 3px;
+  border-color: #695ea5;
+}
+.cw-side .cw-truth caption {
+  text-align: left;
+  margin-bottom: 8px;
+}
+.cw-side .cw-truth tr[data-match="true"] td {
+  background: #175054;
+  font-weight: 750;
+}
+@media (forced-colors: active) {
+  .xp .cw button:is([aria-pressed="true"], [data-live="true"]) {
+    border: 3px solid Highlight;
+  }
+  .xp .cw button:focus-visible {
+    outline-color: Highlight;
+  }
+}
+@media (max-width: 760px) {
+  .cw-map {
+    background-image: url(/art/cyber/tour-mobile.webp);
+  }
+}

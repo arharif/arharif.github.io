@@ -6,7 +6,7 @@ Open /world-tour/ and choose a world. Each mission has three checkpoints, one pe
 
 The supplied World Tour concept guided the floating islands and mission panel. The production map forms a backdrop beneath selectable geometry. The six environments use the supplied illustrations as scenery behind a foreground play space. The controls remain outside the scene for keyboard access. On phones the panels stack. The reference HUD and sample account statistics are replaced with local results.
 
-![World Tour in Chromium](map.webp)
+![World Tour before and after in Chromium](map.webp)
 
 ![Six Scout missions at launch](games.webp)
 
