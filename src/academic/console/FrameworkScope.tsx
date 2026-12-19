@@ -27,7 +27,7 @@ const scopeDecisions = {
   },
 } as const;
 
-export function FrameworkScope() {
+export function FrameworkScope({expanded=false}:{expanded?:boolean}={}) {
   const { project, change } = useProject();
   const { framework, scope } = project;
   const guidance = frameworkMetadata[framework];
@@ -38,7 +38,7 @@ export function FrameworkScope() {
   const patch = (fields: Partial<Project["scope"]>) =>
     change((previous) => ({ ...previous, scope: { ...previous.scope, ...fields } }));
   return (
-    <details className="xc-framework-scope">
+    <details className="xc-framework-scope" open={expanded}>
       <summary>{guidance.focus}</summary>
       <p>{guidance.scope}.</p>
       <div className="xc-fields">
