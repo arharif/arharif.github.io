@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { resolveAssistantSection } from "@/components/site-assistant/assistantContext";
 import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
@@ -62,6 +64,7 @@ function publications() {
 }
 
 export function useSiteSearch(query: string, limit = 16, saved?: (group: string, item: Result) => boolean) {
+  const academic = resolveAssistantSection(useLocation().pathname) === "academic";
   const [published, setPublished] = useState(empty);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -82,12 +85,12 @@ export function useSiteSearch(query: string, limit = 16, saved?: (group: string,
       [item.title, item.description, ...(item.keywords ?? [])].join(" "), terms
     )).slice(0, limit);
     return [
-      { title: "Tools", items: find("Tools", tools) },
+      { title: "Tools", items: find("Tools", academic ? tools.filter(item => item.id !== "research-shelf") : tools) },
       { title: "Articles", items: find("Articles", published.articles) },
       { title: "Topics", items: find("Topics", published.topics) },
       { title: "Games", items: find("Games", games) },
     ];
-  }, [query, published, limit, saved]);
+  }, [query, published, limit, saved, academic]);
 
   return { groups, articles: published.articles, status, retry: () => { setStatus("loading"); setAttempt((value) => value + 1); } };
 }
