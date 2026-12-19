@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { areas, routes, type Destination } from "./registry";
+import { Radio, Building2, Folders, UsersRound, Flag } from "lucide-react";
 import "./experiences.css";
 const Gallery = lazy(() => import("./Gallery"));
 const pages = {
@@ -23,6 +24,29 @@ export default function Experience({ route }: { route: Destination }) {
     route.area === "field"
       ? routes.filter((r) => ["idea-museum", "crisis-room", "arcade-trials"].includes(r.id))
       : routes.filter((r) => r.area === route.area || r.area === "field");
+  if (route.area === "academic" || route.area === "field") {
+    const Icon =
+      (
+        {
+          "crisis-room": Radio,
+          "industry-twins": Building2,
+          boardroom: UsersRound,
+          "evidence-passport": Folders,
+        } as Record<string, typeof Radio>
+      )[route.id] ?? Flag;
+    return (
+      <article className="xp hx-activity" data-tool={route.id}>
+        <div className="hx-title">
+          <Icon />
+          <h1>{route.title}</h1>
+          <span>{route.description}</span>
+        </div>
+        <Suspense fallback={<p role="status">Opening {route.title}…</p>}>
+          <Page />
+        </Suspense>
+      </article>
+    );
+  }
   return (
     <article className="xp" data-area={route.area}>
       <header>

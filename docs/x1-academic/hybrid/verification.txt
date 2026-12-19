@@ -1,0 +1,304 @@
+Browser runs during development, deduplicated by scenario
+check = initial Chromium project run, interrupted after 219 results
+last = remaining and repeated suites, including all browser history tests
+auth = isolated publishing fixture
+optimized = focused rerun including mobile and bundle failure handling
+
+tests/e2e/academic.spec.ts    18 passed
+tests/e2e/arcade-rounds.spec.ts    43 passed
+tests/e2e/assurance.spec.ts    3 passed
+tests/e2e/command-centre.spec.ts    5 passed
+tests/e2e/connected.spec.ts    7 passed
+tests/e2e/console.spec.ts    19 passed
+tests/e2e/elite-journeys.spec.ts    10 passed
+tests/e2e/enterprise-academic.spec.ts    7 passed
+tests/e2e/framework-accuracy.spec.ts    6 passed
+tests/e2e/hybrid.spec.ts    10 passed
+tests/e2e/learning-workbook.spec.ts    2 passed
+tests/e2e/odyssey.spec.ts    1 passed
+tests/e2e/owner-auth.spec.ts    8 passed
+tests/e2e/pages-smoke.spec.ts    2 passed
+tests/e2e/renderer-recovery.spec.ts    2 passed
+tests/e2e/standards-premium.spec.ts    7 passed
+tests/e2e/studio.spec.ts    15 passed
+tests/e2e/theme-identity.spec.ts    4 passed
+tests/e2e/universe.spec.ts    56 passed
+tests/e2e/workspace.spec.ts    8 passed
+tests/e2e/x1-elite.spec.ts    16 passed
+tests/e2e/x1-universe.spec.ts    6 passed
+
+New scenarios
+PASS  tests/e2e/hybrid.spec.ts:4:1 › Crisis Room keeps an active decision through loss of WebGL and exports a replayable log  (3.3s)
+PASS  tests/e2e/hybrid.spec.ts:32:1 › keyboard alternative and complete simulation without a WebGL context  (1.4s)
+PASS  tests/e2e/hybrid.spec.ts:53:1 › Passport edits, reversible mappings, backup integrity and deletion  (2.0s)
+PASS  tests/e2e/hybrid.spec.ts:82:1 › Boardroom persists two strategies and exports their actual sequence  (1.5s)
+PASS  tests/e2e/hybrid.spec.ts:98:1 › Academic catalogue, guided topic search, operational decision and evidence handoff  (1.6s)
+PASS  tests/e2e/hybrid.spec.ts:114:1 › mapped references open the matching existing control editor, with no score assigned  (958ms)
+PASS  tests/e2e/hybrid.spec.ts:126:1 › component inspection keeps actual WebGL selection in sync with HTML where supported  (2.9s)
+PASS  tests/e2e/hybrid.spec.ts:145:1 › bundled catalogue search works after disconnect and filters saved work  (848ms)
+PASS  tests/e2e/hybrid.spec.ts:157:1 › a narrow touch screen fetches the 3D scene only when the map enters view  (2.0s)
+PASS  tests/e2e/hybrid.spec.ts:175:1 › a missing 3D bundle retains usable choices and the existing decision model  (767ms)
+
+Viewport, route, rendered width, document height, heading, canvas count
+1440 x1-academic [ 1440, 1951, 'X1 Academic.', 0 ]
+1440 crisis-room [ 1440, 1336, 'Crisis Room', 1 ]
+1440 industry-twins [ 1440, 1261, 'Industry Digital Twins', 1 ]
+1440 evidence-passport [ 1440, 1689, 'Evidence Passport', 0 ]
+1440 boardroom [ 1440, 1643, 'Executive Boardroom', 0 ]
+1440 knowledge-atlas [ 1440, 1878, 'X1 Knowledge Atlas', 0 ]
+1440 decision-lab [ 1440, 1495, 'X1 Decision Lab', 0 ]
+1440 field-missions [ 1440, 964, 'Field Missions', 0 ]
+768 x1-academic [ 768, 2652, 'X1 Academic.', 0 ]
+768 crisis-room [ 768, 1950, 'Crisis Room', 1 ]
+768 industry-twins [ 768, 1892, 'Industry Digital Twins', 1 ]
+768 evidence-passport [ 768, 2245, 'Evidence Passport', 0 ]
+768 boardroom [ 768, 2532, 'Executive Boardroom', 0 ]
+768 knowledge-atlas [ 768, 1736, 'X1 Knowledge Atlas', 0 ]
+768 decision-lab [ 768, 1461, 'X1 Decision Lab', 0 ]
+768 field-missions [ 768, 1231, 'Field Missions', 0 ]
+390 x1-academic [ 390, 4000, 'X1 Academic.', 0 ]
+390 crisis-room [ 390, 2517, 'Crisis Room', 1 ]
+390 industry-twins [ 390, 2328, 'Industry Digital Twins', 1 ]
+390 evidence-passport [ 390, 3211, 'Evidence Passport', 0 ]
+390 boardroom [ 390, 2975, 'Executive Boardroom', 0 ]
+390 knowledge-atlas [ 390, 2593, 'X1 Knowledge Atlas', 0 ]
+390 decision-lab [ 390, 2384, 'X1 Decision Lab', 0 ]
+390 field-missions [ 390, 1344, 'Field Missions', 0 ]
+360 x1-academic [ 360, 4165, 'X1 Academic.', 0 ]
+360 crisis-room [ 360, 2589, 'Crisis Room', 1 ]
+360 industry-twins [ 360, 2349, 'Industry Digital Twins', 1 ]
+360 evidence-passport [ 360, 3232, 'Evidence Passport', 0 ]
+360 boardroom [ 360, 2964, 'Executive Boardroom', 0 ]
+360 knowledge-atlas [ 360, 2593, 'X1 Knowledge Atlas', 0 ]
+360 decision-lab [ 360, 2409, 'X1 Decision Lab', 0 ]
+360 field-missions [ 360, 1365, 'Field Missions', 0 ]
+
+Theme sweep and axe violations within .hx
+axe x1-academic onyx-black []
+axe x1-academic mature-white []
+pass x1-academic 16
+axe crisis-room onyx-black []
+axe crisis-room mature-white []
+pass crisis-room 16
+axe industry-twins onyx-black []
+axe industry-twins mature-white []
+pass industry-twins 16
+axe evidence-passport onyx-black []
+axe evidence-passport mature-white []
+pass evidence-passport 16
+axe boardroom onyx-black []
+axe boardroom mature-white []
+pass boardroom 16
+axe knowledge-atlas onyx-black []
+axe knowledge-atlas mature-white []
+pass knowledge-atlas 16
+axe decision-lab onyx-black []
+axe decision-lab mature-white []
+pass decision-lab 16
+axe field-missions onyx-black []
+axe field-missions mature-white []
+pass field-missions 16
+
+State changes, Three.js picking and context loss
+incident [
+  'Merchant gateway ● Online',
+  'Fraud checks ● Online',
+  'Clearing queue ● Disrupted',
+  'Settlement ledger ● At risk',
+  'Alternate clearing ● Standby',
+  'Cloud relay ● Standby'
+]
+incident2 [
+  'Merchant gateway ● Online',
+  'Fraud checks ● Online',
+  'Clearing queue ● Restricted',
+  'Settlement ledger ● At risk',
+  'Alternate clearing ● Online',
+  'Cloud relay ● Online'
+]
+incident3 [
+  'Merchant gateway ● Online',
+  'Fraud checks ● Online',
+  'Clearing queue ● Online',
+  'Settlement ledger ● Online',
+  'Alternate clearing ● Standby',
+  'Cloud relay ● Standby'
+]
+sector0 [
+  'Merchant gateway ● Online',
+  'Fraud checks ● Online',
+  'Clearing queue ● Restricted',
+  'Settlement ledger ● At risk',
+  'Alternate clearing ● Online',
+  'Cloud relay ● Online'
+]
+sector1 [
+  'Field sensors ● Online',
+  'Safety console ● Online',
+  'Dispatch desk ● Restricted',
+  'Terminal log ● At risk',
+  'Reserve terminal ● Online',
+  'Telemetry link ● Online'
+]
+zoom []
+sector2 [
+  'Line sensors ● Online',
+  'Safety monitor ● Online',
+  'Scheduler ● Restricted',
+  'Quality record ● At risk',
+  'Spare cell ● Online',
+  'Control archive ● Online'
+]
+sector3 [
+  'Access hub ● Online',
+  'Subscriber registry ● Online',
+  'Routing core ● Restricted',
+  'Session records ● At risk',
+  'Relay tower ● Online',
+  'Backup core ● Online'
+]
+sector4 [
+  'Intake ● Online',
+  'Patient identity ● Online',
+  'Clinical queue ● Restricted',
+  'Care records ● At risk',
+  'Downtime desk ● Online',
+  'Record backup ● Online'
+]
+sector5 [
+  'Public endpoint ● Online',
+  'Access service ● Online',
+  'Worker pool ● Restricted',
+  'Object store ● At risk',
+  'Zone B workers ● Online',
+  'Replica store ● Online'
+]
+mesh pick Public endpoint
+● Restricted
+fallback [
+  'Public endpoint ● Restricted',
+  'Access service ● At risk',
+  'Worker pool ● At risk',
+  'Object store ● At risk',
+  'Zone B workers ● Online',
+  'Replica store ● Online'
+]
+browser errors []
+
+Slow connection and accessibility tree smoke test
+Initial tab Skip to workspace
+Slow connection, 11 frameworks, keyboard menu focus restored
+heading [
+  'Crisis Room',
+  'Service map',
+  'Incident timeline',
+  'Queue forecast',
+  'Stabilise operations',
+  'Decision history'
+]
+radio [
+  'Store new instructions with unique receipts+17 min',
+  'Release the waiting batch through a second gateway+7 min',
+  'Run a limited fallback with an independent observer+12 min'
+]
+button [
+  'Academic menu',
+  'Open X1 assistant',
+  'Open theme selector',
+  'Inspect 3D model',
+  'Rotate buildings',
+  '2D view',
+  'Apply decision and continue',
+  'Merchant gateway ● Online',
+  'Fraud checks ● Online',
+  'Clearing queue ● Disrupted',
+  'Settlement ledger ● At risk',
+  'Alternate clearing ● Standby',
+  'Cloud relay ● Standby'
+]
+status [ '' ]
+main [ '' ]
+Second decision focused Communicate impact
+Failed bundle and reload recovered all 11 frameworks
+
+Resource link checks
+csf    200    reachable
+controls    200    reachable
+incident    200    reachable
+attack    200    reachable
+owasp    200    reachable
+ai-rmf    200    reachable
+ml    200    reachable
+cisa    403    review-required
+risk-method    200    reachable
+assessment-method    200    reachable
+pci-library    200    reachable
+nist-ot    200    reachable
+csf-profiles    200    reachable
+ml-thresholds    200    reachable
+ml-validation    200    reachable
+nist-ai-playbook    200    reachable
+privacy-framework    200    reachable
+nist-rmf    200    reachable
+csf-tiers    200    reachable
+source-nist-800-53b    200    reachable
+source-nist-rmf    200    reachable
+source-iso-27001    403    review-required
+source-iso-27002    403    review-required
+source-cis-v8-1    200    reachable
+source-cobit-2019    200    reachable
+source-itgc    200    reachable
+source-soc-2    200    reachable
+source-iso-22301    403    review-required
+source-iso-22313    403    review-required
+source-iso-27031    403    review-required
+source-dora    202    reachable
+source-nis2    202    reachable
+source-gdpr    202    reachable
+source-iso-27701    403    review-required
+source-iso-27018    403    review-required
+source-iso-29100    403    review-required
+source-nist-privacy    200    reachable
+source-iso-42001    403    review-required
+source-iso-23894    403    review-required
+source-eu-ai-act    202    reachable
+
+Publisher URL checks
+nist-csf-2    200    Publisher reference reachable
+nist-800-53    200    Publisher reference reachable
+nist-800-53a    200    Publisher reference reachable
+nist-800-53b    200    Publisher reference reachable
+pf-1.0    200    Publisher reference reachable
+pf-1.1-ipd    200    Publisher reference reachable
+iso-27001    403    Review required
+iso-27002    403    Review required
+pci-dss    200    Publisher reference reachable
+nist-ai-rmf    200    Publisher reference reachable
+iso-42001    403    Review required
+iso-27701    403    Review required
+iso-22301    403    Review required
+gdpr    202    Publisher reference reachable
+dora    202    Publisher reference reachable
+cis-controls    200    Publisher reference reachable
+nist-rmf    200    Publisher reference reachable
+cobit-2019    200    Publisher reference reachable
+itgc    200    Publisher reference reachable
+soc-2    200    Publisher reference reachable
+iso-22313    403    Review required
+iso-27031    403    Review required
+nis2    202    Publisher reference reachable
+iso-27018    403    Review required
+iso-29100    403    Review required
+iso-23894    403    Review required
+eu-ai-act    202    Publisher reference reachable
+doi-10.6028/NIST.CSWP.29    200    Publisher reference reachable
+reference-trust    200    Publisher reference reachable
+doi-10.6028/NIST.AI.100-1    200    Publisher reference reachable
+reference-ethics-ai    200    Publisher reference reachable
+doi-10.1518/001872097778543886    403    Review required
+reference-bounded-rationality    200    Publisher reference reachable
+doi-10.6028/NIST.SP.800-160v2r1    no response    Unverified
+reference-collective-responsibility    200    Publisher reference reachable
+doi-10.6028/NIST.CSWP.01162020    200    Publisher reference reachable
+reference-privacy    200    Publisher reference reachable
+doi-10.1126/science.185.4157.1124    403    Review required

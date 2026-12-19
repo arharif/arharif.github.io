@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { z } from "zod";
-import { read, write } from "./storage";
+import { readFlag, write } from "./storage";
 import { assignment, mission, stages, validWeek, weekDate, weekOf, type Stage } from "./missions";
 
 const key = (w: number, s: Stage) => "mission:" + w + ":" + s;
@@ -30,11 +29,11 @@ export default function Field() {
   const [search, set] = useSearchParams();
   const week = validWeek(search.get("week")),
     now = weekOf();
-  const completed = stages.map((stage) => read(key(week, stage), z.boolean(), false));
+  const completed = stages.map((stage) => readFlag(key(week, stage)));
   return (
     <div className="xp-split">
       <section>
-        <div className="xp-label">Week of {weekDate(week)} · UTC</div>
+        <div className="xp-label">Simulation week · {weekDate(week)} UTC</div>
         <h2>{mission(week)[0]}</h2>
         <p>{mission(week)[4]}</p>
         <progress aria-label="Mission steps" max={3} value={completed.filter(Boolean).length} />
@@ -61,10 +60,19 @@ export default function Field() {
             </Link>
           );
         })}
+        <div className="hx-actions">
+          <Link to="/x1-academic/assess-simulate?standard=nist-csf-2&view=profile">
+            Assess your controls →
+          </Link>
+          <Link to="/evidence-passport?category=2">Record lessons from the debrief →</Link>
+        </div>
       </section>
       <aside className="xp-panel">
-        <h2>Mission archive</h2>
-        <p>Every Monday at 00:00 UTC, six themes rotate. Previous editions retain their own progress here.</p>
+        <h2>Scenario library</h2>
+        <p>
+          Six scenarios rotate on Mondays at 00:00 UTC. Dates identify practice weeks and saved progress. They
+          do not indicate publication dates.
+        </p>
         <label>
           Week
           <select value={week} onChange={(e) => set({ week: e.target.value })}>

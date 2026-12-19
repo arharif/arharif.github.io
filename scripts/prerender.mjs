@@ -125,6 +125,19 @@ for (const page of pages) {
       `$1${escape(page.description)}`,
     )
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`);
+  if (!page.path) {
+    const app = manifest["src/academic/app/AcademicApp.tsx"] ??
+      Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === "AcademicApp");
+    const assets = new Set([app.file, ...app.imports.map(key => manifest[key].file)]);
+    const css = new Set([...(app.css ?? []), ...app.imports.flatMap(key => manifest[key].css ?? [])]);
+    const early = [
+      ...Array.from(css).filter(f => !template.includes(`href="/${f}"`)).map(f => `<link rel="stylesheet" crossorigin href="/${f}">`),
+      ...Array.from(assets).filter(f => !template.includes(`src="/${f}"`)).map(f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
+      '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
+      '<link rel="preload" as="image" href="/art/academic/node-3.webp">',
+    ];
+    html = html.replace("</head>", early.join("") + "</head>");
+  }
   if (page.path === "/progress")
     html = html.replace(
       "index,follow,max-image-preview:large",
@@ -226,21 +239,41 @@ const publicRouteAssets = {
 };
 function routeAssets(path) {
   const config = publicRouteAssets[path];
+  const usesWorkspace = ["/crisis-room", "/industry-twins", "/boardroom", "/evidence-passport", "/field-missions", "/knowledge-atlas"].includes(path);
   if (!config) return path === "/decision-lab" ? headlineFont + readingFont : "";
   const name = config.entry.split("/").pop().replace(/\.tsx$/, "");
   const route = manifest[config.entry] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === name);
   if (!route) throw new Error(`Missing route chunk for ${config.entry}`);
   const preloads = new Set([route.file, ...(route.imports ?? []).map(key => manifest[key].file)]);
+  if (usesWorkspace) {
+    const shell = manifest["src/academic/hybrid/Activity.tsx"] ??
+      Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === "Activity");
+    preloads.add(shell.file);
+    for (const key of shell.imports ?? []) preloads.add(manifest[key].file);
+  }
   if (config.activity) {
-    const activity = manifest[config.activity];
+    const activityName = config.activity.split("/").pop().replace(/\.tsx$/, "");
+    const activity = manifest[config.activity] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === activityName);
     if (!activity) throw new Error("Missing activity chunk for " + path);
     preloads.add(activity.file);
     for (const key of activity.imports ?? []) preloads.add(manifest[key].file);
   }
+  const styles = new Set(route.css ?? []);
+  // Walk static imports only. Avoid a waterfall through the shared workspace
+  // and schema modules while keeping Three.js behind the map observer.
+  if (usesWorkspace) {
+    const byFile = new Map(Object.values(manifest).map(entry => [entry.file, entry]));
+    for (const file of preloads) {
+      const entry = byFile.get(file);
+      for (const key of entry?.imports ?? []) preloads.add(manifest[key].file);
+      for (const style of entry?.css ?? []) if (!template.includes(`href="/${style}"`)) styles.add(style);
+    }
+    for (const file of preloads) if (template.includes(`src="/${file}"`)) preloads.delete(file);
+  }
   return [
     ...config.links,
     readingFont,
-    ...(route.css ?? []).map((file) => `<link rel="stylesheet" href="/${file}">`),
+    ...Array.from(styles).map((file) => `<link rel="stylesheet" href="/${file}">`),
     ...Array.from(preloads, file => `<link rel="modulepreload" href="/${file}" crossorigin>`),
   ].join("");
 }

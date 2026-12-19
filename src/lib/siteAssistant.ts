@@ -52,6 +52,9 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   if (/\b(creator|author|anass|rharif|credentials|qualifications)\b/.test(query) && !/article|book/.test(query))
     return {text:"I can help with public X1 activities. I cannot verify personal details.",sources:[]};
   const current = routeFor(pathname);
+  if(current?.id==="crisis-room" && /time budget|queue|scoring/.test(query))return answer("Preview the waiting queue before applying a decision. The first response sets the unserved share. Open scoring and business assumptions below the incident history to check the calculation.","Crisis Room · decision model",current.path)
+  if(current?.id==="boardroom" && /exposure|weight|effectiveness/.test(query))return answer("The forecast multiplies starting exposure by assumed effectiveness and spend divided by spend plus 50. Pin a strategy to compare portfolios under the same assumption.","Boardroom · model rationale",current.path)
+  if(current?.id==="evidence-passport" && /mapping|verify|validity/.test(query))return answer("Select a candidate reference and check the linked edition. Review dates only describe freshness. Open Assurance Studio for testing and documentation.","Assurance Studio","/x1-academic/assess-simulate?view=assurance")
   const trial = trials.findIndex(t => query.includes(normalize(t)));
   if (trial >= 0) return answer(rules[trial] + " Use Tab and Enter or tap. Pause hides the board.",trials[trial],"/arcade-trials?id="+trial);
   const related = current && /related|what next/.test(query);

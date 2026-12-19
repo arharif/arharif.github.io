@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { reviewState, decisionState } from "./review";
 import { newTask, today } from "../studio/model";
 import type { ReactNode } from "react";
@@ -332,6 +332,10 @@ export function Profile() {
   const { project } = useProject(),
     s = useMemo(() => stats(project), [project]),
     { source } = catalogue(project.framework);
+  // Open only a reference present in the active edition. Never copy a rating or evidence note.
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("control");
+  const mapped = requested && catalogue(project.framework).items.find((item) => item.id === requested);
   const [selection, pick] = useState<Selection | null>(null),
     [guide, setGuide] = useState(true);
   const open = (title: string, rows: { id: string }[]) =>
@@ -529,7 +533,11 @@ export function Profile() {
           </details>
         </aside>
       )}
-      {selection && <ControlTable {...selection} close={() => pick(null)} />}
+      {mapped ? <ControlTable key={mapped.id} title={"Mapped control · " + mapped.id} ids={[mapped.id]} close={() => {
+        const next = new URLSearchParams(params);
+        next.delete("control");
+        setParams(next, {replace:true});
+      }} /> : selection && <ControlTable {...selection} close={() => pick(null)} />}
     </div>
   );
 }

@@ -23,6 +23,7 @@ const Experience = lazy(() => import('@/experiences/Experience'));
 const DecisionLab = lazy(() => import('@/components/RecoveryBench'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const Insights = lazy(() => import('@/pages/Insights'));
+const AcademicActivity = lazy(() => import("@/academic/hybrid/Activity"));
 const AcademicApp = lazy(() => import('@/academic/app/AcademicApp'));
 const ComplianceFrameworksPage = lazy(() => import('@/pages/ComplianceFrameworksPage').then((m) => ({ default: m.ComplianceFrameworksPage })));
 const AboutX1Page = lazy(() => import('@/pages/AboutX1Page').then((m) => ({ default: m.AboutX1Page })));
@@ -220,7 +221,9 @@ export default function App() {
       <p><a href="/login/" target="_blank" rel="noopener noreferrer">Go to Publishing sign-in</a></p>
     </div></main>;
   }
-  const page = academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
+  const activity = routeFor(location.pathname);
+  const practice = activity?.area === 'academic' || activity?.area === 'field' || /^\/(knowledge-atlas|decision-lab)\/?$/.test(location.pathname);
+  const page = practice ? <AcademicActivity/> : academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
   return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>
       {usesAuth || authStarted ? <AuthProvider>{page}</AuthProvider> : page}

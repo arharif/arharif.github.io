@@ -1,109 +1,401 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { z } from "@/academic/studio/schema";
+import { Link, useSearchParams } from "react-router-dom";
+import { ArrowUpRight, FileCheck2, FolderOpen, ShieldCheck, Plus } from "lucide-react";
 import { editions, names } from "@/academic/console/editions";
-import { freshness, records } from "./evidence";
-import { useLocal, csv, download } from "./storage";
-import { Metrics, Picker } from "./ui";
-const field = z.string().trim().min(1).max(90);
-const schema = z.object({
-  reference: field,
-  owner: field,
-  scope: field,
-  review: z.iso.date(),
-  due: z.iso.date(),
-});
-const blank = { reference: "", owner: "", scope: "", review: "", due: "" };
-const list = z.array(schema.nullable()).length(records.length);
-function utc(days = 0) {
-  return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
-}
+import { assessment, workspace } from "@/academic/hybrid/Desk";
+import { records, freshness } from "./evidence";
+import { legacy, inventory, reviewSchema, today, state, migrate, empty, type Review } from "./passportModel";
+import { useLocal, read, csv, download } from "./storage";
+import { indexOf } from "./ui";
+
 export default function Passport() {
-  const [id, pick] = useState(0);
+  const [params] = useSearchParams();
   const { value, save, message } = useLocal(
-    "passport",
-    list,
-    records.map(() => null),
+    "passport-v2",
+    inventory,
+    migrate(
+      read(
+        "passport",
+        legacy,
+        records.map(() => null),
+      ),
+    ),
   );
-  const status = value.map((v) => freshness(v?.review ?? "", v?.due ?? "", utc()));
-  const count = status.filter((s) => s === "In date").length;
-  const rows = records.flatMap((r, i) =>
-    r.links.map(([standard, ref, why]) => {
-      const item = value[i] ?? blank;
-      return [
-        r.title,
-        item.reference,
-        item.owner,
-        item.scope,
-        item.review,
-        item.due,
-        status[i],
-        editions[standard].edition,
-        ref,
-        why,
-        r.need,
-        r.limit,
-      ];
-    }),
+  const initial = indexOf(params.get("category"), records.length);
+  const [item, edit] = useState<Review>(
+    () => value.items.find((r) => r.id === empty(initial).id) ?? empty(initial),
   );
+  const [dirty, flag] = useState(false),
+    [filter, find] = useState(""),
+    [status, show] = useState("All"),
+    [error, warn] = useState(""),
+    [target, focus] = useState(0);
+  const all = [
+    ...records.map((_, i) => value.items.find((r) => r.id === "EV-0" + (i + 1)) ?? empty(i)),
+    ...value.items.filter((v) => !records.some((_, i) => v.id === "EV-0" + (i + 1))),
+  ];
+  const shown = all.filter(
+    (r) =>
+      (status === "All" || state(r) === status) &&
+      [r.id, r.title, r.reference, r.owner, r.source, r.kind]
+        .join(" ")
+        .toLowerCase()
+        .includes(filter.trim().toLowerCase()),
+  );
+  const current = all.filter((r) => state(r) === "In date");
+  const category = records[item.category],
+    saved = value.items.some((r) => r.id === item.id);
+  const [standard, code, why] = category.links[target];
+  function patch(fields: Partial<Review>) {
+    edit({ ...item, ...fields });
+    flag(true);
+    warn("");
+  }
+  function select(r: Review, force = false) {
+    if (!force && dirty && !confirm("Discard unsaved edits?")) return;
+    edit(r);
+    focus(0);
+    flag(false);
+    warn("");
+  }
+  function commit() {
+    const parsed = reviewSchema.safeParse(item);
+    if (!parsed.success)
+      return warn("Enter the required details and check the observation and review dates.");
+    const next = { ...value, items: [...value.items.filter((r) => r.id !== item.id), parsed.data] };
+    if (!inventory.safeParse(next).success)
+      return warn("Inventory limit reached. Export or remove a record first.");
+    save(next);
+    select(parsed.data, true);
+  }
+  async function restore(f: File) {
+    try {
+      if (f.size > 3000000) throw Error();
+      const next = inventory.parse(JSON.parse(await f.text()));
+      if (confirm("Replace the current inventory and draft with " + next.items.length + " local records?")) {
+        save(next);
+        select(next.items[0] ?? empty(0), true);
+        show("All");
+        find("");
+      }
+    } catch {
+      warn("Invalid backup. Select a valid X1 Passport v2 JSON file up to 3 MB. Nothing was replaced.");
+    }
+  }
+  function exportCSV() {
+    const rows = all.flatMap((r) =>
+      (r.mapped.length ? r.mapped : [-1]).map((i) => {
+        const rec = records[r.category],
+          link = rec.links[i];
+        return [
+          rec.title,
+          r.reference,
+          r.owner,
+          r.scope,
+          r.review,
+          r.due,
+          state(r),
+          link ? editions[link[0]].edition : "",
+          link?.[1] ?? "",
+          link?.[2] ?? "",
+          rec.need,
+          rec.limit,
+          r.id,
+          r.title,
+          r.kind,
+          r.source,
+          r.finding,
+          r.confidence,
+          r.notes,
+        ];
+      }),
+    );
+    csv("inventory", [
+      [
+        "Category",
+        "Reference",
+        "Owner",
+        "Scope",
+        "Reviewed UTC",
+        "Due UTC",
+        "State",
+        "Edition",
+        "Control",
+        "Rationale",
+        "Request",
+        "Limitation",
+        "ID",
+        "Title",
+        "Type",
+        "Source",
+        "Review",
+        "Confidence",
+        "Notes",
+      ],
+      ...rows,
+    ]);
+  }
   return (
     <>
-      <Metrics
-        items={[
-          ["In date", count + " / 4"],
-          [
-            "Potential links",
-            records.reduce((n, r, i) => n + (status[i] === "In date" ? r.links.length : 0), 0),
-          ],
-          ["Missing or due", records.length - count],
-        ]}
-      />
-      <Picker
-        label="Evidence category"
-        items={records.map((r, i) => r.title + " · " + status[i])}
-        value={id}
-        set={pick}
-      />
-      <Editor
-        key={id}
-        id={id}
-        initial={value[id] ?? blank}
-        commit={(item) => save(value.map((v, i) => (i === id ? item : v)))}
-      />
-      <p role="status">{message}</p>
-      <div className="xp-row">
-        <button
-          onClick={() =>
-            csv("inventory", [
-              [
-                "Category",
-                "Reference",
-                "Owner",
-                "Scope",
-                "Reviewed UTC",
-                "Due UTC",
-                "State",
-                "Edition",
-                "Control",
-                "Rationale",
-                "Request",
-                "Limitation",
-              ],
-              ...rows,
-            ])
-          }
-        >
-          Evidence inventory CSV
-        </button>
+      <div className="xp-split hx-passport">
+        <aside className="hx-box hx-pad">
+          <h2>
+            <FolderOpen />
+            Evidence list
+          </h2>
+          <p>
+            Fictional records only. Saved on this device when storage is available. No uploads or cloud sync.
+          </p>
+          <input
+            type="search"
+            placeholder="Find evidence…"
+            aria-label="Find evidence"
+            value={filter}
+            onChange={(e) => find(e.target.value)}
+          />
+          <select aria-label="Review status filter" value={status} onChange={(e) => show(e.target.value)}>
+            {["All", "In date", "Review due", "Conflicting", "Missing"].map((v) => (
+              <option key={v}>{v}</option>
+            ))}
+          </select>
+          <div className="hx-list">
+            {shown.map((v) => (
+              <button key={v.id} aria-pressed={v.id === item.id} onClick={() => select(v)}>
+                {v.title}
+                <small>
+                  {v.id} · {state(v)}
+                </small>
+              </button>
+            ))}
+            {!shown.length && (
+              <button
+                onClick={() => {
+                  find("");
+                  show("All");
+                }}
+              >
+                No results · Clear filters
+              </button>
+            )}
+          </div>
+          <button
+            className="hx-btn"
+            onClick={() => select(empty(item.category, "EV-" + crypto.randomUUID().toUpperCase()))}
+          >
+            <Plus />
+            New record
+          </button>
+          <p>
+            {current.length} of {all.length} in date · {current.reduce((sum, r) => sum + r.mapped.length, 0)}{" "}
+            potential links · {all.length - current.length} missing, conflicting or due
+          </p>
+        </aside>
+        <div className="hx-stack">
+          <section className="hx-pass-map hx-box hx-pad">
+            <div className="hx-paper">
+              <div className="hx-caption">
+                <FileCheck2 /> Evidence · {item.id}
+              </div>
+              <h2>{item.title || "Untitled record"}</h2>
+              <p>{item.scope || category.need}</p>
+              <strong>{state(item)}</strong> · {item.due ? "Review by " + item.due : "No review date"}
+              <p>{item.reference || "Awaiting reference"}</p>
+            </div>
+            <div className="hx-branches">
+              {category.links.map(([k, ref], i) => (
+                <button key={k} aria-pressed={i === target} onClick={() => focus(i)}>
+                  <ShieldCheck />
+                  {names[k]} · {ref}
+                  {!item.mapped.includes(i) && " · Removed"}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="hx-box hx-pad">
+            <h2>
+              Candidate relationships · {item.mapped.length} of {category.links.length}
+            </h2>
+            <p>
+              {code} ·{" "}
+              <a href={editions[standard].sources[0][1]} target="_blank" rel="noreferrer">
+                {editions[standard].edition} <ArrowUpRight style={{ display: "inline" }} />
+              </a>
+            </p>
+            <p>
+              {why} {category.limit} Review dates and candidate links alone cannot establish assurance or
+              equivalence.
+            </p>
+            {dirty && <p>Draft only. Save the record before opening a workspace.</p>}
+            <div className="hx-actions">
+              <button
+                onClick={() =>
+                  patch({
+                    mapped: item.mapped.includes(target)
+                      ? item.mapped.filter((i) => i !== target)
+                      : [...item.mapped, target],
+                  })
+                }
+              >
+                {item.mapped.includes(target) ? "Remove mapping" : "Restore mapping"}
+              </button>
+              <Link to={assessment(standard, code)}>Assessment →</Link>
+              <Link to={workspace(standard, "assurance")}>Assurance Studio →</Link>
+              <Link to={workspace(standard, "planner")}>Implementation plan →</Link>
+            </div>
+          </section>
+          <form
+            className="hx-box hx-pad"
+            onSubmit={(e) => {
+              e.preventDefault();
+              commit();
+            }}
+          >
+            <div className="hx-actions">
+              <h2>Review record</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  patch({
+                    reference: "Example · SIM-0" + (item.category + 1),
+                    owner: "Example service lead",
+                    scope: "Fictional Region A",
+                    source: "Exercise workbook",
+                    review: today(-14),
+                    due: today(16),
+                    confidence: "Medium",
+                    finding: "Reviewed",
+                  })
+                }
+              >
+                Fill fictional example
+              </button>
+            </div>
+            <div className="hx-fields">
+              <label>
+                Evidence category
+                <select
+                  value={item.category}
+                  disabled={records.some((_, i) => item.id === empty(i).id)}
+                  onChange={(e) => {
+                    const n = Number(e.target.value);
+                    focus(0);
+                    const r = empty(n);
+                    patch({ category: n, title: r.title, kind: r.kind, mapped: r.mapped });
+                  }}
+                >
+                  {records.map((r, i) => (
+                    <option key={i} value={i}>
+                      {r.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {(["title", "reference", "owner", "scope", "kind", "source", "review", "due"] as const).map(
+                (k, i) => (
+                  <label key={k}>
+                    {
+                      [
+                        "Title",
+                        "Reference",
+                        "Owner",
+                        "Scope",
+                        "Type",
+                        "Source / provenance",
+                        "Reviewed (UTC)",
+                        "Next review (UTC)",
+                      ][i]
+                    }
+                    <input
+                      type={i >= 6 ? "date" : "text"}
+                      max={k === "review" ? today() : undefined}
+                      maxLength={90}
+                      required={k !== "owner"}
+                      value={item[k]}
+                      placeholder={k === "owner" ? "Optional" : undefined}
+                      onChange={(e) => patch({ [k]: e.target.value })}
+                    />
+                  </label>
+                ),
+              )}
+              <label>
+                Confidence
+                <select
+                  value={item.confidence}
+                  onChange={(e) => patch({ confidence: e.target.value as Review["confidence"] })}
+                >
+                  {["Low", "Medium", "High"].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Review finding
+                <select
+                  value={item.finding}
+                  onChange={(e) => patch({ finding: e.target.value as Review["finding"] })}
+                >
+                  {["Unreviewed", "Reviewed", "Conflicting", "Missing"].map((k) => (
+                    <option key={k}>{k}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label>
+              Reviewer notes
+              <textarea
+                value={item.notes}
+                maxLength={1500}
+                onChange={(e) => patch({ notes: e.target.value })}
+              />
+            </label>
+            {freshness(item.review, item.due, today()) === "Invalid dates" && (
+              <p role="alert">Use a past or current review and a later due date.</p>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <div className="hx-actions">
+              <button className="hx-btn primary" type="submit">
+                Save record
+              </button>
+              <button
+                type="button"
+                disabled={!saved && !dirty}
+                onClick={() => {
+                  if (confirm("Clear this record and all its mappings?")) {
+                    save({ ...value, items: value.items.filter((v) => v.id !== item.id) });
+                    select(
+                      all.find((a) => a.id === empty(item.category).id && a.id !== item.id) ??
+                        empty(item.category),
+                      true,
+                    );
+                  }
+                }}
+              >
+                Clear record
+              </button>
+              <span role="status">{dirty ? "Unsaved changes" : message}</span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div className="hx-actions">
+        <button onClick={exportCSV}>Evidence inventory CSV</button>
         <button
           onClick={() =>
             download(
               "review.txt",
               [
-                "X1 • Review as of " + utc(),
+                "X1 · Review as of " + today(),
                 "Potential relevance only. Verify each control independently.",
-                ...records.map((r, i) =>
-                  [r.title, status[i], value[i]?.owner, value[i]?.due, r.need, r.limit]
+                ...all.map((v) =>
+                  [
+                    v.title,
+                    state(v),
+                    v.owner,
+                    v.due,
+                    records[v.category].need,
+                    records[v.category].limit,
+                    v.notes,
+                  ]
                     .filter(Boolean)
                     .join(" · "),
                 ),
@@ -113,107 +405,38 @@ export default function Passport() {
         >
           Review summary
         </button>
+        <button onClick={() => download("passport.json", JSON.stringify(value, null, 2), "application/json")}>
+          Export backup
+        </button>
+        <label>
+          Import backup
+          <input
+            type="file"
+            accept=".json"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void restore(f);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <button
+          onClick={() => {
+            if (
+              confirm(
+                "Reset all Passport records on this device? The original pre-upgrade copy, if any, stays untouched.",
+              )
+            ) {
+              save({ version: 2, items: [] });
+              select(empty(0), true);
+              show("All");
+              find("");
+            }
+          }}
+        >
+          Reset inventory
+        </button>
       </div>
     </>
-  );
-}
-function Editor({
-  id,
-  initial,
-  commit,
-}: {
-  id: number;
-  initial: typeof blank;
-  commit: (item: typeof blank | null) => boolean;
-}) {
-  const record = records[id];
-  const [item, edit] = useState(initial),
-    [target, set] = useState(0);
-  const [standard, ref, why] = record.links[target];
-  const status = freshness(item.review, item.due, utc());
-  return (
-    <div className="xp-split">
-      <form
-        className="xp-panel"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (status !== "Invalid dates") commit(item);
-        }}
-      >
-        <h2>Review record</h2>
-        <p>
-          One record per category, stored locally. Use fictional aliases only. No files or confidential data.
-          Save before switching.
-        </p>
-        <button
-          type="button"
-          onClick={() =>
-            edit({
-              reference: "Example · SIM-0" + (id + 1),
-              owner: "Example service lead",
-              scope: "Fictional Region A",
-              review: utc(-14),
-              due: utc(16),
-            })
-          }
-        >
-          Fill fictional example
-        </button>
-        {(["reference", "owner", "scope", "review", "due"] as const).map((k, i) => (
-          <label key={k}>
-            {["Reference", "Owner", "Scope", "Reviewed (UTC)", "Next review (UTC)"][i]}
-            <input
-              required
-              maxLength={90}
-              type={i > 2 ? "date" : "text"}
-              max={k === "review" ? utc() : undefined}
-              value={item[k]}
-              onChange={(e) => edit({ ...item, [k]: e.target.value })}
-            />
-          </label>
-        ))}
-        {status === "Invalid dates" && <p role="alert">Use a past or current review and a later due date.</p>}
-        <div className="xp-row">
-          <button type="submit">Save record</button>
-          <button
-            type="button"
-            onClick={() => {
-              edit(blank);
-              commit(null);
-            }}
-          >
-            Clear record
-          </button>
-        </div>
-      </form>
-      <section>
-        <div className="xp-label">Candidate relationships</div>
-        <h2>{record.title}</h2>
-        <p>{record.need}</p>
-        <div className="xp-tree">
-          {record.links.map(([k, code], i) => (
-            <button key={k} aria-pressed={i === target} onClick={() => set(i)}>
-              {names[k]} · {code}
-            </button>
-          ))}
-        </div>
-        <h3>
-          {ref} · <a href={editions[standard].sources[0][1]}>{editions[standard].edition} ↗</a>
-        </h3>
-        <p>
-          {why} {record.limit}
-        </p>
-        <p>
-          These X1 interpretations suggest possible evidence. Dates only track review windows. Check
-          applicability and operating effectiveness separately. No equivalence or assurance is implied.
-        </p>
-        <div className="xp-row">
-          <Link to={"/x1-academic/assess-simulate?standard=" + standard + "&view=profile"}>Assessment →</Link>
-          <Link to={"/x1-academic/implement-plan?standard=" + standard + "&view=planner"}>
-            Implementation plan →
-          </Link>
-        </div>
-      </section>
-    </div>
   );
 }
