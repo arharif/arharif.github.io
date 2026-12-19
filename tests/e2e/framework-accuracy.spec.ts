@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
@@ -63,7 +64,7 @@ test("an assessment links its finding and a matching risk to an automatically sc
   const form = page.getByRole("dialog", { name: "Edit risk" });
   await form.getByLabel("asset", { exact: true }).fill("Support processing");
   await form.getByLabel("threat", { exact: true }).fill("Unrecorded secondary disclosure");
-  await form.getByLabel("controls", { exact: true }).fill("Art. 30");
+  await form.getByLabel("controls", { exact: true }).fill("art. 30");
   await form.getByRole("combobox", { name: "Residual Likelihood", exact: true }).selectOption("5");
   await form.getByRole("combobox", { name: "Residual Impact", exact: true }).selectOption("4");
   const id = (await form.locator("form > small").first().innerText()).trim();
@@ -77,6 +78,19 @@ test("an assessment links its finding and a matching risk to an automatically sc
   expect(packageRow).toContain(id);
   expect(packageRow).toContain("High");
   const planUrl = page.url();
+  await page.goto(academic + "/assess-simulate?standard=gdpr&view=assurance");
+  const studio = page.locator(".assurance");
+  await studio.getByLabel("Search evidence register").fill(id);
+  await expect(studio.locator("tbody tr")).toHaveCount(1);
+  await expect(studio.locator("tbody")).toContainText("20 / 25");
+  const pending = page.waitForEvent("download");
+  await studio.getByRole("button", {name: "Excel workbook"}).click();
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile((await (await pending).path())!);
+  expect(workbook.getWorksheet("Control Tests")?.getColumn("J").values).toContain(id);
+  expect(workbook.getWorksheet("Gaps and Findings")?.getColumn("H").values).toContain(id);
+  expect(workbook.getWorksheet("Remediation Roadmap")?.getColumn("S").values).toContain(id);
+  await page.goto(planUrl);
   await page.getByRole("button", { name: "Try Demo", exact: true }).click();
   await expect(page.locator(".demo-status")).toContainText("SAMPLE DATA");
   await expect(page).toHaveURL(planUrl);

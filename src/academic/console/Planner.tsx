@@ -10,7 +10,8 @@ import {
   Plus,
 } from "lucide-react";
 import { useProject } from "./context";
-import { makePlan, phaseNames, plan, resources, riskControls, stats, syncPlan, unassessed } from "./project";
+import { traceProject } from "./trace";
+import { makePlan, phaseNames, plan, resources, stats, syncPlan, unassessed } from "./project";
 import { addDays } from "../studio/engines";
 import { newTask, stages, today, taskSchema, type Task } from "../studio/model";
 import { Dialog, Empty, Panel, Ring, Trend, fmtDate } from "./ui";
@@ -76,12 +77,13 @@ export function Planner() {
     })), "text/csv;charset=utf-8");
   }
   function exportSchedule() {
+    const trace = traceProject(project);
     download(`${project.framework}-${project.demo ? "fictional-demo" : "project"}-plan.csv`, csv(rows.map(({ task, start, end, late: overdue, critical }) => ({
       Scenario: project.demo ? "SAMPLE DATA · Fictional educational demo" : project.name,
       Framework: names[project.framework],
       Action: task.title,
       "Control or group": task.sourceIds.join(", "),
-      "Linked risks": project.risks.filter((risk) => riskControls(risk.controls).some((id) => task.sourceIds.includes(id))).map((risk) => risk.id).join(", "),
+      "Linked risks": trace.linkedTaskRisks(task.id).join(", "),
       Phase: phaseNames[task.stage],
       Subphase: task.subphase || "",
       "Dependency-critical": critical ? "Yes" : "No",

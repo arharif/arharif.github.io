@@ -16,12 +16,17 @@ export function reviewState(record: Assessment, day: string) {
 }
 
 export function taskValidated(task: Task) {
-  return task.progress === 100 && task.status === "Validated" &&
-    task.validation === "Passed" && Boolean(task.reviewer.trim() && task.evidence.trim());
+  return (
+    task.progress === 100 &&
+    task.status === "Validated" &&
+    task.validation === "Passed" &&
+    Boolean(task.reviewer.trim() && task.evidence.trim())
+  );
 }
 
 export function decisionState(row: Assessment, day: string) {
   if (!row.decision || row.decision === "Pending") return "Pending";
   return row.decisionBy?.trim() && row.decisionNote?.trim() && row.decisionDate && row.decisionDate <= day
-    ? row.decision : "Incomplete";
+    ? row.decision
+    : "Incomplete";
 }

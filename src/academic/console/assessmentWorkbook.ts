@@ -2,7 +2,7 @@ import { cases, catalogue, names } from "./catalogue";
 import { editions, frameworkMetadata } from "./editions";
 import { traceProject } from "./trace";
 import { addDays } from "../studio/engines";
-import { resources, riskControls, type Project } from "./project";
+import { resources, type Project } from "./project";
 import { band, inherentScore, residualScore } from "../workspace/risk";
 import { isoClauses } from "../data/isoClauses";
 import legislation from "../data/eu-article-index.json";
@@ -72,7 +72,10 @@ export async function createAssessmentWorkbook(project: Project) {
     ["Supported at target", trace.supported.length], ["Evidence requests", trace.requests.length],
     ["Decisions due", trace.decisions.length], ["Validated tasks", trace.validated.length],
     ["Planned cost (USD)", trace.schedule.cost], ["Schedule warning", project.planIssue],
-    ["Recorded risks", risks.length], ["Verified source date", metadata.verified],
+    ["Recorded risks", risks.length], ["Active risks", trace.active.length],
+    ["Active inherent exposure", trace.active.length ? trace.inherent : null],
+    ["Active residual exposure", trace.active.length ? trace.residual : null],
+    ["Verified source date", metadata.verified],
     ...(isEnterpriseFramework(project.framework) ? practiceMetrics(project.framework, project.workpapers) : []),
   ]);
   sheet("Framework Requirements", ["Identifier", "Title", "Group", "Category", "Parent", "Status", "Publisher"],
@@ -98,7 +101,7 @@ export async function createAssessmentWorkbook(project: Project) {
   sheet("Gaps and Findings", ["Identifier", "Item", "Current", "Target", "Gap", "Finding", "Recommendation", "Linked risk IDs"],
     rows.filter(row => row.finding || (row.applicability === "Applicable" && row.current !== null && row.current < row.target)).map(row => [
       row.id, row.title, row.current, row.target, row.applicability === "Applicable" && row.current !== null ? Math.max(0, row.target - row.current) : null,
-      row.finding, row.example, risks.filter(risk => riskControls(risk.controls).includes(row.id)).map(risk => risk.id).join(", "),
+      row.finding, row.example, trace.linkedRisks(row.id).map(risk => risk.id).join(", "),
     ]));
   sheet("Risk Register", ["Risk ID", "Asset", "Scenario", "Impact rationale", "Inherent", "Residual", "Band", "Requirements", "Treatment", "Owner", "Status", "Evidence", "Inherent likelihood", "Inherent impact", "Residual likelihood", "Residual impact", "Vulnerability", "Business unit", "Opened", "Review date"],
     risks.map(risk => [risk.id, risk.asset, risk.threat, risk.businessImpact, inherentScore(risk), residualScore(risk), band(residualScore(risk)), risk.controls, risk.treatment, risk.owner, risk.status, risk.evidence, risk.likelihood, risk.impact, risk.residualLikelihood, risk.residualImpact, risk.vulnerability, risk.unit, risk.openedDate, risk.reviewDate]));
@@ -110,8 +113,8 @@ export async function createAssessmentWorkbook(project: Project) {
   sheet("Management Decisions", ["Requirement", "Finding", "Current", "Target", "Owner", "Response", "Decision maker", "Decision date", "Rationale", "Action required"],
     trace.rows.filter(r => r.needsDecision || r.control.finding || r.gap || r.control.decisionNote || r.control.decisionBy || r.control.decisionDate || r.decision !== "Pending")
       .map(({control:c,decision,needsDecision}) => [c.id, c.finding, c.current, c.target, c.owner, decision, c.decisionBy, c.decisionDate, c.decisionNote, needsDecision ? "Yes" : "No"]));
-  sheet("Remediation Roadmap", ["Task ID", "Workstream", "Activity", "Owner", "Status", "Progress (%)", "Start", "Finish", "Deadline", "Effort (hours)", "Cost (USD)", "Dependencies", "Source IDs", "Evidence", "Validation", "Reviewer", "Resource", "Milestone"],
-    trace.schedule.rows.map(({task:t, start, end, cost}) => [t.id, t.stage, t.title, t.owner, t.status, t.progress, start, end, t.deadline, t.effort, cost, t.dependencies.join(", "), t.sourceIds.join(", "), t.evidence, t.validation, t.reviewer, t.resourceId, t.milestone ? "Yes" : "No"]));
+  sheet("Remediation Roadmap", ["Task ID", "Workstream", "Activity", "Owner", "Status", "Progress (%)", "Start", "Finish", "Deadline", "Effort (hours)", "Cost (USD)", "Dependencies", "Source IDs", "Evidence", "Validation", "Reviewer", "Resource", "Milestone", "Linked risks"],
+    trace.schedule.rows.map(({task:t, start, end, cost}) => [t.id, t.stage, t.title, t.owner, t.status, t.progress, start, end, t.deadline, t.effort, cost, t.dependencies.join(", "), t.sourceIds.join(", "), t.evidence, t.validation, t.reviewer, t.resourceId, t.milestone ? "Yes" : "No", trace.linkedTaskRisks(t.id).join(", ")]));
   if (trace.schedule.rows.length) {
     const days = Math.round((Date.parse(trace.schedule.finish) - Date.parse(project.start)) / 86400000) + 1;
     const period = 7 * Math.ceil(days / (7 * 26));
