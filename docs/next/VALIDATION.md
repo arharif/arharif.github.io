@@ -1,6 +1,12 @@
 # Release evidence
 
-The application tested here is `f53ac7b`, built from the `d260715` baseline. The final documentation commit adds the evidence, test list and sample files. No production data or production services were used.
+The local measurements, screenshots and 57-test run used application commit `f53ac7b` built from the `d260715` baseline. Local tests used synthetic records without production services. GitHub also ran the repository's separate read-only publishing readiness check.
+
+### Follow-up from GitHub Actions
+
+The [first browser matrix](https://github.com/arharif/arharif.github.io/actions/runs/50416257192) passed in Firefox. WebKit detected duplicate homepage downloads on phones. The image now sets sizes before srcSet and src, so the browser knows the candidate width before requesting artwork. The same three-request assertion remains in place. Chromium also revealed that the reading-history test could leave the listing before the article loaded. It now waits for the actual reader heading and checks bookmark state inside the reader on both visits. After the changes, a fresh local build passed TypeScript, 81 unit tests and all seven targeted Chromium tests for image selection, compiled routes and the Command Centre. See [current PR checks](https://github.com/arharif/arharif.github.io/pull/146/checks) for results on the latest commit.
+
+The [hosted publisher log](https://github.com/arharif/arharif.github.io/actions/runs/50416257192/job/155554929425) recorded 13 HTTP 200 responses, four HTTP 202 responses from EUR-Lex with no titles, and ten HTTP 403 responses from ISO. ISACA's page linked from COBIT 2019 had a title referring to COBIT 7, and the NIST AI RMF page returned “SI Risk Management Framework”. Review both against the authoritative publications. The workflow tolerates source check failures.
 
 ## Results and limits
 
@@ -10,7 +16,7 @@ The application tested here is `f53ac7b`, built from the `d260715` baseline. The
 | Implemented and verified | All 57 selected Chromium tests passed, covering the gateway, keyboard and touch, search, academic records and reports, context loss and recovery, Arcade controls and saves. [Reproducible selection](acceptance.list) · [Test result details](checks.md). The selected tests do not cover every dynamic link or every game. |
 | Implemented, awaiting independent verification | Other browser engines, actual GPU and mobile frame times, real-device audio output, native Microsoft Office layout, human assistive-technology evaluation and field Web Vitals. GitHub Actions is the authority for remote CI. |
 | Partially implemented | The integrated evidence and reporting workflow, device-local continuity, web app manifest, and three playable Sunken Gardens courses. See [architecture](README.md) for storage and export limitations. |
-| Blocked | The cloud proxy returned CONNECT 403 on both attempts for all 27 publisher URLs. Publisher status remains unknown because the proxy blocked the requests. No new standards or edition claims were released. Authenticated shared data needs an approved backend. Production requires permission. |
+| Blocked | The cloud proxy returned CONNECT 403 on both attempts for all 27 publisher URLs. The hosted results above still require edition review. No new standards or edition claims were released. Authenticated shared data needs an approved backend. Production requires permission. |
 | Deferred | Additional professional modules, independent framework review, campaign expansion, remaining flagship upgrades and new games are tracked in the [backlog](ROADMAP.md). |
 
 Baseline installation, TypeScript and production build passed. The baseline had 75 passing unit tests. The original browser run stopped intentionally after 27 passes out of 221 registered tests. Space Explorer was interrupted and passed subsequently. The candidate registers 238 Chromium cases, including conditional tests. The complete three-engine run and the isolated publishing-auth build belong to CI. A separate file inspection found CSP on all 79 HTML files, including the fallback, no development entry references, and noindex on the login, admin, account and recovery pages. All 65 pre-existing WebP paths under art were retained. The local sample uses generated static pages, Chromium 156.0.8078.79 and Playwright 1.65.1.

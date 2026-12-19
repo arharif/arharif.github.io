@@ -70,15 +70,16 @@ export function Gateway() {
             }}
           >
             <div className="destination-art">
+              {/* WebKit can fetch immediately on src or srcSet. Set dimensions and sizes first. */}
               <img
-                src={`/art/gateway/${world.id}.webp`}
-                srcSet={`/art/gateway/${world.id}-small.webp 256w, /art/gateway/${world.id}.webp 506w`}
-                sizes="(max-width: 740px) 43vw, (max-width: 1080px) 31vw, 370px"
                 alt=""
                 width="506"
                 height="850"
                 fetchPriority={world.id === "academic" ? "high" : "auto"}
                 decoding="async"
+                sizes="(max-width: 740px) 43vw, (max-width: 1080px) 31vw, 370px"
+                srcSet={`/art/gateway/${world.id}-small.webp 256w, /art/gateway/${world.id}.webp 506w`}
+                src={`/art/gateway/${world.id}.webp`}
               />
             </div>
             <div className="destination-copy">

@@ -88,7 +88,11 @@ test("reading history and saved articles follow the reader into the command cent
   await page.goto("/insights-innovation");
   await page.getByRole("button", { name: "Bookmark Freedom and Identity in Anime" }).click();
   await page.getByRole("link", { name: /Freedom and Identity in Anime/ }).click();
-  await expect(page.getByRole("button", { name: /Remove bookmark/ })).toHaveAttribute("aria-pressed", "true");
+  // The listing also has a Remove bookmark button. Wait for the actual reader
+  // to finish before leaving, otherwise navigation can cancel the article load.
+  const reader = page.locator(".article-page");
+  await expect(reader.getByRole("heading", { name: "Freedom and Identity in Anime", level: 1 })).toBeVisible();
+  await expect(reader.getByRole("button", { name: /Remove bookmark/ })).toHaveAttribute("aria-pressed", "true");
   await page.goto("/");
   await page.getByLabel("Search website").click();
   const dialog = page.getByRole("dialog", { name: "Search X1" });
@@ -96,7 +100,8 @@ test("reading history and saved articles follow the reader into the command cent
   await dialog.getByRole("button", { name: "Unsave Freedom and Identity in Anime" }).click();
   await dialog.getByRole("button", { name: "Continue", exact: true }).click();
   await dialog.getByRole("link", { name: "Freedom and Identity in Anime" }).click();
-  await expect(page.getByRole("button", { name: /^Bookmark/ }).first()).toHaveAttribute(
+  await expect(reader.getByRole("heading", { name: "Freedom and Identity in Anime", level: 1 })).toBeVisible();
+  await expect(reader.getByRole("button", { name: "Bookmark Freedom and Identity in Anime", exact: true })).toHaveAttribute(
     "aria-pressed",
     "false",
   );
