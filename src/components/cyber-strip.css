@@ -1,0 +1,61 @@
+.x1-arcade .cyber-strip {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding: clamp(18px, 3vw, 44px);
+  margin: 24px 0;
+  background:
+    linear-gradient(105deg, #090720f5, #11072cb5 50%, #11093255),
+    url("/art/cyber/tour.webp") center 43% / cover;
+  border: 1px solid #936ede;
+  border-radius: 24px;
+  color: white;
+}
+.cyber-strip h2 {
+  font-size: clamp(28px, 3vw, 46px);
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 0;
+}
+.cyber-strip p {
+  margin: 10px 0;
+  color: white;
+}
+.cyber-strip a {
+  color: #96ffec;
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  font-weight: 650;
+}
+.cyber-strip nav {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.cyber-strip nav a {
+  color: white;
+  font-size: 14px;
+  gap: 8px;
+  background: #100b2dec;
+  text-decoration: none;
+  padding: 10px 14px;
+  border: 1px solid #aa8ef7;
+  border-radius: 12px;
+}
+.cyber-strip nav a:is(:hover, :focus-visible) {
+  background: #422884;
+  border-color: #92ffed;
+}
+@media (max-width: 840px) {
+  .x1-arcade .cyber-strip {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+}
+@media (max-width: 540px) {
+  .cyber-strip nav {
+    grid-template-columns: 1fr;
+  }
+}

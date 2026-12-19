@@ -114,7 +114,7 @@ function Panorama({ scene }: { scene: number }) {
     </svg>
   );
 }
-export default function Tour() {
+function LegacyTour() {
   const progress = read("trials", wins, [0, 0, 0, 0]);
   const goal = worlds.findIndex(([, id, s]) => progress[id] < s);
   const current = goal < 0 ? worlds.length : goal;
@@ -186,3 +186,6 @@ export default function Tour() {
     </>
   );
 }
+
+import Worlds from './cyber/Worlds'
+export default function Tour(){ return <Worlds legacy={<LegacyTour/>}/> }

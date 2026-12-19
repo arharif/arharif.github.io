@@ -93,9 +93,9 @@ export const routes = [
     "world-tour",
     "games",
     "World Tour",
-    "Travel through five worlds by solving trials and playing catalogue games.",
-    "Complete the marked trial to unlock the next world. A recorded round in the featured game adds a bonus. Each trial is also available directly.",
-    ["world tour", "worlds", "unlock"],
+    "Explore five worlds and play six cyber missions.",
+    "Select a destination, choose a stage and play. Use Legacy Trials for the original crest challenges.",
+    ["world tour", "worlds", "unlock", "cyber city guardian", "network architect", "packet courier", "logic chamber", "resilience rescue", "memory matrix"],
   ),
   entry(
     "field-missions",
