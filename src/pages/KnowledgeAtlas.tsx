@@ -1,3 +1,4 @@
+import {CasePin} from "@/academic/campus/CasePin"
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -113,6 +114,7 @@ export default function KnowledgeAtlas() {
   ];
   return (
     <article className="x1-study">
+      <CasePin step={0} body={topic.question+" "+topic.challenge}/>
       <Link className="x1-kicker" to="/x1-academic">
         X1 Academic / Framework explorer
       </Link>

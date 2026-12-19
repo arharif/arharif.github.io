@@ -127,7 +127,7 @@ function Workspace({
   const availableViews = space.path === "assess-simulate" && isEnterpriseFramework(project.framework)
     ? [...space.views, {id:"workpapers",label:"Practitioner workpapers",icon:FolderOpen}]
     : space.views;
-  const studio=space.path==="assess-simulate" && Object.hasOwn(studioViews,view)
+  const studio=space.path==="assess-simulate" && Object.prototype.hasOwnProperty.call(studioViews,view)
   const selected = studio ? {id:view,label:studioViews[view],icon:ShieldCheck} : availableViews.find((v) => v.id === view) ?? availableViews[0];
   const input = useRef<HTMLInputElement>(null);
   const [rename, setRename] = useState(project.name);

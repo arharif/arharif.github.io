@@ -1,3 +1,4 @@
+import {CasePin} from "@/academic/campus/CasePin"
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, FileCheck2, FolderOpen, ShieldCheck, Plus } from "lucide-react";
@@ -137,6 +138,7 @@ export default function Passport() {
   }
   return (
     <>
+    <CasePin step={5} body={saved&&!dirty&&!message.includes("unavailable")?[item.id,item.reference,item.scope,item.finding,item.review].join(" · "):""}/>
       <div className="xp-split hx-passport">
         <aside className="hx-box hx-pad">
           <h2>

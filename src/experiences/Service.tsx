@@ -1,3 +1,4 @@
+import {CasePin} from "@/academic/campus/CasePin"
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowUpRight, Clock, TrendingUp, ArrowRight, TriangleAlert, Timer, RotateCcw } from "lucide-react";
@@ -49,6 +50,7 @@ export function Twins() {
   };
   return (
     <>
+      <CasePin step={3} sector={id} body={[m.name,m.systems[node],demand+"% demand",delay+" min delay","Repair "+repair.total+" min","Alternate "+alternate.total+" min",current.safety?"Safety hold":backup?"Alternate selected":"Repair selected"].join(" · ")}/>
       <Picker
         label="Industry"
         items={industries.map((m, i) => (i === 2 ? "Manufacturing · Industrial OT" : m.name))}
@@ -236,6 +238,7 @@ function Round({ id, set }: { id: number; set: (n: number) => void }) {
   ].join("\n");
   return (
     <>
+      <CasePin sector={sector} step={2} body={done?[title,...log.map(o=>o.label+" · "+o.minutes+" min"),minutes+" min total · "+backlog+" waiting",result].join("\n"):""}/>
       <label className="xp-picker hx-scenario">
         Scenario
         <select
