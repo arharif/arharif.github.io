@@ -1,3 +1,4 @@
+import "./cyber-strip.css";
 import {
   lazy,
   Suspense,
@@ -353,6 +354,7 @@ export function GamesHub() {
           </h1>
           <p>{featured.objective}</p>
           <div className="arcade-hero-actions">
+            <Link className="arcade-primary" to="/world-tour"><Play size={17}/> Explore Cyber Worlds</Link>
             <button
               className="arcade-primary"
               type="button"
@@ -362,7 +364,7 @@ export function GamesHub() {
               Play {featured.title}
             </button>
             <a href="#arcade-catalogue">
-              All games <ArrowDown size={16} />
+              Legacy Collection <ArrowDown size={16} />
             </a>
           </div>
           <div
@@ -383,6 +385,27 @@ export function GamesHub() {
           </div>
         </div>
       </header>
+      <section className="cyber-strip" aria-labelledby="cyber-title">
+        <div>
+          <h2 id="cyber-title">Cyber Worlds</h2>
+          <p>Five worlds · Six missions · Three difficulty levels</p>
+          <Link to="/world-tour">Open the world map →</Link>
+        </div>
+        <nav aria-label="Start a Scout mission">
+          {[
+            ["guardian", "Cyber City Guardian"],
+            ["architect", "Network Architect"],
+            ["courier", "Packet Courier"],
+            ["logic", "Logic Chamber"],
+            ["rescue", "Resilience Rescue"],
+            ["memory", "Memory Matrix"],
+          ].map(([id, title]) => (
+            <Link key={id} to={"/world-tour/?mission=" + id}>
+              <Play size={14} aria-hidden="true" /> {title}
+            </Link>
+          ))}
+        </nav>
+      </section>
       <nav className="x1-actions" aria-label="Explore Arcade">
             <Link to="/arcade-trials">Arcade Trials →</Link>
             <Link to="/world-tour">World Tour →</Link>
@@ -426,7 +449,7 @@ export function GamesHub() {
       </div>
       <section className="arcade-library" aria-labelledby="arcade-catalogue">
         <div className="arcade-library-heading">
-          <h2 id="arcade-catalogue">Game catalogue</h2>
+          <div><strong>Legacy Collection</strong><h2 id="arcade-catalogue">Game catalogue</h2></div>
           <label className="arcade-search">
             <Search size={18} aria-hidden="true" />
             <input

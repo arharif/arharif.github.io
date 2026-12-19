@@ -212,12 +212,15 @@ const activityModules = {
   "crisis-room": "Service",
   "industry-twins": "Service",
   "arcade-trials": "Trials",
+  "world-tour": "Tour",
 };
 const publicRouteAssets = {
   ...Object.fromEntries(experiences.map(({path, id}) => [path, {
     entry: "src/experiences/Experience.tsx",
     activity: activityModules[id] && "src/experiences/" + activityModules[id] + ".tsx",
-    links: [],
+    links: id === "world-tour" ? [
+      '<link rel="preload" as="image" href="/art/cyber/tour-mobile.webp" media="(max-width: 760px)" fetchpriority="high">',
+    ] : [],
   }])),
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
