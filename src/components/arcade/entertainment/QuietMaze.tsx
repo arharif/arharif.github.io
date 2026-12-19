@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { makeMaze } from '../maze';
 
 function newMaze() {
@@ -8,6 +8,8 @@ function newMaze() {
 
 // Independent, untimed practice game. No XP or changes to the selected 3D round.
 export function QuietMaze({ restart }: { restart: () => void }) {
+  const region = useRef<HTMLElement>(null);
+  useEffect(() => region.current?.focus(), []);
   const [board, setBoard] = useState(newMaze);
   const { size, grid, player, collected, crystal, exit, steps } = board;
   const won = collected && player === exit;
@@ -20,7 +22,7 @@ export function QuietMaze({ restart }: { restart: () => void }) {
       return { ...old, player: next, steps: old.steps + 1, collected: old.collected || next === old.crystal };
     });
   }
-  return <section className="quiet-maze" aria-label="2D maze" onKeyDown={e => {
+  return <section ref={region} tabIndex={-1} className="quiet-maze" aria-label="2D maze" onKeyDown={e => {
     for (const [name, delta] of Object.entries(moves)) if (e.key === 'Arrow' + name) {
       e.preventDefault();
       move(delta);

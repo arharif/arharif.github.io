@@ -10,6 +10,7 @@ import { publicCatalogue, listPublishedContent } from '@/lib/cms';
 import { normalizeUniverse, universeMeta } from '@/lib/universe';
 import { ContentRecord, TopicRecord } from '@/content/types';
 import { articleDate, relatedContent } from '@/lib/articleMetadata';
+import { safeStorage } from "@/lib/storage";
 import { readerPath } from '@/lib/articlePath';
 
 function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
@@ -320,6 +321,7 @@ export function CuriosityPost() {
     (bundled ? Promise.resolve(fieldNotes) : listPublishedContent()).then(content => {
       if (!current) return;
       const item = content.find(entry => entry.slug === slug && entry.contentType !== "game");
+      if (item) safeStorage.set("x1:last-reading", item.id);
       setResult(item ? { item, related: relatedContent(item, content) } : null);
       setLoadState(item ? 'ready' : 'not-found');
     }).catch(() => { if (current) setLoadState('error'); });

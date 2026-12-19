@@ -1,3 +1,4 @@
+import type { Campaign, StageRecord } from "../odyssey";
 import * as T from "three";
 import type { ArcadeGame, ArcadeId } from "./catalogue";
 
@@ -15,13 +16,14 @@ export type Frame = {
   stats: [string, string | number][];
   progress: number;
 };
-export type RoundEnd = { won: boolean; score: number; detail: string };
+export type RoundEnd = { won: boolean; score: number; detail: string; stageRecord?: StageRecord };
 export type Game = { update(dt: number, input: Input): void; frame(): Frame };
 type Sfx = "hit" | "collect" | "win" | "miss";
 export type Setup = (
   world: World,
   game: ArcadeGame,
   difficulty: number,
+  campaign?: Campaign,
 ) => Game;
 export const clamp = (n: number, low: number, high: number) =>
   Math.min(high, Math.max(low, n));

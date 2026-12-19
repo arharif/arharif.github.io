@@ -1,0 +1,57 @@
+arcade-rounds.spec.ts › Neon Racing renders and handles its own controls, pause and restart
+arcade-rounds.spec.ts › Space Explorer renders and handles its own controls, pause and restart
+arcade-rounds.spec.ts › X1 Super Adventure renders and handles its own controls, pause and restart
+arcade-rounds.spec.ts › starting a game updates the recent list across reloads
+arcade-rounds.spec.ts › the catalogue loads original covers, filters and persisted favorites
+arcade-rounds.spec.ts › touch bowling releases a ball, records pins and supports fullscreen and quality changes
+arcade-rounds.spec.ts › unsupported WebGL gives a recovery message
+assurance.spec.ts › a dated DORA test survives reload and reconciles with three project exports
+assurance.spec.ts › a task needs a reviewer before its validation reaches reporting
+assurance.spec.ts › mobile assurance view can filter, search and inspect the fictional project
+command-centre.spec.ts › a small touchscreen can use search without persistent storage
+command-centre.spec.ts › new gateway responds to pointing, respects reduced motion and passes automated contrast checks
+command-centre.spec.ts › reading history and saved articles follow the reader into the command centre
+command-centre.spec.ts › saved tools and favourite games follow keyboard users across shells
+command-centre.spec.ts › sound requires a gesture and stops on game entry
+console.spec.ts › CSV, Excel and manual risk records recalculate risk distribution and treatment simulation
+console.spec.ts › control ratings update profile, radar, evidence and linked remediation
+console.spec.ts › editing Gantt dates and effort reschedules dependencies and moving a Kanban task updates progress
+console.spec.ts › main-site navigation, resource links, themes, keyboard and responsive layouts
+console.spec.ts › personal work, demo edits, reset, blank and JSON recovery use independent slots
+elite-journeys.spec.ts › Insights & Innovation shows its own scene on repeated home navigation
+elite-journeys.spec.ts › Mature White search overlay meets automated accessibility rules
+elite-journeys.spec.ts › Onyx Black search overlay meets automated accessibility rules
+elite-journeys.spec.ts › X1 Arcade shows its own scene on repeated home navigation
+elite-journeys.spec.ts › global search groups results, supports keys and preserves the full search query
+elite-journeys.spec.ts › home journeys repeat, internal and history navigation stay immediate
+elite-journeys.spec.ts › public journeys at 1440 pixels › Academic demo, published article and registration-free play
+elite-journeys.spec.ts › public journeys at 1440 pixels › professional profile and contributor email
+elite-journeys.spec.ts › public journeys at 390 pixels › Academic demo, published article and registration-free play
+elite-journeys.spec.ts › public journeys at 390 pixels › professional profile and contributor email
+framework-accuracy.spec.ts › an assessment links its finding and a matching risk to an automatically scheduled work package
+learning-workbook.spec.ts › AI RMF demo preserves the learning figure and assessment tab, with an actual Excel workbook
+learning-workbook.spec.ts › workbook treats a spreadsheet-looking finding as inert text
+odyssey.spec.ts › a keyboard jump earns a real IndexedDB checkpoint and resumes without a completed round
+pages-smoke.spec.ts › the homepage selects the matching art without fetching retired preloads
+pages-smoke.spec.ts › the sitemap resolves to compiled Pages documents and their local entry assets
+renderer-recovery.spec.ts › a real WebGL loss pauses the same round and restoration allows safe resume
+renderer-recovery.spec.ts › blocked graphics offers pre-launch touch practice without creating a recent game
+theme-identity.spec.ts › professional identities and theme controls at 1440px
+theme-identity.spec.ts › professional identities and theme controls at 390px
+theme-identity.spec.ts › the X1 face responds to a pending request and a failed guide load
+theme-identity.spec.ts › the animated brand responds to hover and returns to Home
+universe.spec.ts › Aurora cinematic round trip and browser history
+universe.spec.ts › Aurora persists and reaches shared surfaces
+universe.spec.ts › Midnight Blue cinematic round trip and browser history
+universe.spec.ts › Midnight Blue persists and reaches shared surfaces
+universe.spec.ts › all 16 swatches fit and activate at 1440px
+universe.spec.ts › all 16 swatches fit and activate at 390px
+universe.spec.ts › all 16 swatches fit and activate at 768px
+universe.spec.ts › gateway destinations, keyboard palette and reduced motion
+x1-elite.spec.ts › executive evidence and effectiveness use the applicable population
+x1-universe.spec.ts › A missing WebGL context offers keyboard-accessible practice
+x1-universe.spec.ts › Direct search links have a real Pages document
+x1-universe.spec.ts › Research is available through Insights and absent from About Me
+x1-universe.spec.ts › Simplified homepage, scenario comparison and framework handoff at 1440
+x1-universe.spec.ts › Simplified homepage, scenario comparison and framework handoff at 390
+x1-universe.spec.ts › The evidence queue automatically links a rated gap and exposes its plan

@@ -2886,3 +2886,8 @@
   color: var(--text);
   border-radius: .25rem;
 }
+
+.xc .xc-review-fields { padding: 12px; background: var(--surface2); border-radius: 9px; }
+.xc .xc-review-fields summary { font-weight: 600; cursor: pointer; }
+.xc .xc-review-fields p { margin-block: 10px; color: var(--soft); }
+.xc .xc-review-fields .xc-fields label { display: grid; gap: 5px; }

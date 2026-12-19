@@ -13,6 +13,8 @@ export const palettes = {
   "crystal-frost": ["Crystal Frost", "#F8FCFF", "#E8F3FD", "#13293F", "#255D8D", "light", "#47627C"],
   "crystal-amethyst": ["Crystal Amethyst", "#180D29", "#281941", "#FBF1FF", "#E5B8FF", "dark", "#CEB8DF"],
   "candy-universe": ["Candy Universe", "#FFF6FC", "#F7ECFC", "#402849", "#8D3669", "light", "#685471"],
+  "midnight-blue": ["Midnight Blue", "#050F21", "#0D203C", "#F0F6FF", "#9DC7FF", "dark", "#B0C3DC"],
+  aurora: ["Aurora", "#041515", "#0C252A", "#EDFFFC", "#85F4D9", "dark", "#B5D1D3"],
   "chromatic-chaos": ["Chromatic Chaos", "hsl(var(--x1-chaos-hue, 304) 44% 6%)", "hsl(var(--x1-chaos-hue, 304) 32% 15%)", "#FAF3FF", "hsl(calc(var(--x1-chaos-hue, 304) + 146) 72% 79%)", "dark", "#D1C6DF"],
 } as const;
 
@@ -33,6 +35,8 @@ export const paletteFinishes = {
   "crystal-frost": ["#4774A0", "#A9CAEB62", "#BCCFFB58", "#5864A1"],
   "crystal-amethyst": ["#BAA5FF", "#7C3DCF56", "#C85EB74F", "#A6C7FF"],
   "candy-universe": ["#4B628F", "#F3ACCA46", "#9ADDD34D", "#316F7A"],
+  "midnight-blue": ["#84ACFF", "#1B499773", "#26458460", "#B3C5FF"],
+  aurora: ["#7FDBC2", "#0BAD8B5C", "#6649CF66", "#CCBAFF"],
   "chromatic-chaos": ["hsl(calc(var(--x1-chaos-hue, 304) + 62) 69% 78%)", "hsl(var(--x1-chaos-hue, 304) 76% 48% / .34)", "hsl(calc(var(--x1-chaos-hue, 304) + 146) 74% 46% / .29)", "hsl(calc(var(--x1-chaos-hue, 304) + 62) 69% 78%)"],
 } as const satisfies Record<ThemeMode, readonly [string, string, string, string]>;
 
@@ -73,6 +77,7 @@ const swatches: Partial<Record<ThemeMode, string>> = {
   "crystal-frost": "conic-gradient(from 4deg, #ffffff, #bcc8d8, #ecf9ff, #8fb4d8, #e7f4ff, #ffffff)",
   "crystal-amethyst": "conic-gradient(from 30deg, #d8b0ff, #634583, #281941, #9470ec, #d8b0ff)",
   "candy-universe": "conic-gradient(from 20deg, #f7b2cd, #b9edcc, #ace4f4, #d0b6ff, #ffc4a6, #f7b2cd)",
+  aurora: "linear-gradient(130deg, #073438, #40e3b5, #8969d9)",
   "chromatic-chaos": "conic-gradient(from 35deg, hsl(var(--x1-chaos-hue, 304) 78% 65%), hsl(calc(var(--x1-chaos-hue, 304) + 70) 79% 72%), hsl(calc(var(--x1-chaos-hue, 304) + 146) 78% 68%), hsl(var(--x1-chaos-hue, 304) 78% 65%))",
 };
 

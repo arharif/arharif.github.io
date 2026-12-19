@@ -171,101 +171,11 @@ body {
 .mobile-toggle {
   display: none;
 }
-.gateway {
-  width: min(100%, 1260px);
-  padding: 0 clamp(20px, 4vw, 56px) clamp(32px, 5vw, 72px);
-  margin-inline: auto;
-}
-.gateway-hero {
-  padding: clamp(2.85rem, 6.7vw, 6rem) 0 clamp(1.8rem, 4vw, 3.5rem);
-  text-align: center;
-}
-.gateway h1,
 .insights-hero h1 {
   font: 400 clamp(2.65rem, 5.8vw, 4.9rem)/1.03 var(--serif);
   letter-spacing: -.043em;
   text-wrap: balance;
 }
-.gateway h1 { max-width: 22ch; margin: 0 auto; }
-.destinations {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 1.6vw, 22px);
-}
-.destination {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-  transition: transform var(--motion-standard), border-color var(--motion-quick), box-shadow var(--motion-standard);
-}
-.destination.dest-academic {
-  border-color: color-mix(in srgb, var(--accent) 64%, var(--surface));
-}
-.destination-art {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 2.08;
-  background: var(--surface-strong);
-}
-.destination-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: var(--art-filter);
-  transition: transform var(--motion-standard);
-}
-.destination-art::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--art-tint);
-  mix-blend-mode: color;
-  pointer-events: none;
-}
-.dest-games .destination-art {
-  --art-filter: none;
-  --art-tint: transparent;
-}
-.destination .destination-copy {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: clamp(16px, 1.9vw, 26px);
-}
-.destination-title { display: flex; align-items: baseline; gap: .58rem; }
-.destination-title svg { flex: none; align-self: center; color: var(--x1-accent-ink); }
-.destination h2 {
-  font: 400 clamp(1.32rem, 2.25vw, 1.9rem)/1.05 var(--serif);
-  letter-spacing: -.025em;
-}
-.destination p {
-  color: var(--muted);
-  font-size: .91rem;
-  line-height: 1.45;
-}
-.destination-action {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 13px;
-  margin-top: auto;
-  color: var(--accent);
-  font-weight: 650;
-  font-size: .84rem;
-}
-.destination:hover, .destination:focus-visible {
-  transform: translateY(-3px);
-  border-color: var(--accent);
-  box-shadow: var(--shadow);
-}
-.destination:hover img { transform: scale(1.025); }
 .assistant-launcher {
   background: color-mix(in srgb, var(--accent) 58%, #101720);
   color: white;
@@ -395,11 +305,6 @@ body {
     display: flex;
     flex-direction: column;
   }
-}
-@media (max-width: 700px) {
-  .destinations { grid-template-columns: 1fr; }
-  .gateway-hero { padding: 2.35rem 0 1.45rem; }
-  .gateway h1 { font-size: clamp(2.45rem, 9.8vw, 4.1rem); }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -821,3 +726,27 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
   animation: journey-fallback-open .7s ease-out both;
 }
 @keyframes journey-fallback-open { from { transform: scale(.8); opacity: .4; } }
+
+.site-search { max-height: 92dvh; overflow: auto; }
+.site-search h2 { margin-right: auto; }
+.site-search header button, .command-modes button, .command-result button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  color: var(--muted);
+  border-radius: .5rem;
+}
+.command-modes { display: flex; flex-wrap: wrap; gap: 3px; margin-bottom: 14px; }
+.command-modes button { font-size: .82rem; font-weight: 550; padding-inline: .6rem; }
+.site-search button:is(:hover,[aria-pressed="true"]) { color: var(--x1-accent-ink); background: var(--accent-soft); }
+.command-wide { grid-column: 1 / -1; }
+.command-wide p { margin: 12px 6px; font-size: .92rem; line-height: 1.55; }
+.command-result { display: flex; align-items: center; }
+.command-result a { flex: 1; overflow-wrap: anywhere; }
+.command-result button { flex-shrink: 0; text-decoration: none; }
+@media (max-width: 450px) {
+  .command-modes { gap: 0; justify-content: space-between; }
+  .command-modes button { padding-inline: .28rem; font-size: .78rem; }
+}
+.command-wide p a { display: inline; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: .16em; }

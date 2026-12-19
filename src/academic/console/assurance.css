@@ -1,0 +1,40 @@
+.assurance { --teal: light-dark(#08685e,#78e2d0); min-width: 0; font-size: .9rem; }
+.assurance header, .assurance-tools, .assurance-tools label {
+  display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+}
+.assurance header { justify-content: space-between; margin: 12px 0; }
+.assurance header small, .assurance .xc-record b { color: var(--teal); }
+.assurance p, .assurance details { color: var(--soft); margin: 8px 0; line-height: 1.55; }
+.assurance-kpis { display: grid; gap: 9px; grid-template-columns: repeat(auto-fit,minmax(min(100%,142px),1fr)); margin: 20px 0 12px; }
+.assurance .assurance-kpis button {
+  display: grid; justify-items: start; text-align: left; gap: 8px; padding: 14px;
+  background: var(--surface1); border: 1px solid var(--line); border-radius: 12px;
+}
+.assurance .assurance-kpis button[aria-pressed="true"] {
+  background: color-mix(in srgb,var(--teal) 9%,var(--surface1)); border-color: var(--teal);
+}
+.assurance-kpis strong { font-size: 1.6rem; font-weight: 600; }
+.assurance-kpis progress { width: 100%; height: 5px; accent-color: var(--teal); }
+.assurance-tools { margin: 18px 0 12px; }
+.assurance-tools label { flex: 1 1 17rem; flex-wrap: nowrap; }
+.assurance-tools input[type="search"] { width: 100%; min-width: 0; }
+.assurance .xc-scroll-table { border: 1px solid var(--line); border-radius: 12px; max-height: 54vh; background: var(--surface1); }
+.assurance table { min-width: 800px; font-size: .84rem; table-layout: fixed; }
+.assurance tr > :first-child { width: 23%; }
+.assurance tr > :last-child { width: 12%; }
+.assurance th, .assurance td { padding: 12px; overflow-wrap: anywhere; }
+.assurance td small { display: block; color: var(--soft); font-size: .78rem; margin-top: 4px; }
+.assurance td .xc-record { white-space: normal; padding: 2px; }
+.assurance details { border-radius: 9px; padding: 12px; background: var(--surface2); }
+.assurance summary { color: var(--ink); font-weight: 600; cursor: pointer; }
+@media (max-width:640px) {
+  .assurance-kpis { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .assurance .assurance-kpis button { padding: 10px; }
+}
+.assurance-kpis progress::-webkit-progress-value { background: var(--teal); }
+.assurance-kpis progress::-webkit-progress-bar { background: var(--line); }
+@media (max-width:640px) {
+  .assurance .assurance-kpis button:last-child { grid-column: span 2; }
+  .assurance .xc-scroll-table { scroll-snap-type: x proximity; }
+  .assurance td { scroll-snap-align: start; }
+}

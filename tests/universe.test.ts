@@ -21,7 +21,7 @@ test("approved palettes provide readable text and cover every historic preferenc
   assert.equal(defaultTheme, "onyx-black");
   assert.deepEqual(palettes["mature-white"].slice(1), ["#FFFFFF", "#F3F6FA", "#172536", "#24558A", "light", "#526477"]);
   const themes = Object.keys(palettes) as ThemeMode[];
-  assert.equal(new Set(themes.map(themeSwatch)).size, 14);
+  assert.equal(new Set(themes.map(themeSwatch)).size, 16);
   for (const id of themes) {
     if (id === "chromatic-chaos") continue; // Validated over all 360 hues in the browser.
     const [label, bg, surface, ink, accent, , muted] = palettes[id];
@@ -35,7 +35,7 @@ test("approved palettes provide readable text and cover every historic preferenc
   }
   assert.deepEqual(themes, ["onyx-black", "mature-white", "rainbow", "champagne-gold", "deep-space",
     "imperial-forest", "starry-night", "nordic-pastel", "vintage-retro", "ocean-breeze", "crystal-frost",
-    "crystal-amethyst", "candy-universe", "chromatic-chaos"]);
+    "crystal-amethyst", "candy-universe", "midnight-blue", "aurora", "chromatic-chaos"]);
   for (const id of Object.values(legacyThemes)) assert.ok(id in palettes);
 });
 test("all maze levels connect the player, crystal and exit", () => {

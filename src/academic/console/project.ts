@@ -36,6 +36,15 @@ const assessment = z.object({
   target: rating,
   evidence: z.enum(evidenceStates),
   note: z.string().max(3000),
+  reviewer: short.optional(),
+  reviewedOn: z.union([isoDate, z.literal("")]).optional(),
+  validUntil: z.union([isoDate, z.literal("")]).optional(),
+  procedure: z.string().max(2000).optional(),
+  outcome: z.enum(["Pending", "Passed", "Failed"]).optional(),
+  decision: z.enum(["Pending", "Approved", "Rejected"]).optional(),
+  decisionBy: short.optional(),
+  decisionDate: z.union([isoDate, z.literal("")]).optional(),
+  decisionNote: z.string().max(2000).optional(),
   owner: short,
   unit: short.default(""),
   location: short.default(""),
@@ -521,6 +530,7 @@ export function syncPlan(project: Project, previous?: Project): Project {
     if (task) {
       tasks[index] = {
         ...task, sourceIds: linked.length ? sourceIds : task.sourceIds,
+        owner: task.owner === "Unassigned" && linked[0]?.owner.trim() ? linked[0].owner : task.owner,
         duration: task.duration === old.duration ? next.duration : task.duration,
         effort: task.effort === old.effort ? next.effort : task.effort,
         priority: !task.priority || task.priority === old.priority ? next.priority : task.priority,

@@ -73,7 +73,7 @@ test("legacy and invalid values migrate before the app mounts", async ({
   }
 });
 for (const width of [1440, 768, 390]) {
-  test(`all 14 swatches fit and activate at ${width}px`, async ({ page }) => {
+  test(`all 16 swatches fit and activate at ${width}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -82,7 +82,7 @@ for (const width of [1440, 768, 390]) {
     const menu = page.getByRole("menu", { name: "Theme options" });
     for (const [id, [name]] of Object.entries(palettes)) {
       await trigger.click();
-      await expect(menu.getByRole("menuitemradio")).toHaveCount(14);
+      await expect(menu.getByRole("menuitemradio")).toHaveCount(16);
       await expect(menu).toHaveText("");
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
