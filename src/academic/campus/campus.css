@@ -47,3 +47,9 @@
 .hx .hx-home .hx-index select,.hx .hx-home .hx-index input[type=search]{width:100%;max-inline-size:100%}
 }
 @media(max-width:480px){.hx .a2-welcome .hx-btn{width:100%}.hx .a2-welcome p{margin:12px 0}}
+.xc .a2-path{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);background:var(--surface1);margin:24px 0 14px;border-radius:12px;padding:6px;gap:4px}
+.xc .a2-path a{display:flex;justify-content:center;align-items:center;gap:9px;min-height:44px;color:var(--ink);border-radius:8px;font-weight:600}
+.xc .a2-path b{border:1px solid currentColor;color:var(--mint);height:26px;width:26px;display:grid;place-items:center;border-radius:50%}
+.xc .a2-path a:is([aria-current],:hover){background:var(--tint);color:var(--mint)}
+@media(max-width:850px){.xc .a2-path{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){.xc .a2-path{grid-template-columns:repeat(2,1fr)}}
