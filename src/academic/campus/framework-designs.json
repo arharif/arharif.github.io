@@ -1,0 +1,93 @@
+{
+  "disclaimer": "Prior observed route IDs and assessment item counts (19 Dec 2026); verify actual current catalogue; counts not proof of coverage. Tile indexes refer to production original 4x3 art sheet, zero-based row-major.",
+  "frameworks": [
+    {
+      "id": "nist-csf-2",
+      "title": "NIST CSF 2.0",
+      "studio": "Cyber Strategy Studio",
+      "observedItems": 106,
+      "group": "Cybersecurity & Governance",
+      "tile": 0
+    },
+    {
+      "id": "nist-800-53",
+      "title": "NIST SP 800-53",
+      "studio": "Control Engineering Lab",
+      "observedItems": 1014,
+      "group": "Cybersecurity & Governance",
+      "tile": 1
+    },
+    {
+      "id": "iso-27001",
+      "title": "ISO/IEC 27001",
+      "studio": "ISMS Builder",
+      "observedItems": 102,
+      "group": "Cybersecurity & Governance",
+      "tile": 2
+    },
+    {
+      "id": "pci-dss",
+      "title": "PCI DSS",
+      "studio": "Secure Payments Laboratory",
+      "observedItems": 250,
+      "group": "Cybersecurity & Governance",
+      "tile": 3
+    },
+    {
+      "id": "itgc",
+      "title": "IT General Controls",
+      "studio": "Audit Workbench",
+      "observedItems": 108,
+      "group": "Audit & Assurance",
+      "tile": 4
+    },
+    {
+      "id": "soc-2",
+      "title": "SOC 2",
+      "studio": "Trust Assurance Studio",
+      "observedItems": 33,
+      "group": "Audit & Assurance",
+      "tile": 5
+    },
+    {
+      "id": "iso-22301",
+      "title": "ISO 22301",
+      "studio": "Continuity Command Centre",
+      "observedItems": 57,
+      "group": "Resilience & Regulatory",
+      "tile": 6
+    },
+    {
+      "id": "dora",
+      "title": "DORA",
+      "studio": "Financial Resilience Observatory",
+      "observedItems": 9,
+      "group": "Resilience & Regulatory",
+      "tile": 7
+    },
+    {
+      "id": "gdpr",
+      "title": "GDPR",
+      "studio": "Privacy Engineering Studio",
+      "observedItems": 8,
+      "group": "Resilience & Regulatory",
+      "tile": 8
+    },
+    {
+      "id": "nist-ai-rmf",
+      "title": "NIST AI RMF",
+      "studio": "AI Trust Laboratory",
+      "observedItems": 72,
+      "group": "AI Governance",
+      "tile": 9
+    },
+    {
+      "id": "eu-ai-act",
+      "title": "EU AI Act",
+      "studio": "Regulatory Intelligence Studio",
+      "observedItems": 8,
+      "group": "AI Governance",
+      "tile": 10
+    }
+  ]
+}

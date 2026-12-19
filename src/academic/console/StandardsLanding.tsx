@@ -1,3 +1,10 @@
+import {lazy,Suspense} from 'react'
+import { Welcome, Workspaces } from "../campus/Welcome"
+import {go,studios,coverage,image,audience,catalogueEntry} from "../campus/paths"
+import {searchItems} from "../campus/academic-helpers.mjs"
+import "../campus/campus.css"
+const Introduction=lazy(()=>import("../campus/Introduction"))
+const Cases=lazy(()=>import("../campus/Cases"))
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -43,19 +50,21 @@ const icons = {
   "soc-2": ShieldCheck,
 };
 function demoPath(id: Framework) {
-  return `${base}/assess-simulate?standard=${id}&view=profile&demo=1`;
+  return go(id,"bench","demo")+"&guided=1";
 }
 function Card({ id, saved }: { id: Framework; saved: boolean }) {
+  const goal=useSearchParams()[0].get("goal");
   const Icon = icons[id],
     edition = editions[id];
   return (
     <article className="standard-card" data-standard={id}>
+      <img className="a2-tile" loading="lazy" width="336" height="336" src={image(id)} alt=""/>
       <Link className="hx-name" to={base + "?standard=" + id} aria-label={"Explore " + names[id]}>
         <Icon />
         <h4>{names[id]}</h4>
         <ArrowRight />
       </Link>
-      <p>{edition.description}</p>
+      <p>{edition.description}</p><small>{coverage(id)} · {audience[id]}</small>
       <a
         href={edition.sources[0][1]}
         target="_blank"
@@ -67,10 +76,10 @@ function Card({ id, saved }: { id: Framework; saved: boolean }) {
       <div className="hx-actions">
         <Link
           className="hx-btn"
-          aria-label={(saved ? "Resume " : "Assess ") + names[id]}
-          to={workspace(id) + "&project=personal"}
+          aria-label={goal==="learn"?"Learn "+names[id]:goal==="plan"?"Plan "+names[id]:(saved ? "Resume " : "Assess ") + names[id]}
+          to={goal==="learn"?go(id,"learn"):goal==="plan"?go(id,"planner","work"):go(id,saved?"bench":"scope","work")}
         >
-          {saved ? "Resume" : "Assess"}
+          {goal==="learn"?"Learn":goal==="plan"?"Plan":saved ? "Resume" : "Assess"}
         </Link>
         <Link aria-label={"Try Demo for " + names[id]} to={demoPath(id)}>
           Try Demo
@@ -99,7 +108,8 @@ export default function StandardsLanding() {
     else next.delete(key);
     setQuery(next, { replace: true });
   }
-  const terms = search.trim().toLowerCase().split(/\s+/);
+  const area=query.get("area"),goal=query.get("goal"),kind=query.get("coverage")
+  const hits=new Set(searchItems(frameworkIds.map(catalogueEntry),search).map(x=>x.id))
   const sections = frameworkCategories
     .filter((group) => category === "all" || group.id === category)
     .map((group) => ({
@@ -108,12 +118,7 @@ export default function StandardsLanding() {
         (id) =>
           (!savedOnly || projects.some((p) => p.framework === id)) &&
           (!practice || isEnterpriseFramework(id)) &&
-          terms.every((term) =>
-            [names[id], editions[id].name, editions[id].edition, editions[id].description, group.title]
-              .join(" ")
-              .toLowerCase()
-              .includes(term),
-          ),
+          (!kind||coverage(id)===kind) && hits.has(id)
       ),
     }))
     .filter((group) => group.matches.length);
@@ -123,12 +128,13 @@ export default function StandardsLanding() {
   const heading = useRef<HTMLHeadingElement>(null);
   const previous = useRef<Framework | undefined>(selected);
   useEffect(() => {
+    if (!location.hash) window.scrollTo(0,0);
     if (selected !== previous.current) {
       window.scrollTo(0, 0);
       heading.current?.focus({ preventScroll: true });
     }
     previous.current = selected;
-  }, [selected]);
+  }, [selected,area]);
   const standard = selected && editions[selected];
   const Icon = selected && icons[selected];
   return (
@@ -137,44 +143,9 @@ export default function StandardsLanding() {
       description={standard?.description}
     >
       <div className="hx-home">
-        {selected && standard && Icon ? (
+        {area==="work"?<Workspaces/>:area==="cases"?<Suspense fallback={<p role="status">Opening Case Files…</p>}><Cases/></Suspense>:selected && standard && Icon ? (
           <>
-            <div className="standards-heading">
-              <Link className="standards-breadcrumb" to={base}>
-                All standards
-              </Link>
-              <div className="standards-selected-icon" aria-hidden="true">
-                <Icon size={30} />
-              </div>
-              <h1 ref={heading} tabIndex={-1}>
-                {names[selected]}
-              </h1>
-              <p>
-                {standard.name} · {standard.edition}
-              </p>
-              <p>
-                Verified{" "}
-                <time dateTime={frameworkMetadata[selected].verified}>
-                  {frameworkMetadata[selected].verified}
-                </time>{" "}
-                ·{" "}
-                <a href={standard.sources[0][1]} target="_blank" rel="noreferrer">
-                  Official source
-                </a>
-              </p>
-              <p>{standard.description}</p>
-              <div className="hx-actions">
-                <Link className="hx-btn primary" to={workspace(selected) + "&project=personal"}>
-                  {projects.some((p) => p.framework === selected) ? "Resume assessment" : "Open assessment"}
-                </Link>
-                <Link className="hx-btn" to={demoPath(selected)}>
-                  Try Demo
-                </Link>
-                <Link className="hx-btn" to={workspace(selected, "executive")}>
-                  Executive dashboard
-                </Link>
-              </div>
-            </div>
+            <Suspense fallback={<p role="status">Opening {names[selected]}…</p>}><Introduction key={selected} f={selected} saved={projects.some(p=>p.framework===selected)}/></Suspense>
             <nav className="standards-paths" aria-label={`${names[selected]} workspaces`}>
               {[
                 {
@@ -221,59 +192,15 @@ export default function StandardsLanding() {
           </>
         ) : (
           <>
-            <header className="hx-hero">
-              <div className="hx-landscape" aria-hidden="true">
-                <svg viewBox="0 0 520 230" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M-40 173h235l120-67h215M55 52h197l201 114h100M126 125l78 47h187l67-42M13 200h154l172-93" />
-                  <circle cx="195" cy="173" r="4" />
-                  <circle cx="391" cy="172" r="4" />
-                </svg>
-                {[1, 5, 3].map((n) => (
-                  <img key={n} loading={n === 3 ? "eager" : "lazy"} width="320" height="320" src={artwork(n)} alt="" />
-                ))}
-              </div>
-              <div className="hx-caption">Cybersecurity &amp; resilience</div>
-              <h1 ref={heading} tabIndex={-1}>
-                X1 Academic<span>.</span>
-              </h1>
-              <p>
-                Assess controls, rehearse critical decisions and turn gaps into a plan your team can act on.
-              </p>
-              <div className="hx-actions">
-                <button
-                  className="hx-btn primary"
-                  onClick={() => {
-                    const t = document.getElementById("frameworks");
-                    t?.focus();
-                    t?.scrollIntoView();
-                  }}
-                >
-                  Explore frameworks <ArrowRight />
-                </button>
-                <Link className="hx-btn" to="/crisis-room">
-                  <Radar />
-                  Enter Crisis Room
-                </Link>
-              </div>
-            </header>
+            <Welcome/>
             {recent && (
               <Link className="hx-resume" to={workspace(recent.framework) + "&project=personal"}>
                 Resume {names[recent.framework]} · {recent.name} <ArrowRight />
               </Link>
             )}
-            <nav className="hx-features" aria-label="Signature experiences">
-              {features.map(([name, outcome, path, n]) => (
-                <Link key={path} to={path}>
-                  <img width="320" height="320" src={artwork(n, n === 1)} alt="" />
-                  <ArrowRight />
-                  <strong>{name}</strong>
-                  <span>{outcome}</span>
-                </Link>
-              ))}
-            </nav>
             <section aria-labelledby="frameworks-and-standards" id="frameworks" tabIndex={-1}>
               <div className="hx-index">
-                <h2 id="frameworks-and-standards">Frameworks &amp; Standards</h2>
+                <h2 className="a2-heading" id="frameworks-and-standards" aria-label="Frameworks &amp; Standards">Framework Library</h2>
                 <input
                   type="search"
                   aria-label="Search frameworks and standards"
@@ -294,6 +221,8 @@ export default function StandardsLanding() {
                     </option>
                   ))}
                 </select>
+                <select aria-label="Practitioner goal" value={goal??""} onChange={e=>filter("goal",e.target.value)}><option value="">All journeys</option><option value="learn">Learn</option><option value="assess">Assess</option><option value="plan">Plan</option></select>
+                <select aria-label="Coverage type" value={kind??""} onChange={e=>filter("coverage",e.target.value)}><option value="">All coverage</option>{Array.from(new Set(frameworkIds.map(coverage))).map(v=><option key={v}>{v}</option>)}</select>
               </div>
               <div className="hx-chips">
                 {[
@@ -317,7 +246,7 @@ export default function StandardsLanding() {
                   Saved
                 </button>
               </div>
-              {(search || category !== "all" || practice || savedOnly) && (
+              {(search || goal || kind || category !== "all" || practice || savedOnly) && (
                 <div className="hx-actions">
                   <p role="status">
                     {matchCount
@@ -340,7 +269,19 @@ export default function StandardsLanding() {
                 </section>
               ))}
             </section>
+            <h2 className="a2-heading">Signature experiences</h2>
+            <nav className="hx-features" aria-label="Signature experiences">
+              {features.map(([name, outcome, path, n]) => (
+                <Link key={path} to={path}>
+                  <img width="320" height="320" src={artwork(n, n === 1)} alt="" />
+                  <ArrowRight />
+                  <strong>{name}</strong>
+                  <span>{outcome}</span>
+                </Link>
+              ))}
+            </nav>
             <div className="hx-actions">
+              <Link className="hx-btn" to={workspace(recent?.framework??"nist-csf-2","assurance")}>Review tests in Assurance Studio →</Link>
               <Link className="hx-btn" to="/knowledge-atlas">
                 Map evidence in Knowledge Atlas →
               </Link>
