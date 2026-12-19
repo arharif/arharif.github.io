@@ -1,0 +1,4 @@
+onyx-black rgb(177, 184, 194) rgb(20, 27, 35) contrast 8.68 entry opacities 1/1/1/1/1
+mature-white rgb(82, 100, 119) rgb(243, 246, 250) contrast 5.62 entry opacities 1/1/1/1/1
+midnight-blue rgb(176, 195, 220) rgb(13, 32, 60) contrast 9.07 entry opacities 1/1/1/1/1
+aurora rgb(181, 209, 211) rgb(12, 37, 42) contrast 9.92 entry opacities 1/1/1/1/1

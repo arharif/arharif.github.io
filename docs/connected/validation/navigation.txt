@@ -1,0 +1,29 @@
+Verified all chapters, art and paired debate 1
+Verified all chapters, art and paired debate 2
+Verified all chapters, art and paired debate 3
+Verified all chapters, art and paired debate 4
+Verified all chapters, art and paired debate 5
+Verified all chapters, art and paired debate 6
+Verified links nist-csf-2 PR.AA-05
+Verified links nist-800-53 AC-2
+Verified links iso-27001 A.5.18
+Verified links nist-csf-2 RC.RP-05
+Verified links nist-800-53 CP-4
+Verified links iso-27001 A.5.30
+Verified links iso-22301 8.5
+Verified links nist-csf-2 RS.AN-06
+Verified links nist-800-53 IR-4
+Verified links iso-27001 A.5.25
+Verified links nist-csf-2 PR.DS-11
+Verified links nist-800-53 CP-9
+Verified links iso-27001 A.8.13
+Opened /x1-academic/assess-simulate?standard=nist-csf-2&view=profile Assess & Simulate
+Opened /x1-academic/implement-plan?standard=nist-csf-2&view=planner Plan & Implement
+Opened /x1-academic/assess-simulate?standard=nist-800-53&view=profile Assess & Simulate
+Opened /x1-academic/implement-plan?standard=nist-800-53&view=planner Plan & Implement
+Opened /x1-academic/assess-simulate?standard=iso-27001&view=profile Assess & Simulate
+Opened /x1-academic/implement-plan?standard=iso-27001&view=planner Plan & Implement
+Opened /x1-academic/assess-simulate?standard=iso-22301&view=profile Assess & Simulate
+Opened /x1-academic/implement-plan?standard=iso-22301&view=planner Plan & Implement
+Verified Arcade → World Tour → Neon Racing
+Verified Insights → Observatory and Academic → Crisis Room → matching telecom twin

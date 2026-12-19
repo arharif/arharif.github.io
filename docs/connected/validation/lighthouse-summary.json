@@ -1,0 +1,240 @@
+{
+  "home": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 88,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 3760.43805,
+      "cumulative-layout-shift": 0,
+      "total-blocking-time": 92,
+      "first-contentful-paint": 1504.698375
+    }
+  },
+  "x1-academic": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2578.2016,
+      "cumulative-layout-shift": 0.002444897531332632,
+      "total-blocking-time": 110,
+      "first-contentful-paint": 1662.1344
+    }
+  },
+  "insights-innovation": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 89,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 3539.9579999999996,
+      "cumulative-layout-shift": 0,
+      "total-blocking-time": 52.5,
+      "first-contentful-paint": 1884.4649999999997
+    }
+  },
+  "games": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 90,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 3442.2269,
+      "cumulative-layout-shift": 0,
+      "total-blocking-time": 26.5,
+      "first-contentful-paint": 1787.7334999999998
+    }
+  },
+  "crisis-room": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2665.3025,
+      "cumulative-layout-shift": 0.008170299193633037,
+      "total-blocking-time": 54,
+      "first-contentful-paint": 1861.4187499999998
+    }
+  },
+  "evidence-passport": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 93,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2865.36415,
+      "cumulative-layout-shift": 0.008181192925891215,
+      "total-blocking-time": 71,
+      "first-contentful-paint": 1962.4701249999998
+    }
+  },
+  "industry-twins": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2667.8876,
+      "cumulative-layout-shift": 0.00815940546137486,
+      "total-blocking-time": 57,
+      "first-contentful-paint": 1864.5729999999999
+    }
+  },
+  "boardroom": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 97,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2387.8430499999995,
+      "cumulative-layout-shift": 0.008170299193633037,
+      "total-blocking-time": 68,
+      "first-contentful-paint": 1798.535875
+    }
+  },
+  "idea-museum": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 91,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 3307.89405,
+      "cumulative-layout-shift": 0.009257694347014423,
+      "total-blocking-time": 73,
+      "first-contentful-paint": 1708.078375
+    }
+  },
+  "observatory": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 96,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2540.1727499999997,
+      "cumulative-layout-shift": 0.051154626234111156,
+      "total-blocking-time": 58,
+      "first-contentful-paint": 1797.8106249999998
+    }
+  },
+  "counterargument": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 92,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 3041.263,
+      "cumulative-layout-shift": 0.009461851489847607,
+      "total-blocking-time": 144,
+      "first-contentful-paint": 1731.0393749999998
+    }
+  },
+  "arcade-trials": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2676.7462,
+      "cumulative-layout-shift": 0.008170299193633037,
+      "total-blocking-time": 68,
+      "first-contentful-paint": 1866.2885
+    }
+  },
+  "world-tour": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2845.2309999999998,
+      "cumulative-layout-shift": 0.008170299193633037,
+      "total-blocking-time": 49,
+      "first-contentful-paint": 1714.019375
+    }
+  },
+  "field-missions": {
+    "version": "12.8.2",
+    "formFactor": "mobile",
+    "method": "simulate",
+    "scores": {
+      "performance": 95,
+      "accessibility": 100,
+      "best-practices": 100,
+      "seo": 100
+    },
+    "metrics": {
+      "largest-contentful-paint": 2735.4457,
+      "cumulative-layout-shift": 0.008170299193633037,
+      "total-blocking-time": 90.75904999999989,
+      "first-contentful-paint": 1820.20475
+    }
+  }
+}

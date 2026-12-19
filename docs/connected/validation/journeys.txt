@@ -1,0 +1,27 @@
+Stage complete · Network Architect Bronze earned · 10 moves
+Stage complete · Network Architect Silver earned · 24 moves
+Stage complete · Network Architect Gold earned · 27 moves
+Stage complete · Memory Matrix Bronze earned · 4 moves
+Stage complete · Memory Matrix Silver earned · 6 moves
+Stage complete · Memory Matrix Gold earned · 8 moves
+Stage complete · City Guardian Bronze earned · 5 moves
+Stage complete · City Guardian Silver earned · 7 moves
+Stage complete · City Guardian Gold earned · 9 moves
+Stage complete · Logic Chamber Bronze earned · 2 moves
+Stage complete · Logic Chamber Silver earned · 1 moves
+Stage complete · Logic Chamber Gold earned · 12 moves
+Cyber City /games?game=neon-racing
+Forgotten Library /games?game=x1-chess
+Space Station /games?game=space-explorer
+Quantum Laboratory /games?game=gravity-shift
+Lost Civilization /games?game=lost-kingdom
+Payments at cutoff 2/5/5/4/2/2
+Ransomware recovery 4/4/3/2/3/4
+Cloud region failure 5/3/4/3/5/5
+Supplier blackout 2/5/5/4/2/2
+Privileged access 4/4/3/2/3/4
+Uncertain line state 5/3/4/3/5/5
+Regional interruption 2/5/5/4/2/2
+Record integrity 4/4/3/2/3/4
+Denied storage handled
+All checks passed.
