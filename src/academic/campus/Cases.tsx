@@ -1,3 +1,5 @@
+import { readFlag } from "@/experiences/storage";
+import { mission, weekOf, weekDate, stages } from "@/experiences/missions";
 import { useSearchParams, Link } from "react-router-dom";
 import { useState } from "react";
 import { industries, incidents } from "@/experiences/industry";
@@ -37,6 +39,10 @@ function File({ n, crisis }: { n: number; crisis: boolean }) {
     incident = incidents.findIndex((v) => v[0] === n);
   const [entries, refresh] = useState(() => loadCase(n)),
     [error, warn] = useState("");
+  const week = weekOf();
+  const done = stages.filter((stage) =>
+    readFlag("mission:" + week + ":" + stage),
+  );
   const links = [
     "/knowledge-atlas?topic=recovery",
     go(f, "bench", "demo") + "&guided=1",
@@ -113,13 +119,19 @@ function File({ n, crisis }: { n: number; crisis: boolean }) {
         <Link className="hx-btn" to={go(f, "scope", "demo")}>
           Scope demo
         </Link>
-        <Link className="hx-btn" to="/field-missions">
+        <Link className="hx-btn" to={"/field-missions?week=" + week}>
           Weekly Field Missions
         </Link>
         <Link className="hx-btn" to={go(f, "brief", "demo")}>
           Demo briefing
         </Link>
       </div>
+      <p>
+        Field Mission · {weekDate(week)} UTC · {mission(week)[0]} ·{" "}
+        {done.length} of 3 objectives complete
+        {done.length > 0 ? " · " + done.join(", ") : ""}. Weekly progress is
+        shared across cases.
+      </p>
       <h2 className="a2-heading">
         Case memo · {entries.length} of 8 snapshots
       </h2>

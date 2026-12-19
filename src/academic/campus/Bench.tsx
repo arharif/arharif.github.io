@@ -34,26 +34,30 @@ export default function Bench({ validate }: { validate: boolean }) {
     f = p.framework,
     mode = p.demo ? "demo" : "work";
   const [params, set] = useSearchParams();
-  const [guided, toggle] = useState(params.get("guided") === "1"),
+  const [guided, toggle] = useState(
+      () =>
+        params.get("guided") === "1" || matchMedia("(max-width:980px)").matches,
+    ),
     [tab, view] = useState(validate ? 1 : 0);
   const [term, search] = useState(""),
     [group, filter] = useState("all"),
     [flag, show] = useState("All"),
     [sort, order] = useState("Catalogue");
+  const [filters, expand] = useState(
+    () => matchMedia("(min-width:981px)").matches,
+  );
+  const [pin, keep] = useState("");
   const [candidate, preview] = useState("");
   const trace = traceProject(p),
     { rows, scored, applicable, gaps, met } = trace.summary;
   const { groups } = catalogue(f);
   const requested = params.get("item");
   const selected = rows.find((c) => c.id === requested);
-  const visible = searchItems(
-    rows.map((c) => ({
-      ...c,
-      keywords: [c.category, c.owner, c.selection, c.note, c.explanation],
-    })),
-    term,
-    group,
-  ).filter(
+  const allRows = rows.map((c) => ({
+    ...c,
+    keywords: [c.category, c.owner, c.selection, c.note, c.explanation],
+  }));
+  const visible = searchItems(allRows, term, group).filter(
     (c) =>
       flag === "All" ||
       flag === status(c) ||
@@ -65,6 +69,12 @@ export default function Bench({ validate }: { validate: boolean }) {
       (flag === "Missing owner" && !c.owner.trim()) ||
       (flag === "Findings" && c.finding.trim()),
   );
+  // Keep a row stable when a keystroke changes the result of an active filter.
+  const editing =
+    pin && !visible.some((x) => x.id === pin)
+      ? allRows.find((x) => x.id === pin)
+      : undefined;
+  if (editing) visible.unshift(editing);
   if (sort === "Largest gap") visible.sort((a, b) => gap(b) - gap(a));
   if (sort === "Identifier")
     visible.sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }));
@@ -73,7 +83,7 @@ export default function Bench({ validate }: { validate: boolean }) {
       ? -1
       : c.target - c.current;
   }
-  const active = chooseSelection(visible, requested),
+  const active = chooseSelection(visible, pin || requested),
     index = visible.findIndex((c) => c.id === active),
     page = Math.max(0, Math.floor(index / pageSize)),
     c = visible[index];
@@ -81,6 +91,7 @@ export default function Bench({ validate }: { validate: boolean }) {
   function pick(n: number, focus = true) {
     if (!visible[n]) return;
     const q = new URLSearchParams(params);
+    keep("");
     q.set("item", visible[n].id);
     set(q, { replace: true });
     preview("");
@@ -96,14 +107,23 @@ export default function Bench({ validate }: { validate: boolean }) {
     record = files.find((v) => v.id === candidate);
   const linked = trace.rows.find((x) => x.control.id === c?.id);
   function patch(fields: Partial<Assessment>) {
+    keep(c.id);
+    if (requested !== c.id) {
+      const next = new URLSearchParams(params);
+      next.set("item", c.id);
+      set(next, { replace: true });
+    }
     change((old) => {
       const a = old.assessments[c.id] ?? unassessed;
       const updated = {
         ...a,
-        ...("note" in fields || "procedure" in fields || "evidence" in fields
+        ...("provenance" in fields ||
+        "note" in fields ||
+        "procedure" in fields ||
+        "evidence" in fields
           ? { outcome: "Pending" as const }
           : {}),
-        ...("note" in fields
+        ...("note" in fields || "provenance" in fields
           ? { reviewer: "", reviewedOn: "", validUntil: "", passport: "" }
           : {}),
         ...("finding" in fields ||
@@ -223,66 +243,89 @@ export default function Bench({ validate }: { validate: boolean }) {
           <Link to={go(f, "scope", mode)}>Review scope</Link>
         </p>
       )}
-      <div className="a2-tools">
-        <label>
-          Search requirements
-          <input
-            type="search"
-            value={term}
-            placeholder="ID, owner, category or evidence"
-            onChange={(e) => search(e.target.value)}
-          />
-        </label>
-        <label>
-          Framework area
-          <select value={group} onChange={(e) => filter(e.target.value)}>
-            <option value="all">All areas</option>
-            {groups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.id} · {g.title}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Show
-          <select value={flag} onChange={(e) => show(e.target.value)}>
-            {[
-              "All",
-              "Not assessed",
-              "Below target",
-              "At target",
-              "Excluded",
-              "Needs evidence",
-              "Missing owner",
-              "Findings",
-              ...(f === "nist-800-53"
-                ? ["Inherited", "Shared", "System-specific"]
-                : []),
-            ].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Sort
-          <select value={sort} onChange={(e) => order(e.target.value)}>
-            {["Catalogue", "Largest gap", "Identifier"].map((v) => (
-              <option key={v}>{v}</option>
-            ))}
-          </select>
-        </label>
-        <button
-          onClick={() => {
-            search("");
-            filter("all");
-            show("All");
-            order("Catalogue");
+      <button
+        className="a2-filter-toggle"
+        aria-expanded={filters}
+        onClick={() => expand(!filters)}
+      >
+        Search and filters · {visible.length} items
+      </button>
+      {filters && (
+        <div
+          className="a2-tools"
+          onChangeCapture={() => {
+            keep("");
+            preview("");
           }}
         >
-          Clear filters
-        </button>
-      </div>
+          <label>
+            Search requirements
+            <input
+              type="search"
+              value={term}
+              placeholder="ID, owner, category or evidence"
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          <label>
+            Framework area
+            <select value={group} onChange={(e) => filter(e.target.value)}>
+              <option value="all">All areas</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.id} · {g.title}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Show
+            <select value={flag} onChange={(e) => show(e.target.value)}>
+              {[
+                "All",
+                "Not assessed",
+                "Below target",
+                "At target",
+                "Excluded",
+                "Needs evidence",
+                "Missing owner",
+                "Findings",
+                ...(f === "nist-800-53"
+                  ? ["Inherited", "Shared", "System-specific"]
+                  : []),
+              ].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Sort
+            <select value={sort} onChange={(e) => order(e.target.value)}>
+              {["Catalogue", "Largest gap", "Identifier"].map((v) => (
+                <option key={v}>{v}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            onClick={() => {
+              keep("");
+              preview("");
+              search("");
+              filter("all");
+              show("All");
+              order("Catalogue");
+            }}
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
+      {editing && (
+        <p role="status">
+          This item no longer matches your filter. It stays selected while you
+          edit. <button onClick={() => keep("")}>Apply filter</button>
+        </p>
+      )}
       {!c ? (
         <p role="status">
           {rows.length
@@ -297,7 +340,10 @@ export default function Bench({ validate }: { validate: boolean }) {
               <nav aria-label="Framework navigator" className="a2-box a2-tree">
                 <button
                   aria-pressed={group === "all"}
-                  onClick={() => filter("all")}
+                  onClick={() => {
+                    keep("");
+                    filter("all");
+                  }}
                 >
                   All · {rows.length}
                 </button>
@@ -308,7 +354,10 @@ export default function Bench({ validate }: { validate: boolean }) {
                       key={g.id}
                       aria-pressed={group === g.id}
                       disabled={!size}
-                      onClick={() => filter(g.id)}
+                      onClick={() => {
+                        keep("");
+                        filter(g.id);
+                      }}
                     >
                       {g.id} · {g.title}
                       <small>
@@ -370,7 +419,11 @@ export default function Bench({ validate }: { validate: boolean }) {
                               <span>{r.title}</span>
                             </button>
                           </th>
-                          <td>{status(r)}</td>
+                          <td>
+                            <span className="a2-badge" data-state={status(r)}>
+                              {status(r)}
+                            </span>
+                          </td>
                           <td data-col="Current">
                             {r.applicability === "Excluded"
                               ? "—"
@@ -392,7 +445,7 @@ export default function Bench({ validate }: { validate: boolean }) {
             aria-label="Selected requirement details"
           >
             <h2 tabIndex={-1} ref={detail}>
-              {c.id} · {c.title}
+              <span className="a2-id">{c.id}</span> · {c.title}
             </h2>
             <p>
               {c.category} · {status(c)}
@@ -426,7 +479,7 @@ export default function Bench({ validate }: { validate: boolean }) {
                   <details open={guided}>
                     <summary>Example and testing prompts</summary>
                     <p>{c.example}</p>
-                    <p>{c.evidence}</p>
+                    <p>Evidence status · {c.evidence}</p>
                     {c.details?.map(([k, v]) => (
                       <p key={k}>
                         <b>{k}</b> · {v}

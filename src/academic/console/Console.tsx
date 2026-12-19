@@ -122,6 +122,7 @@ function Workspace({
   } = useProject();
   const [exporting, setExporting] = useState(false);
   const [params, setParams] = useSearchParams(),
+    [expandedTools, expandTools] = useState(false),
     [projectMenu, setMenu] = useState(false),
     [compact, setCompact] = useState(true);
   const availableViews = space.path === "assess-simulate" && isEnterpriseFramework(project.framework)
@@ -142,7 +143,7 @@ function Workspace({
   return (
     <div
       className={
-        "xc-work a2-shell " + (studio?"a2-studio ":"") +
+        "xc-work a2-shell " + (studio?"a2-studio "+(expandedTools||focus?"":"a2-simple "):"") +
         (focus ? "focus-mode " : "") +
         (compact ? "rail-small" : "rail-large")
       }
@@ -217,7 +218,8 @@ function Workspace({
                     </option>
                   ))}
                 </select>
-                {demoButton()}
+                {studio && <button aria-expanded={expandedTools} onClick={()=>expandTools(!expandedTools)}>{expandedTools?"Hide tools":"Tools & exports"}</button>}
+                {(!studio||expandedTools)&&<> {demoButton()}
                 {space.path === "assess-simulate" && selected.id !== "assurance" && <button disabled={exporting} onClick={async () => {
                   setExporting(true);
                   try {
@@ -233,7 +235,7 @@ function Workspace({
                   <button onClick={resetDemo}>Reset Demo</button>
                   <button onClick={() => startBlank()}>{space.path === "implement-plan" ? "Start New Plan" : "Start New Assessment"}</button>
                   <button onClick={resume}>{space.path === "implement-plan" ? "Return to my plan" : "Return to my assessment"}</button>
-                </>}
+                </>}</>}
                 <button
                   className="xc-icon"
                   title="Project actions"
@@ -292,7 +294,7 @@ function Workspace({
         </div>
         {!focus && <Journey f={project.framework} view={selected.id} mode={project.demo?"demo":"work"} item={params.get("item")??undefined}/>}
         {(studio||persistence.includes("failed"))&&<div className="a2-saved" role="status">{persistence} · {project.demo?"Fictional demo":"Personal project"} · {names[project.framework]} {persistence.includes("failed")&&<><button onClick={retry}>Retry save</button><button onClick={()=>downloadProject(project)}>Export recovery copy</button></>}</div>}
-        {message && (
+        {message && !(studio&&message==="SAMPLE DATA · Fictional scenario ready.") && (
           <div className="xc-notice" role="status">
             {message}
             <button aria-label="Dismiss status" onClick={() => notify("")}>

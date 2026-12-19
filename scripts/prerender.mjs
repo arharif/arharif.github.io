@@ -134,7 +134,7 @@ for (const page of pages) {
       ...Array.from(css).filter(f => !template.includes(`href="/${f}"`)).map(f => `<link rel="stylesheet" crossorigin href="/${f}">`),
       ...Array.from(assets).filter(f => !template.includes(`src="/${f}"`)).map(f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
       '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
-      '<link rel="preload" as="image" href="/art/academic/node-3.webp">',
+      '<link rel="preload" as="image" media="(max-width:760px)" href="/art/campus/small.webp"><link rel="preload" as="image" media="(min-width:761px)" href="/art/campus/campus.webp">',
     ];
     html = html.replace("</head>", early.join("") + "</head>");
   }

@@ -115,6 +115,7 @@ export function ProjectProvider({
     }
   }
   function switchMode(mode: Mode) {
+    if (persistence === "Save failed" && !window.confirm("Switch away from unsaved changes? Export a recovery copy first to keep them.")) return;
     try {
       commit(
         read(mode),
@@ -130,7 +131,12 @@ export function ProjectProvider({
   }
   const consumedDemoRequest = useRef(false);
   useEffect(() => {
-    if (openPersonal && current.current.demo) switchMode("work");
+    if (!openPersonal) return;
+    if (current.current.demo) switchMode("work");
+    else if (!initial.notice) {
+      // Remember a personal selection without creating an untouched project.
+      try { localStorage.setItem(key,"work") } catch { notify("Storage unavailable. Export your project before leaving.") }
+    }
   }, [openPersonal]);
   useEffect(() => {
     if (!openDemo) {

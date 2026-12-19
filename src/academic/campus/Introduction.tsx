@@ -28,6 +28,14 @@ const related: Record<Framework, Framework> = {
   "eu-ai-act": "nist-ai-rmf",
 };
 const routes: Partial<Record<Framework, string[]>> = {
+  "nist-800-53": ["System boundary", "Impact", "Provider", "Inheritance"],
+  "nist-ai-rmf": ["Govern", "Map", "Measure", "Manage"],
+  "iso-27001": [
+    "Interested parties",
+    "Risk treatment",
+    "Audit scope",
+    "Management review",
+  ],
   "pci-dss": ["Merchant", "Gateway", "Processor", "Settlement"],
   gdpr: ["Collection", "Use", "Storage", "Sharing", "Retention", "Disposal"],
   "iso-22301": [

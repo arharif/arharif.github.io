@@ -153,6 +153,8 @@ export async function createAssessmentWorkbook(project: Project) {
   if(project.mappings?.length)sheet("Reviewed links",["Origin","Edition","Relationship","Target","Target edition","Rationale","Reviewer","Review date"],project.mappings.map(m=>[m.origin,m.sourceEdition,m.relation,m.destination,m.targetEdition,m.reason,m.reviewer,m.date]));
   const decisions=rows.filter(c=>c.rationale||c.nextAction||c.design||c.operation||c.passport||c.provenance||c.confidence);
   if(decisions.length)sheet("Decision detail",["Control","Rationale","Next action","Design","Operation","Passport","Source","Confidence"],decisions.map(c=>[c.id,c.rationale,c.nextAction,c.design,c.operation,c.passport,c.provenance,c.confidence]));
+  const history = rows.flatMap(c=>(c.reviewLog??[]).map(r=>[c.id,r.date,r.reference,r.result,r.reviewer]));
+  if(history.length)sheet("Review history",["Control","Snapshot date","Reference","Review result","Reviewer"],history);
   return workbook;
 }
 
