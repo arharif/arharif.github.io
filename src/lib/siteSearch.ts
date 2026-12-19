@@ -1,5 +1,3 @@
-import { useLocation } from "react-router-dom";
-import { resolveAssistantSection } from "@/components/site-assistant/assistantContext";
 import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
@@ -14,7 +12,6 @@ export type Result = { reader?: string; id: string; title: string; path: string;
 const tools: Result[] = [
   {id:"atlas",title:"X1 Knowledge Atlas",path:"/knowledge-atlas",description:"Map framework evidence for recovery, access, incidents and AI oversight.",keywords:["framework mapping","crosswalk"]},
   {id:"lab",title:"X1 Decision Lab",path:"/decision-lab",description:"Simulate payment recovery, compare capacity and print a decision brief.",keywords:["backlog","operational resilience"]},
-  {id:"research-shelf",title:"Research by Anass Rharif",path:"/insights-innovation#research",description:"AI for IoT and IIoT security, intrusion detection research, preprint and conference programme."},
   { id: "assurance", title: "Assurance Studio", path: "/x1-academic/assess-simulate?view=assurance", description: "Validate evidence, track decisions and export executive reports." },
   { id: "risk", title: "Cyber risk simulator", path: "/x1-academic/assess-simulate?view=risk", description: "Estimate loss exposure and compare risk treatments.", keywords: ["demo", "risk", "security"] },
   { id: "profile", title: "Framework profile", path: "/x1-academic/explore?view=profile", description: "Assess controls and requirements across X1 Academic." },
@@ -64,7 +61,6 @@ function publications() {
 }
 
 export function useSiteSearch(query: string, limit = 16, saved?: (group: string, item: Result) => boolean) {
-  const academic = resolveAssistantSection(useLocation().pathname) === "academic";
   const [published, setPublished] = useState(empty);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [attempt, setAttempt] = useState(0);
@@ -85,12 +81,12 @@ export function useSiteSearch(query: string, limit = 16, saved?: (group: string,
       [item.title, item.description, ...(item.keywords ?? [])].join(" "), terms
     )).slice(0, limit);
     return [
-      { title: "Tools", items: find("Tools", academic ? tools.filter(item => item.id !== "research-shelf") : tools) },
+      { title: "Tools", items: find("Tools", tools) },
       { title: "Articles", items: find("Articles", published.articles) },
       { title: "Topics", items: find("Topics", published.topics) },
       { title: "Games", items: find("Games", games) },
     ];
-  }, [query, published, limit, saved, academic]);
+  }, [query, published, limit, saved]);
 
   return { groups, articles: published.articles, status, retry: () => { setStatus("loading"); setAttempt((value) => value + 1); } };
 }

@@ -53,8 +53,6 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     return answer('Set the waiting queue at restart. Only capacity above incoming work can clear a backlog. Pin a scenario, change throughput and compare the two recovery times before printing a brief.', 'X1 Decision Lab', '/decision-lab');
   if (/evidence queue|unplanned gaps|decision brief/.test(query))
     return answer('Open Decision brief in a framework profile. Choose a queue to check missing evidence, assign an owner or link an implementation task.', 'Framework assessment', '/x1-academic/assess-simulate?view=profile');
-  if (section !== "academic" && /research papers|publications|preprint/.test(query))
-    return answer('The research section links to the preprint and conference programme. Check the status above each title before citing it.', 'Research by Anass Rharif', '/insights-innovation#research');
   const game = activeGames.find(game => query.includes(normalize(game.title)));
   const selected = section === 'games' && /controls?|instructions?|how (do|to)|help me play/.test(query)
     ? activeGames.find(item => item.key === activeGame) : undefined;
