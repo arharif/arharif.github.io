@@ -204,8 +204,7 @@ const basketball: Setup = (world, game, level) => {
     }
   }
   function camera() {
-    const width = world.camera.aspect || 1;
-    world.view(v(0, 6.6, Math.max(10, 14 / width)), v(0, 1.8, -4));
+    world.view(v(0, 7.8, 13), v(0, 1.8, -4));
   }
   camera();
   return {

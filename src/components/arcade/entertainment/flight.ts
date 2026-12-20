@@ -1,30 +1,84 @@
 import * as T from "three";
-import { approach, axis, clamp, random, v, type Setup, type World } from "./world";
+import {
+  approach,
+  axis,
+  clamp,
+  random,
+  v,
+  type Setup,
+  type World,
+} from "./world";
 
 function ship(world: World, spacecraft: boolean) {
   const body = world.group();
   if (spacecraft) {
     world.box(0, 0.08, 0, 1.35, 0.55, 3.8, "#7991c5", 0, body);
-    const nose = world.mesh("space nose", () => new T.ConeGeometry(1, 1, 4), "#aac6e1", 0, body);
+    const nose = world.mesh(
+      "space nose",
+      () => new T.ConeGeometry(1, 1, 4),
+      "#aac6e1",
+      0,
+      body,
+    );
     nose.rotation.x = -Math.PI / 2;
     nose.scale.set(0.94, 1.46, 0.77);
     nose.position.set(0, 0.06, -2.16);
     world.ball(0, 0.35, -0.48, 0.48, "#24557b", 0.4, body).scale.z = 0.9;
     for (const side of [-1, 1]) {
-      world.box(side * 1.03, -0.02, 0.03, 1.12, 0.18, 2.65, "#b5a8e3", 0, body).rotation.y = side * 0.22;
+      world.box(
+        side * 1.03,
+        -0.02,
+        0.03,
+        1.12,
+        0.18,
+        2.65,
+        "#b5a8e3",
+        0,
+        body,
+      ).rotation.y = side * 0.22;
       world.box(side * 1.54, 0.01, 0.88, 0.56, 0.4, 1.35, "#494771", 0, body);
-      world.box(side * 1.54, 0.07, 1.58, 0.37, 0.23, 0.16, "#82f3ff", 1.3, body);
+      world.box(
+        side * 1.54,
+        0.07,
+        1.58,
+        0.37,
+        0.23,
+        0.16,
+        "#82f3ff",
+        1.3,
+        body,
+      );
     }
   } else {
     const fuselage = world.ball(0, 0.06, 0, 0.54, "#f5eee1", 0, body);
     fuselage.scale.z = 2.35;
     world.box(0, 0.02, 0.12, 5.85, 0.13, 0.89, "#e9ecea", 0, body);
     world.box(0, 0.05, 1.98, 2.3, 0.12, 0.5, "#d8e6e6", 0, body);
-    world.box(0, 0.49, 1.89, 0.13, 0.93, 0.52, "#e9ac7b", 0, body).rotation.x = -0.24;
+    world.box(0, 0.49, 1.89, 0.13, 0.93, 0.52, "#e9ac7b", 0, body).rotation.x =
+      -0.24;
     world.ball(0, 0.39, -0.45, 0.36, "#2a688a", 0.11, body).scale.z = 0.62;
     for (const side of [-1, 1]) {
-      world.box(side * 2.9, 0.055, 0.11, 0.23, 0.14, 0.91, side === 1 ? "#64dcb9" : "#f88193", 0.4, body);
-      world.cylinder(side * 0.48, -0.3, 0.32, 0.19, 0.12, "#323b50", 0, body).rotation.z = Math.PI / 2;
+      world.box(
+        side * 2.9,
+        0.055,
+        0.11,
+        0.23,
+        0.14,
+        0.91,
+        side === 1 ? "#64dcb9" : "#f88193",
+        0.4,
+        body,
+      );
+      world.cylinder(
+        side * 0.48,
+        -0.3,
+        0.32,
+        0.19,
+        0.12,
+        "#323b50",
+        0,
+        body,
+      ).rotation.z = Math.PI / 2;
     }
     const propeller = world.group(0, 0.05, -1.38, body);
     world.box(0, 0, 0, 1.45, 0.075, 0.08, "#ede5d7", 0, propeller);
@@ -34,10 +88,20 @@ function ship(world: World, spacecraft: boolean) {
   return { body, propeller: null };
 }
 const heading = (yaw: number, pitch: number) =>
-  v(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+  v(
+    Math.sin(yaw) * Math.cos(pitch),
+    Math.sin(pitch),
+    -Math.cos(yaw) * Math.cos(pitch),
+  );
 
 const orbit: Setup = (world, game, level) => {
-  world.light(["#1b2044", "#191b38", "#2a1b48"][level], "#30253e", "#c8c5ff", 0.0032, 2.7);
+  world.light(
+    ["#1b2044", "#191b38", "#2a1b48"][level],
+    "#30253e",
+    "#c8c5ff",
+    0.0032,
+    2.7,
+  );
   world.stars(2200, 530, 81);
   const rng = random(208 + level);
   const planet = world.ball(-87, 39, -159, 36, "#7156a1");
@@ -128,6 +192,7 @@ const orbit: Setup = (world, game, level) => {
       5,
     );
   }
+  let scan = 0;
   camera(1);
   return {
     update(dt, input) {
@@ -139,15 +204,24 @@ const orbit: Setup = (world, game, level) => {
       pitch = clamp(pitch + climb * dt * 1.05, -1.38, 1.38);
       const brake = input.held.has("special"),
         thrust = input.held.has("action") && fuel > 0 && !brake;
-      speed = approach(speed, thrust ? 20 : brake ? 0 : Math.min(speed, 8.3), dt * (brake ? 16 : 8));
+      speed = approach(
+        speed,
+        thrust ? 20 : brake ? 0 : Math.min(speed, 8.3),
+        dt * (brake ? 16 : 8),
+      );
       if (thrust) fuel = Math.max(0, fuel - dt * fuelCost);
       const old = craft.position.clone();
       craft.position.addScaledVector(heading(yaw, pitch), speed * dt);
       craft.rotation.set(pitch, -yaw, -turn * 0.28, "YXZ");
-      if (craft.position.distanceTo(base.position) < 8 && speed < 4) fuel = Math.min(100, fuel + dt * 14);
+      if (craft.position.distanceTo(base.position) < 8 && speed < 4)
+        fuel = Math.min(100, fuel + dt * 14);
       for (const rock of rocks) {
         rock.rock.rotation.y += dt * 0.18;
-        if (!cooldown && rock.rock.position.distanceTo(craft.position) < rock.size * 0.72 + 0.63) {
+        if (
+          !cooldown &&
+          rock.rock.position.distanceTo(craft.position) <
+            rock.size * 0.72 + 0.63
+        ) {
           craft.position.copy(old);
           speed *= -0.24;
           hull -= 17;
@@ -163,18 +237,27 @@ const orbit: Setup = (world, game, level) => {
         );
       });
       const near = craft.position.distanceTo(next().position);
-      if (recovered < targets.length && near < 3.4) {
+      scan =
+        recovered < targets.length && near < 5 && Math.abs(speed) < 5
+          ? scan + dt
+          : 0;
+      if (scan >= 0.65) {
+        scan = 0;
         targets[recovered].group.visible = false;
         recovered++;
         world.sound("collect");
       }
       camera(dt);
       const finished =
-        recovered === targets.length && craft.position.distanceTo(base.position) < 5 && speed < 6;
+        recovered === targets.length &&
+        craft.position.distanceTo(base.position) < 5 &&
+        speed < 6;
       if (finished || hull <= 0 || time >= 180 || craft.position.length() > 280)
         world.end({
           won: finished,
-          score: finished ? Math.round(82 + hull * 0.18) : Math.round((recovered / targets.length) * 74),
+          score: finished
+            ? Math.round(82 + hull * 0.18)
+            : Math.round((recovered / targets.length) * 74),
           detail: finished
             ? "All beacons returned to the relay."
             : `${recovered} of ${targets.length} beacons recovered.`,
@@ -186,7 +269,7 @@ const orbit: Setup = (world, game, level) => {
       const bearingText = Math.atan2(Math.sin(bearing), Math.cos(bearing));
       const vertical = target.y;
       return {
-        instruction: `${recovered === targets.length ? "Return to relay" : `Recover beacon ${recovered + 1}`} · ${target.length().toFixed(0)} m · ${bearingText > 0.22 ? "right" : bearingText < -0.22 ? "left" : "ahead"}${Math.abs(vertical) > 2.1 ? (vertical > 0 ? " and above" : " and below") : ""}`,
+        instruction: `${recovered === targets.length ? "Dock at relay below 6 m/s" : target.length() < 9 ? (scan ? "Scanning " + Math.floor((scan / 0.65) * 100) + "%" : "Brake to scan within 5 m") : `Recover beacon ${recovered + 1}`} · ${target.length().toFixed(0)} m · ${bearingText > 0.22 ? "right" : bearingText < -0.22 ? "left" : "ahead"}${Math.abs(vertical) > 2.1 ? (vertical > 0 ? " and above" : " and below") : ""}`,
         stats: [
           ["Beacons", recovered + "/" + targets.length],
           ["Speed", Math.round(speed) + " m/s"],
@@ -200,7 +283,13 @@ const orbit: Setup = (world, game, level) => {
 };
 
 const approachFlight: Setup = (world, game, level) => {
-  world.light(["#8cbccc", "#b6a6ac", "#6479a7"][level], "#6a7465", "#fff0d1", 0.005, 3.1);
+  world.light(
+    ["#8cbccc", "#b6a6ac", "#6479a7"][level],
+    "#6a7465",
+    "#fff0d1",
+    0.005,
+    3.1,
+  );
   world.box(0, -0.46, 0, 275, 0.8, 380, "#739277");
   world.box(-87, -0.39, 8, 95, 0.81, 370, "#579cae");
   const rng = random(56);
@@ -219,15 +308,26 @@ const approachFlight: Setup = (world, game, level) => {
   const runwayTop = 22,
     runwayBottom = level === 2 ? -43 : -62,
     runwayLength = runwayTop - runwayBottom;
-  world.box(0, 0.015, (runwayTop + runwayBottom) / 2, 11, 0.13, runwayLength, "#485263");
+  world.box(
+    0,
+    0.015,
+    (runwayTop + runwayBottom) / 2,
+    11,
+    0.13,
+    runwayLength,
+    "#485263",
+  );
   for (let z = runwayBottom + 3; z < runwayTop; z += 4.2) {
     world.box(0, 0.09, z, 0.13, 0.022, 1.9, "#f0f2ec");
-    for (const side of [-1, 1]) world.ball(side * 5.36, 0.13, z, 0.09, "#f8f2b8", 0.9);
+    for (const side of [-1, 1])
+      world.ball(side * 5.36, 0.13, z, 0.09, "#f8f2b8", 0.9);
   }
   for (const z of [runwayTop - 1.05, runwayBottom + 1.05])
-    for (let x = -4.2; x <= 4.2; x += 0.77) world.box(x, 0.094, z, 0.31, 0.03, 1.73, "#f4efde");
+    for (let x = -4.2; x <= 4.2; x += 0.77)
+      world.box(x, 0.094, z, 0.31, 0.03, 1.73, "#f4efde");
   for (let z = runwayTop + 6; z <= runwayTop + 28; z += 4)
-    for (const side of [-1, 1]) world.ball(side * 2, 0.17, z, 0.17, "#f49983", 0.65);
+    for (const side of [-1, 1])
+      world.ball(side * 2, 0.17, z, 0.17, "#f49983", 0.65);
   for (const [x, z] of [
     [11, -27],
     [16, -14],
@@ -255,6 +355,7 @@ const approachFlight: Setup = (world, game, level) => {
   ].map((p) => ({
     ...p,
     mesh: world.ring(p.x, p.y, p.z, p.r, "#dcf6a6"),
+    checked: false,
     passed: false,
   }));
   const { body, propeller } = ship(world, false);
@@ -295,14 +396,22 @@ const approachFlight: Setup = (world, game, level) => {
       const prev = body.position.clone();
       if (!grounded) {
         bank = approach(bank, -turn * 0.54, dt * 2);
-        pitch = clamp(approach(pitch, climb * 0.26 - 0.065, dt * 0.8), -0.44, 0.37);
+        pitch = clamp(
+          approach(pitch, climb * 0.26 - 0.065, dt * 0.8),
+          -0.44,
+          0.37,
+        );
         yaw -= bank * dt * 0.69;
         speed = approach(
           speed,
           throttle ? 24 : braking ? 10.8 : 15,
           dt * (throttle ? 6.6 : braking ? 5.1 : 1.2),
         );
-        vertical = approach(vertical, Math.sin(pitch) * speed * 0.95 + (braking ? -0.37 : 0), dt * 2.5);
+        vertical = approach(
+          vertical,
+          Math.sin(pitch) * speed * 0.95 + (braking ? -0.37 : 0),
+          dt * 2.5,
+        );
         body.position.addScaledVector(heading(yaw, 0), speed * dt);
         body.position.x += dt * level * 0.42;
         body.position.y += vertical * dt;
@@ -314,10 +423,22 @@ const approachFlight: Setup = (world, game, level) => {
       body.rotation.set(pitch, -yaw, bank, "YXZ");
       if (propeller) propeller.rotation.z += dt * (speed + 2) * 1.6;
       for (const gate of gates)
-        if (prev.z > gate.z && body.position.z <= gate.z) {
-          const radial = Math.hypot(gate.x - body.position.x, gate.y - body.position.y);
+        if (
+          !gate.checked &&
+          !grounded &&
+          prev.z > gate.z &&
+          body.position.z <= gate.z
+        ) {
+          gate.checked = true;
+          const radial = Math.hypot(
+            gate.x - body.position.x,
+            gate.y - body.position.y,
+          );
           gate.passed = radial < gate.r;
-          gate.mesh.material = world.material(gate.passed ? "#85ebad" : "#f2919c", 0.45);
+          gate.mesh.material = world.material(
+            gate.passed ? "#85ebad" : "#f2919c",
+            0.45,
+          );
           if (gate.passed) {
             hits++;
             world.sound("collect");
@@ -341,12 +462,20 @@ const approachFlight: Setup = (world, game, level) => {
           world.end({
             won: false,
             score: hits * 24,
-            detail: "Landing missed the runway or exceeded the safe approach limits.",
+            detail:
+              "Landing missed the runway or exceeded the safe approach limits.",
           });
         }
       }
-      if (grounded && (body.position.z < runwayBottom || Math.abs(body.position.x) > 5.3))
-        world.end({ won: false, score: 55, detail: "The aircraft rolled outside the runway boundary." });
+      if (
+        grounded &&
+        (body.position.z < runwayBottom || Math.abs(body.position.x) > 5.3)
+      )
+        world.end({
+          won: false,
+          score: 55,
+          detail: "The aircraft rolled outside the runway boundary.",
+        });
       if (grounded && speed < 1) {
         world.end({
           won: hits === 2,
@@ -378,4 +507,6 @@ const approachFlight: Setup = (world, game, level) => {
   };
 };
 export const setupFlight: Setup = (world, game, difficulty) =>
-  game.key === "space-explorer" ? orbit(world, game, difficulty) : approachFlight(world, game, difficulty);
+  game.key === "space-explorer"
+    ? orbit(world, game, difficulty)
+    : approachFlight(world, game, difficulty);

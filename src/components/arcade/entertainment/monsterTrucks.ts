@@ -406,9 +406,20 @@ export const setupMonsterTrucks: Setup = (world, game, level) => {
       );
     },
     frame: () => ({
-      instruction: message,
+      instruction:
+        message +
+        (gates[gate]
+          ? " · Next gate " +
+            Math.round(gates[gate].at + position.z) +
+            " m · " +
+            (Math.abs(gates[gate].x - position.x) < 1
+              ? "aligned"
+              : gates[gate].x > position.x
+                ? "right"
+                : "left")
+          : " · Finish straight"),
       stats: [
-        ["Speed", Math.round(Math.abs(speed) * 5.2) + " km/h"],
+        ["Speed", Math.round(Math.abs(speed) * 3.6) + " km/h"],
         ["Gates", gate + " / " + gates.length],
         ["Time", Math.max(0, Math.ceil(maximum - elapsed)) + " s"],
         ["Condition", Math.max(0, 100 - damage) + "%"],

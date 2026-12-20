@@ -59,6 +59,12 @@ const stages = ["Scout", "Pilot", "Expert"];
 const symbols = ["☾", "◆", "♛", "❖", "★", "≈"];
 export default function Worlds({ legacy }: { legacy: ReactNode }) {
   const [q, set] = useSearchParams();
+  const filters = Object.fromEntries(
+    [...q].filter(([name]) =>
+      ["q", "genre", "players", "shelf"].includes(name),
+    ),
+  );
+  const back = "/games?" + new URLSearchParams(filters) + "#arcade-catalogue";
   // Paint the keyboard and touch targets before loading the GPU renderer.
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -101,6 +107,10 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
   const [survey, toggleSurvey] = useState(g === 0 && q.has("view"));
   const reviewing = g === 0 && (cooperative || survey);
   const focused = state.cells[focus];
+  const waiting = cooperative
+    ? state.cells.findIndex((c) => c.detail === "isolated")
+    : -1;
+  const wrongRole = waiting >= 0 && focus !== waiting;
   const isolated = focused?.detail === "isolated";
   const [reveal, repeat] = useState(false);
   const entry = map ? undefined : catalog.find((c) => c.index === g);
@@ -196,6 +206,7 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
       return;
     }
     if (done || paused || requested) return;
+    if (cooperative && confirm && wrongRole) return;
     if (reviewing && !confirm) {
       inspect(i);
       return;
@@ -212,6 +223,7 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
   }
   function open(i: number, j: number) {
     set({
+      ...filters,
       mission: paths[i],
       stage: stages[j],
       ...(cooperative && i === 0 ? { team: "2" } : {}),
@@ -223,8 +235,8 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     <>
       <div className="xp-split cw">
         <div className="cw-bar">
-          {!map && <Link to="/games">All games</Link>}
-          {!map && <button onClick={() => set({})}>← World Tour</button>}
+          {!map && <Link to={back}>All games</Link>}
+          {!map && <button onClick={() => set(filters)}>← World Tour</button>}
           <strong ref={heading} tabIndex={-1}>
             {map ? "✦ Cyber Worlds" : titles[g]}
           </strong>
@@ -369,7 +381,7 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
           )}
           {map ? (
             <div className="cw-links">
-              <Link to="/games#arcade-catalogue">All games</Link>
+              <Link to={back}>All games</Link>
               <Link to="/arcade-trials">Arcade Trials</Link>
               <a href="#crests">Legacy Trials ↓</a>
             </div>
@@ -527,14 +539,18 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                           </p>
                           {cooperative && (
                             <strong>
-                              {isolated
-                                ? "Pass to P2 · continuity"
-                                : "P1 · operations"}
+                              {wrongRole
+                                ? "P2 must restore " +
+                                  state.cells[waiting].name +
+                                  " first."
+                                : isolated
+                                  ? "Pass to P2 · continuity"
+                                  : "P1 · operations"}
                             </strong>
                           )}
                           <button
                             className="cw-go"
-                            disabled={requested}
+                            disabled={requested || wrongRole}
                             onClick={() => play(focus, true)}
                           >
                             {isolated ? "Restore" : "Isolate"} · 1 action

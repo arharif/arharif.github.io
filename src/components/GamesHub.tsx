@@ -76,7 +76,7 @@ const pairRules: Record<string, string> = {
   "air-hockey":
     "P1 guards the near goal and P2 the far goal. Move your mallet into the puck, boost to defend or strike from close range. First to seven wins.",
   "billiards-pro":
-    "P1 plays gold and P2 blue. Turn left or right, hold to charge and release to shoot. Sink your seven, then the black on a separate shot.",
+    "P1 plays gold and P2 blue. Turn left or right, hold to charge and release to shoot. Hit your group first. A miss, wrong first contact or scratch ends your turn. Sink your seven, then the black on a separate legal shot or lose.",
   "x1-chess":
     "White starts. Select a piece and a legal destination by tapping or using the arrows and Space. Pass the board after each move. Pawns promote to queens.",
 };
@@ -109,6 +109,9 @@ function PlayRoom({
   const [graphics, graphicsMode] = useState<DisplayMode>(() =>
     safeStorage.get("x1-arcade-lite") === "1" ? "lightweight" : "auto",
   );
+  const circuit = ["neon-racing", "speed-kart"].includes(game.key);
+  const [assist, setAssist] = useState(false);
+  const [trial, setTrial] = useState(false);
   const [local, players] = useState(duo && localMode(game.key));
   const entry = item(game.key)!;
   useEffect(() => {
@@ -141,13 +144,15 @@ function PlayRoom({
         "."
       : "";
   const instructions =
-    local && pairRules[game.key]
-      ? pairRules[game.key]
-      : sky
-        ? "Run with A/D or the arrows. Jump with Space, jump again in midair and hold to glide. Shift sprints. Land on each gold island and meet at the gate."
-        : mission
-          ? "Move with WASD or arrows. Jump twice with Space, hold to glide and dash with Shift. Each gold fragment saves a checkpoint."
-          : game.instructions;
+    game.key === "midnight-service" && level >= 3
+      ? "Move between the numbered service bays. Hold Use station to repair in dispatch order. Recharge at the central battery. Sprint drains the pack."
+      : local && pairRules[game.key]
+        ? pairRules[game.key]
+        : sky
+          ? "Run with A/D or the arrows. Jump with Space, jump again in midair and hold to glide. Shift sprints. Land on each gold island and meet at the gate."
+          : mission
+            ? "Move with WASD or arrows. Jump twice with Space, hold to glide and dash with Shift. Each gold fragment saves a checkpoint."
+            : game.instructions;
   const best = mission ? gardens?.records?.[level - 3] : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -199,11 +204,39 @@ function PlayRoom({
           <img src={entry.cover} alt="" width={800} height={450} />
           <div>
             <p className="arcade-objective">
-              {local && pairRules[game.key]
-                ? "Two players · " + entry.title
-                : game.objective}
+              {game.key === "midnight-service" && level >= 3
+                ? "After hours · restore the building before dawn."
+                : local && pairRules[game.key]
+                  ? "Two players · " + entry.title
+                  : game.objective}
             </p>
             <p>{instructions}</p>
+            {circuit && (
+              <>
+                <label>
+                  Steering
+                  <select
+                    value={assist ? "guide" : "manual"}
+                    onChange={(e) => setAssist(e.target.value === "guide")}
+                  >
+                    <option value="manual">Manual</option>
+                    <option value="guide">Assist on release</option>
+                  </select>
+                </label>
+                {!local && (
+                  <label>
+                    Event
+                    <select
+                      value={trial ? "solo" : "grid"}
+                      onChange={(e) => setTrial(e.target.value === "solo")}
+                    >
+                      <option value="grid">Race rivals</option>
+                      <option value="solo">Time trial · beat 135 s</option>
+                    </select>
+                  </label>
+                )}
+              </>
+            )}
             {localMode(game.key) && (
               <label>
                 Players
@@ -360,6 +393,8 @@ function PlayRoom({
             }
           >
             <PlayGame
+              steeringAssist={assist}
+              timeTrial={trial && !local}
               resumeSky={resumeSky}
               graphics={graphics}
               local={local}
@@ -403,10 +438,17 @@ export function GamesHub() {
   const cyber = catalog.find((c) => c.mission && c.key === query.get("game"));
   const [progress, setProgress] = useState(emptyProgress);
   const [storageNotice, setStorageNotice] = useState(false);
-  const [category, filter] = useState(() => query.get("genre") || "All");
+  const [category, filter] = useState(
+    () => genres.find((g) => g === query.get("genre")) || "All",
+  );
   const [search, find] = useState(() => query.get("q")?.slice(0, 80) || "");
   const [duo, pair] = useState(query.get("players") === "2");
-  const [shelf, show] = useState(() => query.get("shelf") || "");
+  const [shelf, show] = useState(
+    () =>
+      ["Favorites", "Recently played", "My Library", "Moroccan Legends"].find(
+        (s) => s === query.get("shelf"),
+      ) || "",
+  );
   const [options, settings] = useState(false);
   const [lite, prefer] = useState(
     () => safeStorage.get("x1-arcade-lite") === "1",
@@ -745,7 +787,8 @@ export function GamesHub() {
           lite={lite}
           start={(p) => {
             write("x1-arcade-started:" + cyber.key, String(Date.now()));
-            navigate("/world-tour/?" + p);
+            for (const [name, value] of params()) p.set(name, value);
+            navigate("/world-tour/?" + p, { replace: true });
           }}
         />
       )}

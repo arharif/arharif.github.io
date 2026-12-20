@@ -247,6 +247,21 @@ const race: Setup = (world, game, difficulty) => {
         );
     }
   }
+  // Aim only on release. Never counter-steer against a player's input.
+  function steering(
+    input: import("./world").Input,
+    pos: T.Vector3,
+    angle: number,
+    last: number,
+    speed: number,
+  ) {
+    const manual = axis(input, "right", "left");
+    if (manual || !world.steeringAssist || speed < 1) return manual;
+    const ahead =
+      track.nodes[(last + Math.round(4 + speed * 0.15)) % track.nodes.length];
+    const error = heading(ahead.clone().sub(pos)) - angle;
+    return clamp(Math.atan2(Math.sin(error), Math.cos(error)) * 4, -1, 1);
+  }
   if (world.local) {
     const makeDriver = (second: boolean) => {
       const racer = vehicle(
@@ -284,7 +299,7 @@ const race: Setup = (world, game, difficulty) => {
       return {
         step(dt: number, input: import("./world").Input) {
           time += dt;
-          const steer = axis(input, "right", "left");
+          const steer = steering(input, pos, angle, last, speed);
           const throttle = axis(input, "up", "down");
           const handbrake = input.held.has("special");
           if (input.pressed.has("action") && effort >= 0.21) {
@@ -418,7 +433,7 @@ const race: Setup = (world, game, difficulty) => {
           1,
         ),
         instruction:
-          "Left · WASD / Space / F. Right · arrows / Enter / Right Shift. " +
+          "P1 left · P2 right. " +
           laps +
           " lap(s) · " +
           Math.ceil(135 - clock) +
@@ -442,13 +457,16 @@ const race: Setup = (world, game, difficulty) => {
     progress = 0;
   const length = track.curve.getLength();
   const laps = difficulty === 2 ? 2 : 1;
-  const rivals = Array.from({ length: kart ? 3 : 2 }, (_, i) => ({
-    ...vehicle(world, ["#ff627d", "#b498f3", "#34d6a1"][i], kart),
-    distance: -5 - i * 4,
-    lane: 2.1 - i * 2.3,
-    speed: 0,
-    pace: (kart ? 15.1 : 18.2) + difficulty * 1.5 - i * 0.68,
-  }));
+  const rivals = Array.from(
+    { length: world.timeTrial ? 0 : kart ? 3 : 2 },
+    (_, i) => ({
+      ...vehicle(world, ["#ff627d", "#b498f3", "#34d6a1"][i], kart),
+      distance: -5 - i * 4,
+      lane: 2.1 - i * 2.3,
+      speed: 0,
+      pace: (kart ? 15.1 : 18.2) + difficulty * 1.5 - i * 0.68,
+    }),
+  );
   const place = () =>
     1 +
     rivals.filter(
@@ -473,7 +491,7 @@ const race: Setup = (world, game, difficulty) => {
   return {
     update(dt, input) {
       time += dt;
-      const steer = axis(input, "right", "left");
+      const steer = steering(input, pos, angle, last, speed);
       const throttle = axis(input, "up", "down");
       const handbrake = input.held.has("special");
       if (input.pressed.has("action") && effort >= 0.21) {
@@ -594,9 +612,11 @@ const race: Setup = (world, game, difficulty) => {
         });
     },
     frame: () => ({
-      instruction: kart
-        ? "Drift through turns and spend boost on the straight."
-        : "Stay inside the curbs and beat the rival pack.",
+      instruction: world.timeTrial
+        ? "Cross the line before 135 seconds. Avoid barrier damage."
+        : kart
+          ? "Drift through turns and spend boost on the straight."
+          : "Stay inside the curbs and beat the rival pack.",
       stats: [
         ["Speed", Math.round(velocity.length() * 3.6) + " km/h"],
         [
@@ -608,7 +628,12 @@ const race: Setup = (world, game, difficulty) => {
             "/" +
             laps,
         ],
-        ["Position", place() + "/" + (rivals.length + 1)],
+        [
+          world.timeTrial ? "Time" : "Position",
+          world.timeTrial
+            ? time.toFixed(1) + " s"
+            : place() + "/" + (rivals.length + 1),
+        ],
         ["Boost", Math.round(effort * 100) + "%"],
       ],
       progress: clamp(progress / (track.nodes.length * laps), 0, 1),
@@ -703,6 +728,14 @@ const city: Setup = (world, game, difficulty) => {
       [0, -60],
     ],
   ];
+  const jobs = [
+    "Collect parcel",
+    "Deliver parcel",
+    "Park facing north or south",
+  ];
+  const [bayX, bayZ] = routes[difficulty][2];
+  for (const d of [-1, 1])
+    world.box(bayX + d * 1.65, 0.07, bayZ, 0.09, 0.05, 5, "#ffe694", 0.3);
   const stops = routes[difficulty].map(([x, z], i) => {
     const group = world.group(x, 0, z);
     world.ring(
@@ -783,7 +816,11 @@ const city: Setup = (world, game, difficulty) => {
         if (
           input.pressed.has("action") &&
           distance(car.position, active.group.position) < 4 &&
-          Math.abs(speed) < 3
+          Math.abs(speed) < (stop === 2 ? 0.6 : 3) &&
+          (stop !== 2 ||
+            (Math.abs(Math.sin(angle)) < 0.3 &&
+              Math.abs(car.position.x - bayX) < 0.75 &&
+              Math.abs(car.position.z - bayZ) < 1.35))
         ) {
           active.group.visible = false;
           stop++;
@@ -799,7 +836,7 @@ const city: Setup = (world, game, difficulty) => {
           won: stop === stops.length,
           score:
             stop === stops.length ? Math.round(100 - wear * 0.3) : stop * 25,
-          detail: `${stop} of ${stops.length} parcels delivered in ${time.toFixed(1)} seconds.`,
+          detail: `${stop} of ${stops.length} route tasks completed in ${time.toFixed(1)} seconds.`,
         });
       }
     },
@@ -812,12 +849,14 @@ const city: Setup = (world, game, difficulty) => {
       const instruction = !active
         ? "Route complete."
         : distance(car.position, active) < 4
-          ? "Brake to a stop and deliver the parcel."
-          : `Delivery ${stop + 1} · ${signed < -0.4 ? "turn left" : signed > 0.4 ? "turn right" : "straight ahead"}`;
+          ? stop === 2
+            ? "Center the car between the lines, align north or south and brake. Press Interact."
+            : jobs[stop] + " · brake, then press Interact."
+          : `${jobs[stop]} · ${signed < -0.4 ? "turn left" : signed > 0.4 ? "turn right" : "straight ahead"}`;
       return {
         instruction,
         stats: [
-          ["Speed", Math.round(Math.abs(speed) * 5) + " km/h"],
+          ["Speed", Math.round(Math.abs(speed) * 3.6) + " km/h"],
           ["Stops", stop + "/3"],
           [
             "Distance",

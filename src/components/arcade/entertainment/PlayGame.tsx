@@ -123,6 +123,8 @@ type Props = {
   graphics: DisplayMode;
   local: boolean;
   resumeSky: boolean;
+  steeringAssist: boolean;
+  timeTrial: boolean;
   game: ArcadeGame;
   difficulty: number;
   campaign?: Campaign;
@@ -136,6 +138,8 @@ export default function PlayGame({
   graphics,
   local,
   resumeSky,
+  steeringAssist,
+  timeTrial,
   game,
   difficulty,
   campaign,
@@ -146,6 +150,7 @@ export default function PlayGame({
   visit,
 }: Props) {
   const mission = useRef(campaign);
+  const undo = useRef<(() => void) | undefined>(undefined);
   const dual = local && shared.has(game.key);
   const keys = useRef(keyMap());
   const pads = useRef<number[]>([]);
@@ -182,6 +187,8 @@ export default function PlayGame({
   function pollPads() {
     if (!pads.current.length) return;
     const connected = controllers();
+    if (pads.current.some((id) => !connected.some((p) => p.index === id)))
+      return disconnect();
     pads.current.forEach((id, i) => {
       const pad = connected.find((p) => p.index === id);
       if (!pad) return disconnect();
@@ -346,10 +353,13 @@ export default function PlayGame({
           (id) => onVisit.current(id),
         );
         world.local = local;
+        world.steeringAssist = steeringAssist;
+        world.timeTrial = timeTrial;
         world.resumeSky = resumeSky;
         world.second = second.current;
         dispose = () => world.dispose();
         const run = start(world, game, difficulty, mission.current);
+        undo.current = run.undo;
         const screen = createDisplay(
           element,
           cpu.current,
@@ -525,7 +535,7 @@ export default function PlayGame({
         void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
     };
-  }, [game, difficulty, graphics, local]);
+  }, [game, difficulty, graphics, local, steeringAssist, timeTrial]);
 
   useEffect(() => {
     if (ready !== "active") return;
@@ -875,6 +885,19 @@ export default function PlayGame({
           </section>
         )}
       </div>
+      {ready === "active" && game.key === "gravity-shift" && !result && (
+        <button
+          type="button"
+          disabled={paused || confirming}
+          onClick={() => {
+            clearInput();
+            undo.current?.();
+            visible()?.focus({ preventScroll: true });
+          }}
+        >
+          Undo last move
+        </button>
+      )}
       {frame && <p className="arcade-status">{frame.instruction}</p>}
       {frame && game.key !== "x1-chess" && (
         <progress aria-label="Round progress" value={frame.progress} max={1} />

@@ -70,6 +70,7 @@ export const setupAirHockey: Setup = (world, game, level) => {
     motion = 0,
     hitAt = 0;
   let pointerTarget: Vector3 | null = null;
+  let stillFor = 0;
   let message = "Serve the puck and score in the pink goal.";
   world.view(v(0, 15.35, 15.2), v(0, 1, -0.35));
   const previousPosition = v(0, 0, 0);
@@ -233,8 +234,15 @@ export const setupAirHockey: Setup = (world, game, level) => {
             world.sound("hit");
           }
         }
-        if (puck.velocity.lengthSq() < 0.4 && puck.position.z < -0.9)
-          puck.velocity.z += dt * 2.2;
+        stillFor = puck.velocity.lengthSq() < 0.4 ? stillFor + dt : 0;
+        if (stillFor > 2.5) {
+          stillFor = 0;
+          serve = 0.85;
+          kickoff = puck.position.z < 0 ? -1 : 1;
+          puck.position.set(0, 0, 0);
+          puck.velocity.set(0, 0, 0);
+          message = "Puck stopped. New serve.";
+        }
       }
       handle.position.copy(player.position);
       ai.position.copy(rival.position);
@@ -250,7 +258,7 @@ export const setupAirHockey: Setup = (world, game, level) => {
           "Mallet",
           player.position.x.toFixed(1) + ", " + player.position.z.toFixed(1),
         ],
-        ["Puck", Math.round(puck.velocity.length() * 5) + " km/h"],
+        ["Puck", Math.round(puck.velocity.length() * 3.6) + " km/h"],
       ],
       progress: mine / winning,
     }),

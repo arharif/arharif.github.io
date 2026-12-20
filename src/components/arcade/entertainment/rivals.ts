@@ -40,14 +40,15 @@ export function rivals(w: World, level: number, robots = false): Game {
   }
   const contestants = colors.map((color, i) => {
     const actor = w.group(0, 0, i ? -3 : 3);
+    const athlete = robots ? null : figure(w, 0, 0, color);
     if (robots) {
       w.ball(0, 0.85, 0, 0.74, color, 0.16, actor);
       w.box(0, 1, 0.52, 1, 0.48, 0.44, "#151434", 0, actor);
       for (const side of [-1, 1])
         w.ball(side * 0.24, 1, 0.75, 0.095, "#ffffff", 1, actor);
-    } else actor.add(figure(w, 0, 0, color).actor);
+    } else actor.add(athlete!.actor);
     w.ring(0, 0.08, 0, 0.86, color, actor).rotation.x = Math.PI / 2;
-    return { actor, p: actor.position, charge: 0, cool: 0, score: 0 };
+    return { athlete, actor, p: actor.position, charge: 0, cool: 0, score: 0 };
   });
   const ball = w.ball(0, r + 0.04, 0, r, robots ? "#ffe185" : "#fffdea", 0.3);
   w.ring(0, 0, 0, 1, robots ? "#ffffff" : "#172143", ball);
@@ -88,10 +89,12 @@ export function rivals(w: World, level: number, robots = false): Game {
         (penalty ? " after penalties." : "."),
     });
   }
-  const view = () => w.view(v(0, half * 1.34, half * 0.69), v(0, 0, 1.8));
+  const view = () => w.view(v(0, half * 2.44, half * 0.69), v(0, 0, 1.8));
   view();
   return {
     update(dt, input) {
+      ball.rotation.x += (vel.z * dt) / r;
+      ball.rotation.z -= (vel.x * dt) / r;
       const inputs = [input, w.second];
       lock = Math.max(0, lock - dt);
       clock = Math.max(0, clock - dt);
@@ -131,6 +134,7 @@ export function rivals(w: World, level: number, robots = false): Game {
           x = axis(k, "right", "left"),
           z = axis(k, "down", "up"),
           sign = i ? 1 : -1;
+        a.athlete?.animate(clock, x || z ? 5 : 0);
         a.cool = Math.max(0, a.cool - dt);
         if (k.pressed.has("special") && !a.cool) a.cool = 1.6;
         const dir = v(x, 0, z).normalize();

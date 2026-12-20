@@ -24,7 +24,21 @@ const titles = [
       "Move with A/D and W/S or the arrows. Jump with Space and dash with Shift. Collect the sunstones and reach the gate.",
     action: "Jump",
     special: "Dash",
-    levels: ["Sunken Gardens", "Windmill Reach", "Aurora Bridge", ...odysseyTitles,"Sky Ruins · First light","Sky Ruins · Aqueduct","Sky Ruins · High arches","Cloud Gardens · Mist","Cloud Gardens · Bloom","Cloud Gardens · Windfall","Celestial Forge · Embers","Celestial Forge · Zenith","Celestial Forge · Starfall"],
+    levels: [
+      "Sunken Gardens",
+      "Windmill Reach",
+      "Aurora Bridge",
+      ...odysseyTitles,
+      "Sky Ruins · First light",
+      "Sky Ruins · Aqueduct",
+      "Sky Ruins · High arches",
+      "Cloud Gardens · Mist",
+      "Cloud Gardens · Bloom",
+      "Cloud Gardens · Windfall",
+      "Celestial Forge · Embers",
+      "Celestial Forge · Zenith",
+      "Celestial Forge · Starfall",
+    ],
     color: "#ffcc79",
     featured: true,
   },
@@ -51,8 +65,8 @@ const titles = [
     objective:
       "Explore an open city, then make a three-stop delivery without wrecking your coupe.",
     instructions:
-      "W or ↑ accelerates, S or ↓ brakes or reverses, A/D steers. Stop inside each delivery zone and press Space. Shift uses the handbrake.",
-    action: "Deliver",
+      "W or ↑ accelerates, S or ↓ brakes or reverses, A/D steers. Press Space to collect, deliver, then park between the gold lines facing north or south. Shift uses the handbrake.",
+    action: "Interact",
     special: "Handbrake",
     levels: ["Harbor Courier", "Midtown Dispatch", "After-hours Freight"],
     color: "#f8be77",
@@ -121,7 +135,7 @@ const titles = [
     objective:
       "Recover lost beacons in a scattered asteroid field and return to the relay.",
     instructions:
-      "A/D yaws and W/S pitches. Space pulses thrust. Shift brakes. Use the distance and bearing readout to find each beacon.",
+      "A/D yaws and W/S pitches. Space pulses thrust. Shift brakes. Stay within 5 m below 5 m/s to scan, then dock below 6 m/s. Use the distance and bearing readout to find each beacon.",
     action: "Thrust",
     special: "Brake",
     levels: ["Iris Belt", "Quiet Orbit", "Violet Transit"],
@@ -178,7 +192,7 @@ const titles = [
     objective:
       "Work the brakes, choose a line and keep your balance down a steep ridge.",
     instructions:
-      "Steer with A/D and shift weight with W/S. Hold Shift to brake and Space to lift the front wheel over trail hazards.",
+      "Steer with A/D and shift weight with W/S. Hold Shift to brake and Space to lift the front wheel over trail hazards. Two recoveries return you to the last 50 m marker with a five-second penalty.",
     action: "Lift wheel",
     special: "Brake",
     levels: ["Pine Ridge", "Slate Descent", "Cloudline"],
@@ -276,8 +290,8 @@ const titles = [
     objective:
       "Find water, gather food and build a shelter before the weather closes in.",
     instructions:
-      "Move with WASD or the arrows, or click to walk. Press Space to gather nearby supplies or build at camp. Shift sprints at a thirst cost.",
-    action: "Gather / build",
+      "Move with WASD or the arrows, or click to walk. Press Space to gather nearby supplies or build at camp. Press again to signal for rescue. Shift sprints at a thirst cost.",
+    action: "Interact",
     special: "Sprint",
     levels: ["Landing Cove", "Trade Wind", "Storm Season"],
     color: "#ffcd83",
@@ -352,9 +366,9 @@ const titles = [
     objective:
       "Pick a color, parity or single pocket and watch the ball settle.",
     instructions:
-      "A/D selects Red, Black, Odd, Even or Number. Use W/S to choose the number, or tap a pocket. Space spins the European wheel. Shift clears the selection.",
+      "A/D selects Red, Black, Odd, Even or Number. Use W/S to choose the number, or tap a pocket. Space spins the European wheel. Shift compares 370 independent trials with the expected count without spending points.",
     action: "Spin wheel",
-    special: "Reset choice",
+    special: "Sample 370",
     levels: ["Gilded Room", "Midnight Series", "Royal Wheel"],
     color: "#ffce78",
   },
@@ -363,8 +377,7 @@ const titles = [
     title: "Lucky Arcade",
     type: "Casino",
     family: "reels",
-    objective:
-      "Time seven correct matches in ten attempts.",
+    objective: "Time seven correct matches in ten attempts.",
     instructions:
       "Press Space when the centre matches the target, its successor or its predecessor, depending on the challenge. Shift shows the cycle.",
     action: "Match",
@@ -434,11 +447,20 @@ const titles = [
     title: "Midnight Service",
     type: "Simulation",
     family: "kitchen",
-    objective: "Prep, cook and plate a late-night menu before the dinner service closes.",
-    instructions: "Walk with WASD or the arrows. Press Space at the station named on your ticket to prep, start cooking, lift the pan or serve. Watch the heat gauge and lift the pan when it reaches the target. Shift sprints.",
+    objective:
+      "Prep, cook and plate a late-night menu before the dinner service closes.",
+    instructions:
+      "Walk with WASD or the arrows. Press Space at the station named on your ticket to prep, start cooking, lift the pan or serve. Watch the heat gauge and lift the pan when it reaches the target. Shift sprints.",
     action: "Use station",
     special: "Sprint",
-    levels: ["First Seating", "Dinner Rush", "Last Orders"],
+    levels: [
+      "First Seating",
+      "Dinner Rush",
+      "Last Orders",
+      "Maintenance · lobby",
+      "Maintenance · cold stores",
+      "Maintenance · night watch",
+    ],
     color: "#ffc57f",
   },
   {
@@ -446,11 +468,19 @@ const titles = [
     title: "Scrap Carnival",
     type: "Action",
     family: "scrap",
-    objective: "Pull scrap through a pinball scrapyard and launch it into the foundry.",
-    instructions: "Steer with WASD or the arrows. Space switches between pulling nearby scrap and pushing it away. Tow scrap through the glowing orange foundry, or get behind it and push it in. Shift boosts. Avoid moving bumpers.",
+    objective:
+      "Pull scrap through a pinball scrapyard and launch it into the foundry.",
+    instructions:
+      "Steer with WASD or the arrows. Space switches between pulling nearby scrap and pushing it away. Tow scrap through the glowing orange foundry, or get behind it and push it in. Shift boosts. Avoid moving bumpers.",
     action: "Switch magnet",
     special: "Boost",
-    levels: ["Copper Lot", "Pinball Press", "Afterburn"],
+    levels: [
+      "Copper Lot",
+      "Pinball Press",
+      "Afterburn",
+      "Steel Rapids",
+      "Flux Foundry",
+    ],
     color: "#f6a5ff",
   },
   {
@@ -458,8 +488,10 @@ const titles = [
     title: "Lockdown Relay",
     type: "Horror",
     family: "lockdown",
-    objective: "Restore power to a sealed station and reach the lift while sentinels search the corridors.",
-    instructions: "Walk with WASD or the arrows. Press Space near a relay to power it. Shift deploys a decoy that draws sentinels away. Restore every relay, then use Space near the lift. Watch the detection meter.",
+    objective:
+      "Restore power to a sealed station and reach the lift while sentinels search the corridors.",
+    instructions:
+      "Walk with WASD or the arrows. Press Space near a relay to power it. Shift deploys a decoy that draws sentinels away. Restore every relay, then use Space near the lift. Watch the detection meter.",
     action: "Use relay",
     special: "Decoy",
     levels: ["Intake", "Maintenance", "Control Block"],
@@ -470,8 +502,10 @@ const titles = [
     title: "Dead Air",
     type: "Horror",
     family: "dead-air",
-    objective: "Recover the lost transmission in an abandoned station before darkness overwhelms you.",
-    instructions: "Walk with WASD or the arrows. Press Space at a receiver to step through frequencies until you match its target. Toggle your lantern with Shift. Warm pools of light recharge the lantern and settle your nerves. Tune every receiver and return to the exit.",
+    objective:
+      "Recover the lost transmission in an abandoned station before darkness overwhelms you.",
+    instructions:
+      "Walk with WASD or the arrows. Press Space at a receiver to step through frequencies until you match its target. Toggle your lantern with Shift. Warm pools of light recharge the lantern and settle your nerves. Tune every receiver and return to the exit.",
     action: "Tune receiver",
     special: "Lantern",
     levels: ["The Night Shift", "The Lower Rooms", "The Last Broadcast"],
@@ -483,7 +517,8 @@ const titles = [
     type: "Adventure",
     family: "clockwork",
     objective: "Carry a dispatch across the rooftops of a clockwork city.",
-    instructions: "Run with A/D or the left and right arrows. Tap Space for a short hop or hold it for a higher jump. Shift swaps which colored bridges are solid. Collect every seal and reach the dispatch gate.",
+    instructions:
+      "Run with A/D or the left and right arrows. Tap Space for a short hop or hold it for a higher jump. Shift swaps which colored bridges are solid. Collect every seal and reach the dispatch gate.",
     action: "Jump",
     special: "Swap bridges",
     levels: ["Brass Quarter", "The Liftworks", "Observatory Heights"],

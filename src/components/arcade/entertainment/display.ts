@@ -74,6 +74,14 @@ export function createDisplay(
     }
     for (const camera of world.views) {
       camera.aspect = width / height / world.views.length;
+      // Retain the horizontal playing area on narrow screens and split views.
+      camera.fov =
+        (2 *
+          Math.atan(
+            Math.tan((Math.PI * 24) / 180) * Math.max(1, 1.42 / camera.aspect),
+          ) *
+          180) /
+        Math.PI;
       camera.updateProjectionMatrix();
     }
     draw();

@@ -85,6 +85,7 @@ export const setupBilliards: Setup = (world, game, level) => {
     own = false,
     foul = false,
     black = false,
+    contacted = false,
     allowed = false;
   const belongs = (i: number) => i !== 0 && i !== 8 && Number(i > 8) === seat;
   const remaining = () =>
@@ -121,7 +122,12 @@ export const setupBilliards: Setup = (world, game, level) => {
     world.end({
       won,
       score: Math.round(
-        clamp(sunk * 10 + Number(won) * 20 - scratches * 3, 0, 100),
+        world.local
+          ? won
+            ? 100
+            : balls.filter((b) => b.index >= 1 && b.index <= 7 && b.sunk)
+                .length * 10
+          : clamp(sunk * 10 + Number(won) * 20 - scratches * 3, 0, 100),
       ),
       detail: text,
     });
@@ -180,18 +186,20 @@ export const setupBilliards: Setup = (world, game, level) => {
             }
           for (let i = 0; i < balls.length; i++)
             for (let j = i + 1; j < balls.length; j++) {
-              if (
-                !balls[i].sunk &&
-                !balls[j].sunk &&
-                bounceDiscs(balls[i], balls[j], radius * 2, 0.91) > 3.5
-              )
-                world.sound("hit");
+              if (balls[i].sunk || balls[j].sunk) continue;
+              const contact = bounceDiscs(balls[i], balls[j], radius * 2, 0.91);
+              if (world.local && i === 0 && contact > 0 && !contacted) {
+                contacted = true;
+                if (allowed ? j !== 8 : !belongs(j)) foul = true;
+              }
+              if (contact > 3.5) world.sound("hit");
             }
         }
       } else if (settle > 0 || cue.sunk) {
         settle -= dt;
         if (settle <= 0) {
           if (world.local) {
+            if (!contacted) foul = true;
             if (black) {
               const winner = allowed && !foul ? seat : 1 - seat;
               finish(
@@ -220,15 +228,23 @@ export const setupBilliards: Setup = (world, game, level) => {
           }
           if (cue.sunk) {
             cue.position.set(0, 0, 5.35);
-            while (
-              balls
-                .slice(1)
-                .some(
-                  (ball) =>
-                    !ball.sunk && ball.position.distanceTo(cue.position) < 0.64,
-                )
-            )
-              cue.position.x += 0.65;
+            for (let i = 0; i < 32; i++) {
+              if (
+                !balls
+                  .slice(1)
+                  .some(
+                    (ball) =>
+                      !ball.sunk &&
+                      ball.position.distanceTo(cue.position) < 0.65,
+                  )
+              )
+                break;
+              cue.position.set(
+                ((i % 8) - 3.5) * 0.92,
+                0,
+                4.3 - Math.floor(i / 8) * 1.4,
+              );
+            }
             cue.sunk = false;
             cue.mesh.visible = true;
           }
@@ -251,7 +267,7 @@ export const setupBilliards: Setup = (world, game, level) => {
             .multiplyScalar(4.9 + power * 14.1);
           power = 0;
           strokes++;
-          own = foul = black = false;
+          contacted = own = foul = black = false;
           allowed = remaining() === 0;
           settle = 0.28;
           world.sound("hit");
