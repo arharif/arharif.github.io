@@ -3,7 +3,7 @@ import { axis, clamp, v, type Setup } from "./world";
 import { panel } from "./tableArt";
 import { bounceDiscs, disc, rail } from "./tabletopPhysics";
 
-const layout = [
+const base = [
   {
     from: [0, 6.6],
     cup: [-2.2, -6.6],
@@ -31,6 +31,21 @@ const layout = [
       [-1.1, -0.65, 0.48, 2.46],
     ],
   },
+];
+const layout = [
+  ...base,
+  ...[1, -1].flatMap((sign) =>
+    base.map(({ from, cup, obstacles }, i) => ({
+      from: [-from[0] * sign + sign * 0.65, from[1]],
+      cup: [-cup[0] * sign + sign * 0.42, cup[1]],
+      obstacles: obstacles.map(([x, z, w, d]) => [
+        -x * sign,
+        z + (i - 1) * 0.5 + sign * 0.5,
+        w,
+        d,
+      ]),
+    })),
+  ),
 ];
 export const setupCrazyGolf: Setup = (world, game, level) => {
   const tints = ["#315e4e", "#49633f", "#345961"];
@@ -124,7 +139,9 @@ export const setupCrazyGolf: Setup = (world, game, level) => {
     complete = false;
   let wait = 0,
     message = "";
-  const par = 11 + level;
+  const par = 33 + level * 3;
+  let seat = 0;
+  const scores = [0, 0];
   function start() {
     const { from, cup } = layout[hole];
     obstacleSets.forEach(({ set }, i) => {
@@ -140,12 +157,31 @@ export const setupCrazyGolf: Setup = (world, game, level) => {
     message = "Read the bank angles and play toward the flag.";
   }
   function next() {
-    if (hole === 2) {
+    if (world.local) {
+      scores[seat] = total;
+      seat = 1 - seat;
+      total = scores[seat];
+      if (seat) {
+        start();
+        return;
+      }
+      if (hole === layout.length - 1) {
+        const [a, b] = scores;
+        complete = true;
+        world.end({
+          won: a < b,
+          score: Math.round(clamp(88 + (par - a) * 6, 0, 100)),
+          detail: `P1 ${a} strokes · P2 ${b}. ${a === b ? "Draw" : a < b ? "P1 wins" : "P2 wins"}.`,
+        });
+        return;
+      }
+    }
+    if (hole === layout.length - 1) {
       complete = true;
       world.end({
         won: total <= par,
         score: Math.round(clamp(88 + (par - total) * 6, 0, 100)),
-        detail: `You finished three holes in ${total} strokes. Course par is ${par}.`,
+        detail: `You finished nine holes in ${total} strokes. Course par is ${par}.`,
       });
     } else {
       hole++;
@@ -181,7 +217,7 @@ export const setupCrazyGolf: Setup = (world, game, level) => {
       spin += dt;
       const rotating = hole > 0 || level > 0;
       const prop = obstacleSets[hole].prop;
-      const rate = 1 + hole * 0.37 + level * 0.22;
+      const rate = 1 + (hole % 3) * 0.37 + level * 0.22;
       prop.rotation.y = spin * rate;
       const moving = ball.velocity.lengthSq() > 0.02;
       if (moving) {
@@ -265,13 +301,18 @@ export const setupCrazyGolf: Setup = (world, game, level) => {
     frame: () => ({
       instruction: message,
       stats: [
-        ["Hole", `${hole + 1} / 3`],
-        ["Strokes", total],
+        ["Hole", `${hole + 1} / 9`],
+        [
+          world.local ? "P" + (seat + 1) + " putting" : "Strokes",
+          world.local
+            ? scores.map((n, i) => (i === seat ? total : n)).join(" – ")
+            : total,
+        ],
         ["Course par", par],
         ["Power", Math.round(power * 100) + "%"],
         ["Aim", Math.round(((angle * 180) / Math.PI) % 360) + "°"],
       ],
-      progress: hole / 3,
+      progress: hole / 9,
     }),
   };
 };

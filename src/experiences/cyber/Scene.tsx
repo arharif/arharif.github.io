@@ -7,7 +7,7 @@ type Props = {
   cells: Cell[];
   links: number[][];
   pick: (i: number) => void;
-  fail: () => void;
+  fail: (lost?:boolean) => void;
   low: boolean;
   paused: boolean;
   last: number;
@@ -488,7 +488,7 @@ export default function Scene(p: Props) {
           port.visible = !!((mask ?? 0) & (1 << j));
           port.material = material(tint);
         });
-        zones[i].scale.setScalar(map && on ? 1.25 : 1);
+        zones[i].scale.setScalar(map && on ? 1.25 : g===0&&current.current.last===i ? 1.11:1);
       });
       stamp = performance.now();
       draw(stamp);
@@ -551,7 +551,7 @@ export default function Scene(p: Props) {
     }
     function lost(e: Event) {
       e.preventDefault();
-      p.fail();
+      current.current.fail(true);
     }
     function click(e: MouseEvent) {
       const r = canvas.getBoundingClientRect(),

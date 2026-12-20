@@ -1,5 +1,16 @@
 import * as T from "three";
-import { approach, axis, clamp, distance, random, smooth, tree, v, type Setup, type World } from "./world";
+import {
+  approach,
+  axis,
+  clamp,
+  distance,
+  random,
+  smooth,
+  tree,
+  v,
+  type Setup,
+  type World,
+} from "./world";
 
 export function vehicle(world: World, color: string, kart = false) {
   const car = world.group();
@@ -27,8 +38,18 @@ export function vehicle(world: World, color: string, kart = false) {
     world.box(side * 0.52, 0.55, 1.46, 0.33, 0.1, 0.06, "#fd427b", 1, car);
     for (const depth of [-0.91, 0.93]) {
       const wheel = world.group(side * 0.86, 0.31, depth, car);
-      world.cylinder(0, 0, 0, 0.34, 0.27, "#121726", 0, wheel).rotation.z = Math.PI / 2;
-      world.cylinder(side * 0.14, 0, 0, 0.18, 0.05, "#a6bccc", 0, wheel).rotation.z = Math.PI / 2;
+      world.cylinder(0, 0, 0, 0.34, 0.27, "#121726", 0, wheel).rotation.z =
+        Math.PI / 2;
+      world.cylinder(
+        side * 0.14,
+        0,
+        0,
+        0.18,
+        0.05,
+        "#a6bccc",
+        0,
+        wheel,
+      ).rotation.z = Math.PI / 2;
       tires.push(wheel);
     }
   }
@@ -85,7 +106,8 @@ function circuit(world: World, index: number, kart: boolean) {
   nodes.forEach((point, i) => {
     const tangent = nodes[(i + 1) % count].clone().sub(point).normalize();
     const side = sideOf(tangent).multiplyScalar(width);
-    for (const sign of [-1, 1]) vertices.push(point.x + sign * side.x, 0.04, point.z + sign * side.z);
+    for (const sign of [-1, 1])
+      vertices.push(point.x + sign * side.x, 0.04, point.z + sign * side.z);
     const a = i * 2,
       b = ((i + 1) % count) * 2;
     triangles.push(a, b, a + 1, a + 1, b, b + 1);
@@ -105,18 +127,39 @@ function circuit(world: World, index: number, kart: boolean) {
         curb.rotation.y = -heading(tangent);
         if (i % 15 === 0) {
           world.cylinder(edge.x, 0.65, edge.z, 0.09, 1.2, "#283551");
-          world.ball(edge.x, 1.27, edge.z, 0.15, sign === 1 ? "#68f9fa" : "#ff6db2", 0.9);
+          world.ball(
+            edge.x,
+            1.27,
+            edge.z,
+            0.15,
+            sign === 1 ? "#68f9fa" : "#ff6db2",
+            0.9,
+          );
         }
       }
     }
     if (i % 5 === 0)
-      world.box(point.x, 0.07, point.z, 0.12, 0.035, 1.5, kart ? "#fffad2" : "#d6d7f1").rotation.y =
-        -heading(tangent);
+      world.box(
+        point.x,
+        0.07,
+        point.z,
+        0.12,
+        0.035,
+        1.5,
+        kart ? "#fffad2" : "#d6d7f1",
+      ).rotation.y = -heading(tangent);
   });
-  const geometry = new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
+  const geometry = new T.BufferGeometry().setAttribute(
+    "position",
+    new T.Float32BufferAttribute(vertices, 3),
+  );
   geometry.setIndex(triangles);
   geometry.computeVertexNormals();
-  const road = world.mesh("circuit", () => geometry, kart ? "#546774" : "#30334a");
+  const road = world.mesh(
+    "circuit",
+    () => geometry,
+    kart ? "#546774" : "#30334a",
+  );
   road.material.side = T.DoubleSide;
   road.castShadow = false;
   const tangent = curve.getTangentAt(0);
@@ -141,8 +184,19 @@ function circuit(world: World, index: number, kart: boolean) {
   }
   const gantry = world.group(nodes[0].x, 0, nodes[0].z);
   gantry.rotation.y = -heading(tangent);
-  for (const x of [-width - 0.3, width + 0.3]) world.box(x, 2, 0, 0.3, 4, 0.37, "#606a94", 0.06, gantry);
-  world.box(0, 3.8, 0, width * 2.12, 0.38, 0.44, kart ? "#ffc858" : "#6deafa", 0.7, gantry);
+  for (const x of [-width - 0.3, width + 0.3])
+    world.box(x, 2, 0, 0.3, 4, 0.37, "#606a94", 0.06, gantry);
+  world.box(
+    0,
+    3.8,
+    0,
+    width * 2.12,
+    0.38,
+    0.44,
+    kart ? "#ffc858" : "#6deafa",
+    0.7,
+    gantry,
+  );
   return { curve, nodes, width };
 }
 
@@ -158,19 +212,234 @@ const race: Setup = (world, game, difficulty) => {
     kart ? 3.7 : 1.3,
   );
   world.box(0, -0.25, 0, 290, 0.5, 290, kart ? "#39786c" : "#191f3d");
+  if (!kart) world.backdrop(difficulty === 1 ? "cloudbank" : "stardust");
   if (!kart) world.stars(480, 240, 4, "#f2bdff");
   for (let i = 0; i < 95; i++) {
     const x = (rng() - 0.5) * 174,
       z = (rng() - 0.5) * 174;
-    if (track.nodes.some((pt) => Math.hypot(pt.x - x, pt.z - z) < track.width + 4)) continue;
+    if (
+      track.nodes.some((pt) => Math.hypot(pt.x - x, pt.z - z) < track.width + 4)
+    )
+      continue;
     const h = 2 + rng() * 13;
-    if (kart) tree(world, x, z, 0, 1 + rng() * 1.8, ["#459e74", "#68b878", "#296777"][i % 3]);
+    if (kart)
+      tree(
+        world,
+        x,
+        z,
+        0,
+        1 + rng() * 1.8,
+        ["#459e74", "#68b878", "#296777"][i % 3],
+      );
     else {
       const tone = ["#282b4b", "#3c365b", "#353b60"][i % 3];
       world.box(x, h / 2, z, 4.4, h, 4.4, tone);
       for (let y = 2; y < h - 0.5; y += 2.2)
-        world.box(x, y, z + 2.21, 2.8, 0.24, 0.05, i % 2 ? "#f070b9" : "#7ae7eb", 0.51);
+        world.box(
+          x,
+          y,
+          z + 2.21,
+          2.8,
+          0.24,
+          0.05,
+          i % 2 ? "#f070b9" : "#7ae7eb",
+          0.51,
+        );
     }
+  }
+  // Aim only on release. Never counter-steer against a player's input.
+  function steering(
+    input: import("./world").Input,
+    pos: T.Vector3,
+    angle: number,
+    last: number,
+    speed: number,
+  ) {
+    const manual = axis(input, "right", "left");
+    if (manual || !world.steeringAssist || speed < 1) return manual;
+    const ahead =
+      track.nodes[(last + Math.round(4 + speed * 0.15)) % track.nodes.length];
+    const error = heading(ahead.clone().sub(pos)) - angle;
+    return clamp(Math.atan2(Math.sin(error), Math.cos(error)) * 4, -1, 1);
+  }
+  if (world.local) {
+    const makeDriver = (second: boolean) => {
+      const racer = vehicle(
+        world,
+        second ? "#ff4263" : kart ? "#fdc645" : "#67dbf2",
+        kart,
+      );
+      const pos = racer.car.position;
+      const velocity = new T.Vector3();
+      const startDirection = track.curve.getTangentAt(0);
+      pos
+        .copy(track.nodes[0])
+        .addScaledVector(sideOf(startDirection), second ? 1.8 : -1.8);
+      let angle = heading(startDirection),
+        speed = 0,
+        effort = kart ? 0 : 0.65,
+        damage = 0,
+        time = 0,
+        elapsed = 0,
+        boost = 0;
+      let last = 0,
+        progress = 0;
+
+      const camera = second ? world.camera.clone() : world.camera;
+      if (second) world.views.push(camera);
+      function aim() {
+        const front = facing(angle);
+        camera.position
+          .copy(pos)
+          .addScaledVector(front, -8)
+          .add(v(0, 5.8, 0));
+        camera.lookAt(pos.clone().addScaledVector(front, 10));
+      }
+      aim();
+      return {
+        step(dt: number, input: import("./world").Input) {
+          time += dt;
+          const steer = steering(input, pos, angle, last, speed);
+          const throttle = axis(input, "up", "down");
+          const handbrake = input.held.has("special");
+          if (input.pressed.has("action") && effort >= 0.21) {
+            boost = 1.5;
+            effort -= 0.21;
+            world.sound("collect");
+          }
+          if (kart && handbrake && Math.abs(steer) && speed > 9)
+            effort = clamp(effort + dt * 0.38, 0, 1);
+          if (!kart) effort = clamp(effort + dt * 0.067, 0, 1);
+          boost = Math.max(0, boost - dt);
+          speed = approach(
+            speed,
+            throttle > 0 || boost
+              ? (kart ? 24 : 29) + (boost ? 9 : 0)
+              : throttle < 0
+                ? -5
+                : 0,
+            (throttle < 0 ? 19 : throttle || boost ? 10 : 5.2) * dt,
+          );
+          if (handbrake) speed *= Math.exp(-dt * (kart ? 0.34 : 0.9));
+          angle +=
+            steer *
+            dt *
+            clamp(Math.abs(speed) / 8, 0.26, 1) *
+            (handbrake ? 2.4 : 1.62) *
+            Math.sign(speed || 1);
+          const grip = handbrake ? (kart ? 3.7 : 4.4) : kart ? 13 : 10;
+          velocity.lerp(facing(angle).multiplyScalar(speed), smooth(dt, grip));
+          pos.addScaledVector(velocity, dt);
+          let index = last,
+            dist = Infinity;
+          for (let sample = -9; sample <= 9; sample++) {
+            const i = (last + sample + track.nodes.length) % track.nodes.length;
+            const next = distance(pos, track.nodes[i]);
+            if (next < dist) {
+              index = i;
+              dist = next;
+            }
+          }
+          if (dist > track.width - 1.1) {
+            const collision = pos.clone().sub(track.nodes[index]).normalize();
+            pos
+              .copy(track.nodes[index])
+              .addScaledVector(collision, track.width - 1.14);
+            const outward = velocity.dot(collision);
+            if (outward > 0)
+              velocity.addScaledVector(collision, -outward * 1.23);
+            if (Math.abs(speed) > 8 && time - elapsed > 0.55) {
+              elapsed = time;
+              speed *= 0.64;
+              damage += 6;
+              world.sound("hit");
+            }
+          }
+          const change =
+            ((index - last + track.nodes.length * 1.5) % track.nodes.length) -
+            track.nodes.length * 0.5;
+          progress += change;
+          last = index;
+          racer.car.rotation.set(
+            0,
+            -angle,
+            -steer * clamp(speed / 32, 0, 1) * 0.13,
+          );
+          racer.tires.forEach((wheel) => {
+            wheel.rotation.x -= speed * dt * 2.7;
+          });
+
+          aim();
+        },
+        read: () => ({ progress, speed, effort, damage }),
+      };
+    };
+    const laps = difficulty === 2 ? 2 : 1,
+      finish = track.nodes.length * laps;
+    const p1 = makeDriver(false),
+      p2 = makeDriver(true);
+    let clock = 0;
+    const meter = (p: ReturnType<typeof makeDriver>) =>
+      Math.round(clamp(p.read().progress / finish, 0, 1) * 100) +
+      "% · " +
+      Math.round(p.read().speed * 3.6) +
+      " km/h · " +
+      Math.round(p.read().effort * 100) +
+      "% boost";
+    return {
+      update(dt, input) {
+        clock += dt;
+        p1.step(dt, input);
+        p2.step(dt, world.second);
+        const a = p1.read(),
+          b = p2.read();
+        if (
+          Math.max(a.progress, b.progress) >= finish ||
+          clock >= 135 ||
+          Math.max(a.damage, b.damage) >= 100
+        ) {
+          const difference =
+            a.damage >= 100 || b.damage >= 100
+              ? b.damage - a.damage
+              : a.progress - b.progress;
+          world.end({
+            won: difference > 0,
+            score: Math.round(clamp(a.progress / finish, 0, 1) * 100),
+            detail:
+              (difference === 0
+                ? "Draw"
+                : difference > 0
+                  ? "P1 wins"
+                  : "P2 wins") +
+              " · " +
+              clock.toFixed(1) +
+              " s · " +
+              (Math.max(a.damage, b.damage) >= 100
+                ? "Crash limit reached"
+                : clock >= 135
+                  ? "Time limit"
+                  : "Finish line"),
+          });
+        }
+      },
+      frame: () => ({
+        stats: [
+          ["P1", meter(p1)],
+          ["P2", meter(p2)],
+        ],
+        progress: clamp(
+          Math.max(p1.read().progress, p2.read().progress) / finish,
+          0,
+          1,
+        ),
+        instruction:
+          "P1 left · P2 right. " +
+          laps +
+          " lap(s) · " +
+          Math.ceil(135 - clock) +
+          " s left.",
+      }),
+    };
   }
   const racer = vehicle(world, kart ? "#fdc645" : "#67dbf2", kart);
   const pos = racer.car.position;
@@ -188,15 +457,21 @@ const race: Setup = (world, game, difficulty) => {
     progress = 0;
   const length = track.curve.getLength();
   const laps = difficulty === 2 ? 2 : 1;
-  const rivals = Array.from({ length: kart ? 3 : 2 }, (_, i) => ({
-    ...vehicle(world, ["#ff627d", "#b498f3", "#34d6a1"][i], kart),
-    distance: -5 - i * 4,
-    lane: 2.1 - i * 2.3,
-    speed: 0,
-    pace: (kart ? 15.1 : 18.2) + difficulty * 1.5 - i * 0.68,
-  }));
+  const rivals = Array.from(
+    { length: world.timeTrial ? 0 : kart ? 3 : 2 },
+    (_, i) => ({
+      ...vehicle(world, ["#ff627d", "#b498f3", "#34d6a1"][i], kart),
+      distance: -5 - i * 4,
+      lane: 2.1 - i * 2.3,
+      speed: 0,
+      pace: (kart ? 15.1 : 18.2) + difficulty * 1.5 - i * 0.68,
+    }),
+  );
   const place = () =>
-    1 + rivals.filter((bot) => bot.distance > (progress / track.nodes.length) * length).length;
+    1 +
+    rivals.filter(
+      (bot) => bot.distance > (progress / track.nodes.length) * length,
+    ).length;
   function aimCamera(dt: number) {
     const front = facing(angle);
     world.view(
@@ -216,7 +491,7 @@ const race: Setup = (world, game, difficulty) => {
   return {
     update(dt, input) {
       time += dt;
-      const steer = axis(input, "right", "left");
+      const steer = steering(input, pos, angle, last, speed);
       const throttle = axis(input, "up", "down");
       const handbrake = input.held.has("special");
       if (input.pressed.has("action") && effort >= 0.21) {
@@ -224,17 +499,26 @@ const race: Setup = (world, game, difficulty) => {
         effort -= 0.21;
         world.sound("collect");
       }
-      if (kart && handbrake && Math.abs(steer) && speed > 9) effort = clamp(effort + dt * 0.38, 0, 1);
+      if (kart && handbrake && Math.abs(steer) && speed > 9)
+        effort = clamp(effort + dt * 0.38, 0, 1);
       if (!kart) effort = clamp(effort + dt * 0.067, 0, 1);
       boost = Math.max(0, boost - dt);
       speed = approach(
         speed,
-        throttle > 0 || boost ? (kart ? 24 : 29) + (boost ? 9 : 0) : throttle < 0 ? -5 : 0,
+        throttle > 0 || boost
+          ? (kart ? 24 : 29) + (boost ? 9 : 0)
+          : throttle < 0
+            ? -5
+            : 0,
         (throttle < 0 ? 19 : throttle || boost ? 10 : 5.2) * dt,
       );
       if (handbrake) speed *= Math.exp(-dt * (kart ? 0.34 : 0.9));
       angle +=
-        steer * dt * clamp(Math.abs(speed) / 8, 0.26, 1) * (handbrake ? 2.4 : 1.62) * Math.sign(speed || 1);
+        steer *
+        dt *
+        clamp(Math.abs(speed) / 8, 0.26, 1) *
+        (handbrake ? 2.4 : 1.62) *
+        Math.sign(speed || 1);
       const grip = handbrake ? (kart ? 3.7 : 4.4) : kart ? 13 : 10;
       velocity.lerp(facing(angle).multiplyScalar(speed), smooth(dt, grip));
       pos.addScaledVector(velocity, dt);
@@ -250,7 +534,9 @@ const race: Setup = (world, game, difficulty) => {
       }
       if (dist > track.width - 1.1) {
         const collision = pos.clone().sub(track.nodes[index]).normalize();
-        pos.copy(track.nodes[index]).addScaledVector(collision, track.width - 1.14);
+        pos
+          .copy(track.nodes[index])
+          .addScaledVector(collision, track.width - 1.14);
         const outward = velocity.dot(collision);
         if (outward > 0) velocity.addScaledVector(collision, -outward * 1.23);
         if (Math.abs(speed) > 8 && time - elapsed > 0.55) {
@@ -261,27 +547,42 @@ const race: Setup = (world, game, difficulty) => {
         }
       }
       const change =
-        ((index - last + track.nodes.length * 1.5) % track.nodes.length) - track.nodes.length * 0.5;
+        ((index - last + track.nodes.length * 1.5) % track.nodes.length) -
+        track.nodes.length * 0.5;
       progress += change;
       last = index;
-      racer.car.rotation.set(0, -angle, -steer * clamp(speed / 32, 0, 1) * 0.13);
+      racer.car.rotation.set(
+        0,
+        -angle,
+        -steer * clamp(speed / 32, 0, 1) * 0.13,
+      );
       racer.tires.forEach((wheel) => {
         wheel.rotation.x -= speed * dt * 2.7;
       });
       for (const bot of rivals) {
-        const position = ((bot.distance / length % 1) + 1) % 1;
+        const position = (((bot.distance / length) % 1) + 1) % 1;
         const tangent = track.curve.getTangentAt(position);
         const ahead = track.curve.getTangentAt((position + 0.027) % 1);
         const turn = 1 - clamp(tangent.dot(ahead), -1, 1);
         const pace = bot.pace * (1 - clamp(turn * 1.4, 0, 0.27));
-        bot.speed = approach(bot.speed, pace, dt * (bot.speed < pace ? 10 : 15));
+        bot.speed = approach(
+          bot.speed,
+          pace,
+          dt * (bot.speed < pace ? 10 : 15),
+        );
         bot.distance += bot.speed * dt;
-        const next = ((bot.distance / length % 1) + 1) % 1;
+        const next = (((bot.distance / length) % 1) + 1) % 1;
         const direction = track.curve.getTangentAt(next);
-        bot.car.position.copy(track.curve.getPointAt(next))
-          .addScaledVector(sideOf(direction), bot.lane + Math.sin(time * 0.7 + bot.lane) * 0.65);
+        bot.car.position
+          .copy(track.curve.getPointAt(next))
+          .addScaledVector(
+            sideOf(direction),
+            bot.lane + Math.sin(time * 0.7 + bot.lane) * 0.65,
+          );
         bot.car.rotation.y = -heading(direction);
-        bot.tires.forEach(wheel => { wheel.rotation.x -= bot.speed * dt * 2.7; });
+        bot.tires.forEach((wheel) => {
+          wheel.rotation.x -= bot.speed * dt * 2.7;
+        });
         if (distance(pos, bot.car.position) < 1.55 && time - elapsed > 0.65) {
           velocity.multiplyScalar(0.76);
           speed *= 0.76;
@@ -301,18 +602,38 @@ const race: Setup = (world, game, difficulty) => {
       } else if (damage >= 100 || time > 135)
         world.end({
           won: false,
-          score: Math.round(clamp(progress / (track.nodes.length * laps), 0, 1) * 70),
-          detail: damage >= 100 ? "Your vehicle took too much damage." : "The race clock ran out.",
+          score: Math.round(
+            clamp(progress / (track.nodes.length * laps), 0, 1) * 70,
+          ),
+          detail:
+            damage >= 100
+              ? "Your vehicle took too much damage."
+              : "The race clock ran out.",
         });
     },
     frame: () => ({
-      instruction: kart
-        ? "Drift through turns and spend boost on the straight."
-        : "Stay inside the curbs and beat the rival pack.",
+      instruction: world.timeTrial
+        ? "Cross the line before 135 seconds. Avoid barrier damage."
+        : kart
+          ? "Drift through turns and spend boost on the straight."
+          : "Stay inside the curbs and beat the rival pack.",
       stats: [
         ["Speed", Math.round(velocity.length() * 3.6) + " km/h"],
-        ["Lap", Math.min(laps, Math.floor(Math.max(0, progress) / track.nodes.length) + 1) + "/" + laps],
-        ["Position", place() + "/" + (rivals.length + 1)],
+        [
+          "Lap",
+          Math.min(
+            laps,
+            Math.floor(Math.max(0, progress) / track.nodes.length) + 1,
+          ) +
+            "/" +
+            laps,
+        ],
+        [
+          world.timeTrial ? "Time" : "Position",
+          world.timeTrial
+            ? time.toFixed(1) + " s"
+            : place() + "/" + (rivals.length + 1),
+        ],
         ["Boost", Math.round(effort * 100) + "%"],
       ],
       progress: clamp(progress / (track.nodes.length * laps), 0, 1),
@@ -339,21 +660,48 @@ const city: Setup = (world, game, difficulty) => {
       if ((x + z) % 60 === 0 && (x === -15 || x === 15)) {
         world.box(x, 0.13, z, 18, 0.2, 18, "#41776d");
         for (let i = 0; i < 5; i++)
-          tree(world, x + (rng() - 0.5) * 14, z + (rng() - 0.5) * 14, 0.24, 1.62, "#449579");
+          tree(
+            world,
+            x + (rng() - 0.5) * 14,
+            z + (rng() - 0.5) * 14,
+            0.24,
+            1.62,
+            "#449579",
+          );
         continue;
       }
       const half = 9.4,
         h = 5 + rng() * 22;
       blocks.push({ x, z, half });
-      const building = ["#56677d", "#745975", "#414c68", "#637390"][Math.floor(rng() * 4)];
+      const building = ["#56677d", "#745975", "#414c68", "#637390"][
+        Math.floor(rng() * 4)
+      ];
       world.box(x, h / 2, z, half * 2, h, half * 2, building);
       world.box(x, h + 0.3, z, half * 2.05, 0.55, half * 2.05, "#8996b1");
       for (let y = 2; y < h - 1; y += 2.65)
         for (const side of [-1, 1]) {
           for (let dx = -6; dx <= 6; dx += 4) {
             const lamp = rng() > 0.22 ? "#ffd99f" : "#456880";
-            world.box(x + dx, y, z + side * (half + 0.015), 1.7, 0.68, 0.07, lamp, 0.38);
-            world.box(x + side * (half + 0.015), y, z + dx, 0.07, 0.68, 1.7, "#91d8ef", 0.38);
+            world.box(
+              x + dx,
+              y,
+              z + side * (half + 0.015),
+              1.7,
+              0.68,
+              0.07,
+              lamp,
+              0.38,
+            );
+            world.box(
+              x + side * (half + 0.015),
+              y,
+              z + dx,
+              0.07,
+              0.68,
+              1.7,
+              "#91d8ef",
+              0.38,
+            );
           }
         }
     }
@@ -380,9 +728,24 @@ const city: Setup = (world, game, difficulty) => {
       [0, -60],
     ],
   ];
+  const jobs = [
+    "Collect parcel",
+    "Deliver parcel",
+    "Park facing north or south",
+  ];
+  const [bayX, bayZ] = routes[difficulty][2];
+  for (const d of [-1, 1])
+    world.box(bayX + d * 1.65, 0.07, bayZ, 0.09, 0.05, 5, "#ffe694", 0.3);
   const stops = routes[difficulty].map(([x, z], i) => {
     const group = world.group(x, 0, z);
-    world.ring(0, 0.09, 0, 3.1, i === 0 ? "#ffd470" : "#74a3de", group).rotation.x = Math.PI / 2;
+    world.ring(
+      0,
+      0.09,
+      0,
+      3.1,
+      i === 0 ? "#ffd470" : "#74a3de",
+      group,
+    ).rotation.x = Math.PI / 2;
     return { group, marker: world.gem(0, 2.4, 0, 0.62, "#ffdc7a", group) };
   });
   const { car, tires } = vehicle(world, "#ffab70");
@@ -415,16 +778,24 @@ const city: Setup = (world, game, difficulty) => {
       time += dt;
       const throttle = axis(input, "up", "down");
       const steer = axis(input, "right", "left");
-      speed = approach(speed, throttle > 0 ? 22 : throttle < 0 ? -9 : 0, (throttle < 0 ? 17 : 8) * dt);
+      speed = approach(
+        speed,
+        throttle > 0 ? 22 : throttle < 0 ? -9 : 0,
+        (throttle < 0 ? 17 : 8) * dt,
+      );
       if (input.held.has("special")) speed *= Math.exp(-dt * 5);
-      angle += steer * 1.75 * dt * clamp(Math.abs(speed) / 6, 0, 1) * Math.sign(speed);
-      const next = car.position.clone().addScaledVector(facing(angle), speed * dt);
+      angle +=
+        steer * 1.75 * dt * clamp(Math.abs(speed) / 6, 0, 1) * Math.sign(speed);
+      const next = car.position
+        .clone()
+        .addScaledVector(facing(angle), speed * dt);
       const crashed =
         Math.abs(next.x) > 71 ||
         Math.abs(next.z) > 71 ||
         blocks.some(
           (block) =>
-            Math.abs(block.x - next.x) < block.half + 1 && Math.abs(block.z - next.z) < block.half + 1,
+            Math.abs(block.x - next.x) < block.half + 1 &&
+            Math.abs(block.z - next.z) < block.half + 1,
         );
       if (crashed) {
         if (Math.abs(speed) > 5 && time - lastCollision > 0.5) {
@@ -445,7 +816,11 @@ const city: Setup = (world, game, difficulty) => {
         if (
           input.pressed.has("action") &&
           distance(car.position, active.group.position) < 4 &&
-          Math.abs(speed) < 3
+          Math.abs(speed) < (stop === 2 ? 0.6 : 3) &&
+          (stop !== 2 ||
+            (Math.abs(Math.sin(angle)) < 0.3 &&
+              Math.abs(car.position.x - bayX) < 0.75 &&
+              Math.abs(car.position.z - bayZ) < 1.35))
         ) {
           active.group.visible = false;
           stop++;
@@ -459,26 +834,34 @@ const city: Setup = (world, game, difficulty) => {
       if (stop === stops.length || time >= limit || wear >= 100) {
         world.end({
           won: stop === stops.length,
-          score: stop === stops.length ? Math.round(100 - wear * 0.3) : stop * 25,
-          detail: `${stop} of ${stops.length} parcels delivered in ${time.toFixed(1)} seconds.`,
+          score:
+            stop === stops.length ? Math.round(100 - wear * 0.3) : stop * 25,
+          detail: `${stop} of ${stops.length} route tasks completed in ${time.toFixed(1)} seconds.`,
         });
       }
     },
     frame() {
       const active = stops[stop]?.group.position;
-      const compass = active ? heading(active.clone().sub(car.position)) - angle : 0;
+      const compass = active
+        ? heading(active.clone().sub(car.position)) - angle
+        : 0;
       const signed = Math.atan2(Math.sin(compass), Math.cos(compass));
       const instruction = !active
         ? "Route complete."
         : distance(car.position, active) < 4
-          ? "Brake to a stop and deliver the parcel."
-          : `Delivery ${stop + 1} · ${signed < -0.4 ? "turn left" : signed > 0.4 ? "turn right" : "straight ahead"}`;
+          ? stop === 2
+            ? "Center the car between the lines, align north or south and brake. Press Interact."
+            : jobs[stop] + " · brake, then press Interact."
+          : `${jobs[stop]} · ${signed < -0.4 ? "turn left" : signed > 0.4 ? "turn right" : "straight ahead"}`;
       return {
         instruction,
         stats: [
-          ["Speed", Math.round(Math.abs(speed) * 5) + " km/h"],
+          ["Speed", Math.round(Math.abs(speed) * 3.6) + " km/h"],
           ["Stops", stop + "/3"],
-          ["Distance", active ? Math.round(distance(car.position, active)) + " m" : "0 m"],
+          [
+            "Distance",
+            active ? Math.round(distance(car.position, active)) + " m" : "0 m",
+          ],
           ["Time", Math.max(0, Math.ceil(limit - time)) + " s"],
         ],
         progress: stop / 3,
@@ -488,4 +871,6 @@ const city: Setup = (world, game, difficulty) => {
 };
 
 export const setupDrive: Setup = (world, game, difficulty) =>
-  game.key === "city-driver" ? city(world, game, difficulty) : race(world, game, difficulty);
+  game.key === "city-driver"
+    ? city(world, game, difficulty)
+    : race(world, game, difficulty);

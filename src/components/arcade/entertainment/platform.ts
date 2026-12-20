@@ -1,7 +1,24 @@
 import * as T from "three";
-import { approach, axis, clamp, distance, figure, random, tree, v, type Setup, type World } from "./world";
+import {
+  approach,
+  axis,
+  clamp,
+  distance,
+  figure,
+  random,
+  tree,
+  v,
+  type Setup,
+  type World,
+} from "./world";
 
-type Island = { x: number; z: number; width: number; length: number; y: number };
+type Island = {
+  x: number;
+  z: number;
+  width: number;
+  length: number;
+  y: number;
+};
 const gardenCourses: Island[][] = [
   [
     { x: 0, z: 0, width: 12, length: 17, y: 0 },
@@ -35,7 +52,8 @@ function onIsland(point: T.Vector3, island: Island, margin = 0) {
 }
 function portal(world: World, x: number, y: number, z: number, color: string) {
   const gate = world.group(x, y, z);
-  for (const side of [-1, 1]) world.box(side * 1.4, 1.25, 0, 0.42, 2.5, 0.54, "#965c65", 0, gate);
+  for (const side of [-1, 1])
+    world.box(side * 1.4, 1.25, 0, 0.42, 2.5, 0.54, "#965c65", 0, gate);
   world.box(0, 2.57, 0, 3.2, 0.48, 0.55, "#ffce80", 0.25, gate);
   world.ring(0, 1.42, 0, 1.06, color, gate);
   world.box(0, 0.07, 0, 3.25, 0.14, 1.3, "#e1b085", 0, gate);
@@ -62,14 +80,42 @@ const garden: Setup = (world, game, level) => {
   const islands = gardenCourses[level];
   islands.forEach((island, i) => {
     const { x, z, y, width, length } = island;
-    world.box(x, y - 0.52, z, width, 1.05, length, i % 2 ? "#b96b58" : "#aa6754");
-    world.box(x, y - 0.08, z, width + 0.14, 0.18, length + 0.16, i % 2 ? "#58a56c" : "#60b478");
-    const base = world.mesh("islet", () => new T.ConeGeometry(1, 1, 5), "#8b5963");
+    world.box(
+      x,
+      y - 0.52,
+      z,
+      width,
+      1.05,
+      length,
+      i % 2 ? "#b96b58" : "#aa6754",
+    );
+    world.box(
+      x,
+      y - 0.08,
+      z,
+      width + 0.14,
+      0.18,
+      length + 0.16,
+      i % 2 ? "#58a56c" : "#60b478",
+    );
+    const base = world.mesh(
+      "islet",
+      () => new T.ConeGeometry(1, 1, 5),
+      "#8b5963",
+    );
     base.position.set(x, y - 2.25, z);
     base.rotation.x = Math.PI;
     base.scale.set(width * 0.57, 3.3, length * 0.58);
     for (const side of [-1, 1]) {
-      world.box(x + side * (width / 2 - 0.31), y + 0.06, z, 0.22, 0.12, length - 0.5, "#bcd488");
+      world.box(
+        x + side * (width / 2 - 0.31),
+        y + 0.06,
+        z,
+        0.22,
+        0.12,
+        length - 0.5,
+        "#bcd488",
+      );
       tree(
         world,
         x + side * (width * 0.36),
@@ -80,15 +126,20 @@ const garden: Setup = (world, game, level) => {
       );
     }
     for (let stone = -1; stone <= 1; stone++)
-      world.cylinder(x + stone * 0.8, y + 0.012, z - length * 0.29, 0.28, 0.05, "#dedbb0");
+      world.cylinder(
+        x + stone * 0.8,
+        y + 0.012,
+        z - length * 0.29,
+        0.28,
+        0.05,
+        "#dedbb0",
+      );
   });
-  const gems = islands
-    .slice(1, -1)
-    .map(({ x, y, z }, i) => ({
-      mesh: world.gem(x, y + 0.92, z - 0.5, 0.51, i % 2 ? "#fff197" : "#ffcf68"),
-      y,
-      got: false,
-    }));
+  const gems = islands.slice(1, -1).map(({ x, y, z }, i) => ({
+    mesh: world.gem(x, y + 0.92, z - 0.5, 0.51, i % 2 ? "#fff197" : "#ffcf68"),
+    y,
+    got: false,
+  }));
   const last = islands[islands.length - 1];
   const goal = portal(world, last.x, last.y, last.z - 2, "#8bf9b5");
   const runner = figure(world, 0, 1.9, "#f7cf79", "#634a8c");
@@ -115,7 +166,11 @@ const garden: Setup = (world, game, level) => {
   function follow(dt: number) {
     const y = player.position.y;
     world.view(
-      v(player.position.x * 0.7 + 3.6, Math.max(y, -0.2) + 5.3, player.position.z + 8.2),
+      v(
+        player.position.x * 0.7 + 3.6,
+        Math.max(y, -0.2) + 5.3,
+        player.position.z + 8.2,
+      ),
       v(player.position.x * 0.49, y + 0.35, player.position.z - 5.6),
       dt,
       7,
@@ -128,7 +183,11 @@ const garden: Setup = (world, game, level) => {
       cooldown -= dt;
       dash = Math.max(0, dash - dt);
       invulnerable = Math.max(0, invulnerable - dt);
-      const move = v(axis(input, "right", "left"), 0, -axis(input, "up", "down"));
+      const move = v(
+        axis(input, "right", "left"),
+        0,
+        -axis(input, "up", "down"),
+      );
       if (move.lengthSq() > 1) move.normalize();
       if (input.pressed.has("action") && grounded) {
         vy = 8.8;
@@ -140,9 +199,18 @@ const garden: Setup = (world, game, level) => {
         cooldown = 1.4;
       }
       const speed = dash ? 13 : 7.4;
-      velocity.x = approach(velocity.x, move.x * speed, dt * (grounded ? 42 : 23));
-      velocity.z = approach(velocity.z, move.z * speed, dt * (grounded ? 42 : 23));
-      if (move.lengthSq()) player.rotation.y = Math.atan2(velocity.x, velocity.z);
+      velocity.x = approach(
+        velocity.x,
+        move.x * speed,
+        dt * (grounded ? 42 : 23),
+      );
+      velocity.z = approach(
+        velocity.z,
+        move.z * speed,
+        dt * (grounded ? 42 : 23),
+      );
+      if (move.lengthSq())
+        player.rotation.y = Math.atan2(velocity.x, velocity.z);
       const before = player.position.y;
       player.position.addScaledVector(velocity, dt);
       vy -= 21 * dt;
@@ -164,7 +232,8 @@ const garden: Setup = (world, game, level) => {
       }
       for (const item of gems) {
         item.mesh.rotation.y += dt * 2;
-        item.mesh.position.y = item.y + 0.88 + Math.sin(time * 3 + item.y) * 0.19;
+        item.mesh.position.y =
+          item.y + 0.88 + Math.sin(time * 3 + item.y) * 0.19;
         if (
           !item.got &&
           distance(item.mesh.position, player.position) < 0.88 &&
@@ -179,7 +248,8 @@ const garden: Setup = (world, game, level) => {
       for (const d of drones)
         if (d.active) {
           d.robot.position.x =
-            d.island.x + Math.sin(time * (1.1 + level * 0.22) + d.i) * d.island.width * 0.32;
+            d.island.x +
+            Math.sin(time * (1.1 + level * 0.22) + d.i) * d.island.width * 0.32;
           d.robot.rotation.y = Math.sin(time + d.i);
           if (
             distance(d.robot.position, player.position) < 0.78 &&
@@ -218,7 +288,9 @@ const garden: Setup = (world, game, level) => {
       if (reached || lives <= 0)
         world.end({
           won: reached,
-          score: reached ? 80 + Math.round((lives / 3) * 20) : Math.round((found / gems.length) * 65),
+          score: reached
+            ? 80 + Math.round((lives / 3) * 20)
+            : Math.round((found / gems.length) * 65),
           detail: reached
             ? "The sunstones reopened the sky gate."
             : "The courier is out of hearts. Try timing jumps from the platform edge.",
@@ -237,23 +309,65 @@ const garden: Setup = (world, game, level) => {
 };
 
 const skyline: Setup = (world, game, level) => {
-  world.light(["#503569", "#3b4c7b", "#1a2654"][level], "#302036", "#e5bdff", 0.009, 2.25);
+  world.light(
+    ["#503569", "#3b4c7b", "#1a2654"][level],
+    "#302036",
+    "#e5bdff",
+    0.009,
+    2.25,
+  );
   world.stars(620, 290, 22, "#f9b8d4");
   const rng = random(36 + level),
     rooftops: Island[] = [];
   let edge = 7;
   for (let i = 0; i < 7 + level; i++) {
     const length = 13 + rng() * 9;
-    const island = { x: 0, z: edge - length / 2, width: 12, length, y: Math.sin(i * 0.9) * 0.55 };
+    const island = {
+      x: 0,
+      z: edge - length / 2,
+      width: 12,
+      length,
+      y: Math.sin(i * 0.9) * 0.55,
+    };
     rooftops.push(island);
     edge -= length + 3.55 + rng() * 0.9 + level * 0.38;
-    world.box(0, island.y - 8, island.z, 12, 16, length, ["#313052", "#3b3a62", "#26344e"][i % 3]);
+    world.box(
+      0,
+      island.y - 8,
+      island.z,
+      12,
+      16,
+      length,
+      ["#313052", "#3b3a62", "#26344e"][i % 3],
+    );
     world.box(0, island.y - 0.2, island.z, 12.2, 0.4, length, "#585f7b");
     for (const side of [-1, 1])
-      world.box(side * 5.92, island.y + 0.09, island.z, 0.16, 0.15, length, "#fc77b5", 0.65);
+      world.box(
+        side * 5.92,
+        island.y + 0.09,
+        island.z,
+        0.16,
+        0.15,
+        length,
+        "#fc77b5",
+        0.65,
+      );
     for (const x of [-1.8, 1.8])
-      world.box(x, island.y + 0.02, island.z, 0.06, 0.03, length - 0.5, "#98a2cd", 0.1);
-    for (let z = island.z - length * 0.38; z < island.z + length * 0.38; z += 2.9) {
+      world.box(
+        x,
+        island.y + 0.02,
+        island.z,
+        0.06,
+        0.03,
+        length - 0.5,
+        "#98a2cd",
+        0.1,
+      );
+    for (
+      let z = island.z - length * 0.38;
+      z < island.z + length * 0.38;
+      z += 2.9
+    ) {
       world.box(6.01, island.y - 2.7, z, 0.06, 0.68, 1.3, "#e4a2bf", 0.5);
       world.box(-6.01, island.y - 2.7, z, 0.06, 0.68, 1.3, "#a6c9ff", 0.45);
     }
@@ -263,7 +377,15 @@ const skyline: Setup = (world, game, level) => {
       z = -190 + rng() * 227;
     if (Math.abs(x) < 12) continue;
     const h = 7 + rng() * 22;
-    world.box(x, -23 + h / 2, z, 4 + rng() * 6, h, 4 + rng() * 6, ["#333352", "#433452", "#344669"][i % 3]);
+    world.box(
+      x,
+      -23 + h / 2,
+      z,
+      4 + rng() * 6,
+      h,
+      4 + rng() * 6,
+      ["#333352", "#433452", "#344669"][i % 3],
+    );
     world.box(x, -22 + h, z, 2.7, 0.1, 2.7, "#ed81a5", 0.18);
   }
   const traps = rooftops.flatMap((island, i) => {
@@ -282,11 +404,26 @@ const skyline: Setup = (world, game, level) => {
       0.27,
     );
     if (sign)
-      for (const side of [-1, 1]) world.box(x + side * 1.45, island.y + 0.78, z, 0.11, 1.55, 0.22, "#5287aa");
+      for (const side of [-1, 1])
+        world.box(
+          x + side * 1.45,
+          island.y + 0.78,
+          z,
+          0.11,
+          1.55,
+          0.22,
+          "#5287aa",
+        );
     return [{ sign, x, z, y: island.y, mesh }];
   });
   const tokens = rooftops.map((island, i) => ({
-    mesh: world.gem([-3.5, 0, 3.5][(i + 1) % 3], island.y + 0.92, island.z - 3, 0.36, "#fce38b"),
+    mesh: world.gem(
+      [-3.5, 0, 3.5][(i + 1) % 3],
+      island.y + 0.92,
+      island.z - 3,
+      0.36,
+      "#fce38b",
+    ),
     got: false,
   }));
   const stop = rooftops[rooftops.length - 1];
@@ -330,7 +467,12 @@ const skyline: Setup = (world, game, level) => {
       p.y += vy * dt;
       grounded = false;
       for (const [index, island] of rooftops.entries())
-        if (onIsland(p, island) && vy <= 0 && old >= island.y - 0.09 && p.y <= island.y) {
+        if (
+          onIsland(p, island) &&
+          vy <= 0 &&
+          old >= island.y - 0.09 &&
+          p.y <= island.y
+        ) {
           p.y = island.y;
           vy = 0;
           grounded = true;
@@ -390,15 +532,42 @@ const skyline: Setup = (world, game, level) => {
         });
     },
     frame: () => ({
-      instruction: "Jump gaps and orange barriers. Slide under blue signs.",
+      instruction: (() => {
+        const p = model.actor.position;
+        const roof = rooftops[checkpoint];
+        const edge = p.z - roof.z + roof.length / 2;
+        const danger = traps.find(
+          (t) => Math.abs(p.x - t.x) < 1.65 && p.z > t.z && p.z - t.z < 8,
+        );
+        if (danger)
+          return (
+            (danger.sign ? "Slide below the sign" : "Jump the barrier") +
+            " · " +
+            Math.ceil(p.z - danger.z) +
+            " m"
+          );
+        if (grounded && edge < 7 && checkpoint < rooftops.length - 1)
+          return (
+            "Roof edge in " +
+            Math.ceil(Math.max(0, edge)) +
+            " m · jump near the edge."
+          );
+        return "Jump gaps and barriers. Slide under signs.";
+      })(),
       stats: [
         ["Hearts", hearts],
         ["Tokens", tokensFound],
-        ["To helipad", Math.max(0, Math.round(model.actor.position.z - gate.position.z)) + " m"],
+        [
+          "To helipad",
+          Math.max(0, Math.round(model.actor.position.z - gate.position.z)) +
+            " m",
+        ],
       ],
       progress: clamp(-model.actor.position.z / -gate.position.z, 0, 1),
     }),
   };
 };
 export const setupPlatform: Setup = (world, game, difficulty) =>
-  game.key === "skyline-runner" ? skyline(world, game, difficulty) : garden(world, game, difficulty);
+  game.key === "skyline-runner"
+    ? skyline(world, game, difficulty)
+    : garden(world, game, difficulty);

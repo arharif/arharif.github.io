@@ -1,6 +1,8 @@
-import { defaultQuality, graphicsContext } from "./graphics";
+import { shared } from "../playverse";
+import { actions, command, keyMap, padInput } from "./controls";
+import { defaultQuality } from "./graphics";
 import type { Quality } from "./graphics";
-import { QuietMaze } from './QuietMaze';
+import type { DisplayMode } from "./display";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowDown,
@@ -17,7 +19,15 @@ import {
 } from "lucide-react";
 import type { Campaign } from "../odyssey";
 import type { ArcadeGame, ArcadeId } from "./catalogue";
-import type { Direction, Frame, Input, Key, RoundEnd, Setup } from "./world";
+import type {
+  Direction,
+  Frame,
+  Input,
+  Key,
+  MatchRules,
+  RoundEnd,
+  Setup,
+} from "./world";
 import { safeStorage } from "@/lib/storage";
 
 const engines = {
@@ -49,9 +59,12 @@ const engines = {
   scrap: () => import("./scrap").then((engine) => engine.setupScrap),
   lockdown: () => import("./lockdown").then((engine) => engine.setupLockdown),
   "dead-air": () => import("./deadAir").then((engine) => engine.setupDeadAir),
-  clockwork: () => import("./clockwork").then((engine) => engine.setupClockwork),
+  clockwork: () =>
+    import("./clockwork").then((engine) => engine.setupClockwork),
 };
-function setup(game: ArcadeGame, level: number): Promise<Setup> {
+export function setup(game: ArcadeGame, level: number): Promise<Setup> {
+  if (game.key === "x1-super-adventure" && level >= 6)
+    return import("./skybound").then((m) => m.skybound);
   if (game.key === "x1-super-adventure" && level >= 3)
     return import("./celestial").then((engine) => engine.celestial);
   if (game.key === "x1-chess")
@@ -61,19 +74,6 @@ function setup(game: ArcadeGame, level: number): Promise<Setup> {
   return engines[game.family]();
 }
 
-const bindings: Record<string, Key> = {
-  ArrowUp: "up",
-  KeyW: "up",
-  ArrowDown: "down",
-  KeyS: "down",
-  ArrowLeft: "left",
-  KeyA: "left",
-  ArrowRight: "right",
-  KeyD: "right",
-  Space: "action",
-  ShiftLeft: "special",
-  ShiftRight: "special",
-};
 const arrows: [Direction, typeof ArrowUp, string][] = [
   ["up", ArrowUp, "Up"],
   ["left", ArrowLeft, "Left"],
@@ -106,8 +106,10 @@ function playTone(
     miss: [155, 107],
   };
   const [from, to] = tones[sound];
-  const mechanical = family === "drive" || family === "ride" || family === "monster-trucks";
-  const electronic = family === "flight" || family === "world" || family === "reels";
+  const mechanical =
+    family === "drive" || family === "ride" || family === "monster-trucks";
+  const electronic =
+    family === "flight" || family === "world" || family === "reels";
   const tuning = mechanical ? 0.68 : electronic ? 1.2 : 1;
   source.type = sound === "hit" || electronic ? "triangle" : "sine";
   const at = state.currentTime;
@@ -126,6 +128,12 @@ function playTone(
 }
 
 type Props = {
+  graphics: DisplayMode;
+  local: boolean;
+  resumeSky: boolean;
+  steeringAssist: boolean;
+  timeTrial: boolean;
+  matchRules: MatchRules;
   game: ArcadeGame;
   difficulty: number;
   campaign?: Campaign;
@@ -136,6 +144,12 @@ type Props = {
   visit(id: ArcadeId): void;
 };
 export default function PlayGame({
+  graphics,
+  local,
+  resumeSky,
+  steeringAssist,
+  timeTrial,
+  matchRules,
   game,
   difficulty,
   campaign,
@@ -146,7 +160,69 @@ export default function PlayGame({
   visit,
 }: Props) {
   const mission = useRef(campaign);
-  const [practice, setPractice] = useState(false);
+  const undo = useRef<(() => void) | undefined>(undefined);
+  const dual = local && shared.has(game.key);
+  const keys = useRef(keyMap());
+  const pads = useRef<number[]>([]);
+  const [padNote, notePad] = useState("");
+  function controllers() {
+    try {
+      return Array.from(navigator.getGamepads?.() || []).filter(
+        (p): p is Gamepad => !!p && p.connected && p.mapping === "standard",
+      );
+    } catch {
+      return [];
+    }
+  }
+  function join() {
+    const pad = controllers().find((p) => !pads.current.includes(p.index));
+    if (pad && pads.current.length < (dual ? 2 : 1)) {
+      pads.current.push(pad.index);
+      notePad(
+        "Controller joined as P" +
+          pads.current.length +
+          ". Use the left stick, A and B.",
+      );
+    } else if (!pad)
+      notePad(
+        "Press a button on an unassigned standard controller and try again.",
+      );
+    visible()?.focus();
+  }
+  function disconnect() {
+    pads.current = [];
+    notePad("Controller disconnected. Rejoin or use the keyboard.");
+    pause(true);
+  }
+  function pollPads() {
+    if (!pads.current.length) return;
+    const connected = controllers();
+    if (pads.current.some((id) => !connected.some((p) => p.index === id)))
+      return disconnect();
+    pads.current.forEach((id, i) => {
+      const pad = connected.find((p) => p.index === id);
+      if (!pad) return disconnect();
+      padInput(pad).forEach((down, j) =>
+        setKey(actions[j], "pad:" + id, down, i === 1),
+      );
+      if (pad.buttons[9]?.pressed) pause(true);
+    });
+  }
+
+  const [lite, setLite] = useState(graphics === "lightweight");
+  const [interrupted, interrupt] = useState(false);
+  const [confirming, confirm] = useState(false);
+  const retry = useRef<() => void>();
+  const cpu = useRef<HTMLCanvasElement>(null);
+  const visible = () => (cpu.current?.hidden ? canvas.current : cpu.current);
+  const second = useRef<Input>({
+    held: new Set(),
+    pressed: new Set(),
+    released: new Set(),
+    clicked: false,
+    pointer: null,
+  });
+  const secondSources = useRef(new Map<Key, Set<string>>());
   const canvas = useRef<HTMLCanvasElement>(null);
   const consoleArea = useRef<HTMLDivElement>(null);
   const input = useRef<Input>({
@@ -173,7 +249,9 @@ export default function PlayGame({
   const wakeRenderer = useRef<() => void>();
   const [quality, setQuality] = useState(currentQuality);
   const qualityRef = useRef(quality);
-  const [ready, setReady] = useState<"loading" | "active" | "lost" | "unsupported" | "failed">("loading");
+  const [ready, setReady] = useState<
+    "loading" | "active" | "lost" | "unsupported" | "failed"
+  >("loading");
   const [fps, setFps] = useState<number>();
   const [frame, setFrame] = useState<Frame | null>(null);
   const [result, setResult] = useState<RoundEnd | null>(null);
@@ -194,6 +272,13 @@ export default function PlayGame({
       : game.special;
 
   function clearInput() {
+    secondSources.current.clear();
+    for (const set of [
+      second.current.held,
+      second.current.pressed,
+      second.current.released,
+    ])
+      set.clear();
     activeSources.current.clear();
     input.current.held.clear();
     input.current.pressed.clear();
@@ -203,28 +288,31 @@ export default function PlayGame({
     pointerLeft.current = false;
   }
   function pause(value: boolean) {
+    if (value && resultRef.current) return;
     clearInput();
     pausedRef.current = value;
     setPaused(value);
     if (!value) {
-      canvas.current?.focus({ preventScroll: true });
+      visible()?.focus({ preventScroll: true });
       wakeRenderer.current?.();
     }
   }
-  function setKey(key: Key, source: string, down: boolean) {
-    const current = activeSources.current.get(key) ?? new Set<string>();
+  function setKey(key: Key, source: string, down: boolean, p2 = false) {
+    const sources = p2 ? secondSources.current : activeSources.current,
+      player = p2 ? second.current : input.current;
+    const current = sources.get(key) ?? new Set<string>();
     const had = current.size > 0;
     if (down) current.add(source);
     else current.delete(source);
-    if (current.size) activeSources.current.set(key, current);
-    else activeSources.current.delete(key);
+    if (current.size) sources.set(key, current);
+    else sources.delete(key);
     if (!had && current.size) {
-      input.current.held.add(key);
-      input.current.pressed.add(key);
+      player.held.add(key);
+      player.pressed.add(key);
     }
     if (had && !current.size) {
-      input.current.held.delete(key);
-      input.current.released.add(key);
+      player.held.delete(key);
+      player.released.add(key);
     }
   }
 
@@ -234,7 +322,7 @@ export default function PlayGame({
       dispose = () => {};
     const element = canvas.current;
     if (!element) return;
-    let lost = false, failed = false;
+    let failed = false;
     const stop = () => {
       clearInput();
       pausedRef.current = true;
@@ -252,42 +340,13 @@ export default function PlayGame({
       dispose();
       dispose = () => {};
     };
-    const context = graphicsContext(element, qualityRef.current);
-    if (!context) {
-      stop();
-      setReady("unsupported");
-      return;
-    }
-    const contextLost = (event: Event) => {
-      event.preventDefault();
-      if (failed || resultRef.current) return;
-      lost = true;
-      stop();
-      setPaused(true);
-      setReady("lost");
-    };
-    const contextRestored = () => {
-      // Let Three.js rebuild its GL state first. Keep the simulation and
-      // input clock paused until the player chooses to resume.
-      requestAnimationFrame(() => {
-        if (!stillMounted || !lost || failed || context.isContextLost()) return;
-        lost = false;
-        if (!refreshQuality.current) {
-          setReady("loading");
-          if (!loading) void load().catch(fail);
-          return;
-        }
-        refreshQuality.current();
-        if (!failed) setReady("active");
-      });
-    };
-    element.addEventListener("webglcontextlost", contextLost);
-    element.addEventListener("webglcontextrestored", contextRestored);
-    let loading = true;
-    const load = () => Promise.all([setup(game, difficulty), import("three"), import("./world")])
-      .then(([start, three, { World }]) => {
-        if (!stillMounted) return;
-        if (lost || context.isContextLost()) { loading = false; return; }
+    const load = () =>
+      Promise.all([
+        setup(game, difficulty),
+        import("./display"),
+        import("./world"),
+      ]).then(([start, { createDisplay }, { World }]) => {
+        if (!stillMounted || !cpu.current) return;
         const world = new World(
           (summary) => {
             if (resultRef.current) return;
@@ -303,76 +362,82 @@ export default function PlayGame({
           },
           (id) => onVisit.current(id),
         );
-        let renderer: InstanceType<typeof three.WebGLRenderer>;
-        try {
-          renderer = new three.WebGLRenderer({
-            canvas: element,
-            context,
-          });
-        } catch (error) {
-          world.dispose();
-          throw error;
-        }
-        let resize: ResizeObserver | undefined;
-        dispose = () => {
-          resize?.disconnect();
-          world.dispose();
-          renderer.dispose();
-          renderer.forceContextLoss();
-        };
+        world.local = local;
+        world.steeringAssist = steeringAssist;
+        world.timeTrial = timeTrial;
+        world.matchRules = matchRules;
+        world.resumeSky = resumeSky;
+        world.second = second.current;
+        dispose = () => world.dispose();
         const run = start(world, game, difficulty, mission.current);
-        renderer.toneMapping = three.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
-        let scale = 1;
-        let sample = 0;
-        let frameTime = 0;
-        function applyGraphics() {
-          if (lost || failed || !stillMounted) return;
-          try { resizeScene(); } catch (error) { fail(error); }
-        }
+        undo.current = run.undo;
+        const screen = createDisplay(
+          element,
+          cpu.current,
+          world,
+          graphics,
+          () => qualityRef.current,
+          (lite, lost) => {
+            if (!stillMounted) return;
+            setLite(lite);
+            if (lost && !resultRef.current) {
+              pause(true);
+              interrupt(true);
+            }
+          },
+        );
+        retry.current = () => {
+          interrupt(false);
+          screen.retry();
+        };
+        let scale = 1,
+          sample = 0,
+          frameTime = 0;
         function resizeScene() {
-          const mode = qualityRef.current;
-          const width = element!.clientWidth,
-            height = element!.clientHeight;
-          if (!width || !height) return;
-          renderer.setPixelRatio(
-            mode === "performance"
-              ? 0.76
-              : Math.min(
-                  window.devicePixelRatio,
-                  mode === "high" ? 1.75 : 1.15,
-                ) * (mode === "balanced" ? scale : 1),
-          );
-          renderer.shadowMap.enabled = mode === "high";
-          renderer.shadowMap.type = three.PCFShadowMap;
-          renderer.setSize(width, height, false);
-          world.camera.aspect = width / height;
-          world.camera.updateProjectionMatrix();
-          renderer.render(world.scene, world.camera);
+          screen.resize(scale);
         }
+        function applyGraphics() {
+          if (stillMounted && !failed)
+            try {
+              resizeScene();
+            } catch (e) {
+              fail(e);
+            }
+        }
+        const resize = new ResizeObserver(applyGraphics);
+        dispose = () => {
+          resize.disconnect();
+          screen.dispose();
+          world.dispose();
+        };
         refreshQuality.current = () => {
           scale = 1;
           sample = 0;
           frameTime = 0;
           applyGraphics();
         };
-        resize = new ResizeObserver(applyGraphics);
-        resize.observe(element);
+
+        resize.observe(element.parentElement!);
         resizeScene();
         let lastFrame = run.frame();
         setFrame(lastFrame);
-        if (!context.isContextLost()) {
+        {
           onStart.current();
           setReady("active");
         }
-        element.focus({ preventScroll: true });
         let last = performance.now(),
           lastHud = last,
           accumulator = 0;
         const fixed = 1 / 60;
-        let measuredAt = last, frames = 0;
+        let measuredAt = last,
+          frames = 0;
         function wake() {
-          if (!raf && !pausedRef.current && !resultRef.current && !document.hidden) {
+          if (
+            !raf &&
+            !pausedRef.current &&
+            !resultRef.current &&
+            !document.hidden
+          ) {
             last = measuredAt = performance.now();
             frames = 0;
             accumulator = 0;
@@ -382,25 +447,43 @@ export default function PlayGame({
           }
         }
         function render(now: number) {
-          try { tick(now); } catch (error) { fail(error); }
+          try {
+            tick(now);
+          } catch (error) {
+            fail(error);
+          }
         }
         function tick(now: number) {
           raf = 0;
-          if (!stillMounted || lost || failed || pausedRef.current || resultRef.current || document.hidden) return;
+          if (
+            !stillMounted ||
+            failed ||
+            pausedRef.current ||
+            resultRef.current ||
+            document.hidden
+          )
+            return;
+          pollPads();
+          if (pausedRef.current) return;
           frames++;
           if (now - measuredAt >= 1000) {
-            setFps(Math.round(1000 * frames / (now - measuredAt)));
+            setFps(Math.round((1000 * frames) / (now - measuredAt)));
             frames = 0;
             measuredAt = now;
           }
           const elapsed = Math.max(0, now - last);
-          accumulator += Math.min(0.12, elapsed / 1000);
+          accumulator += Math.min(5 / 60, elapsed / 1000);
           last = now;
           if (qualityRef.current === "balanced") {
             frameTime += Math.min(elapsed, 80);
             if (++sample >= 45) {
               const average = frameTime / sample;
-              const next = average > 25 ? Math.max(.68, scale - .12) : average < 17.5 ? Math.min(1, scale + .08) : scale;
+              const next =
+                average > 25
+                  ? Math.max(0.68, scale - 0.12)
+                  : average < 17.5
+                    ? Math.min(1, scale + 0.08)
+                    : scale;
               if (next !== scale) {
                 scale = next;
                 resizeScene();
@@ -411,6 +494,8 @@ export default function PlayGame({
           }
           while (accumulator >= fixed) {
             run.update(fixed, input.current);
+            second.current.pressed.clear();
+            second.current.released.clear();
             input.current.pressed.clear();
             input.current.released.clear();
             input.current.clicked = false;
@@ -421,13 +506,23 @@ export default function PlayGame({
             accumulator -= fixed;
             if (resultRef.current) break;
           }
-          renderer.render(world.scene, world.camera);
-          if (now - lastHud >= 105 || resultRef.current) {
+          screen.draw();
+          if (
+            (world.local && game.key === "moroccan-carta") ||
+            now - lastHud >= 105 ||
+            resultRef.current
+          ) {
             lastHud = now;
             const next = run.frame();
-            const changed = next.instruction !== lastFrame.instruction || next.progress !== lastFrame.progress
-              || next.stats.length !== lastFrame.stats.length
-              || next.stats.some(([label, value], index) => label !== lastFrame.stats[index][0] || value !== lastFrame.stats[index][1]);
+            const changed =
+              next.instruction !== lastFrame.instruction ||
+              next.progress !== lastFrame.progress ||
+              next.stats.length !== lastFrame.stats.length ||
+              next.stats.some(
+                ([label, value], index) =>
+                  label !== lastFrame.stats[index][0] ||
+                  value !== lastFrame.stats[index][1],
+              );
             if (changed) {
               lastFrame = next;
               setFrame(next);
@@ -443,8 +538,7 @@ export default function PlayGame({
       stillMounted = false;
       cancelAnimationFrame(raf);
       clearInput();
-      element.removeEventListener("webglcontextlost", contextLost);
-      element.removeEventListener("webglcontextrestored", contextRestored);
+      retry.current = undefined;
       dispose();
       refreshQuality.current = undefined;
       wakeRenderer.current = undefined;
@@ -452,11 +546,32 @@ export default function PlayGame({
         void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
     };
-  }, [game, difficulty, practice]);
+  }, [
+    game,
+    difficulty,
+    graphics,
+    local,
+    steeringAssist,
+    timeTrial,
+    matchRules,
+  ]);
 
   useEffect(() => {
-    if (practice || ready !== "active") return;
+    if (ready !== "active") return;
+    if (!pausedRef.current && !resultRef.current)
+      visible()?.focus({ preventScroll: true });
+    const mapping = (code: string) => command(code, keys.current, dual);
+    function padLost(e: GamepadEvent) {
+      if (pads.current.includes(e.gamepad.index)) disconnect();
+    }
+    addEventListener("gamepaddisconnected", padLost);
     function keyboard(event: KeyboardEvent) {
+      if (confirming) return;
+      if (event.code === "Escape") {
+        event.preventDefault();
+        if (!event.repeat && !resultRef.current) pause(true);
+        return;
+      }
       if (
         event.target instanceof HTMLElement &&
         event.target.closest("input, textarea, select, a")
@@ -472,15 +587,20 @@ export default function PlayGame({
         (event.code === "Space" || event.code === "Enter")
       )
         return;
-      const key = bindings[event.code];
-      if (key && !pausedRef.current && !resultRef.current) {
+      const [key, p2] = mapping(event.code);
+      if (
+        key &&
+        event.target === visible() &&
+        !pausedRef.current &&
+        !resultRef.current
+      ) {
         event.preventDefault();
-        setKey(key, "key:" + event.code, true);
+        setKey(key, "key:" + event.code, true, p2);
       }
     }
     function release(event: KeyboardEvent) {
-      const key = bindings[event.code];
-      if (key) setKey(key, "key:" + event.code, false);
+      const [key, p2] = mapping(event.code);
+      if (key) setKey(key, "key:" + event.code, false, p2);
     }
     function visibility() {
       if (document.hidden && !resultRef.current) pause(true);
@@ -499,13 +619,14 @@ export default function PlayGame({
     return () => {
       window.removeEventListener("pointerdown", audioGesture);
       window.removeEventListener("keydown", audioGesture);
+      removeEventListener("gamepaddisconnected", padLost);
       removeEventListener("keydown", keyboard);
       removeEventListener("keyup", release);
       removeEventListener("blur", clearInput);
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("fullscreenchange", changed);
     };
-  }, [practice, ready]);
+  }, [local, ready, confirming, lite]);
 
   async function toggleFull() {
     if (document.fullscreenElement) {
@@ -535,28 +656,29 @@ export default function PlayGame({
     input.current.pointer = { x, y };
     if (click) {
       input.current.clicked = true;
-      canvas.current?.focus({ preventScroll: true });
+      visible()?.focus({ preventScroll: true });
     }
   }
-  function touch(key: Key) {
+  function touch(key: Key, p2 = false) {
+    const player = p2 ? second : input;
     return {
       onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
         if (pausedRef.current || resultRef.current) return;
         event.preventDefault();
         event.currentTarget.setPointerCapture(event.pointerId);
-        setKey(key, "touch:" + event.pointerId, true);
+        setKey(key, "touch:" + event.pointerId, true, p2);
       },
       onPointerUp: (event: PointerEvent<HTMLButtonElement>) =>
-        setKey(key, "touch:" + event.pointerId, false),
+        setKey(key, "touch:" + event.pointerId, false, p2),
       onLostPointerCapture: (event: PointerEvent<HTMLButtonElement>) =>
-        setKey(key, "touch:" + event.pointerId, false),
+        setKey(key, "touch:" + event.pointerId, false, p2),
       onPointerCancel: (event: PointerEvent<HTMLButtonElement>) =>
-        setKey(key, "touch:" + event.pointerId, false),
+        setKey(key, "touch:" + event.pointerId, false, p2),
       onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
         if (event.detail !== 0 || pausedRef.current || resultRef.current)
           return;
-        input.current.pressed.add(key);
-        input.current.released.add(key);
+        player.current.pressed.add(key);
+        player.current.released.add(key);
       },
     };
   }
@@ -564,9 +686,13 @@ export default function PlayGame({
     try {
       soundContext.current ??= new AudioContext();
       const audio = soundContext.current;
-      void audio.resume().then(() => {
-        if (sample && soundRef.current) playTone(audio, "collect", game.family);
-      }).catch(() => undefined);
+      void audio
+        .resume()
+        .then(() => {
+          if (sample && soundRef.current)
+            playTone(audio, "collect", game.family);
+        })
+        .catch(() => undefined);
     } catch {
       soundRef.current = false;
       safeStorage.remove(soundKey);
@@ -580,7 +706,7 @@ export default function PlayGame({
     safeStorage.set(soundKey, enabled ? "1" : "0");
     if (enabled) enableAudio(true);
   }
-  if (practice) return <QuietMaze restart={restart} />;
+
   return (
     <div
       ref={consoleArea}
@@ -590,16 +716,40 @@ export default function PlayGame({
       <div className="arcade-console-bar">
         <button
           type="button"
-          disabled={ready !== "active" || Boolean(result)}
+          disabled={confirming || ready !== "active" || Boolean(result)}
           onClick={() => pause(!paused)}
         >
           {paused ? <Play /> : <Pause />}
           {paused ? "Resume" : "Pause"}
         </button>
-        <button type="button" onClick={restart}>
+        <button
+          type="button"
+          onClick={() => {
+            pause(true);
+            confirm(true);
+          }}
+        >
           <RotateCcw />
           Restart
         </button>
+        {typeof navigator.getGamepads === "function" && !result && (
+          <button
+            type="button"
+            disabled={confirming}
+            onClick={() => {
+              if (pads.current.length === (dual ? 2 : 1)) {
+                pads.current = [];
+                clearInput();
+                notePad("Controllers released.");
+                visible()?.focus();
+              } else join();
+            }}
+          >
+            {pads.current.length === (dual ? 2 : 1)
+              ? "Release pads"
+              : "Join pad"}
+          </button>
+        )}
         <button type="button" aria-pressed={sound} onClick={toggleSound}>
           {sound ? <Volume2 /> : <VolumeX />}Sound
         </button>
@@ -619,13 +769,30 @@ export default function PlayGame({
             <option value="high">High</option>
           </select>
         </label>
-        {ready === "active" && !paused && !result && fps !== undefined &&
-          <span className="arcade-fps" title="Frames rendered per second over the last sample">{fps} FPS</span>}
+        {lite && ready === "active" && (
+          <button
+            onClick={() => {
+              pause(true);
+              retry.current?.();
+            }}
+          >
+            Lightweight · Retry 3D
+          </button>
+        )}
+        {ready === "active" && !paused && !result && fps !== undefined && (
+          <span
+            className="arcade-fps"
+            title="Frames rendered per second over the last sample"
+          >
+            {fps} FPS
+          </span>
+        )}
         <button type="button" onClick={() => void toggleFull()}>
           {fullscreen || expanded ? <Minimize /> : <Maximize />}
           {fullscreen || expanded ? "Exit fullscreen" : "Fullscreen"}
         </button>
       </div>
+      {padNote && <small role="status">{padNote}</small>}
       {frame && (
         <dl className="arcade-hud" aria-label="Game statistics">
           {frame.stats.map(([key, value]) => (
@@ -637,53 +804,87 @@ export default function PlayGame({
         </dl>
       )}
       <div className="arcade-stage">
-        <canvas
-          ref={canvas}
-          tabIndex={0}
-          aria-label={game.title + " play area"}
-          data-ready={ready === "active" ? "true" : undefined}
-          onPointerDown={(event) => {
-            if (event.pointerType === "touch")
-              event.currentTarget.setPointerCapture(event.pointerId);
-            pointer(event);
-          }}
-          onPointerMove={(event) => pointer(event)}
-          onPointerUp={(event) => pointer(event, true)}
-          onPointerCancel={() => {
-            input.current.pointer = null;
-            input.current.clicked = false;
-            pointerLeft.current = false;
-          }}
-          onPointerLeave={() => {
-            if (input.current.clicked) pointerLeft.current = true;
-            else input.current.pointer = null;
-          }}
-        />
+        {[false, true].map((flat) => (
+          <canvas
+            key={String(flat)}
+            hidden={flat !== lite}
+            data-renderer={flat ? "lightweight" : "webgl"}
+            ref={flat ? cpu : canvas}
+            tabIndex={0}
+            aria-label={game.title + " play area"}
+            data-ready={
+              flat === lite && ready === "active" ? "true" : undefined
+            }
+            onPointerDown={(event) => {
+              if (event.pointerType === "touch")
+                event.currentTarget.setPointerCapture(event.pointerId);
+              pointer(event);
+            }}
+            onPointerMove={(event) => pointer(event)}
+            onPointerUp={(event) => pointer(event, true)}
+            onPointerCancel={() => {
+              input.current.pointer = null;
+              input.current.clicked = false;
+              pointerLeft.current = false;
+            }}
+            onPointerLeave={() => {
+              if (input.current.clicked) pointerLeft.current = true;
+              else input.current.pointer = null;
+            }}
+          />
+        ))}
         {ready === "loading" && (
           <div className="arcade-stage-message" role="status">
             Preparing {game.title}…
           </div>
         )}
-        {(ready === "unsupported" || ready === "lost" || ready === "failed") && (
+        {ready === "failed" && (
           <div className="arcade-stage-message" role="alert">
             <p>
-              {ready === "lost"
-                ? "Graphics interrupted. Your round is paused while the browser restores WebGL. Restarting discards this round."
-                : ready === "unsupported"
-                  ? "WebGL could not start. Enable hardware acceleration or try a browser with WebGL 2 support."
-                  : "The game could not load or render. Check your connection, select Performance and try again."}
+              Unable to load {game.title}. Check your connection and try again.
             </p>
             <button onClick={restart}>Try again</button>
-            <button className="arcade-primary" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>
           </div>
         )}
-        {paused && ready === "active" && !result && (
+        {confirming ? (
           <div className="arcade-stage-message">
-            <h3>Paused</h3>
-            <button onClick={() => pause(false)}>Resume game</button>
+            <h3>Restart this round?</h3>
+            <p>Unsaved moves will be lost.</p>
+            <button onClick={restart}>Restart round</button>
+            <button
+              autoFocus
+              onClick={() => {
+                confirm(false);
+                if (!result) pause(false);
+              }}
+            >
+              Cancel
+            </button>
           </div>
+        ) : (
+          paused &&
+          ready === "active" &&
+          !result && (
+            <div className="arcade-stage-message">
+              <h3>Paused</h3>
+              {interrupted && (
+                <p role="alert">
+                  Graphics interrupted. Your round is ready in lightweight mode.
+                </p>
+              )}
+              <button
+                autoFocus
+                onClick={() => {
+                  interrupt(false);
+                  pause(false);
+                }}
+              >
+                Resume game
+              </button>
+            </div>
+          )
         )}
-        {result && (
+        {result && !confirming && (
           <section className="arcade-stage-message" aria-label="Round result">
             <p className="arcade-result-kicker">
               {result.won ? "Challenge complete" : "Round finished"}
@@ -692,53 +893,89 @@ export default function PlayGame({
             <p>{result.detail}</p>
             <div>
               <button onClick={restart}>Play again</button>
-              {result.won && difficulty < game.levels.length - 1 && !(game.key === "x1-super-adventure" && difficulty === 2) && (
-                <button className="arcade-primary" onClick={advance}>
-                  Next challenge <ArrowRight size={16} />
-                </button>
-              )}
+              {result.won &&
+                matchRules !== "cup" &&
+                difficulty < game.levels.length - 1 &&
+                !(game.key === "x1-super-adventure" && difficulty === 2) && (
+                  <button className="arcade-primary" onClick={advance}>
+                    Next challenge <ArrowRight size={16} />
+                  </button>
+                )}
             </div>
           </section>
         )}
       </div>
+      {ready === "active" && game.key === "gravity-shift" && !result && (
+        <button
+          type="button"
+          disabled={paused || confirming}
+          onClick={() => {
+            clearInput();
+            undo.current?.();
+            visible()?.focus({ preventScroll: true });
+          }}
+        >
+          Undo last move
+        </button>
+      )}
       {frame && <p className="arcade-status">{frame.instruction}</p>}
       {frame && game.key !== "x1-chess" && (
         <progress aria-label="Round progress" value={frame.progress} max={1} />
       )}
       {ready === "active" && !result && (
-        <div className="arcade-inputs" aria-label="Touch controls">
-          {directions.length > 0 && (
+        <div className={dual ? "pv-dual" : undefined}>
+          {(dual ? [false, true] : [false]).map((p2) => (
             <div
-              className="arcade-dpad"
-              data-lateral={directions.length === 2 || undefined}
+              key={Number(p2)}
+              className="arcade-inputs"
+              role="group"
+              aria-label={
+                dual ? (p2 ? "P2" : "P1") + " touch controls" : "Touch controls"
+              }
             >
-              {directions.map(([key, Icon, label]) => (
-                <button
-                  aria-label={label}
-                  key={key}
-                  type="button"
-                  data-direction={key}
-                  disabled={paused}
-                  {...touch(key)}
+              {dual && <strong>{p2 ? "P2" : "P1"}</strong>}
+              {directions.length > 0 && (
+                <div
+                  className="arcade-dpad"
+                  data-lateral={directions.length === 2 || undefined}
                 >
-                  <Icon size={20} />
+                  {directions.map(([key, Icon, label]) => (
+                    <button
+                      aria-label={label}
+                      key={key}
+                      type="button"
+                      data-direction={key}
+                      disabled={paused || confirming}
+                      {...touch(key, p2)}
+                    >
+                      <Icon size={20} />
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="arcade-actions">
+                <button
+                  type="button"
+                  disabled={paused || confirming}
+                  {...touch("special", p2)}
+                >
+                  {dual && game.key === "x1-football"
+                    ? "Dash"
+                    : dual && game.key === "battle-arena"
+                      ? "Dash"
+                      : specialLabel}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  disabled={paused || confirming}
+                  className="arcade-primary"
+                  {...touch("action", p2)}
+                >
+                  {dual && game.key === "battle-arena" ? "Strike" : game.action}
+                </button>
+              </div>
             </div>
-          )}
-          <div className="arcade-actions">
-            <button type="button" disabled={paused} {...touch("special")}>
-              {specialLabel}
-            </button>
-            <button
-              type="button"
-              disabled={paused}
-              className="arcade-primary"
-              {...touch("action")}
-            >
-              {game.action}
-            </button>
-          </div>
+          ))}
         </div>
       )}
     </div>

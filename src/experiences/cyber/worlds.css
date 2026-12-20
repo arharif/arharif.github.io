@@ -374,3 +374,10 @@
     background-image: url(/art/cyber/tour-mobile.webp);
   }
 }
+.cw-inspection{display:grid;gap:.5rem;padding:.8rem;border-radius:12px;border:1px solid #65578d;background:#171832}
+.cw-inspection h3{font-size:1.08rem;color:#fff}
+.cw-inspection p{font-size:.9rem;line-height:1.4}
+.cw-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.cw .cw-services button{padding:.35rem;font-size:.8rem;min-height:44px}
+.cw .cw-services [aria-pressed=true]{outline:2px solid #ffe2a8}
+.cw-bar a{color:#fcce89;display:inline-flex;align-items:center;min-height:44px}

@@ -209,7 +209,7 @@ export const setupChess: Setup = (world, game, level) => {
       detail: won
         ? "Checkmate. White wins."
         : mate
-          ? "Checkmate. The opponent wins."
+          ? "Checkmate. Black wins."
           : chess.isStalemate()
             ? "Draw by stalemate."
             : chess.isThreefoldRepetition()
@@ -228,7 +228,7 @@ export const setupChess: Setup = (world, game, level) => {
     selected = undefined;
     moves = [];
     world.sound(update.captured ? "collect" : "hit");
-    if (!finish() && chess.turn() === "b") {
+    if (!finish() && !world.local && chess.turn() === "b") {
       thinking = 0.54;
       text = "Opponent thinking…";
     } else if (!chess.isGameOver()) {
@@ -236,14 +236,14 @@ export const setupChess: Setup = (world, game, level) => {
     }
   }
   function select(square: Square) {
-    if (chess.turn() !== "w") return;
+    if (!world.local && chess.turn() !== "w") return;
     const playMove = moves.find((move) => move.to === square);
     if (playMove) {
       play(playMove);
       return;
     }
     const piece = chess.get(square);
-    selected = piece?.color === "w" ? square : undefined;
+    selected = piece?.color === chess.turn() ? square : undefined;
     moves = selected
       ? chess
           .moves({ square: selected, verbose: true })
@@ -252,7 +252,7 @@ export const setupChess: Setup = (world, game, level) => {
     text =
       selected && piece
         ? `${types[piece.type]} on ${readable(square)} · ${moves.length} legal ${moves.length === 1 ? "move" : "moves"}`
-        : "Choose a white piece.";
+        : chess.turn()==="w"?"Choose a white piece.":"Choose a black piece.";
   }
   const step: Record<Direction, [number, number]> = {
     up: [0, 1],
@@ -286,7 +286,7 @@ export const setupChess: Setup = (world, game, level) => {
       if (input.pressed.has("special")) {
         selected = undefined;
         moves = [];
-        if (chess.turn() === "w") text = "Selection cleared.";
+        if (world.local||chess.turn() === "w") text = "Selection cleared.";
       }
       if (thinking > 0) {
         thinking -= dt;

@@ -13,7 +13,14 @@ import {
   type World,
 } from "./world";
 
-function landmark(world: World, x: number, y: number, z: number, color: string, height = 1.9) {
+function landmark(
+  world: World,
+  x: number,
+  y: number,
+  z: number,
+  color: string,
+  height = 1.9,
+) {
   const node = world.group(x, y, z);
   world.cylinder(0, 0.1, 0, 0.7, 0.2, "#565575", 0, node);
   world.cylinder(0, height * 0.43, 0, 0.21, height * 0.81, "#8a8394", 0, node);
@@ -21,7 +28,12 @@ function landmark(world: World, x: number, y: number, z: number, color: string, 
   world.ring(0, 0.06, 0, 1.03, color, node).rotation.x = Math.PI / 2;
   return { node, light };
 }
-function ground(world: World, height: (x: number, z: number) => number, color: string, size = 96) {
+function ground(
+  world: World,
+  height: (x: number, z: number) => number,
+  color: string,
+  size = 96,
+) {
   const geo = new T.PlaneGeometry(size, size, 46, 46).rotateX(-Math.PI / 2);
   const p = geo.attributes.position;
   const shade = new Float32Array(p.count * 3);
@@ -42,7 +54,12 @@ function ground(world: World, height: (x: number, z: number) => number, color: s
   terrain.material.vertexColors = true;
   terrain.castShadow = false;
 }
-function trail(world: World, height: (x: number, z: number) => number, path: T.Vector3[], color: string) {
+function trail(
+  world: World,
+  height: (x: number, z: number) => number,
+  path: T.Vector3[],
+  color: string,
+) {
   for (let j = 1; j < path.length; j++) {
     const a = path[j - 1],
       b = path[j],
@@ -75,16 +92,23 @@ function walk(
     p,
     step(dt, input, time, rate = 6.15) {
       if (input.clicked) destination = world.aim(input, p.y);
-      const move = v(axis(input, "right", "left"), 0, -axis(input, "up", "down"));
+      const move = v(
+        axis(input, "right", "left"),
+        0,
+        -axis(input, "up", "down"),
+      );
       if (move.lengthSq()) destination = null;
-      else if (destination && distance(p, destination) > 0.45) move.copy(destination).sub(p).setY(0);
+      else if (destination && distance(p, destination) > 0.45)
+        move.copy(destination).sub(p).setY(0);
       if (move.lengthSq()) {
         move.normalize();
         const next = p.clone().addScaledVector(move, dt * rate);
         next.x = clamp(next.x, -bounds, bounds);
         next.z = clamp(next.z, -bounds, bounds);
         const collides = (pos: T.Vector3) =>
-          obstacles.some((obstacle) => distance(pos, obstacle.center) < obstacle.radius);
+          obstacles.some(
+            (obstacle) => distance(pos, obstacle.center) < obstacle.radius,
+          );
         if (!collides(next)) p.copy(next);
         else if (!collides(v(p.x, 0, next.z))) p.z = next.z;
         else if (!collides(v(next.x, 0, p.z))) p.x = next.x;
@@ -94,7 +118,12 @@ function walk(
       avatar.animate(time, move.lengthSq() ? rate : 0);
     },
     camera(dt) {
-      world.view(v(p.x + offsetX, p.y + 11.7, p.z + 13.2), v(p.x, p.y + 0.5, p.z - 4), dt, 6);
+      world.view(
+        v(p.x + offsetX, p.y + 11.7, p.z + 13.2),
+        v(p.x, p.y + 0.5, p.z - 4),
+        dt,
+        6,
+      );
     },
   };
 }
@@ -102,15 +131,24 @@ const compass = (p: T.Vector3, d: T.Vector3) => {
   const dx = d.x - p.x,
     dz = d.z - p.z;
   const bearing = (Math.atan2(dx, -dz) + Math.PI * 2) % (Math.PI * 2);
-  return ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"][
-    Math.round(bearing / (Math.PI / 4)) % 8
-  ];
+  return [
+    "north",
+    "northeast",
+    "east",
+    "southeast",
+    "south",
+    "southwest",
+    "west",
+    "northwest",
+  ][Math.round(bearing / (Math.PI / 4)) % 8];
 };
 const survey: Setup = (world, game, level) => {
   const sky = ["#9ebcd0", "#cda189", "#869bc2"][level];
   const surface = ["#6d9a70", "#9f845d", "#819595"][level];
   const height = (x: number, z: number) =>
-    Math.sin(x * 0.121) * 1.9 + Math.sin(z * 0.101) * 1.25 + Math.sin((x - z) * 0.14) * 0.81;
+    Math.sin(x * 0.121) * 1.9 +
+    Math.sin(z * 0.101) * 1.25 +
+    Math.sin((x - z) * 0.14) * 0.81;
   world.light(sky, "#45576a", "#f8efd0", 0.013, 2.8);
   ground(world, height, surface, 94);
   const locations = [
@@ -137,10 +175,32 @@ const survey: Setup = (world, game, level) => {
     ],
   ][level];
   const ruins = locations.map(([x, z], i) => {
-    const node = landmark(world, x, height(x, z), z, i === 0 ? "#ffe391" : "#8edcca");
+    const node = landmark(
+      world,
+      x,
+      height(x, z),
+      z,
+      i === 0 ? "#ffe391" : "#8edcca",
+    );
     for (const off of [-1.3, 1.3]) {
-      world.box(x + off, height(x + off, z) + 0.69, z - 1.12, 0.46, 1.75, 0.6, "#adb0a4");
-      world.box(x + off, height(x + off, z) + 1.6, z - 1.12, 0.68, 0.19, 0.84, "#d9c3a3");
+      world.box(
+        x + off,
+        height(x + off, z) + 0.69,
+        z - 1.12,
+        0.46,
+        1.75,
+        0.6,
+        "#adb0a4",
+      );
+      world.box(
+        x + off,
+        height(x + off, z) + 1.6,
+        z - 1.12,
+        0.68,
+        0.19,
+        0.84,
+        "#d9c3a3",
+      );
     }
     return node;
   });
@@ -151,9 +211,22 @@ const survey: Setup = (world, game, level) => {
   for (let i = 0; i < 86; i++) {
     const x = (rng() - 0.5) * 92,
       z = (rng() - 0.5) * 90;
-    if ([gate, ...ruins.map((t) => t.node.position)].some((p) => distance(p, v(x, 0, z)) < 4.6)) continue;
+    if (
+      [gate, ...ruins.map((t) => t.node.position)].some(
+        (p) => distance(p, v(x, 0, z)) < 4.6,
+      )
+    )
+      continue;
     const y = height(x, z);
-    if (i % 3) tree(world, x, z, y, 0.95 + rng() * 1.6, ["#468269", "#527e65", "#89a574"][i % 3]);
+    if (i % 3)
+      tree(
+        world,
+        x,
+        z,
+        y,
+        0.95 + rng() * 1.6,
+        ["#468269", "#527e65", "#89a574"][i % 3],
+      );
     else world.gem(x, y + 0.42, z, 0.7, "#777f84").rotation.z = 0.65;
     blockers.push({ center: v(x, y, z), radius: i % 3 ? 0.32 : 0.56 });
   }
@@ -181,7 +254,10 @@ const survey: Setup = (world, game, level) => {
       if (current) {
         current.light.rotation.y += dt * 2.1;
         current.light.position.y = 1.9 + Math.sin(time * 3.5) * 0.17;
-        if (input.pressed.has("action") && distance(current.node.position, player.p) < 2.35) {
+        if (
+          input.pressed.has("action") &&
+          distance(current.node.position, player.p) < 2.35
+        ) {
           current.light.material = world.material("#86f7ad", 0.65);
           world.sound("collect");
           index++;
@@ -210,6 +286,24 @@ const survey: Setup = (world, game, level) => {
               ? "Press Survey to record this beacon."
               : `Beacon ${index + 1} · ${Math.round(d)} m ${compass(player.p, target)}`,
         stats: [
+          [
+            "Field notes",
+            index
+              ? ruins
+                  .slice(0, index)
+                  .map(
+                    (r, i) =>
+                      "#" +
+                      (i + 1) +
+                      " (" +
+                      r.node.position.x +
+                      ", " +
+                      r.node.position.z +
+                      ")",
+                  )
+                  .join(" · ")
+              : "No sites recorded",
+          ],
           ["Charted", index + "/" + ruins.length],
           ["Time", Math.max(0, Math.ceil(limit - time)) + " s"],
         ],
@@ -220,8 +314,15 @@ const survey: Setup = (world, game, level) => {
 };
 
 const kingdom: Setup = (world, game, level) => {
-  const height = (x: number, z: number) => 0.1 * Math.sin(x / 8) * Math.sin(z / 8);
-  world.light(["#73567e", "#6e7187", "#635287"][level], "#645363", "#f3bcad", 0.018, 2.15);
+  const height = (x: number, z: number) =>
+    0.1 * Math.sin(x / 8) * Math.sin(z / 8);
+  world.light(
+    ["#73567e", "#6e7187", "#635287"][level],
+    "#645363",
+    "#f3bcad",
+    0.018,
+    2.15,
+  );
   ground(world, height, "#8a7976", 83);
   world.stars(290, 126, 32, "#f5c1d2");
   const courtyard = [
@@ -244,7 +345,17 @@ const kingdom: Setup = (world, game, level) => {
     world.cylinder(0, 1.26, 0, 0.44, 1.26, "#9985a0", 0, pedestal.node);
     world.ring(0, 2.6, 0, 0.62, pigments[i], pedestal.node);
     for (let a = 0; a < i + 1; a++)
-      world.box(-0.34 + a * 0.16, 1.13, -0.42, 0.065, 0.28, 0.05, pigments[i], 0.8, pedestal.node);
+      world.box(
+        -0.34 + a * 0.16,
+        1.13,
+        -0.42,
+        0.065,
+        0.28,
+        0.05,
+        pigments[i],
+        0.8,
+        pedestal.node,
+      );
     return pedestal;
   });
   const gate = v(0, 0, -26);
@@ -271,46 +382,60 @@ const kingdom: Setup = (world, game, level) => {
     mistakes = 0,
     message = "";
   const limit = [140, 155, 175][level];
-  const near = () => pillars.findIndex((item) => distance(player.p, item.node.position) < 2.32);
+  const near = () =>
+    pillars.findIndex((item) => distance(player.p, item.node.position) < 2.32);
   player.camera(1);
   return {
     update(dt, input) {
       time += dt;
       player.step(dt, input, time, input.held.has("special") ? 9 : 6);
       pillars.forEach((item, i) => {
-        item.light.rotation.y += dt * (order.slice(0, step).includes(i) ? 3.7 : 0.9);
+        item.light.rotation.y +=
+          dt * (order.slice(0, step).includes(i) ? 3.7 : 0.9);
       });
       if (step < order.length && input.pressed.has("action")) {
         const current = near();
         if (current >= 0) {
           if (current === order[step]) {
+            pillars[current].node.rotation.y += Math.PI / 2;
             step++;
             message = symbols[current] + " aligned.";
             world.sound("collect");
           } else {
+            pillars.forEach((item) => (item.node.rotation.y = 0));
             step = 0;
             mistakes++;
-            message = symbols[current] + " broke the sequence. The pillars reset.";
+            message =
+              symbols[current] + " broke the sequence. The pillars reset.";
             world.sound("miss");
           }
           pillars.forEach((item, i) => {
-            item.light.material = world.material(pigments[i], order.slice(0, step).includes(i) ? 1.9 : 0.4);
+            item.light.material = world.material(
+              pigments[i],
+              order.slice(0, step).includes(i) ? 1.9 : 0.4,
+            );
           });
         }
       }
-      if (step === order.length) door.position.y = Math.min(5.5, door.position.y + dt * 2.4);
+      if (step === order.length)
+        door.position.y = Math.min(5.5, door.position.y + dt * 2.4);
       player.camera(dt);
       const won = step === order.length && distance(player.p, gate) < 2.1;
       if (won || time >= limit)
         world.end({
           won,
-          score: won ? Math.max(72, 100 - mistakes * 4) : Math.round((step / order.length) * 65),
-          detail: won ? "The royal vault is open." : `${step} of ${order.length} runes aligned before dusk.`,
+          score: won
+            ? Math.max(72, 100 - mistakes * 4)
+            : Math.round((step / order.length) * 65),
+          detail: won
+            ? "The royal vault is open."
+            : `${step} of ${order.length} runes aligned before dusk.`,
         });
     },
     frame() {
       const current = near();
-      const goal = step === order.length ? gate : pillars[order[step]].node.position;
+      const goal =
+        step === order.length ? gate : pillars[order[step]].node.position;
       const direction = `${Math.round(distance(goal, player.p))} m ${compass(player.p, goal)}`;
       const text =
         step === order.length
@@ -329,8 +454,15 @@ const kingdom: Setup = (world, game, level) => {
   };
 };
 const ocean: Setup = (world, game, level) => {
-  world.light(["#427f9d", "#346682", "#294666"][level], "#3b517b", "#a2e5e2", 0.021, 2.5);
-  const bottom = (x: number, z: number) => -13 + Math.sin(x / 9) * 0.67 + Math.sin(z / 8) * 0.92;
+  world.light(
+    ["#427f9d", "#346682", "#294666"][level],
+    "#3b517b",
+    "#a2e5e2",
+    0.021,
+    2.5,
+  );
+  const bottom = (x: number, z: number) =>
+    -13 + Math.sin(x / 9) * 0.67 + Math.sin(z / 8) * 0.92;
   ground(world, bottom, "#5e8791", 123);
   const rng = random(75);
   for (let i = 0; i < 155; i++) {
@@ -338,20 +470,40 @@ const ocean: Setup = (world, game, level) => {
       z = (rng() - 0.5) * 102,
       y = bottom(x, z),
       h = 0.83 + rng() * 1.37;
-    const color = ["#f293b1", "#d5ac9f", "#8fc6b8", "#8479c7", "#c189be"][i % 5];
+    const color = ["#f293b1", "#d5ac9f", "#8fc6b8", "#8479c7", "#c189be"][
+      i % 5
+    ];
     const coral = world.group(x, y, z);
     world.cylinder(0, h * 0.4, 0, 0.22, h * 0.8, color, 0, coral);
     for (let j = 0; j < 3; j++) {
       const angle = j * 2.1 + rng();
-      const tip = v(Math.cos(angle) * h * 0.65, h * (1 + rng() * 0.3), Math.sin(angle) * h * 0.65);
+      const tip = v(
+        Math.cos(angle) * h * 0.65,
+        h * (1 + rng() * 0.3),
+        Math.sin(angle) * h * 0.65,
+      );
       world.line(v(0, h * 0.4, 0), tip, 0.1, color, 0, coral);
       world.ball(tip.x, tip.y, tip.z, 0.14, color, 0.15, coral);
     }
   }
   const fish = Array.from({ length: 24 }, (_, i) => {
     const body = world.group();
-    world.ball(0, 0, 0, 0.23, ["#dba685", "#b6e2d0", "#85bbd4"][i % 3], 0.16, body).scale.z = 0.5;
-    const tail = world.mesh("fin", () => new T.ConeGeometry(1, 1, 3), "#97ccce", 0, body);
+    world.ball(
+      0,
+      0,
+      0,
+      0.23,
+      ["#dba685", "#b6e2d0", "#85bbd4"][i % 3],
+      0.16,
+      body,
+    ).scale.z = 0.5;
+    const tail = world.mesh(
+      "fin",
+      () => new T.ConeGeometry(1, 1, 3),
+      "#97ccce",
+      0,
+      body,
+    );
     tail.scale.set(0.17, 0.25, 0.16);
     tail.position.x = -0.28;
     tail.rotation.z = -Math.PI / 2;
@@ -369,7 +521,16 @@ const ocean: Setup = (world, game, level) => {
   world.ball(0, 0.07, -0.52, 0.39, "#78c9dd", 0.45, sub);
   for (const side of [-1, 1]) {
     world.box(side * 0.6, -0.17, 0.19, 0.66, 0.11, 0.86, "#e0a77c", 0, sub);
-    world.cylinder(side * 0.61, -0.19, 0.45, 0.18, 0.68, "#b48781", 0, sub).rotation.x = Math.PI / 2;
+    world.cylinder(
+      side * 0.61,
+      -0.19,
+      0.45,
+      0.18,
+      0.68,
+      "#b48781",
+      0,
+      sub,
+    ).rotation.x = Math.PI / 2;
   }
   const buoy = v(0, -0.8, 5);
   const air = landmark(world, buoy.x, -2, buoy.z, "#8df4e6", 2.1);
@@ -394,10 +555,23 @@ const ocean: Setup = (world, game, level) => {
       [17, -6, -11],
     ],
   ][level];
-  const species = ["Fan coral", "Glass perch", "Moon anemone", "Kelp grove", "Sea star"];
+  const species = [
+    "Fan coral",
+    "Glass perch",
+    "Moon anemone",
+    "Kelp grove",
+    "Sea star",
+  ];
   const markers = sites.map(([x, y, z], i) => {
     const node = world.group(x, y, z);
-    const mark = world.gem(0, 0, 0, 0.52, ["#f6ba9d", "#ade9df", "#ef9cee", "#c7f89c", "#efbc83"][i], node);
+    const mark = world.gem(
+      0,
+      0,
+      0,
+      0.52,
+      ["#f6ba9d", "#ade9df", "#ef9cee", "#c7f89c", "#efbc83"][i],
+      node,
+    );
     world.ring(0, 0, 0, 1.6, "#b9eadd", node);
     return { node, mark };
   });
@@ -408,7 +582,12 @@ const ocean: Setup = (world, game, level) => {
     note = "";
   function camera(dt: number) {
     const p = sub.position;
-    world.view(v(p.x + 5.5, p.y + 5.9, p.z + 9.5), v(p.x, p.y - 0.45, p.z - 4.5), dt, 6);
+    world.view(
+      v(p.x + 5.5, p.y + 5.9, p.z + 9.5),
+      v(p.x, p.y - 0.45, p.z - 4.5),
+      dt,
+      6,
+    );
   }
   camera(1);
   return {
@@ -422,13 +601,19 @@ const ocean: Setup = (world, game, level) => {
       const move = v(sideways, 0, diving ? 0 : -vertical);
       if (diving) move.y = vertical ? vertical * 0.68 : -0.58;
       if (move.lengthSq()) destination = null;
-      else if (destination && distance(p, destination) > 0.6) move.copy(destination).sub(p).setY(0);
+      else if (destination && distance(p, destination) > 0.6)
+        move.copy(destination).sub(p).setY(0);
       if (move.lengthSq()) {
         if (move.lengthSq() > 1) move.normalize();
         p.addScaledVector(move, dt * 6);
         const y = bottom(p.x, p.z);
-        p.set(clamp(p.x, -53, 53), clamp(p.y, y + 0.63, 0.4), clamp(p.z, -52, 52));
-        if (Math.hypot(move.x, move.z) > 0.2) sub.rotation.y = -Math.atan2(move.x, -move.z);
+        p.set(
+          clamp(p.x, -53, 53),
+          clamp(p.y, y + 0.63, 0.4),
+          clamp(p.z, -52, 52),
+        );
+        if (Math.hypot(move.x, move.z) > 0.2)
+          sub.rotation.y = -Math.atan2(move.x, -move.z);
         sub.rotation.x = move.y * 0.37;
       }
       fish.forEach((item, i) => {
@@ -446,7 +631,10 @@ const ocean: Setup = (world, game, level) => {
       });
       oxygen -= dt * (0.66 + level * 0.16 + (p.y < -5 ? 0.31 : 0));
       if (input.pressed.has("action")) {
-        if (index < markers.length && p.distanceTo(markers[index].node.position) < 3.0) {
+        if (
+          index < markers.length &&
+          p.distanceTo(markers[index].node.position) < 3.0
+        ) {
           note = species[index] + " scanned.";
           index++;
           world.sound("collect");
@@ -477,6 +665,7 @@ const ocean: Setup = (world, game, level) => {
       return {
         instruction: `${index === markers.length ? "Return to the buoy" : species[index]} · ${d} m ${direction}${Math.abs(vertical) > 1.4 ? (vertical > 0 ? " and above" : " and deeper") : ""}${note ? " · " + note : ""}`,
         stats: [
+          ["Dive log", species.slice(0, index).join(" · ") || "Empty"],
           ["Specimens", index + "/" + markers.length],
           ["Depth", Math.max(0, -sub.position.y).toFixed(1) + " m"],
           ["Air", Math.max(0, Math.ceil(oxygen)) + "%"],
@@ -488,9 +677,17 @@ const ocean: Setup = (world, game, level) => {
 };
 
 const survival: Setup = (world, game, level) => {
-  world.light(["#88b4c3", "#c3a093", "#7287aa"][level], "#557c68", "#fff1d2", 0.011, 3.05);
+  world.light(
+    ["#88b4c3", "#c3a093", "#7287aa"][level],
+    "#557c68",
+    "#fff1d2",
+    0.011,
+    3.05,
+  );
   const height = (x: number, z: number) =>
-    2.3 * Math.exp(-(x * x + z * z) / 900) + 0.77 * Math.sin(x * 0.19) * Math.sin(z * 0.17) - 0.88;
+    2.3 * Math.exp(-(x * x + z * z) / 900) +
+    0.77 * Math.sin(x * 0.19) * Math.sin(z * 0.17) -
+    0.88;
   ground(world, height, "#b0a174", 102);
   const sea = world.box(0, -0.65, 0, 189, 0.31, 189, "#4d9fac", 0.08);
   const rng = random(79 + level);
@@ -500,18 +697,43 @@ const survival: Setup = (world, game, level) => {
       z = (rng() - 0.5) * 65,
       y = height(x, z);
     if (y < 0.1 || Math.hypot(x, z) < 5) continue;
-    tree(world, x, z, y, 1 + rng() * 1.8, ["#53866e", "#669575", "#6a9d6e"][i % 3]);
+    tree(
+      world,
+      x,
+      z,
+      y,
+      1 + rng() * 1.8,
+      ["#53866e", "#669575", "#6a9d6e"][i % 3],
+    );
     obstacles.push({ center: v(x, y, z), radius: 0.38 });
   }
   const camp = v(0, height(0, 5), 5);
-  world.ring(camp.x, camp.y + 0.068, camp.z, 2.05, "#ffe7a3").rotation.x = Math.PI / 2;
+  world.ring(camp.x, camp.y + 0.068, camp.z, 2.05, "#ffe7a3").rotation.x =
+    Math.PI / 2;
   for (let i = 0; i < 8; i++) {
     const theta = (i * Math.PI) / 4;
-    world.gem(Math.cos(theta) * 0.84, camp.y + 0.1, camp.z + Math.sin(theta) * 0.84, 0.25, "#9a8074");
+    world.gem(
+      Math.cos(theta) * 0.84,
+      camp.y + 0.1,
+      camp.z + Math.sin(theta) * 0.84,
+      0.25,
+      "#9a8074",
+    );
   }
   const shelter = world.group(camp.x, camp.y, camp.z - 1.5);
-  world.box(-0.68, 0.69, 0, 0.12, 1.75, 2.82, "#bd865a", 0, shelter).rotation.z = -0.7;
-  world.box(0.68, 0.69, 0, 0.12, 1.75, 2.82, "#c39367", 0, shelter).rotation.z = 0.7;
+  world.box(
+    -0.68,
+    0.69,
+    0,
+    0.12,
+    1.75,
+    2.82,
+    "#bd865a",
+    0,
+    shelter,
+  ).rotation.z = -0.7;
+  world.box(0.68, 0.69, 0, 0.12, 1.75, 2.82, "#c39367", 0, shelter).rotation.z =
+    0.7;
   world.box(0, 0.64, 1.16, 1.4, 0.11, 0.21, "#c29067", 0, shelter);
   shelter.visible = false;
   const spots: [string, number, number][] = [
@@ -538,7 +760,13 @@ const survival: Setup = (world, game, level) => {
       height(x, z) + 0.59,
       z,
       0.46,
-      kind === "Wood" ? "#d5a377" : kind === "Water" ? "#8be9fc" : kind === "Stone" ? "#bec1c0" : "#f29aad",
+      kind === "Wood"
+        ? "#d5a377"
+        : kind === "Water"
+          ? "#8be9fc"
+          : kind === "Stone"
+            ? "#bec1c0"
+            : "#f29aad",
     ),
     amount: kind === "Wood" ? 2 : kind === "Stone" ? 1 : (i % 2) + 1,
   }));
@@ -552,14 +780,20 @@ const survival: Setup = (world, game, level) => {
     time = 0,
     collectedWater = false,
     built = false,
+    signalled = false,
     message = "";
   const storm = [125, 117, 108][level];
   const nearest = () =>
     resources
       .filter((s) => s.amount > 0)
-      .reduce<
-        (typeof resources)[number] | undefined
-      >((best, item) => (!best || distance(player.p, item.position) < distance(player.p, best.position) ? item : best), undefined);
+      .reduce<(typeof resources)[number] | undefined>(
+        (best, item) =>
+          !best ||
+          distance(player.p, item.position) < distance(player.p, best.position)
+            ? item
+            : best,
+        undefined,
+      );
   player.camera(1);
   return {
     update(dt, input) {
@@ -574,7 +808,10 @@ const survival: Setup = (world, game, level) => {
       });
       if (input.pressed.has("action")) {
         const resource = nearest();
-        if (resource && distance(player.p, resource.position) < 2.05) {
+        if (built && distance(player.p, camp) < 2.7) {
+          signalled = true;
+          world.sound("collect");
+        } else if (resource && distance(player.p, resource.position) < 2.05) {
           if (resource.kind === "Wood") wood += resource.amount;
           if (resource.kind === "Stone") stone += resource.amount;
           if (resource.kind === "Water") {
@@ -593,43 +830,55 @@ const survival: Setup = (world, game, level) => {
           collectedWater
         ) {
           built = true;
+          wood -= needWood;
+          stone -= needStone;
           shelter.visible = true;
           message = "Shelter built.";
           world.sound("collect");
         }
       }
       player.camera(dt);
-      if (built || time >= storm || thirst <= 0 || food <= 0)
+      if (signalled || time >= storm || thirst <= 0 || food <= 0)
         world.end({
-          won: built,
-          score: built
+          won: signalled,
+          score: signalled
             ? 90 + Math.round(Math.min(thirst, food) * 0.1)
-            : Math.round(Math.min(1, (wood + stone) / (needWood + needStone)) * 65),
-          detail: built
-            ? "Camp is stocked and the shelter is ready for the storm."
-            : "The island challenge ended before camp was ready.",
+            : Math.round(
+                Math.min(1, (wood + stone) / (needWood + needStone)) * 65,
+              ),
+          detail: signalled
+            ? "Rescue signal received. Your shelter held through the storm."
+            : "The island challenge ended before the signal went out.",
         });
     },
     frame() {
       const ready = wood >= needWood && stone >= needStone && collectedWater;
       const resource = nearest(),
-        p = ready ? camp : resource?.position;
+        p = ready || built ? camp : resource?.position;
       const near = p && distance(player.p, p) < 2.05;
-      const next = ready ? "Build at camp" : (resource?.kind ?? "Gather supplies");
+      const next = built
+        ? "Send rescue signal at camp"
+        : ready
+          ? "Build at camp"
+          : (resource?.kind ?? "Gather supplies");
       return {
         instruction: `${next}${p && !near ? ` · ${Math.round(distance(p, player.p))} m ${compass(player.p, p)}` : ""}${message ? " · " + message : ""}`,
         stats: [
-          ["Wood", wood + "/" + needWood],
-          ["Stone", stone + "/" + needStone],
+          ["Wood", built ? "Used" : wood + "/" + needWood],
+          ["Stone", built ? "Used" : stone + "/" + needStone],
           ["Water", Math.max(0, Math.ceil(thirst)) + "%"],
           ["Food", Math.max(0, Math.ceil(food)) + "%"],
           ["Storm", Math.max(0, Math.ceil(storm - time)) + " s"],
         ],
-        progress: Math.min(
-          0.95,
-          (Math.min(wood, needWood) + Math.min(stone, needStone) + Number(collectedWater)) /
-            (needWood + needStone + 1),
-        ),
+        progress: built
+          ? 0.95
+          : Math.min(
+              0.9,
+              (Math.min(wood, needWood) +
+                Math.min(stone, needStone) +
+                Number(collectedWater)) /
+                (needWood + needStone + 1),
+            ),
       };
     },
   };
@@ -641,4 +890,5 @@ const expedition: Record<string, Setup> = {
   "ocean-explorer": ocean,
   "survival-island": survival,
 };
-export const setupExplore: Setup = (world, game, level): Game => expedition[game.key](world, game, level);
+export const setupExplore: Setup = (world, game, level): Game =>
+  expedition[game.key](world, game, level);

@@ -74,11 +74,11 @@ export const setupRoulette: Setup = (world, game, level) => {
   }
   world.view(v(0, 13.4, 13.4), v(0, 0.8, -0.7));
   const length = 6 + 2 * level,
-    entry = 10;
+    reward = 10;
   let selection = 0,
     number = 17,
     round = 0,
-    points = 100,
+    points = 0,
     time = 0,
     drawn = 0,
     spinning = false;
@@ -86,7 +86,8 @@ export const setupRoulette: Setup = (world, game, level) => {
     aim = 0,
     wheelStart = 0,
     latest = "—",
-    message = "Choose a pocket, color or parity.";
+    message =
+      "Predict at least half correctly. A match adds 10 points. Zero is green and counts only on a number pick.";
   const duration = world.reducedMotion ? 0.83 : 3.35;
   return {
     update(dt, input) {
@@ -106,16 +107,16 @@ export const setupRoulette: Setup = (world, game, level) => {
         if (time < duration) return;
         spinning = false;
         const hit = wins(selection, number, drawn);
-        points += hit ? entry * (selection === 4 ? 36 : 2) : 0;
+        points += hit ? reward : 0;
         round++;
         latest =
           drawn + (drawn ? (reds.has(drawn) ? " Red" : " Black") : " Green");
         message = latest + (hit ? " · match!" : " · pick again.");
         world.sound(hit ? "collect" : "miss");
-        if (round === length || points < entry)
+        if (round === length)
           world.end({
-            won: points > 100,
-            score: Math.round(clamp(points * 0.68, 0, 100)),
+            won: points >= length * 5,
+            score: Math.round(clamp((points * 10) / length, 0, 100)),
             detail:
               latest + ". You finished with " + points + " fictional points.",
           });
@@ -134,8 +135,18 @@ export const setupRoulette: Setup = (world, game, level) => {
         number = (number + step + 37) % 37;
       }
       if (input.pressed.has("special")) {
-        selection = 0;
-        number = 17;
+        let hits = 0;
+        for (let i = 0; i < 370; i++)
+          if (wins(selection, number, order[Math.floor(Math.random() * 37)]))
+            hits++;
+        message =
+          choices[selection] +
+          (selection === 4 ? " " + number : "") +
+          " · " +
+          hits +
+          " matches in 370 independent trials. Expected " +
+          (selection === 4 ? 10 : 180) +
+          ". No points used.";
       }
       if (input.clicked) {
         const at = world.aim(input, 1.5);
@@ -151,7 +162,6 @@ export const setupRoulette: Setup = (world, game, level) => {
         }
       }
       if (input.pressed.has("action")) {
-        points -= entry;
         time = 0;
         spinning = true;
         drawn = order[Math.floor(Math.random() * 37)];
@@ -180,6 +190,7 @@ export const setupRoulette: Setup = (world, game, level) => {
       stats: [
         ["Pick", choices[selection] + (selection === 4 ? " " + number : "")],
         ["Fictional points", points],
+        ["Chance", selection === 4 ? "1 / 37" : "18 / 37"],
         ["Last pocket", latest],
         ["Spins", round + " / " + length],
       ],

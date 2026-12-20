@@ -777,3 +777,4 @@
 .arcade-stage-message[role=alert] { overflow:auto; align-content:safe center; }
 .x1-arcade { padding-inline:clamp(12px,2.8vw,44px); }
 .arcade-fps { min-width: 5em; text-align: center; font-variant-numeric: tabular-nums; color: var(--arcade-muted); }
+.arcade-stage canvas[hidden]{ display:none }

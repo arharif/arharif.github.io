@@ -2,10 +2,20 @@ import * as T from "three";
 import { axis, clamp, approach, random, tree, v, type Setup } from "./world";
 
 export const setupRide: Setup = (world, game, level) => {
-  world.light(["#8fb9cb", "#caa891", "#879cb2"][level], "#4a645b", "#f2e9d5", 0.012, 3.1);
+  world.light(
+    ["#8fb9cb", "#caa891", "#879cb2"][level],
+    "#4a645b",
+    "#f2e9d5",
+    0.012,
+    3.1,
+  );
+  let retries = 2,
+    checkpoint = 0;
   const finish = 150 + level * 25;
-  const path = (s: number) => Math.sin(s / (18 - level * 3)) * 6 + Math.sin(s / 35) * 4;
-  const height = (s: number) => 28 - s * 0.12 + Math.sin(s * 0.13) * 1.25 + Math.sin(s * 0.34) * 0.33;
+  const path = (s: number) =>
+    Math.sin(s / (18 - level * 3)) * 6 + Math.sin(s / 35) * 4;
+  const height = (s: number) =>
+    28 - s * 0.12 + Math.sin(s * 0.13) * 1.25 + Math.sin(s * 0.34) * 0.33;
   const rng = random(97);
   const trail: number[] = [],
     indices: number[] = [];
@@ -17,7 +27,14 @@ export const setupRide: Setup = (world, game, level) => {
     }
     if (idx >= 6)
       for (let i = 0; i < 5; i++)
-        indices.push(idx + i, idx + i - 6, idx + i + 1, idx + i + 1, idx + i - 6, idx + i - 5);
+        indices.push(
+          idx + i,
+          idx + i - 6,
+          idx + i + 1,
+          idx + i + 1,
+          idx + i - 6,
+          idx + i - 5,
+        );
     if (s % 4 === 0)
       for (const side of [-1, 1]) {
         const treeOffset = side * (5 + rng() * 28);
@@ -32,22 +49,32 @@ export const setupRide: Setup = (world, game, level) => {
           );
       }
   }
-  const full = new T.BufferGeometry().setAttribute("position", new T.Float32BufferAttribute(trail, 3));
+  const full = new T.BufferGeometry().setAttribute(
+    "position",
+    new T.Float32BufferAttribute(trail, 3),
+  );
   const palette = ["#427459", "#96623e"];
   full.setIndex(indices);
   full.computeVertexNormals();
   const terrainIndices: [number[], number[]] = [[], []];
   for (let i = 0; i < indices.length; i += 30)
     for (let j = 0; j < 5; j++)
-      terrainIndices[j === 2 ? 1 : 0].push(...indices.slice(i + j * 6, i + j * 6 + 6));
+      terrainIndices[j === 2 ? 1 : 0].push(
+        ...indices.slice(i + j * 6, i + j * 6 + 6),
+      );
   terrainIndices.forEach((list, i) => {
     const geo = full.clone();
     geo.setIndex(list);
-    world.mesh("terrain" + i, () => geo, palette[i]).material.side = T.DoubleSide;
+    world.mesh("terrain" + i, () => geo, palette[i]).material.side =
+      T.DoubleSide;
   });
   full.dispose();
   for (let x = -145; x <= 135; x += 20) {
-    const peak = world.mesh("mountain", () => new T.ConeGeometry(1, 1, 5), "#697b87");
+    const peak = world.mesh(
+      "mountain",
+      () => new T.ConeGeometry(1, 1, 5),
+      "#697b87",
+    );
     peak.position.set(x, 8, -finish * 0.83 + rng() * 145);
     peak.scale.set(13 + rng() * 24, 33 + rng() * 54, 21 + rng() * 16);
   }
@@ -56,17 +83,49 @@ export const setupRide: Setup = (world, game, level) => {
     const offset = (rng() - 0.5) * 4.9;
     const log = i % 3 === 0;
     if (log)
-      world.cylinder(path(s) + offset, height(s) + 0.16, -s, 0.19, 2.1, "#573c34").rotation.z = Math.PI / 2;
-    else world.gem(path(s) + offset, height(s) + 0.28, -s, 0.52, "#776a64").rotation.x = 0.5;
+      world.cylinder(
+        path(s) + offset,
+        height(s) + 0.16,
+        -s,
+        0.19,
+        2.1,
+        "#573c34",
+      ).rotation.z = Math.PI / 2;
+    else
+      world.gem(
+        path(s) + offset,
+        height(s) + 0.28,
+        -s,
+        0.52,
+        "#776a64",
+      ).rotation.x = 0.5;
     return { s, offset, log, past: false };
   });
   for (const x of [-3.3, 3.3])
-    world.box(path(finish) + x, height(finish) + 1.6, -finish, 0.22, 3.2, 0.28, "#ffeab2");
-  world.box(path(finish), height(finish) + 3, -finish, 6.8, 0.4, 0.28, "#eb824a", 0.24);
+    world.box(
+      path(finish) + x,
+      height(finish) + 1.6,
+      -finish,
+      0.22,
+      3.2,
+      0.28,
+      "#ffeab2",
+    );
+  world.box(
+    path(finish),
+    height(finish) + 3,
+    -finish,
+    6.8,
+    0.4,
+    0.28,
+    "#eb824a",
+    0.24,
+  );
   const bike = world.group(0, 0, 0),
     wheels = [-0.92, 0.94].map((z) => world.group(0, 0.38, z, bike));
   wheels.forEach((wheel) => {
-    world.cylinder(0, 0, 0, 0.4, 0.12, "#1d2636", 0, wheel).rotation.z = Math.PI / 2;
+    world.cylinder(0, 0, 0, 0.4, 0.12, "#1d2636", 0, wheel).rotation.z =
+      Math.PI / 2;
     const rim = world.ring(0, 0, 0, 0.3, "#c3d4ce", wheel);
     rim.rotation.y = Math.PI / 2;
     for (let i = 0; i < 5; i++)
@@ -92,7 +151,14 @@ export const setupRide: Setup = (world, game, level) => {
   world.line(v(0, 1.18, 0.25), v(0, 1.59, -0.36), 0.17, "#fac06f", 0, bike);
   world.ball(0, 1.78, -0.43, 0.22, "#edf9e2", 0, bike);
   for (const x of [-0.31, 0.31])
-    world.line(v(x * 0.47, 1.54, -0.27), v(x, 1.13, -0.69), 0.08, "#e49161", 0, bike);
+    world.line(
+      v(x * 0.47, 1.54, -0.27),
+      v(x, 1.13, -0.69),
+      0.08,
+      "#e49161",
+      0,
+      bike,
+    );
   let course = 0,
     speed = 6,
     offset = 0,
@@ -124,7 +190,11 @@ export const setupRide: Setup = (world, game, level) => {
       cooldown -= dt;
       lift = Math.max(0, lift - dt);
       pitch = approach(pitch, lead * 0.24 + (lift ? -0.55 : 0), dt * 2.8);
-      speed = clamp(speed + (brake ? -22 : 2.9 + Number(pedal) * 3.5) * dt, 3, 19 + level * 2);
+      speed = clamp(
+        speed + (brake ? -22 : 2.9 + Number(pedal) * 3.5) * dt,
+        3,
+        19 + level * 2,
+      );
       course += speed * dt;
       offset += steer * dt * (2.25 + speed * 0.14);
       if (Math.abs(offset) > 3.4) {
@@ -135,27 +205,50 @@ export const setupRide: Setup = (world, game, level) => {
       for (const hazard of obstacles)
         if (!hazard.past && course > hazard.s - 0.42) {
           hazard.past = true;
-          if (Math.abs(offset - hazard.offset) < (hazard.log ? 1.15 : 0.66) && !lift) {
+          if (
+            Math.abs(offset - hazard.offset) < (hazard.log ? 1.15 : 0.66) &&
+            !lift
+          ) {
             balance -= 0.22;
             speed *= 0.62;
             world.sound("hit");
           }
         }
-      if (Math.abs(offset) < 2.6 && speed < 13) balance = Math.min(1, balance + dt * 0.07);
+      if (Math.abs(offset) < 2.6 && speed < 13)
+        balance = Math.min(1, balance + dt * 0.07);
       bike.position.set(
         path(course) + offset,
         height(course) + (lift ? Math.sin((lift / 0.49) * Math.PI) * 0.44 : 0),
         -course,
       );
-      bike.rotation.set(pitch, Math.atan2(path(course) - path(course + 1), 1), -steer * 0.27);
+      bike.rotation.set(
+        pitch,
+        Math.atan2(path(course) - path(course + 1), 1),
+        -steer * 0.27,
+      );
       wheels.forEach((wheel) => {
         wheel.rotation.x -= speed * dt * 2.8;
       });
+      if (balance > 0 && course < finish)
+        checkpoint = Math.floor(course / 50) * 50;
+      if (balance <= 0 && retries > 0 && time < 105) {
+        retries--;
+        time += 5;
+        balance = 1;
+        course = checkpoint;
+        offset = 0;
+        speed = 4;
+        lift = 0;
+        for (const hazard of obstacles) hazard.past = hazard.s <= checkpoint;
+        bike.position.set(path(course), height(course), -course);
+      }
       camera(dt);
       if (course >= finish || balance <= 0 || time >= 110)
         world.end({
           won: course >= finish,
-          score: Math.round(clamp(course / finish, 0, 1) * (70 + 30 * clamp(balance, 0, 1))),
+          score: Math.round(
+            clamp(course / finish, 0, 1) * (70 + 30 * clamp(balance, 0, 1)),
+          ),
           detail:
             course >= finish
               ? `Descent finished in ${time.toFixed(1)} seconds.`
@@ -163,9 +256,11 @@ export const setupRide: Setup = (world, game, level) => {
         });
     },
     frame: () => ({
-      instruction: "Brake for rough terrain and lift the front wheel over logs.",
+      instruction:
+        "Brake for rough terrain and lift the front wheel over logs.",
       stats: [
         ["Speed", Math.round(speed * 3.6) + " km/h"],
+        ["Recoveries", retries + " · " + checkpoint + " m"],
         ["Balance", Math.round(clamp(balance, 0, 1) * 100) + "%"],
         ["To finish", Math.max(0, Math.ceil(finish - course)) + " m"],
       ],

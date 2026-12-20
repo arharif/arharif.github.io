@@ -2,6 +2,8 @@ import type { Campaign, StageRecord } from "../odyssey";
 import * as T from "three";
 import type { ArcadeGame, ArcadeId } from "./catalogue";
 
+export type MatchRules =
+  "standard" | "clock" | "points" | "cup" | "60" | "120" | "180";
 export type Direction = "up" | "down" | "left" | "right";
 export type Key = Direction | "action" | "special";
 export type Input = {
@@ -16,8 +18,17 @@ export type Frame = {
   stats: [string, string | number][];
   progress: number;
 };
-export type RoundEnd = { won: boolean; score: number; detail: string; stageRecord?: StageRecord };
-export type Game = { update(dt: number, input: Input): void; frame(): Frame };
+export type RoundEnd = {
+  won: boolean;
+  score: number;
+  detail: string;
+  stageRecord?: StageRecord;
+};
+export type Game = {
+  update(dt: number, input: Input): void;
+  undo?(): void;
+  frame(): Frame;
+};
 type Sfx = "hit" | "collect" | "win" | "miss";
 export type Setup = (
   world: World,
@@ -45,6 +56,24 @@ export const random = (seed: number) => {
 export class World {
   readonly scene = new T.Scene();
   readonly camera = new T.PerspectiveCamera(48, 1, 0.12, 700);
+  readonly views = [this.camera];
+  local = false;
+  steeringAssist = false;
+  timeTrial = false;
+  matchRules: MatchRules = "standard";
+  get footballSeconds() {
+    return ["60", "120", "180"].includes(this.matchRules)
+      ? Number(this.matchRules)
+      : 0;
+  }
+  resumeSky = false;
+  second: Input = {
+    held: new Set(),
+    pressed: new Set(),
+    released: new Set(),
+    clicked: false,
+    pointer: null,
+  };
   private materials = new Map<string, T.MeshStandardMaterial>();
   private geometries = new Map<string, T.BufferGeometry>();
   private ray = new T.Raycaster();
@@ -88,6 +117,20 @@ export class World {
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.04;
     this.scene.add(fill, sun);
+  }
+
+  backdrop(name: "corniche" | "cloudbank" | "stardust") {
+    if (typeof document === "undefined") return;
+    const texture = new T.TextureLoader().load(
+      "/art/arcade/playverse/" + name + ".webp",
+      (map) => {
+        if (this.textures.has(map)) {
+          map.colorSpace = T.SRGBColorSpace;
+          this.scene.background = map;
+        }
+      },
+    );
+    this.textures.add(texture);
   }
 
   material(color: string, glow = 0) {
@@ -357,6 +400,10 @@ export function figure(
   const actor = world.group(x, 0, z);
   world.cylinder(0, 0.78, 0, 0.27, 0.75, suit, 0, actor);
   world.ball(0, 1.38, 0, 0.25, "#ffc595", 0, actor);
+  world.ball(0, 1.5, -0.034, 0.247, darker, 0, actor).scale.y = 0.65;
+  world.cylinder(0, 0.56, 0, 0.274, 0.077, darker, 0, actor);
+  world.box(0, 0.91, -0.259, 0.12, 0.18, 0.02, "#fff6d9", 0.2, actor);
+  world.box(0, 1.06, -0.26, 0.25, 0.042, 0.022, "#fff6d9", 0.1, actor);
   world.box(0, 1.43, 0.16, 0.38, 0.16, 0.17, darker, 0.2, actor);
   const legs = [-1, 1].map((side) => world.group(side * 0.14, 0.53, 0, actor));
   legs.forEach((leg) => {
@@ -364,7 +411,21 @@ export function figure(
     world.box(0, -0.4, 0.07, 0.2, 0.12, 0.3, suit, 0, leg);
   });
   const arms = [-1, 1].map((side) => world.group(side * 0.32, 1, 0, actor));
-  arms.forEach((arm) => world.box(0, -0.16, 0, 0.13, 0.36, 0.15, suit, 0, arm));
+  arms.forEach((arm) => {
+    world.box(0, -0.11, 0, 0.155, 0.25, 0.18, suit, 0, arm);
+    world.box(
+      0,
+      -0.315,
+      0.045,
+      0.125,
+      0.21,
+      0.135,
+      "#f4b784",
+      0,
+      arm,
+    ).rotation.x = -0.36;
+    world.ball(0, -0.416, 0.095, 0.083, "#f4b784", 0, arm);
+  });
   return {
     actor,
     animate(time: number, speed: number) {
