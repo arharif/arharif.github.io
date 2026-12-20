@@ -141,6 +141,7 @@ for (const game of activeGames) {
         .getByRole("button", { name: "Resume game", exact: true })
         .click();
       await room.getByRole("button", { name: "Restart", exact: true }).click();
+      await room.getByText("Restart round",{exact:true}).click()
       await expect(canvas).toBeVisible({ timeout: 15000 });
       await room
         .getByRole("button", { name: "Exit game", exact: true })
@@ -340,8 +341,8 @@ test("unsupported WebGL gives a recovery message", async ({ page }) => {
   });
   await page.goto("/games?game=x1-football");
   await page.getByRole("button", { name: "Start game" }).click();
-  await expect(page.getByRole("alert")).toContainText("WebGL could not start");
-  await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+  await expect(page.locator("canvas[data-ready=true]")).toHaveAttribute("data-renderer","lightweight");
+  await expect(page.getByRole("button", { name: /Retry 3D/ })).toBeVisible();
 });
 
 test("starting a game updates the recent list across reloads", async ({page, browserName}) => {

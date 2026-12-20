@@ -45,6 +45,9 @@ export const random = (seed: number) => {
 export class World {
   readonly scene = new T.Scene();
   readonly camera = new T.PerspectiveCamera(48, 1, 0.12, 700);
+  readonly views=[this.camera];
+  local=false;
+  second:Input={held:new Set(),pressed:new Set(),released:new Set(),clicked:false,pointer:null};
   private materials = new Map<string, T.MeshStandardMaterial>();
   private geometries = new Map<string, T.BufferGeometry>();
   private ray = new T.Raycaster();

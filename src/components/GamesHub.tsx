@@ -34,7 +34,7 @@ import { safeStorage } from "@/lib/storage";
 import { validCheckpoint, timeGoals, type Checkpoint } from "./arcade/odyssey";
 import { emptyProgress, playerProgress, utcDay, type Progress } from "./arcade/progress";
 import { supports3D } from "./arcade/entertainment/graphics";
-import { QuietMaze } from "./arcade/entertainment/QuietMaze";
+import type {DisplayMode} from "./arcade/entertainment/display";
 import type { RoundEnd } from "./arcade/entertainment/world";
 import "./arcade/entertainment/arcadePremium.css";
 
@@ -73,7 +73,8 @@ function PlayRoom({
   started: (id: ArcadeId) => void;
 }) {
   const [supported, setSupported] = useState<boolean>();
-  const [practice, setPractice] = useState(false);
+  const [graphics,graphicsMode] = useState<DisplayMode>("auto");
+ const [local,players]=useState(false)
   useEffect(() => {
     const check = requestAnimationFrame(() => setSupported(supports3D()));
     return () => cancelAnimationFrame(check);
@@ -113,7 +114,7 @@ function PlayRoom({
       aria-labelledby="arcade-play-title"
       onCancel={(event) => {
         event.preventDefault();
-        close();
+        if(!round||mood!=="playing")close();
       }}
     >
       <header className="arcade-room-header">
@@ -128,7 +129,7 @@ function PlayRoom({
         </button>
       </header>
       {storageNotice && <p role="status">Local saving is unavailable. Your progress may be lost when you exit.</p>}
-      {practice ? <QuietMaze restart={() => { setPractice(false); setRound(1); setMood("playing"); }} /> : round === 0 ? (
+      {round === 0 ? (
         <div className="arcade-ready">
           <img src={coverPath(game.key)} alt="" width={800} height={450} />
           <div>
@@ -157,10 +158,8 @@ function PlayRoom({
                 </a>
               </p>
             )}
-            {supported === false && <>
-              <p role="status">WebGL 2 is unavailable here. Enable hardware acceleration, try another browser or play without 3D.</p>
-              <button type="button" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>
-            </>}
+            {supported===false&&<p role="status">WebGL 2 is unavailable. {game.title} will use lightweight graphics.</p>}
+<label>Graphics<select value={graphics} onChange={e=>graphicsMode(e.target.value as DisplayMode)}><option value="auto">Auto</option><option value="3d">3D</option><option value="lightweight">Lightweight</option></select></label>
             <label>
               Challenge
               <select
@@ -207,7 +206,7 @@ function PlayRoom({
               </p>
             }
           >
-            <PlayGame
+            <PlayGame graphics={graphics} local={local}
               key={round}
               game={game}
               started={() => started(game.key)}

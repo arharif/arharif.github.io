@@ -36,7 +36,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-test("A missing WebGL context offers keyboard-accessible practice", async ({page}) => {
+test("Neon Racing remains playable with the keyboard without WebGL", async ({page}) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = new Proxy(original, {
@@ -47,11 +47,12 @@ test("A missing WebGL context offers keyboard-accessible practice", async ({page
   });
   await page.goto("/games?game=neon-racing");
   await page.getByRole("button",{name:"Start game"}).click();
-  await page.getByRole("button",{name:"Play Signal Maze in 2D"}).click();
-  const maze = page.getByRole("region",{name:"2D maze"});
-  const before = await maze.getByRole("status").textContent();
-  await maze.locator('button[aria-disabled="false"]').first().press("Enter");
-  await expect(maze.getByRole("status")).not.toHaveText(before!);
+  const canvas=page.locator("canvas[data-ready=true]")
+  await expect(canvas).toBeFocused()
+  await expect(canvas).toHaveAccessibleName("Neon Racing play area")
+  await page.keyboard.down("w")
+  await expect(page.getByLabel("Game statistics")).not.toContainText("Speed0 km/h")
+  await page.keyboard.up("w")
 });
 
 test("The evidence queue automatically links a rated gap and exposes its plan", async ({page}) => {

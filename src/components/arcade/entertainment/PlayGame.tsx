@@ -1,6 +1,6 @@
-import { defaultQuality, graphicsContext } from "./graphics";
+import { defaultQuality } from "./graphics";
 import type { Quality } from "./graphics";
-import { QuietMaze } from './QuietMaze';
+import type {DisplayMode} from "./display";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowDown,
@@ -126,6 +126,7 @@ function playTone(
 }
 
 type Props = {
+  graphics:DisplayMode; local:boolean;
   game: ArcadeGame;
   difficulty: number;
   campaign?: Campaign;
@@ -135,7 +136,7 @@ type Props = {
   advance(): void;
   visit(id: ArcadeId): void;
 };
-export default function PlayGame({
+export default function PlayGame({graphics,local,
   game,
   difficulty,
   campaign,
@@ -146,7 +147,14 @@ export default function PlayGame({
   visit,
 }: Props) {
   const mission = useRef(campaign);
-  const [practice, setPractice] = useState(false);
+  const [lite,setLite]=useState(graphics==="lightweight")
+ const [interrupted,interrupt]=useState(false)
+ const [confirming,confirm]=useState(false)
+ const retry=useRef<()=>void>()
+ const cpu=useRef<HTMLCanvasElement>(null)
+ const visible=()=>cpu.current?.hidden?canvas.current:cpu.current
+ const second=useRef<Input>({held:new Set(),pressed:new Set(),released:new Set(),clicked:false,pointer:null})
+ const secondSources=useRef(new Map<Key, Set<string>>())
   const canvas = useRef<HTMLCanvasElement>(null);
   const consoleArea = useRef<HTMLDivElement>(null);
   const input = useRef<Input>({
@@ -194,6 +202,8 @@ export default function PlayGame({
       : game.special;
 
   function clearInput() {
+    secondSources.current.clear()
+    for(const set of [second.current.held,second.current.pressed,second.current.released])set.clear()
     activeSources.current.clear();
     input.current.held.clear();
     input.current.pressed.clear();
@@ -207,24 +217,25 @@ export default function PlayGame({
     pausedRef.current = value;
     setPaused(value);
     if (!value) {
-      canvas.current?.focus({ preventScroll: true });
+      visible()?.focus({ preventScroll: true });
       wakeRenderer.current?.();
     }
   }
-  function setKey(key: Key, source: string, down: boolean) {
-    const current = activeSources.current.get(key) ?? new Set<string>();
+  function setKey(key: Key, source: string, down: boolean,p2=false) {
+    const sources=p2?secondSources.current:activeSources.current,player=p2?second.current:input.current
+    const current = sources.get(key) ?? new Set<string>();
     const had = current.size > 0;
     if (down) current.add(source);
     else current.delete(source);
-    if (current.size) activeSources.current.set(key, current);
-    else activeSources.current.delete(key);
+    if (current.size) sources.set(key, current);
+    else sources.delete(key);
     if (!had && current.size) {
-      input.current.held.add(key);
-      input.current.pressed.add(key);
+      player.held.add(key);
+      player.pressed.add(key);
     }
     if (had && !current.size) {
-      input.current.held.delete(key);
-      input.current.released.add(key);
+      player.held.delete(key);
+      player.released.add(key);
     }
   }
 
@@ -234,7 +245,7 @@ export default function PlayGame({
       dispose = () => {};
     const element = canvas.current;
     if (!element) return;
-    let lost = false, failed = false;
+    let failed = false;
     const stop = () => {
       clearInput();
       pausedRef.current = true;
@@ -252,42 +263,9 @@ export default function PlayGame({
       dispose();
       dispose = () => {};
     };
-    const context = graphicsContext(element, qualityRef.current);
-    if (!context) {
-      stop();
-      setReady("unsupported");
-      return;
-    }
-    const contextLost = (event: Event) => {
-      event.preventDefault();
-      if (failed || resultRef.current) return;
-      lost = true;
-      stop();
-      setPaused(true);
-      setReady("lost");
-    };
-    const contextRestored = () => {
-      // Let Three.js rebuild its GL state first. Keep the simulation and
-      // input clock paused until the player chooses to resume.
-      requestAnimationFrame(() => {
-        if (!stillMounted || !lost || failed || context.isContextLost()) return;
-        lost = false;
-        if (!refreshQuality.current) {
-          setReady("loading");
-          if (!loading) void load().catch(fail);
-          return;
-        }
-        refreshQuality.current();
-        if (!failed) setReady("active");
-      });
-    };
-    element.addEventListener("webglcontextlost", contextLost);
-    element.addEventListener("webglcontextrestored", contextRestored);
-    let loading = true;
-    const load = () => Promise.all([setup(game, difficulty), import("three"), import("./world")])
-      .then(([start, three, { World }]) => {
-        if (!stillMounted) return;
-        if (lost || context.isContextLost()) { loading = false; return; }
+    const load=()=>Promise.all([setup(game,difficulty),import("./display"),import("./world")])
+ .then(([start,{createDisplay},{World}])=>{
+ if(!stillMounted||!cpu.current)return
         const world = new World(
           (summary) => {
             if (resultRef.current) return;
@@ -303,69 +281,37 @@ export default function PlayGame({
           },
           (id) => onVisit.current(id),
         );
-        let renderer: InstanceType<typeof three.WebGLRenderer>;
-        try {
-          renderer = new three.WebGLRenderer({
-            canvas: element,
-            context,
-          });
-        } catch (error) {
-          world.dispose();
-          throw error;
-        }
-        let resize: ResizeObserver | undefined;
-        dispose = () => {
-          resize?.disconnect();
-          world.dispose();
-          renderer.dispose();
-          renderer.forceContextLoss();
-        };
-        const run = start(world, game, difficulty, mission.current);
-        renderer.toneMapping = three.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.15;
-        let scale = 1;
-        let sample = 0;
-        let frameTime = 0;
-        function applyGraphics() {
-          if (lost || failed || !stillMounted) return;
-          try { resizeScene(); } catch (error) { fail(error); }
-        }
-        function resizeScene() {
-          const mode = qualityRef.current;
-          const width = element!.clientWidth,
-            height = element!.clientHeight;
-          if (!width || !height) return;
-          renderer.setPixelRatio(
-            mode === "performance"
-              ? 0.76
-              : Math.min(
-                  window.devicePixelRatio,
-                  mode === "high" ? 1.75 : 1.15,
-                ) * (mode === "balanced" ? scale : 1),
-          );
-          renderer.shadowMap.enabled = mode === "high";
-          renderer.shadowMap.type = three.PCFShadowMap;
-          renderer.setSize(width, height, false);
-          world.camera.aspect = width / height;
-          world.camera.updateProjectionMatrix();
-          renderer.render(world.scene, world.camera);
-        }
+    world.local=local
+ world.second=second.current
+ dispose=()=>world.dispose()
+ const run=start(world,game,difficulty,mission.current)
+ const screen=createDisplay(element,cpu.current,world,graphics,()=>qualityRef.current,(lite,lost)=>{
+ if(!stillMounted)return
+ setLite(lite)
+ if(lost&&!resultRef.current){pause(true);interrupt(true)}
+ })
+ retry.current=()=>{interrupt(false);screen.retry()}
+ let scale=1,sample=0,frameTime=0
+ function resizeScene(){screen.resize(scale)}
+ function applyGraphics(){if(stillMounted&&!failed)try{resizeScene()}catch(e){fail(e)}}
+ const resize=new ResizeObserver(applyGraphics)
+ dispose=()=>{resize.disconnect();screen.dispose();world.dispose()}
         refreshQuality.current = () => {
           scale = 1;
           sample = 0;
           frameTime = 0;
           applyGraphics();
         };
-        resize = new ResizeObserver(applyGraphics);
-        resize.observe(element);
+        
+        resize.observe(element.parentElement!);
         resizeScene();
         let lastFrame = run.frame();
         setFrame(lastFrame);
-        if (!context.isContextLost()) {
+        {
           onStart.current();
           setReady("active");
         }
-        element.focus({ preventScroll: true });
+        requestAnimationFrame(()=>{if(stillMounted)visible()?.focus({preventScroll:true})});
         let last = performance.now(),
           lastHud = last,
           accumulator = 0;
@@ -386,7 +332,7 @@ export default function PlayGame({
         }
         function tick(now: number) {
           raf = 0;
-          if (!stillMounted || lost || failed || pausedRef.current || resultRef.current || document.hidden) return;
+          if (!stillMounted || failed || pausedRef.current || resultRef.current || document.hidden) return;
           frames++;
           if (now - measuredAt >= 1000) {
             setFps(Math.round(1000 * frames / (now - measuredAt)));
@@ -394,7 +340,7 @@ export default function PlayGame({
             measuredAt = now;
           }
           const elapsed = Math.max(0, now - last);
-          accumulator += Math.min(0.12, elapsed / 1000);
+          accumulator += Math.min(5/60, elapsed / 1000);
           last = now;
           if (qualityRef.current === "balanced") {
             frameTime += Math.min(elapsed, 80);
@@ -411,6 +357,7 @@ export default function PlayGame({
           }
           while (accumulator >= fixed) {
             run.update(fixed, input.current);
+            second.current.pressed.clear();second.current.released.clear();
             input.current.pressed.clear();
             input.current.released.clear();
             input.current.clicked = false;
@@ -421,7 +368,7 @@ export default function PlayGame({
             accumulator -= fixed;
             if (resultRef.current) break;
           }
-          renderer.render(world.scene, world.camera);
+          screen.draw();
           if (now - lastHud >= 105 || resultRef.current) {
             lastHud = now;
             const next = run.frame();
@@ -443,8 +390,7 @@ export default function PlayGame({
       stillMounted = false;
       cancelAnimationFrame(raf);
       clearInput();
-      element.removeEventListener("webglcontextlost", contextLost);
-      element.removeEventListener("webglcontextrestored", contextRestored);
+      retry.current=undefined;
       dispose();
       refreshQuality.current = undefined;
       wakeRenderer.current = undefined;
@@ -452,11 +398,17 @@ export default function PlayGame({
         void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
     };
-  }, [game, difficulty, practice]);
+  }, [game, difficulty, graphics, local]);
 
   useEffect(() => {
-    if (practice || ready !== "active") return;
+    if (ready !== "active") return;
+    function mapping(code:string):[Key|undefined,boolean]{
+ const p2=local&&(code.startsWith("Arrow")||code==="ShiftRight"||code==="Enter")
+ return [code==="KeyF"?"special":p2&&code==="Enter"?"action":bindings[code],p2]
+ }
     function keyboard(event: KeyboardEvent) {
+    if(confirming)return
+    if(event.code==="Escape"){event.preventDefault();if(!event.repeat&&!resultRef.current)pause(true);return}
       if (
         event.target instanceof HTMLElement &&
         event.target.closest("input, textarea, select, a")
@@ -472,15 +424,15 @@ export default function PlayGame({
         (event.code === "Space" || event.code === "Enter")
       )
         return;
-      const key = bindings[event.code];
-      if (key && !pausedRef.current && !resultRef.current) {
+      const [key,p2]=mapping(event.code);
+      if (key && event.target===visible() && !pausedRef.current && !resultRef.current) {
         event.preventDefault();
-        setKey(key, "key:" + event.code, true);
+        setKey(key, "key:" + event.code, true,p2);
       }
     }
     function release(event: KeyboardEvent) {
-      const key = bindings[event.code];
-      if (key) setKey(key, "key:" + event.code, false);
+      const [key,p2]=mapping(event.code);
+      if (key) setKey(key, "key:" + event.code, false,p2);
     }
     function visibility() {
       if (document.hidden && !resultRef.current) pause(true);
@@ -505,7 +457,7 @@ export default function PlayGame({
       document.removeEventListener("visibilitychange", visibility);
       document.removeEventListener("fullscreenchange", changed);
     };
-  }, [practice, ready]);
+  }, [local, ready,confirming]);
 
   async function toggleFull() {
     if (document.fullscreenElement) {
@@ -535,7 +487,7 @@ export default function PlayGame({
     input.current.pointer = { x, y };
     if (click) {
       input.current.clicked = true;
-      canvas.current?.focus({ preventScroll: true });
+      visible()?.focus({ preventScroll: true });
     }
   }
   function touch(key: Key) {
@@ -580,7 +532,7 @@ export default function PlayGame({
     safeStorage.set(soundKey, enabled ? "1" : "0");
     if (enabled) enableAudio(true);
   }
-  if (practice) return <QuietMaze restart={restart} />;
+
   return (
     <div
       ref={consoleArea}
@@ -596,7 +548,7 @@ export default function PlayGame({
           {paused ? <Play /> : <Pause />}
           {paused ? "Resume" : "Pause"}
         </button>
-        <button type="button" onClick={restart}>
+        <button type="button" onClick={()=>{pause(true);confirm(true)}}>
           <RotateCcw />
           Restart
         </button>
@@ -619,6 +571,7 @@ export default function PlayGame({
             <option value="high">High</option>
           </select>
         </label>
+        {lite&&ready==="active"&&<button onClick={()=>{pause(true);retry.current?.()}}>Lightweight · Retry 3D</button>}
         {ready === "active" && !paused && !result && fps !== undefined &&
           <span className="arcade-fps" title="Frames rendered per second over the last sample">{fps} FPS</span>}
         <button type="button" onClick={() => void toggleFull()}>
@@ -637,11 +590,13 @@ export default function PlayGame({
         </dl>
       )}
       <div className="arcade-stage">
-        <canvas
-          ref={canvas}
+        {[false,true].map(flat=><canvas key={String(flat)}
+          hidden={flat!==lite}
+          data-renderer={flat?"lightweight":"webgl"}
+          ref={flat?cpu:canvas}
           tabIndex={0}
           aria-label={game.title + " play area"}
-          data-ready={ready === "active" ? "true" : undefined}
+          data-ready={flat===lite&&ready === "active" ? "true" : undefined}
           onPointerDown={(event) => {
             if (event.pointerType === "touch")
               event.currentTarget.setPointerCapture(event.pointerId);
@@ -658,32 +613,19 @@ export default function PlayGame({
             if (input.current.clicked) pointerLeft.current = true;
             else input.current.pointer = null;
           }}
-        />
+        />)}
         {ready === "loading" && (
           <div className="arcade-stage-message" role="status">
             Preparing {game.title}…
           </div>
         )}
-        {(ready === "unsupported" || ready === "lost" || ready === "failed") && (
-          <div className="arcade-stage-message" role="alert">
-            <p>
-              {ready === "lost"
-                ? "Graphics interrupted. Your round is paused while the browser restores WebGL. Restarting discards this round."
-                : ready === "unsupported"
-                  ? "WebGL could not start. Enable hardware acceleration or try a browser with WebGL 2 support."
-                  : "The game could not load or render. Check your connection, select Performance and try again."}
-            </p>
-            <button onClick={restart}>Try again</button>
-            <button className="arcade-primary" onClick={() => setPractice(true)}>Play Signal Maze in 2D</button>
-          </div>
-        )}
-        {paused && ready === "active" && !result && (
-          <div className="arcade-stage-message">
-            <h3>Paused</h3>
-            <button onClick={() => pause(false)}>Resume game</button>
-          </div>
-        )}
-        {result && (
+        {ready==="failed"&&<div className="arcade-stage-message" role="alert"><p>Unable to load {game.title}. Check your connection and try again.</p><button onClick={restart}>Try again</button></div>}
+        {confirming?<div className="arcade-stage-message"><h3>Restart this round?</h3><p>Unsaved moves will be lost.</p><button onClick={restart}>Restart round</button><button autoFocus onClick={()=>{confirm(false);if(!result)pause(false)}}>Cancel</button></div>:paused&&ready==="active"&&!result&&<div className="arcade-stage-message">
+          <h3>Paused</h3>
+          {interrupted&&<p role="alert">Graphics interrupted. Your round is ready in lightweight mode.</p>}
+          <button autoFocus onClick={()=>{interrupt(false);pause(false)}}>Resume game</button>
+        </div>}
+        {result && !confirming && (
           <section className="arcade-stage-message" aria-label="Round result">
             <p className="arcade-result-kicker">
               {result.won ? "Challenge complete" : "Round finished"}

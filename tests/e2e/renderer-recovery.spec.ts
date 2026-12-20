@@ -22,7 +22,7 @@ test("a real WebGL loss pauses the same round and restoration allows safe resume
   await extension.evaluate((driver) => driver.loseContext());
   await expect(page.getByRole("alert")).toContainText("Graphics interrupted");
   const paused = await hud.innerText();
-  await page.keyboard.press("p");
+  await expect(ready).toHaveAttribute("data-renderer","lightweight");
   await extension.evaluate((driver) => driver.restoreContext());
   await expect(page.getByRole("heading", { name: "Paused" })).toBeVisible({ timeout: 10000 });
   expect(await hud.innerText()).toBe(paused);
@@ -31,12 +31,13 @@ test("a real WebGL loss pauses the same round and restoration allows safe resume
   await expect.poll(() => hud.innerText()).not.toBe(paused);
   expect(await canvas!.evaluate((el) => el.isConnected)).toBe(true);
   await page.getByRole("button", { name: "Restart", exact: true }).click();
+  await page.getByText("Restart round",{exact:true}).click();
   await expect.poll(() => canvas!.evaluate((el) => el.isConnected)).toBe(false);
   await expect(ready).toBeVisible({ timeout: 15000 });
   expect(errors).toEqual([]);
 });
 
-test("blocked graphics offers pre-launch touch practice without creating a recent game", async ({
+test("blocked graphics still starts the requested game and retains it in recent games", async ({
   browser,
 }) => {
   const ctx = await browser.newContext({ hasTouch: true, viewport: { width: 360, height: 740 } });
@@ -51,14 +52,14 @@ test("blocked graphics offers pre-launch touch practice without creating a recen
     });
   });
   await page.goto("/games?game=neon-racing");
-  await page.getByText("Play Signal Maze in 2D").tap();
-  const maze = page.getByRole("region", { name: "2D maze" });
-  await expect(maze).toBeFocused();
-  const before = await maze.getByRole("status").textContent();
-  await maze.locator('button[aria-disabled="false"]').first().tap();
-  await expect(maze.getByRole("status")).not.toHaveText(before!);
-  await maze.getByText("Retry 3D").tap();
-  await expect(page.getByRole("alert")).toContainText("WebGL could not start");
-  expect(await page.evaluate(() => localStorage.getItem("x1-arcade-started:neon-racing"))).toBeNull();
+  await page.getByRole("button",{name:"Start game"}).tap()
+  const canvas=page.locator('canvas[data-ready=true]')
+  await expect(canvas).toHaveAttribute("data-renderer","lightweight")
+  await expect(canvas).toHaveAccessibleName("Neon Racing play area")
+  await page.getByText(/Retry 3D/).tap()
+  await expect(page.getByText("Resume game")).toBeVisible()
+  await page.getByText("Resume game").tap()
+  await expect(canvas).toBeFocused()
+  expect(await page.evaluate(() => Number(localStorage.getItem("x1-arcade-started:neon-racing")))).toBeGreaterThan(0);
   await ctx.close();
 });
