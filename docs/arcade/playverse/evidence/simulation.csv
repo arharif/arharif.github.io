@@ -1,0 +1,164 @@
+game,local,level_index,won_flag,score,result
+x1-football,False,0,True,80,Final score: X1 3–0 Visitors.
+x1-football,False,1,True,95,Final score: X1 4–0 Visitors.
+x1-football,False,2,True,100,Final score: X1 5–0 Visitors.
+x1-football,True,0,True,100,P1 wins 6 – 0.
+x1-football,True,1,True,100,P1 wins 6 – 0.
+x1-football,True,2,True,100,P1 wins 6 – 0.
+x1-super-adventure,False,6,True,100,Gate reached in 6.3 seconds.
+x1-super-adventure,False,7,True,100,Gate reached in 8.4 seconds.
+x1-super-adventure,False,8,True,100,Gate reached in 9.8 seconds.
+x1-super-adventure,False,9,True,100,Gate reached in 10.6 seconds.
+x1-super-adventure,False,10,True,100,Gate reached in 11.9 seconds.
+x1-super-adventure,False,11,True,100,Gate reached in 14.2 seconds.
+x1-super-adventure,False,12,True,100,Gate reached in 15.0 seconds.
+x1-super-adventure,False,13,True,100,Gate reached in 16.3 seconds.
+x1-super-adventure,False,14,True,100,Gate reached in 18.6 seconds.
+x1-super-adventure,True,6,True,100,Gate reached in 6.3 seconds.
+x1-super-adventure,True,7,True,100,Gate reached in 8.4 seconds.
+x1-super-adventure,True,8,True,100,Gate reached in 9.8 seconds.
+x1-super-adventure,True,9,True,100,Gate reached in 10.6 seconds.
+x1-super-adventure,True,10,True,100,Gate reached in 11.9 seconds.
+x1-super-adventure,True,11,True,100,Gate reached in 14.2 seconds.
+x1-super-adventure,True,12,True,100,Gate reached in 15.0 seconds.
+x1-super-adventure,True,13,True,100,Gate reached in 16.3 seconds.
+x1-super-adventure,True,14,True,100,Gate reached in 18.6 seconds.
+neon-racing,False,0,True,95,Finished first in 11.0 seconds.
+neon-racing,False,1,True,93,Finished first in 12.8 seconds.
+neon-racing,False,2,True,88,Finished first in 27.1 seconds.
+neon-racing,True,0,True,100,P1 wins · 11.0 s · Finish line
+neon-racing,True,1,True,100,P1 wins · 12.8 s · Finish line
+neon-racing,True,2,True,100,P1 wins · 27.1 s · Finish line
+city-driver,False,0,True,100,3 of 3 route tasks completed in 31.9 seconds.
+city-driver,False,1,True,100,3 of 3 route tasks completed in 34.9 seconds.
+city-driver,False,2,True,100,3 of 3 route tasks completed in 57.8 seconds.
+x1-basketball,False,0,True,100,P1 wins · 6 – 2
+x1-basketball,False,1,True,100,P1 wins · 8 – 2
+x1-basketball,False,2,True,100,P1 wins · 12 – 5
+x1-basketball,True,0,True,100,P1 wins · 6 – 4
+x1-basketball,True,1,True,100,P1 wins · 8 – 6
+x1-basketball,True,2,True,100,P1 wins · 12 – 10
+grand-adventure,False,0,True,98,Survey complete. You returned the map to camp.
+grand-adventure,False,1,True,98,Survey complete. You returned the map to camp.
+grand-adventure,False,2,True,99,Survey complete. You returned the map to camp.
+speed-kart,False,0,True,95,Finished first in 12.6 seconds.
+speed-kart,False,1,True,94,Finished first in 14.1 seconds.
+speed-kart,False,2,True,91,Finished first in 30.2 seconds.
+speed-kart,True,0,True,100,P1 wins · 12.6 s · Finish line
+speed-kart,True,1,True,100,P1 wins · 14.1 s · Finish line
+speed-kart,True,2,True,100,P1 wins · 30.2 s · Finish line
+skyline-runner,False,0,True,93,Helipad reached with 3 route tokens.
+skyline-runner,False,1,True,93,Helipad reached with 3 route tokens.
+skyline-runner,False,2,True,93,Helipad reached with 3 route tokens.
+space-explorer,False,0,True,100,All beacons returned to the relay.
+space-explorer,False,1,True,94,All beacons returned to the relay.
+space-explorer,False,2,True,88,All beacons returned to the relay.
+flight-simulator,False,0,True,100,Both gates cleared and the aircraft stopped on the runway.
+flight-simulator,False,1,True,100,Both gates cleared and the aircraft stopped on the runway.
+flight-simulator,False,2,True,100,Both gates cleared and the aircraft stopped on the runway.
+x1-tennis,False,0,True,73,Match score: X1 5–3 Visitor.
+x1-tennis,False,1,True,100,Match score: X1 7–0 Visitor.
+x1-tennis,False,2,True,100,Match score: X1 9–2 Visitor.
+x1-tennis,True,0,True,100,P1 wins 5 – 2
+x1-tennis,True,1,True,100,P1 wins 7 – 2
+x1-tennis,True,2,False,40,P2 wins 7 – 9
+x1-chess,False,0,False,72,Draw by stalemate.
+x1-chess,False,1,False,68,Checkmate. Black wins.
+x1-chess,False,2,False,72,The position is drawn.
+x1-chess,True,0,False,30,Checkmate. Black wins.
+x1-chess,True,1,True,100,Checkmate. White wins.
+x1-chess,True,2,False,30,Checkmate. Black wins.
+mountain-rider,False,0,True,84,Descent finished in 11.5 seconds.
+mountain-rider,False,1,True,80,Descent finished in 12.1 seconds.
+mountain-rider,False,2,True,88,Descent finished in 12.8 seconds.
+lost-kingdom,False,0,True,100,The royal vault is open.
+lost-kingdom,False,1,True,100,The royal vault is open.
+lost-kingdom,False,2,True,100,The royal vault is open.
+battle-arena,False,0,False,0,0 of 3 bots tagged out.
+battle-arena,False,1,False,0,0 of 4 bots tagged out.
+battle-arena,False,2,False,0,0 of 5 bots tagged out.
+battle-arena,True,0,True,100,P1 wins 50 – 0.
+battle-arena,True,1,True,100,P1 wins 75 – 0.
+battle-arena,True,2,True,100,P1 wins 100 – 0.
+neon-maze,False,0,True,65,Maze cleared in 3.3 seconds with 16 hint pulses.
+neon-maze,False,1,True,65,Maze cleared in 9.4 seconds with 44 hint pulses.
+neon-maze,False,2,True,65,Maze cleared in 8.0 seconds with 38 hint pulses.
+ocean-explorer,False,0,True,98,Specimens catalogued and submersible recovered.
+ocean-explorer,False,1,True,97,Specimens catalogued and submersible recovered.
+ocean-explorer,False,2,True,95,Specimens catalogued and submersible recovered.
+x1-bowling,False,0,True,100,300 points on the scorecard. Target 110.
+x1-bowling,False,1,True,100,300 points on the scorecard. Target 145.
+x1-bowling,False,2,True,100,300 points on the scorecard. Target 175.
+x1-bowling,True,0,False,100,P1 300 · P2 300. Draw.
+x1-bowling,True,1,False,100,P1 300 · P2 300. Draw.
+x1-bowling,True,2,False,100,P1 300 · P2 300. Draw.
+gravity-shift,False,0,True,100,Power restored to the field receiver.
+gravity-shift,False,1,True,100,Power restored to the field receiver.
+gravity-shift,False,2,True,100,Power restored to the field receiver.
+survival-island,False,0,True,99,Rescue signal received. Your shelter held through the storm.
+survival-island,False,1,True,99,Rescue signal received. Your shelter held through the storm.
+survival-island,False,2,True,98,Rescue signal received. Your shelter held through the storm.
+x1-grand-casino,False,0,True,100,You completed your tour with 3 table stamps.
+x1-grand-casino,False,1,True,100,You completed your tour with 5 table stamps.
+x1-grand-casino,False,2,True,100,You completed your tour with 8 table stamps.
+moroccan-carta,False,0,False,44,Ronda finished 11–26.
+moroccan-carta,False,1,False,66,Ronda finished 27–41.
+moroccan-carta,False,2,False,46,Ronda finished 19–41.
+moroccan-carta,False,3,False,47,Rival emptied the hand in Hez Jouj.
+moroccan-carta,True,0,False,80,Ronda finished 20–34.
+moroccan-carta,True,1,True,100,Ronda finished 42–35.
+moroccan-carta,True,2,False,98,Ronda finished 40–41.
+moroccan-carta,True,3,False,42,P2 emptied the hand in Hez Jouj.
+royal-blackjack,False,0,False,58,You finished with 80 fictional points after 5 deals.
+royal-blackjack,False,1,True,83,You finished with 115 fictional points after 7 deals.
+royal-blackjack,False,2,True,94,You finished with 130 fictional points after 9 deals.
+poker-royale,False,0,False,54,Match over · 108 to 132 fictional points.
+poker-royale,False,1,False,39,Match over · 78 to 162 fictional points.
+poker-royale,False,2,True,74,Match over · 147 to 93 fictional points.
+golden-roulette,False,0,True,50,7 Red. You finished with 30 fictional points.
+golden-roulette,False,1,True,50,18 Red. You finished with 40 fictional points.
+golden-roulette,False,2,True,60,14 Red. You finished with 60 fictional points.
+lucky-arcade,False,0,True,100,10 correct out of 10. Target 7.
+lucky-arcade,False,1,True,100,10 correct out of 10. Target 7.
+lucky-arcade,False,2,True,100,10 correct out of 10. Target 7.
+billiards-pro,False,0,False,20,The shot limit expired with balls on the table.
+billiards-pro,False,1,False,37,The shot limit expired with balls on the table.
+billiards-pro,False,2,False,40,The black ball dropped before the colors were cleared.
+billiards-pro,True,0,True,100,P1 wins by a foul on the black.
+billiards-pro,True,1,True,100,P1 wins on the black.
+billiards-pro,True,2,False,10,P2 wins by a foul on the black.
+air-hockey,False,0,True,100,Final score 7–0.
+air-hockey,False,1,False,12,Final score 1–7.
+air-hockey,False,2,False,0,Final score 0–7.
+air-hockey,True,0,True,100,P1 wins. Final score 7–0.
+air-hockey,True,1,False,71,P2 wins. Final score 6–7.
+air-hockey,True,2,True,100,P1 wins. Final score 7–0.
+crazy-golf,False,0,False,0,You finished nine holes in 79 strokes. Course par is 33.
+crazy-golf,False,1,False,0,You finished nine holes in 93 strokes. Course par is 36.
+crazy-golf,False,2,False,0,You finished nine holes in 83 strokes. Course par is 39.
+crazy-golf,True,0,False,0,P1 86 strokes · P2 81. P2 wins.
+crazy-golf,True,1,True,0,P1 85 strokes · P2 96. P1 wins.
+crazy-golf,True,2,True,0,P1 77 strokes · P2 86. P1 wins.
+monster-trucks,False,0,True,99,Course complete in 8.9 seconds.
+monster-trucks,False,1,True,99,Course complete in 9.3 seconds.
+monster-trucks,False,2,True,99,Course complete in 9.7 seconds.
+midnight-service,False,0,True,100,Dinner service complete.
+midnight-service,False,1,True,100,Dinner service complete.
+midnight-service,False,2,True,100,Dinner service complete.
+midnight-service,False,3,True,89,All units online before dawn.
+midnight-service,False,4,True,99,All units online before dawn.
+midnight-service,False,5,True,95,All units online before dawn.
+scrap-carnival,False,0,True,99,The foundry quota is filled.
+scrap-carnival,False,1,True,99,The foundry quota is filled.
+scrap-carnival,False,2,True,99,The foundry quota is filled.
+scrap-carnival,False,3,True,99,The foundry quota is filled.
+scrap-carnival,False,4,True,99,The foundry quota is filled.
+lockdown-relay,False,0,True,100,Power restored. The lift is clear.
+lockdown-relay,False,1,True,100,Power restored. The lift is clear.
+lockdown-relay,False,2,False,38,The lockdown held. Use decoys to keep the corridors clear.
+dead-air,False,0,True,98,The final broadcast is clear. You made it back to the street.
+dead-air,False,1,True,97,The final broadcast is clear. You made it back to the street.
+dead-air,False,2,True,97,The final broadcast is clear. You made it back to the street.
+clockwork-courier,False,0,True,100,Dispatch delivered with every seal intact.
+clockwork-courier,False,1,True,92,Dispatch delivered with every seal intact.
+clockwork-courier,False,2,True,92,Dispatch delivered with every seal intact.

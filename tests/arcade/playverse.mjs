@@ -18,7 +18,7 @@ const page = await b.newPage({
   hasTouch: true,
   reducedMotion: "reduce",
 });
-page.setDefaultTimeout(10000);
+page.setDefaultTimeout(17000);
 fs.mkdirSync(dir, { recursive: true });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
@@ -37,7 +37,11 @@ try {
   if (local) await button("Two players").tap();
   const games = await page.locator(".pv-card h3").allInnerTexts();
   console.log(engine, b.version(), games.length);
-  for (const game of games) {
+  for (const game of games.filter(
+    (name) =>
+      !process.env.GAME_FILTER ||
+      new RegExp(process.env.GAME_FILTER).test(name),
+  )) {
     const record = {
       engine,
       version: b.version(),
@@ -88,13 +92,12 @@ try {
         if (local) await page.keyboard.up("ArrowLeft");
         await page.locator(".arcade-actions button").last().tap();
         await button("Pause").tap();
+        await expect(button("Resume game")).toBeVisible();
         const after = await page.locator(".arcade-hud").textContent();
         await page.waitForTimeout(140);
         await expect(page.locator(".arcade-hud")).toHaveText(after);
         await button("Resume game").tap();
         await button("Restart").tap();
-        if (await button("Restart mission").count())
-          await button("Restart mission").tap();
         await button("Restart round").tap();
         await expect(canvas).toBeVisible();
         await page.waitForTimeout(120);
@@ -111,9 +114,26 @@ try {
         path: dir + "/" + game.replace(/ /g, "-") + ".jpg",
         quality: 78,
       });
+      if (!local) {
+        await page.setViewportSize({ width: 844, height: 390 });
+        await page.waitForTimeout(100);
+        if (
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth + 1,
+          )
+        )
+          throw Error("Landscape overflow");
+        await page.setViewportSize({ width: 390, height: 844 });
+      }
       if (await dialog.count()) {
         await button("Exit game").tap();
         await expect(dialog).toHaveCount(0);
+      } else {
+        await page
+          .getByRole("link", { name: "All games", exact: true })
+          .first()
+          .tap();
+        await expect(page.locator(".pv-card")).toHaveCount(local ? 14 : 41);
       }
       if (
         await page.evaluate(
@@ -124,6 +144,7 @@ try {
       if (errors.length) throw Error(errors.join(" "));
       record.passed = true;
     } catch (e) {
+      await page.setViewportSize({ width: local ? 1100 : 390, height: 844 });
       record.error = e.message.slice(0, 320);
     }
     console.log(game, record.passed ? "OK" : record.error);

@@ -1,0 +1,5 @@
+{"id":"x1-super-adventure","renderer":"lightweight","frames":3468,"seconds":60,"rate":57.8,"p95ms":16.8,"finished":false}
+{"id":"x1-basketball","renderer":"lightweight","frames":3471,"seconds":60.01,"rate":57.84,"p95ms":16.8,"finished":false}
+{"id":"x1-football","renderer":"lightweight","frames":3466,"seconds":60,"rate":57.76,"p95ms":16.8,"finished":false}
+{"id":"neon-racing","renderer":"lightweight","frames":3459,"seconds":60.02,"rate":57.63,"p95ms":16.8,"finished":false}
+{"id":"cyber-city-guardian","renderer":"board","frames":3480,"seconds":60.01,"rate":57.99,"p95ms":16.8,"finished":false}
