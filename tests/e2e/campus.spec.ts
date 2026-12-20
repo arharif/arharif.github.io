@@ -217,3 +217,29 @@ test("Filtering stays on the edited control and storage contention preserves the
     "Keep me",
   );
 });
+
+test("A finding opens the exact remediation task and retains the assessment", async ({
+  page,
+}) => {
+  await page.goto(assess + "nist-csf-2&view=bench&project=personal");
+  const inspector = page.locator(".a2-inspector");
+  await inspector
+    .getByRole("button", { name: "Decision", exact: true })
+    .click();
+  await inspector
+    .getByLabel("Finding", { exact: true })
+    .fill("Training observation");
+  await inspector.getByText("Create remediation task").click();
+  await inspector
+    .getByRole("link", { name: /Review GV.OC-01 finding/ })
+    .click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Review GV.OC-01 finding",
+  );
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".xc-ganttrow").first()).toBeVisible();
+  await page.locator(".a2-path").getByText("Validate").click();
+  await expect(page.locator(".a2-inspector")).toContainText(
+    "Training observation",
+  );
+});

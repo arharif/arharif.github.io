@@ -430,8 +430,16 @@ export function Brief() {
             </p>
             {tasks.map(({ task }) => (
               <p key={task.id}>
-                <Link to={go(f, "planner", mode, c.id)}>{task.title}</Link> ·{" "}
-                {task.duration} days · {task.dependencies.length} dependencies
+                <Link
+                  to={
+                    go(f, "planner", mode, c.id) +
+                    "&task=" +
+                    encodeURIComponent(task.id)
+                  }
+                >
+                  {task.title}
+                </Link>{" "}
+                · {task.duration} days · {task.dependencies.length} dependencies
               </p>
             ))}
           </article>

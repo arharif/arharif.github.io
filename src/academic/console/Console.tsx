@@ -208,7 +208,7 @@ function Workspace({
                     const next = new URLSearchParams(params);
                     if (persistence==="Save failed"&&!window.confirm("Leave this unsaved project?")) return;
                     next.set("standard", e.target.value);
-                    for(const key of ["control","item","zone","case"]) next.delete(key);
+                    for(const key of ["control","item","zone","case","task"]) next.delete(key);
                     setParams(next);
                   }}
                 >

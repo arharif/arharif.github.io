@@ -1,11 +1,11 @@
 import {lazy,Suspense} from 'react'
 import { Welcome, Workspaces } from "../campus/Welcome"
-import {go,studios,coverage,image,audience,catalogueEntry} from "../campus/paths"
+import {go,coverage,image,audience,catalogueEntry} from "../campus/paths"
 import {searchItems} from "../campus/academic-helpers.mjs"
 import "../campus/campus.css"
 const Introduction=lazy(()=>import("../campus/Introduction"))
 const Cases=lazy(()=>import("../campus/Cases"))
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
@@ -50,7 +50,7 @@ const icons = {
   "soc-2": ShieldCheck,
 };
 function demoPath(id: Framework) {
-  return go(id,"bench","demo")+"&guided=1";
+  return go(id,"profile","demo");
 }
 function Card({ id, saved }: { id: Framework; saved: boolean }) {
   const goal=useSearchParams()[0].get("goal");
@@ -273,7 +273,7 @@ export default function StandardsLanding() {
             <nav className="hx-features" aria-label="Signature experiences">
               {features.map(([name, outcome, path, n]) => (
                 <Link key={path} to={path}>
-                  <img width="320" height="320" src={artwork(n, n === 1)} alt="" />
+                  <img loading="lazy" width="320" height="320" src={artwork(n, n === 1)} alt="" />
                   <ArrowRight />
                   <strong>{name}</strong>
                   <span>{outcome}</span>

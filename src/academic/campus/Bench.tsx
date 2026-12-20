@@ -1,5 +1,5 @@
 import { CasePin } from "@/academic/campus/CasePin";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useProject } from "../console/context";
 import { editions } from "../console/editions";
@@ -46,11 +46,17 @@ export default function Bench({ validate }: { validate: boolean }) {
   const [filters, expand] = useState(
     () => matchMedia("(min-width:981px)").matches,
   );
+  useEffect(() => {
+    const wide = matchMedia("(min-width:981px)");
+    const adapt = () => expand(wide.matches);
+    wide.addEventListener("change", adapt);
+    return () => wide.removeEventListener("change", adapt);
+  }, []);
   const [pin, keep] = useState("");
   const [candidate, preview] = useState("");
   const trace = traceProject(p),
     { rows, scored, applicable, gaps, met } = trace.summary;
-  const { groups } = catalogue(f);
+  const { groups, items } = catalogue(f);
   const requested = params.get("item");
   const selected = rows.find((c) => c.id === requested);
   const allRows = rows.map((c) => ({
@@ -479,6 +485,10 @@ export default function Bench({ validate }: { validate: boolean }) {
                   <details open={guided}>
                     <summary>Example and testing prompts</summary>
                     <p>{c.example}</p>
+                    <p>
+                      Evidence to consider ·{" "}
+                      {items.find((item) => item.id === c.id)?.evidence}
+                    </p>
                     <p>Evidence status · {c.evidence}</p>
                     {c.details?.map(([k, v]) => (
                       <p key={k}>
@@ -657,8 +667,10 @@ export default function Bench({ validate }: { validate: boolean }) {
                         ))}
                       </div>
                       <p>
-                        X1 implementation scale · 0–4. Independent of formal
-                        assurance, legal conclusions and CSF Tiers.
+                        X1 implementation scale · 0 absent, 1 planned, 2
+                        partial, 3 operating, 4 consistently operating.
+                        Independent of formal assurance, legal conclusions and
+                        CSF Tiers.
                       </p>
                     </>
                   )}
@@ -768,7 +780,7 @@ export default function Bench({ validate }: { validate: boolean }) {
               )}
             </div>
             {stepper}
-            <details open={validate}>
+            <details open={validate || tab === 2}>
               <summary>Traceability · {c.id}</summary>
               <Link to={where}>Requirement →</Link>
               <p>
@@ -783,7 +795,13 @@ export default function Bench({ validate }: { validate: boolean }) {
               </p>
               {linked?.tasks.map(({ task }) => (
                 <p key={task.id}>
-                  <Link to={go(f, "planner", mode, c.id)}>
+                  <Link
+                    to={
+                      go(f, "planner", mode, c.id) +
+                      "&task=" +
+                      encodeURIComponent(task.id)
+                    }
+                  >
                     {task.id} · {task.title}
                   </Link>{" "}
                   · {taskValidated(task) ? "Validated" : "Retest pending"}
