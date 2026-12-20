@@ -5,7 +5,7 @@ import { expect, test } from "@playwright/test";
 const academic = "/x1-academic";
 test("Academic offers one searchable framework directory with contextual learning links", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(academic);
+  await page.goto(academic+"?classic=1");
   await expect(page.getByRole("heading", { name: "Frameworks & Standards", exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: /^(Resources|More Standards|Expert Frameworks)$/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: /^Explore / })).toHaveCount(11);

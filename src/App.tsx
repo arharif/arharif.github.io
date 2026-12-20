@@ -24,6 +24,7 @@ const DecisionLab = lazy(() => import('@/components/RecoveryBench'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const Insights = lazy(() => import('@/pages/Insights'));
 const AcademicActivity = lazy(() => import("@/academic/hybrid/Activity"));
+const Professional = lazy(() => import("@/academic/pro/Professional"));
 const AcademicApp = lazy(() => import('@/academic/app/AcademicApp'));
 const ComplianceFrameworksPage = lazy(() => import('@/pages/ComplianceFrameworksPage').then((m) => ({ default: m.ComplianceFrameworksPage })));
 const AboutX1Page = lazy(() => import('@/pages/AboutX1Page').then((m) => ({ default: m.AboutX1Page })));
@@ -223,6 +224,9 @@ export default function App() {
   }
   const activity = routeFor(location.pathname);
   const practice = activity?.area === 'academic' || activity?.area === 'field' || /^\/(knowledge-atlas|decision-lab)\/?$/.test(location.pathname);
+  const query = new URLSearchParams(location.search);
+  const professional = !query.has("classic") && ((/^\/x1-academic\/?$/.test(location.pathname) && (query.has("desk") || (!query.has("view") && !query.has("area") && !query.has("goal") && !query.has("coverage") && (!location.hash || location.hash==="#main")))) || !query.has("id") && /^\/crisis-room\/?$/.test(location.pathname));
+  if(professional) return <ErrorBoundary><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense></ErrorBoundary>;
   const page = practice ? <AcademicActivity/> : academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
   return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>

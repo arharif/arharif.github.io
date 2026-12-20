@@ -143,7 +143,7 @@ for (const page of pages) {
       for (const file of route.css ?? []) if (!template.includes('href="/' + file + '"')) css.add(file);
       for (const key of route.imports ?? []) collect(manifest[key]);
     }
-    collect(app);
+    collect(page.path ? app : entry("pro/Professional"));
     if (page.path) collect(entry("console/Console"));
     if (page.path === "/assess-simulate") collect(entry("campus/Studio"));
     const early = [

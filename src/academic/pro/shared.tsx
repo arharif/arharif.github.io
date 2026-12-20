@@ -1,0 +1,285 @@
+import { useLocation } from "react-router-dom";
+import { useProject } from "../console/context";
+import {
+  stats,
+  unassessed,
+  type Assessment,
+  type Project,
+} from "../console/project";
+import { frameworkIds, type Framework } from "../console/editions";
+import { today } from "../studio/model";
+import { defaults, assurance, type Pro } from "./engine";
+import { ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
+export const base = "/x1-academic/";
+export function url(
+  desk: string,
+  f: Framework = "nist-csf-2",
+  demo = false,
+  item = "",
+  q = "",
+) {
+  return (
+    base +
+    "?" +
+    new URLSearchParams({
+      desk,
+      standard: f,
+      mode: demo ? "demo" : "work",
+      ...(item ? { item } : {}),
+      ...(q ? { q } : {}),
+    })
+  );
+}
+export function route(search: string, path: string) {
+  const params = new URLSearchParams(search),
+    f = params.get("standard") as Framework;
+  return {
+    f: frameworkIds.includes(f) ? f : frameworkIds[0],
+    desk: path.startsWith("/crisis-room")
+      ? "crisis"
+      : params.get("desk") || (f ? "learn" : "home"),
+    demo: params.get("mode") === "demo" || params.get("demo") === "1",
+    item: params.get("item") || "",
+    q: params.get("q") || "",
+  };
+}
+export const scale = [
+  "Absent",
+  "Planned",
+  "Partial",
+  "Operating",
+  "Consistent",
+];
+export const num = (n: number) =>
+  n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
+export const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const save = (name: string, data: unknown) => {
+  const a = document.createElement("a");
+  a.download = "X1-" + name + ".json";
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+export function useDesk() {
+  const store = useProject(),
+    { project: p, change } = store,
+    { search, pathname } = useLocation();
+  const { desk, item, q } = route(search, pathname),
+    f = p.framework,
+    pro = p.professional ?? defaults;
+  const update = (v: Partial<Project>) => change((prev) => ({ ...prev, ...v }));
+  const edit = (v: Partial<Pro>) =>
+    change((prev) => ({
+      ...prev,
+      professional: { ...(prev.professional ?? defaults), ...v },
+    }));
+  const assess = (id: string, v: Partial<Assessment>) =>
+    change((prev) => ({
+      ...prev,
+      assessments: {
+        ...prev.assessments,
+        [id]: { ...(prev.assessments[id] ?? unassessed), ...v },
+      },
+    }));
+  const link = (d: string, id = "", filter = "") =>
+    url(d, f, p.demo, id, filter);
+  const classic = (view: string) =>
+    base +
+    (["graph", "learn", "governance"].includes(view)
+      ? "explore"
+      : view === "planner"
+        ? "implement-plan"
+        : "assess-simulate") +
+    "/?standard=" +
+    f +
+    "&view=" +
+    view +
+    (p.demo ? "&demo=1" : "&project=personal");
+  const binding = (id: string) => {
+    const a = p.assessments[id] ?? unassessed;
+    return JSON.stringify([
+      f,
+      p.name,
+      p.scope,
+      p.trustCategories,
+      pro.service,
+      pro.assets,
+      pro.dependencies,
+      a.asset,
+      a.applicability,
+      a.current,
+      a.target,
+      a.note,
+    ]);
+  };
+  const status = (id: string) =>
+    assurance(pro.proofs, id, today(), binding(id));
+  return {
+    ...store,
+    p,
+    pro,
+    update,
+    edit,
+    assess,
+    f,
+    desk,
+    item,
+    q,
+    link,
+    classic,
+    binding,
+    status,
+  };
+}
+export type Row = ReturnType<typeof stats>["rows"][number];
+export function Title({
+  title,
+  sub,
+  children,
+}: {
+  title: string;
+  sub?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="heading">
+      <div>
+        <h1>{title}</h1>
+        {sub && <p>{sub}</p>}
+      </div>
+      <div className="line">{children}</div>
+    </div>
+  );
+}
+export function Metrics({ data }: { data: [ReactNode, ReactNode][] }) {
+  return (
+    <div className="panel metrics">
+      {data.map(([value, k], i) => (
+        <div key={i}>
+          <strong>{value}</strong>
+          <span>{k}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+export function Field({
+  name,
+  value,
+  set,
+  type = "text",
+  max = 240,
+  options,
+  placeholder,
+}: {
+  name: string;
+  value: string;
+  set: (s: string) => void;
+  type?: string;
+  max?: number;
+  options?: readonly string[];
+  placeholder?: string;
+}) {
+  return (
+    <label>
+      {name}
+      {options ? (
+        <select value={value} onChange={(e) => set(e.target.value)}>
+          {options.map((v) => (
+            <option key={v} value={v}>
+              {v || "All"}
+            </option>
+          ))}
+        </select>
+      ) : type === "area" ? (
+        <textarea
+          maxLength={max}
+          value={value}
+          onChange={(e) => set(e.target.value)}
+          placeholder={placeholder}
+        />
+      ) : (
+        <input
+          type={type}
+          value={value}
+          maxLength={max}
+          onChange={(e) => set(e.target.value)}
+          placeholder={placeholder}
+        />
+      )}
+    </label>
+  );
+}
+export function External({
+  href,
+  children,
+}: {
+  href: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      className="external"
+      href={href}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
+      {children} <ArrowUpRight size={14} />
+    </a>
+  );
+}
+export const work = [
+  "scope",
+  "assess",
+  "maturity",
+  "risks",
+  "evidence",
+  "plan",
+  "implement",
+  "monitor",
+];
+export function Tabs() {
+  const { link, desk } = useDesk();
+  return (
+    <nav className="tabs" aria-label="Project navigation">
+      {["learn", ...work].map((d) => (
+        <a
+          href={link(d)}
+          key={d}
+          aria-current={desk === d ? "page" : undefined}
+        >
+          {label(d)}
+        </a>
+      ))}
+    </nav>
+  );
+}
+export function Chip({ value }: { value: string }) {
+  return (
+    <span
+      className={
+        "chip " +
+        (["Supported", "Accepted", "At target", "Pass", "Online"].includes(
+          value,
+        )
+          ? "positive"
+          : [
+                "Conflict",
+                "Contradicted",
+                "Expired",
+                "Fail",
+                "Disrupted",
+                "High",
+                "Critical",
+              ].includes(value)
+            ? "negative"
+            : "")
+      }
+    >
+      {value}
+    </span>
+  );
+}

@@ -29,7 +29,7 @@ for (const [id, [name, bg, surface, ink, accent, , muted]] of Object.entries(pal
       "/personal",
       "/submitting",
       "/insights-innovation",
-      "/x1-academic",
+      "/x1-academic?classic=1",
     ]) {
       if (path !== "/") await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
@@ -43,7 +43,7 @@ for (const [id, [name, bg, surface, ink, accent, , muted]] of Object.entries(pal
           name + " " + path,
         ).toEqual([]);
       }
-      if (path === "/x1-academic")
+      if (path === "/x1-academic?classic=1")
         await expect(page.locator(".xc")).toHaveAttribute("data-theme", id);
     }
     await page.getByLabel("Open X1 assistant").click();
@@ -281,7 +281,7 @@ test("assistant uses the game registry, real publications and academic routes", 
       "/personal/post/freedom-and-identity",
     ],
     [
-      "/x1-academic",
+      "/x1-academic?classic=1",
       "Show me the NIST CSF simulator",
       "/x1-academic/assess-simulate?standard=nist-csf-2&view=risk",
     ],
@@ -324,7 +324,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       "/",
       "/games",
       "/insights-innovation",
-      "/x1-academic",
+      "/x1-academic?classic=1",
     ]) {
       await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
@@ -401,7 +401,7 @@ test("invalid game deep link recovers to a playable catalogue", async ({
 });
 
 test("each world opens its compact guide and the game guide follows the active round", async ({page}) => {
-  for (const [path,persona] of [["/","face"],["/x1-academic","face"],["/insights-innovation","astronaut"],["/insights-innovation/","astronaut"],["/games","phantom"]]) {
+  for (const [path,persona] of [["/","face"],["/x1-academic?classic=1","face"],["/insights-innovation","astronaut"],["/insights-innovation/","astronaut"],["/games","phantom"]]) {
     await page.goto(path);
     const trigger = page.getByRole("button",{name:"Open X1 assistant",exact:true});
     await expect(trigger).toHaveAttribute("data-guide",persona);

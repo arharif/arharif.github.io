@@ -18,7 +18,7 @@ type Context = {
   startBlank: (after?: () => void) => void;
   resetDemo: () => void;
   resume: () => void;
-  importFile: (file: File) => Promise<void>;
+  importFile: (file: File, sameSlot?: boolean) => Promise<void>;
   pending: { message: string; apply: () => void } | null;
   cancel: () => void;
   message: string;
@@ -182,11 +182,13 @@ export function ProjectProvider({
       );
     }
   }
-  async function importFile(file: File) {
+  async function importFile(file: File, sameSlot = false) {
     try {
-      if (file.size > 3000000)
-        throw Error("Choose a project smaller than 3 MB.");
-      const p = parseProject(await file.text());
+      if (file.size > 12000000)
+        throw Error("Choose a project backup smaller than 12 MB.");
+      const raw=await file.text();
+      const p = parseProject(JSON.stringify(JSON.parse(raw)));
+      if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
       if (p.framework !== framework)
         throw Error(
           "Select the matching standard before importing this project.",

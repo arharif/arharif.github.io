@@ -1,3 +1,4 @@
+import {professional} from "../pro/engine";
 import { z } from "../studio/schema";
 import {
   newTask,
@@ -127,6 +128,7 @@ const generatedEstimate = z.object({
   priority: z.enum(["Low", "Medium", "High"]),
 });
 const projectSchema = z.object({
+  professional:professional.optional(),
   version: z.literal(1),
   framework: z.enum(frameworkIds),
   demo: z.boolean(),
@@ -179,6 +181,7 @@ export function parseProject(raw: string) {
     return !tool || row.values.length > tool.fields.length || !row.values[0]?.trim();
   })) throw Error("Invalid practitioner workpapers.");
   const allowed = new Set(catalogue(p.framework).items.map((c) => c.id));
+  if ([...(p.professional?.proofs??[]),...(p.professional?.training??[])].some(e=>!allowed.has(e.control))) throw Error("Unknown workpaper control.");
   const seen = new Set<string>();
   for (const m of p.mappings ?? []) {
     const key = JSON.stringify([m.origin,m.target,m.destination]);

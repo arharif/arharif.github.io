@@ -52,7 +52,7 @@ for (const width of [1440, 390]) {
     await page.keyboard.press("ArrowDown");
     await expect(page.getByRole("menuitemradio", { name: "Activate Mature White" })).toBeFocused();
     await page.keyboard.press("Enter");
-    for (const [path, identity] of [["/x1-academic","face"],["/insights-innovation","astronaut"],["/games","phantom"]]) {
+    for (const [path, identity] of [["/x1-academic?classic=1","face"],["/insights-innovation","astronaut"],["/games","phantom"]]) {
       await page.goto(path);
       await expect(face).toHaveAttribute("data-guide", identity);
       await face.click();

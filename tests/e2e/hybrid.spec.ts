@@ -98,7 +98,7 @@ test("Boardroom persists two strategies and exports their actual sequence", asyn
 test("Academic catalogue, guided topic search, operational decision and evidence handoff", async ({
   page,
 }) => {
-  await page.goto("/x1-academic/");
+  await page.goto("/x1-academic/?classic=1");
   await page.getByRole("button", { name: "Explore frameworks" }).click();
   await expect(page.locator("#frameworks")).toBeInViewport();
   await page.getByRole("link", { name: /Map evidence in Knowledge Atlas/ }).click();
@@ -143,7 +143,7 @@ test("component inspection keeps actual WebGL selection in sync with HTML where 
   await expect(page.locator(".hx-stage img")).toHaveCount(6);
 });
 test("bundled catalogue search works after disconnect and filters saved work", async ({ page, context }) => {
-  await page.goto("/x1-academic/");
+  await page.goto("/x1-academic/?classic=1");
   await expect(page.locator(".standard-card")).toHaveCount(11);
   await context.setOffline(true);
   await page.getByLabel("Search frameworks and standards").fill("22301");
@@ -160,7 +160,7 @@ test("a narrow touch screen fetches the 3D scene only when the map enters view",
   page.on("request", req => {
     if (/ThreeInfrastructure-.+\.js/.test(req.url())) scenes.push(req.url());
   });
-  await page.goto("/crisis-room/");
+  await page.goto("/crisis-room/?classic=1");
   const stage = page.locator(".hx-stage");
   await expect(stage).toBeAttached();
   await expect(stage).not.toBeInViewport();
@@ -174,7 +174,7 @@ test("a narrow touch screen fetches the 3D scene only when the map enters view",
 });
 test("a missing 3D bundle retains usable choices and the existing decision model", async ({ page }) => {
   await page.route(/ThreeInfrastructure-.+\.js/, route => route.abort());
-  await page.goto("/crisis-room/");
+  await page.goto("/crisis-room/?classic=1");
   await page.locator(".hx-stage").scrollIntoViewIfNeeded();
   await expect(page.locator(".hx-stage img")).toHaveCount(6);
   await page.getByRole("button", { name: /Apply decision/ }).click();

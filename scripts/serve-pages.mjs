@@ -13,6 +13,11 @@ const types = {
   ".xml": "application/xml",
   ".webp": "image/webp",
   ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".pdf": "application/pdf",
+  ".txt": "text/plain; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".wasm": "application/wasm",
   ".woff": "font/woff",
   ".woff2": "font/woff2",
 };
@@ -56,6 +61,6 @@ createServer(async (request, response) => {
     response.writeHead(400);
     response.end("Invalid request");
   }
-}).listen(4174, "0.0.0.0", () =>
-  console.log("GitHub Pages fixture listening on port 4174"),
+}).listen(4174, "127.0.0.1", () =>
+  console.log("Open http://127.0.0.1:4174/x1-academic/"),
 );

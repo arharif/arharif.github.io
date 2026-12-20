@@ -50,7 +50,7 @@ test("academy sections, route refresh, metadata and static teaching content", as
       errors.push(response.url());
   });
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(base);
+  await page.goto(base+"?classic=1");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Master cybersecurity in practice.",
   );

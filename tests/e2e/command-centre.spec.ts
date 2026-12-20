@@ -16,7 +16,7 @@ test("saved tools and favourite games follow keyboard users across shells", asyn
   await dialog.getByRole("button", { name: "Save Neon Racing", exact: true }).click();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await page.goto("/x1-academic/");
+  await page.goto("/x1-academic/?classic=1");
   await expect(page.getByLabel("Search website")).toBeVisible();
   await page.keyboard.press("Meta+k");
   await dialog.getByRole("button", { name: "Saved", exact: true }).click();

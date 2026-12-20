@@ -12,7 +12,7 @@ for (const f of frameworkIds)
     "Campus · " + f + " · project, evidence, plan and briefing",
     async ({ page }) => {
       test.setTimeout(65000);
-      await page.goto(root + "?standard=" + f);
+      await page.goto(root + "?classic=1&standard=" + f);
       await expect(page.locator("h1")).toHaveText(names[f]);
       await page.getByText("Try guided demo", { exact: true }).click();
       const box = page.locator(".a2-inspector");

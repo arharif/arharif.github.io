@@ -1,0 +1,312 @@
+import { Twins } from "./Twins";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+  House,
+  Layers,
+  Folder,
+  FlaskConical,
+  BookOpen,
+  Search,
+  ChevronRight,
+  Globe,
+  Sun,
+  Moon,
+  ArrowLeft,
+  Download,
+} from "lucide-react";
+import { ProjectProvider, downloadProject } from "../console/context";
+import { names } from "../console/editions";
+import { safeStorage } from "@/lib/storage";
+import { useDesk, route, Tabs, label, work, base, url } from "./shared";
+import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
+import { Assessment, Scope, Dashboard, Risks } from "./Workspace";
+import { Planner } from "./Planner";
+import { Evidence } from "./Evidence";
+import { Labs, Sandbox } from "./Labs";
+import { Crisis } from "./Crisis";
+import "./professional.css";
+const views = {
+  home: Home,
+  frameworks: Catalogue,
+  learn: Learn,
+  workspaces: Workspaces,
+  labs: Labs,
+  resources: Reading,
+  search: Reading,
+  scope: Scope,
+  assess: Assessment,
+  maturity: Dashboard,
+  monitor: Dashboard,
+  risks: Risks,
+  evidence: Evidence,
+  plan: Planner,
+  implement: Planner,
+  twins: Twins,
+  network: Sandbox,
+  basics: Sandbox,
+  crisis: Crisis,
+};
+const nav = ["home", "frameworks", "workspaces", "labs", "resources"];
+export default function Professional() {
+  const { search, pathname } = useLocation(),
+    { f, demo, desk } = route(search, pathname);
+  const project =
+    work.includes(desk) ||
+    ["crisis", "twins", "network", "basics", "labs", "learn"].includes(desk);
+  return (
+    <ProjectProvider
+      key={f + demo + search + pathname}
+      framework={f}
+      openDemo={project && demo}
+      openPersonal={project && !demo}
+    >
+      <Frame />
+    </ProjectProvider>
+  );
+}
+function Frame() {
+  const navigate = useNavigate();
+  const {
+    desk,
+    p,
+    link,
+    f,
+    importFile,
+    pending,
+    cancel,
+    persistence,
+    message,
+    retry,
+    resetDemo,
+    startBlank,
+  } = useDesk();
+  const [dark, D] = useState(
+      safeStorage.get("x1:professional:theme") === "dark",
+    ),
+    [query, Q] = useState("");
+  const workspace = work.includes(desk),
+    crisis = desk === "crisis";
+  const section = workspace
+    ? "workspaces"
+    : desk === "learn"
+      ? "frameworks"
+      : ["crisis", "twins", "network", "basics"].includes(desk)
+        ? "labs"
+        : desk;
+  const Page = Object.prototype.hasOwnProperty.call(views, desk)
+    ? views[desk as keyof typeof views]
+    : Home;
+  useEffect(() => {
+    document.title =
+      (desk === "home" ? "Overview" : label(desk)) + " · X1 Academic";
+    document
+      .querySelector(".xpro .tabs [aria-current]")
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+    window.scrollTo(0, 0);
+  }, [desk]);
+  return (
+    <div
+      onClick={(e) => {
+        if (
+          e.defaultPrevented ||
+          e.button !== 0 ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.shiftKey ||
+          e.metaKey ||
+          persistence === "Save failed"
+        )
+          return;
+        const a = (e.target as Element).closest("a");
+        if (!a || a.target || a.hasAttribute("download")) return;
+        const dest = new URL(a.href);
+        if (
+          dest.origin !== location.origin ||
+          dest.pathname !== base ||
+          !dest.searchParams.has("desk")
+        )
+          return;
+        e.preventDefault();
+        navigate(dest.pathname + dest.search);
+      }}
+      className={
+        "xpro " + (dark || crisis ? "night " : "") + (crisis ? "command" : "")
+      }
+    >
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <aside className="rail">
+        <a className="brand" href={base}>
+          <span>
+            <strong>X1</strong> Academic
+          </span>
+          <small>by Arharif</small>
+        </a>
+        <nav aria-label="Main">
+          {nav.map((d, i) => {
+            const Icon = [House, Layers, Folder, FlaskConical, BookOpen][i];
+            return (
+              <a
+                key={d}
+                href={link(d)}
+                aria-current={section === d ? "page" : undefined}
+              >
+                <Icon />
+                {d === "home" ? "Overview" : label(d)}
+              </a>
+            );
+          })}
+        </nav>
+        <a className="universe" href="/">
+          <Globe /> X1 Universe
+        </a>
+      </aside>
+      <div className="surface">
+        <header>
+          <div className="line crumb">
+            {desk !== "home" && (
+              <a
+                href={desk === section ? base : link(section)}
+                aria-label="Back"
+              >
+                <ArrowLeft />
+              </a>
+            )}
+            {workspace ? (
+              <>
+                <a href={link("workspaces")}>Workspaces</a>
+                <ChevronRight />
+                <b>{p.name}</b>
+              </>
+            ) : (
+              <>
+                Academy <ChevronRight />
+                <b>
+                  {crisis
+                    ? "Crisis Room"
+                    : desk === "home"
+                      ? "Overview"
+                      : desk === "learn"
+                        ? names[f]
+                        : label(desk)}
+                </b>
+              </>
+            )}
+          </div>
+          <form
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              location.assign(link("search", "", query));
+            }}
+          >
+            <Search />
+            <input
+              type="search"
+              aria-label="Search X1 Academic"
+              placeholder="Search X1 Academic…"
+              value={query}
+              onChange={(e) => Q(e.target.value)}
+            />
+          </form>
+          {!crisis && (
+            <button
+              aria-label="Toggle colour theme"
+              className="flat"
+              onClick={() => {
+                D(!dark);
+                safeStorage.set(
+                  "x1:professional:theme",
+                  dark ? "light" : "dark",
+                );
+              }}
+            >
+              {dark ? <Sun /> : <Moon />}
+            </button>
+          )}
+          <span className="avatar">X1</span>
+        </header>
+        <main id="main" tabIndex={-1}>
+          {workspace && (
+            <>
+              <div className="line spread context">
+                <div>
+                  <b>{names[f]}</b>　
+                  <span className="chip">
+                    {p.demo ? "Fictional demo" : "Personal workspace"}
+                  </span>
+                  　<small role="status">{persistence}</small>
+                </div>
+                <div className="line">
+                  <details>
+                    <summary>Project tools</summary>
+                    <div className="menu">
+                      <label>
+                        Import matching project
+                        <input
+                          type="file"
+                          accept=".json"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void importFile(file, true);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                      <p>
+                        Export before replacing. Files stay in local storage,
+                        without encryption or shared access. Use sanitised
+                        material only.
+                      </p>
+                      <button
+                        onClick={() => (p.demo ? resetDemo() : startBlank())}
+                      >
+                        Reset {p.demo ? "case" : "project"}
+                      </button>
+                      <a className="external" href={url("scope", f, !p.demo)}>
+                        Switch to{" "}
+                        {p.demo ? "personal project" : "fictional case"} →
+                      </a>
+                    </div>
+                  </details>
+                  <button onClick={() => downloadProject(p)}>
+                    <Download /> Backup
+                  </button>
+                </div>
+              </div>
+              <Tabs />
+            </>
+          )}
+          {pending && (
+            <section className="note" role="alert">
+              <p>{pending.message}</p>
+              <div className="line">
+                <button
+                  onClick={() => {
+                    downloadProject(p);
+                    pending.apply();
+                  }}
+                >
+                  Back up & confirm
+                </button>
+                <button onClick={cancel}>Cancel</button>
+              </div>
+            </section>
+          )}
+          {((message && !message.startsWith("SAMPLE DATA")) ||
+            persistence.includes("failed")) && (
+            <div className="note" role="alert">
+              {message}{" "}
+              {persistence === "Save failed" && (
+                <button onClick={retry}>Retry save</button>
+              )}
+            </div>
+          )}
+          <Page />
+        </main>
+      </div>
+    </div>
+  );
+}

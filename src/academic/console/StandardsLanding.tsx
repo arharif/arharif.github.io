@@ -59,7 +59,7 @@ function Card({ id, saved }: { id: Framework; saved: boolean }) {
   return (
     <article className="standard-card" data-standard={id}>
       <img className="a2-tile" loading="lazy" width="336" height="336" src={image(id)} alt=""/>
-      <Link className="hx-name" to={base + "?standard=" + id} aria-label={"Explore " + names[id]}>
+      <Link className="hx-name" to={base + "?classic=1&standard=" + id} aria-label={"Explore " + names[id]}>
         <Icon />
         <h4>{names[id]}</h4>
         <ArrowRight />
@@ -253,7 +253,7 @@ export default function StandardsLanding() {
                       ? `${matchCount} matching ${matchCount === 1 ? "framework" : "frameworks"}`
                       : "No frameworks match these filters."}
                   </p>
-                  <button className="hx-btn" onClick={() => setQuery({}, { replace: true })}>
+                  <button className="hx-btn" onClick={() => setQuery({ classic: "1" }, { replace: true })}>
                     Clear filters
                   </button>
                 </div>

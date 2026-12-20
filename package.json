@@ -1,7 +1,7 @@
 {
   "name": "arharif-github-io",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,10 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "test:e2e": "playwright test",
     "check:links": "node --experimental-strip-types scripts/check-links.mjs",
-    "check:standard-sources": "node --experimental-strip-types scripts/check-standard-sources.mjs"
+    "check:standard-sources": "node --experimental-strip-types scripts/check-standard-sources.mjs",
+    "preview:academic": "npm run build && node scripts/serve-pages.mjs",
+    "test:academic": "playwright test professional.spec.ts",
+    "review:academic": "node scripts/pro-review.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0",

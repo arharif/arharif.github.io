@@ -15,7 +15,7 @@ const standards = [
 for (const [name, id, scenario] of standards) {
   test(`${name} loads a fictional assessment and an editable schedule in one action`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/x1-academic");
+    await page.goto("/x1-academic?classic=1");
     await page.getByRole("link", { name: `Try Demo for ${name}`, exact: true }).click();
     await expect(page.locator(".xc-workhead")).toContainText(scenario);
     await expect(page.locator(".demo-status")).toHaveText("SAMPLE DATA · Fictional demo");
@@ -39,7 +39,7 @@ for (const [name, id, scenario] of standards) {
 }
 
 test("law-specific guidance, applicability and linked estimates update without mixing projects", async ({ page }) => {
-  await page.goto("/x1-academic?standard=dora");
+  await page.goto("/x1-academic?classic=1&standard=dora");
   const choices = page.getByRole("navigation", { name: "DORA workspaces" });
   await expect(choices.getByRole("link")).toHaveCount(3);
   await choices.getByRole("link", { name: /^Learn/ }).click();
