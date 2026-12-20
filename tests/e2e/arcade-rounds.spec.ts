@@ -6,18 +6,12 @@ test("the catalogue loads original covers, filters and persisted favorites", asy
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/games");
-  await expect(page.getByRole("heading", { name: "X1 Arcade." })).toBeVisible();
-  await expect(page.locator(".arcade-game-card")).toHaveCount(35);
-  const featured = page.getByRole("group", { name: "Featured games" });
-  await featured.getByRole("button", { name: "Monster Trucks" }).click();
-  await expect(
-    featured.getByRole("button", { name: "Monster Trucks" }),
-  ).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator(".arcade-feature-cover")).toHaveAttribute(
-    "src",
-    "/art/arcade/monster-trucks.webp",
-  );
-  for (const card of await page.locator(".arcade-card-art img").all()) {
+  await expect(page.getByRole("heading", { name: "Find your next adventure." })).toBeVisible();
+  await expect(page.locator(".arcade-game-card")).toHaveCount(41);
+  await page.getByRole("button",{name:"Cyber",exact:true}).click()
+  await expect(page.locator(".pv-card")).toHaveCount(6)
+  await page.getByRole("button",{name:"All",exact:true}).click()
+  for (const card of await page.locator(".pv-card img").all()) {
     await card.scrollIntoViewIfNeeded();
     await expect
       .poll(() =>
@@ -28,7 +22,7 @@ test("the catalogue loads original covers, filters and persisted favorites", asy
       .toBe(true);
   }
   await page.getByRole("button", { name: "Sports", exact: true }).click();
-  await expect(page.locator(".arcade-game-card")).toHaveCount(4);
+  await expect(page.locator(".arcade-game-card")).toHaveCount(7);
   await page.getByRole("searchbox", { name: "Search games" }).fill("bowling");
   const card = page.locator(".arcade-game-card");
   await expect(card).toHaveCount(1);
@@ -69,7 +63,7 @@ const inputs: Record<string, { key: string; stat: string; duration: number }> =
     "royal-blackjack": { key: "ArrowRight", stat: "Decision", duration: 550 },
     "poker-royale": { key: "ArrowRight", stat: "Decision", duration: 460 },
     "golden-roulette": { key: "ArrowRight", stat: "Pick", duration: 460 },
-    "lucky-arcade": { key: "Space", stat: "Spins", duration: 3800 },
+    "lucky-arcade": { key: "Space", stat: "Attempts", duration: 3800 },
     "billiards-pro": { key: "ArrowRight", stat: "Aim", duration: 460 },
     "air-hockey": { key: "ArrowUp", stat: "Mallet", duration: 460 },
     "crazy-golf": { key: "ArrowRight", stat: "Aim", duration: 460 },
@@ -101,7 +95,7 @@ for (const game of activeGames) {
             (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
         });
       await page.goto("/games?game=" + game.key);
-      const room = page.getByRole("dialog", { name: game.title, exact: true });
+      const room = page.getByRole("dialog", { name: game.key==="x1-super-adventure"?"NOVA Skybound":game.key==="x1-grand-casino"?"X1 Classic Games Lounge":game.title, exact: true });
       await room
         .getByRole("button", { name: "Start game", exact: true })
         .click();
@@ -122,6 +116,14 @@ for (const game of activeGames) {
         .locator(".arcade-hud > div")
         .filter({ has: page.getByText(action.stat, { exact: true }) })
         .locator("dd");
+      if(game.key==="royal-blackjack"){
+        await expect(stat).not.toHaveText("Dealer draws")
+        for(let deal=0;deal<4&&await stat.innerText()==="Next hand";deal++){
+          await canvas.press("Space")
+          await expect(stat).not.toHaveText("Next hand")
+          await expect(stat).not.toHaveText("Dealer draws")
+        }
+      }
       const before = await stat.innerText();
       await canvas.focus();
       await page.keyboard.down(action.key);
@@ -231,10 +233,10 @@ test("the Casino floor stamps and opens a playable blackjack table", async ({
   );
   await page.goto("/games");
   await page
-    .getByRole("button", { name: "Play X1 Grand Casino", exact: true })
+    .getByRole("button", { name: "Play X1 Classic Games Lounge", exact: true })
     .first()
     .click();
-  const lobby = page.getByRole("dialog", { name: "X1 Grand Casino" });
+  const lobby = page.getByRole("dialog", { name: "X1 Classic Games Lounge" });
   await lobby.getByRole("button", { name: "Start game" }).click();
   await expect(lobby.locator("canvas[data-ready=true]")).toBeFocused({
     timeout: 15000,
@@ -255,7 +257,7 @@ test("the Casino floor stamps and opens a playable blackjack table", async ({
   await page.keyboard.press("Space");
   const table = page.getByRole("dialog", { name: "Royal Blackjack" });
   await expect(
-    table.getByText(/fictional points with no purchase/),
+    table.getByText(/Points have no cash value/),
   ).toBeVisible();
   await table.getByRole("button", { name: "Start game" }).click();
   await expect(table.locator("canvas[data-ready=true]")).toBeVisible();

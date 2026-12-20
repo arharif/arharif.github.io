@@ -84,7 +84,7 @@ export function playerProgress(
         won?: boolean;
         stageRecord?: StageRecord;
       }
-    | { checkpoint: Checkpoint },
+    | { checkpoint: Checkpoint } | { replace:Progress },
 ): Promise<Progress> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open("x1-arcade-v1", 1);
@@ -92,12 +92,19 @@ export function playerProgress(
     request.onerror = () => reject(request.error);
     request.onsuccess = () => {
       const db = request.result;
+      if(!db.objectStoreNames.contains("player")){db.close();reject(new Error("Unknown Arcade database"));return}
       const tx = db.transaction("player", round ? "readwrite" : "readonly");
       const store = tx.objectStore("player");
       let value = emptyProgress;
       const read = store.get("local");
       read.onsuccess = () => {
-        value = read.result ?? emptyProgress;
+        value=read.result??emptyProgress
+        if(round&&"replace" in round){
+          if(!validProgress(round.replace)){tx.abort();return}
+          value=round.replace
+          store.put(value,"local");return
+        }
+        if(!validProgress(value)){tx.abort();return}
         if (round) {
           try {
             if ("checkpoint" in round) {
@@ -123,4 +130,15 @@ export function playerProgress(
       };
     };
   });
+}
+
+export function validProgress(value:unknown):value is Progress{
+ if(!value||typeof value!=="object")return false
+ const s=value as Progress
+ const natural=(n:number)=>Number.isSafeInteger(n)&&n>=0&&n<=1e9
+ const records=(r:Record<string,number>)=>r&&typeof r==="object"&&!Array.isArray(r)&&Object.keys(r).length<=150&&Object.entries(r).every(([key,n])=>/^[a-z0-9-]{1,60}$/.test(key)&&natural(n))
+ if(![s.rounds,s.xp,s.daily,s.completedDays].every(natural)||typeof s.day!=="string"||!/^($|\d{4}-\d\d-\d\d$)/.test(s.day)||!records(s.best)||(s.wins!==undefined&&!records(s.wins)))return false
+ if(s.gardens===undefined)return true
+ const g=s.gardens
+ return !!g&&g.version===1&&(g.checkpoint===undefined||validCheckpoint(g.checkpoint))&&!!g.records&&typeof g.records==="object"&&Object.entries(g.records).every(([id,r])=>!!r&&/^[0-2]$/.test(id)&&r.stage===Number(id)&&Number.isInteger(r.stars)&&r.stars>=1&&r.stars<=3&&Number.isFinite(r.seconds)&&r.seconds>0&&r.seconds<=86400)
 }

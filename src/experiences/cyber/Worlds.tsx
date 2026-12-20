@@ -21,6 +21,9 @@ import {
   run,
 } from "./engine";
 import "./worlds.css";
+import { CITY_NODES } from "./city";
+import { catalog, dailyEntry, missions } from "@/components/arcade/playverse";
+import { playerProgress } from "@/components/arcade/progress";
 const Scene = lazy(() => import("./Scene").catch(() => ({ default: Missing })));
 function Missing({ fail }: { fail: () => void }) {
   useEffect(fail, []);
@@ -51,7 +54,7 @@ const positions = [
   [76, 83],
   [21, 84],
 ];
-const paths = ["guardian", "architect", "courier", "logic", "rescue", "memory"];
+const paths: string[] = [...missions];
 const stages = ["Scout", "Pilot", "Expert"];
 const symbols = ["☾", "◆", "♛", "❖", "★", "≈"];
 export default function Worlds({ legacy }: { legacy: ReactNode }) {
@@ -68,7 +71,11 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     map = g < 0;
   const [selected, select] = useState(0),
     [level, difficulty] = useState(0),
-    [flat, mode] = useState(false),
+    [flat, mode] = useState(
+      () =>
+        q.get("view") === "lite" ||
+        (!q.has("view") && safeStorage.get("x1-arcade-lite") === "1"),
+    ),
     [failed, fail] = useState(false),
     [low, quality] = useState(false),
     [mute, sound] = useState(true);
@@ -89,6 +96,34 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     : state.cells;
   const active = map ? selected : home[g];
   const flatView = flat || failed;
+  const [focus, inspect] = useState(1);
+  const cooperative = g === 0 && q.get("team") === "2";
+  const [survey, toggleSurvey] = useState(g === 0 && q.has("view"));
+  const reviewing = g === 0 && (cooperative || survey);
+  const focused = state.cells[focus];
+  const isolated = focused?.detail === "isolated";
+  const [reveal, repeat] = useState(false);
+  const entry = map ? undefined : catalog.find((c) => c.index === g);
+  const [requested, requestReset] = useState(false);
+  useEffect(() => {
+    if (!entry) return;
+    safeStorage.set("x1-arcade-started:" + entry.key, String(Date.now()));
+    inspect(1);
+    repeat(false);
+    requestReset(false);
+    function suspend() {
+      if (document.hidden) pause(true);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") pause(true);
+    }
+    document.addEventListener("visibilitychange", suspend);
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("visibilitychange", suspend);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [entry, l]);
   const heading = useRef<HTMLElement>(null);
   const result = useRef<HTMLHeadingElement>(null);
   useEffect(
@@ -126,6 +161,21 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
   }
   function commit(moves: number[], seed = slot.seed) {
     const next = run(g, l, moves, seed);
+    repeat(false);
+    requestReset(false);
+    if (
+      entry &&
+      next.status !== "playing" &&
+      moves.length > slot.moves.length
+    ) {
+      void playerProgress({
+        game: entry.key,
+        score: next.score,
+        won: next.status === "won",
+      }).catch(() => stored(false));
+      if (next.status === "won" && entry.key === dailyEntry(new Date()).key)
+        safeStorage.set("x1-arcade-daily", new Date().toDateString());
+    }
     const data = { moves, seed, best: Math.max(slot.best, next.score) };
     update(
       records.map((row, i) =>
@@ -139,13 +189,21 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     pause(false);
     beep(next.status === "won");
   }
-  function play(i: number) {
+  function play(i: number, confirm = false) {
     if (map) {
       select(i);
       beep();
       return;
     }
-    if (done || paused) return;
+    if (done || paused || requested) return;
+    if (reviewing && !confirm) {
+      inspect(i);
+      return;
+    }
+    if (g === 5 && reveal) {
+      message("Hide the reminder before continuing.");
+      return;
+    }
     if (g === 5 && !slot.moves.length && i !== 6) {
       message("Hide the pattern before entering symbols.");
       return;
@@ -153,13 +211,19 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
     commit([...slot.moves, i]);
   }
   function open(i: number, j: number) {
-    set({ mission: paths[i], stage: stages[j] });
+    set({
+      mission: paths[i],
+      stage: stages[j],
+      ...(cooperative && i === 0 ? { team: "2" } : {}),
+      ...(q.has("view") ? { view: flat ? "lite" : "auto" } : {}),
+    });
   }
   const list = home.flatMap((v, i) => (v === active ? [i] : []));
   return (
     <>
       <div className="xp-split cw">
         <div className="cw-bar">
+          {!map && <Link to="/games">All games</Link>}
           {!map && <button onClick={() => set({})}>← World Tour</button>}
           <strong ref={heading} tabIndex={-1}>
             {map ? "✦ Cyber Worlds" : titles[g]}
@@ -207,8 +271,15 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                   links={map ? [] : state.links}
                   low={low}
                   paused={paused || (!map && done)}
-                  last={slot.moves[slot.moves.length - 1] ?? -1}
-                  fail={() => fail(true)}
+                  last={
+                    reviewing
+                      ? focus
+                      : (slot.moves[slot.moves.length - 1] ?? -1)
+                  }
+                  fail={(lost) => {
+                    fail(true);
+                    if (lost && !map) pause(true);
+                  }}
                   pick={play}
                 />
               </Suspense>
@@ -284,20 +355,44 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
             )}
           </div>
           {failed && (
-            <p role="status">3D unavailable. You can continue in 2D.</p>
+            <p role="status">
+              3D unavailable. You can continue in 2D.{" "}
+              <button
+                onClick={() => {
+                  mode(false);
+                  fail(false);
+                }}
+              >
+                Retry 3D
+              </button>
+            </p>
           )}
           {map ? (
             <div className="cw-links">
-              <Link to="/games#arcade-catalogue">Legacy Collection</Link>
+              <Link to="/games#arcade-catalogue">All games</Link>
               <Link to="/arcade-trials">Arcade Trials</Link>
               <a href="#crests">Legacy Trials ↓</a>
             </div>
           ) : (
             <div className="cw-links">
-              <button onClick={() => commit([])}>Restart</button>
+              {requested ? (
+                <>
+                  <button onClick={() => commit([])}>Restart mission</button>
+                  <button onClick={() => requestReset(false)}>Cancel</button>
+                </>
+              ) : (
+                <button
+                  onClick={() => {
+                    if (!done && slot.moves.length) requestReset(true);
+                    else commit([]);
+                  }}
+                >
+                  Restart
+                </button>
+              )}
               {!done && (
                 <button
-                  disabled={paused || !slot.moves.length}
+                  disabled={requested || paused || !slot.moves.length}
                   onClick={() => commit(slot.moves.slice(0, -1))}
                 >
                   Undo
@@ -392,6 +487,89 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
               <p>{goals[g]}</p>
               {!paused && (
                 <>
+                  {!done && g === 0 && (
+                    <div className="cw-inspection">
+                      {!cooperative && (
+                        <button
+                          aria-pressed={survey}
+                          onClick={() => toggleSurvey(!survey)}
+                        >
+                          {survey
+                            ? "Use quick actions"
+                            : "Inspect before acting"}
+                        </button>
+                      )}
+                      {reviewing && (
+                        <>
+                          <h3>
+                            {focused.name} · {focused.detail}
+                          </h3>
+                          <p>
+                            Supplied by{" "}
+                            {state.links
+                              .filter(([, b]) => b === focus)
+                              .map(([a]) => cells[a].name)
+                              .join(", ") || "independent power"}
+                          </p>
+                          <p>
+                            Direct dependants ·{" "}
+                            {state.links
+                              .filter(([a]) => a === focus)
+                              .map(([, b]) => cells[b].name)
+                              .join(", ") || "end service"}
+                          </p>
+                          <p>
+                            {isolated
+                              ? "Restore to reconnect. Upstream faults may still block service."
+                              : focused.on
+                                ? "Isolating a healthy asset interrupts service."
+                                : "Isolate faults before restoring. Check upstream dependencies first."}
+                          </p>
+                          {cooperative && (
+                            <strong>
+                              {isolated
+                                ? "Pass to P2 · continuity"
+                                : "P1 · operations"}
+                            </strong>
+                          )}
+                          <button
+                            className="cw-go"
+                            disabled={requested}
+                            onClick={() => play(focus, true)}
+                          >
+                            {isolated ? "Restore" : "Isolate"} · 1 action
+                          </button>
+                        </>
+                      )}
+                      <div className="cw-services">
+                        {CITY_NODES.map((n, i) => (
+                          <button
+                            key={n.id}
+                            aria-pressed={i === focus && reviewing}
+                            onClick={() => {
+                              toggleSurvey(true);
+                              inspect(i);
+                            }}
+                          >
+                            {cells[i].on ? "✓" : "!"} {n.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {!done && g === 5 && slot.moves.length > 0 && (
+                    <div>
+                      <button
+                        onClick={() => {
+                          repeat(!reveal);
+                          message("");
+                        }}
+                      >
+                        {reveal ? "Hide reminder" : "Study again"}
+                      </button>
+                      {reveal && <p>{run(g, l, [], slot.seed).info}</p>}
+                    </div>
+                  )}
                   <div className="cw-info" role="status">
                     {state.info}
                     <small>{note || state.feedback}</small>
@@ -449,7 +627,12 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                   )}
                   <details key={g} open={!slot.moves.length}>
                     <summary>How to play</summary>
-                    <p>{guide[g]}</p>
+                    <p>
+                      {reviewing
+                        ? "Choose a site to inspect dependencies. Operations isolates faults and continuity restores isolated sites. Both roles share the action budget."
+                        : guide[g]}
+                    </p>
+                    <p>{lesson[g]}</p>
                     {g === 3 && (
                       <table className="cw-truth">
                         <caption>Gate outputs for each input pair</caption>

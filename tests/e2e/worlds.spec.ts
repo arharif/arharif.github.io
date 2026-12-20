@@ -54,6 +54,7 @@ for (const [g, name] of [
       await tiles.first().waitFor();
       expect(await p.locator(".cw-info").innerText()).toBe(info);
       await btn("Restart").tap();
+      await btn("Restart mission").tap();
       for (const n of solutions[g]) await action(n).tap();
       await expect(p.getByText("Mission clear", { exact: true })).toBeVisible();
       await btn("Restart").press("Enter");

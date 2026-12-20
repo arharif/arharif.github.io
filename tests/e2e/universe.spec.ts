@@ -160,7 +160,7 @@ for (const [name] of Object.values(palettes)) {
     await page.keyboard.press("Escape");
     await expect(skip).toHaveCount(0);
     await expect(
-      page.getByRole("heading", { name: "Game catalogue" }),
+      page.getByRole("heading", { name: "All games" }),
     ).toBeVisible();
     await expect(page.getByLabel("Open theme selector")).toHaveCount(0);
     expect(
@@ -176,7 +176,7 @@ for (const [name] of Object.values(palettes)) {
       return [root.colorScheme, arcade.color, arcade.getPropertyValue("--arcade-accent").trim()];
     });
     const initialNeon = await colours();
-    expect(initialNeon).toEqual(["dark", "rgb(245, 242, 255)", "#8af0ef"]);
+    expect(initialNeon).toEqual(["dark", "rgb(246, 247, 251)", "#ffc16c"]);
     await page.reload();
     await expect(page.locator(".x1-arcade")).toBeVisible();
     expect(await colours()).toEqual(initialNeon);
@@ -198,7 +198,7 @@ for (const [name] of Object.values(palettes)) {
     await expect(page.locator(".xc")).toBeVisible();
     await page.getByRole("link", { name: "X1 Arcade", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "X1 Arcade.", exact: true }),
+      page.getByRole("heading", { name: "Find your next adventure.", exact: true }),
     ).toBeVisible();
     await page.goBack();
     await expect(page.locator(".xc")).toBeVisible();
@@ -420,7 +420,7 @@ test("each world opens its compact guide and the game guide follows the active r
 test("Arcade appearance stays independent when the selected theme changes", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/games");
-  await expect(page.getByRole("heading", { name: "X1 Arcade." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Find your next adventure." })).toBeVisible();
   const appearance = () => page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const look = ["--x1-bg", "--x1-accent", "--accent-2", "--art-filter", "--chart-target"]

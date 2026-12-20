@@ -24,7 +24,7 @@ const titles = [
       "Move with A/D and W/S or the arrows. Jump with Space and dash with Shift. Collect the sunstones and reach the gate.",
     action: "Jump",
     special: "Dash",
-    levels: ["Sunken Gardens", "Windmill Reach", "Aurora Bridge", ...odysseyTitles],
+    levels: ["Sunken Gardens", "Windmill Reach", "Aurora Bridge", ...odysseyTitles,"Sky Ruins · First light","Sky Ruins · Aqueduct","Sky Ruins · High arches","Cloud Gardens · Mist","Cloud Gardens · Bloom","Cloud Gardens · Windfall","Celestial Forge · Embers","Celestial Forge · Zenith","Celestial Forge · Starfall"],
     color: "#ffcc79",
     featured: true,
   },
@@ -65,9 +65,9 @@ const titles = [
     objective:
       "Find space, read the defender and time your release to beat the clock.",
     instructions:
-      "Move with WASD or the arrows. Hold Space to build power, then release near the marker. Shift starts a quick drive. Aim with a court click if you want a bank shot.",
+      "Move with WASD or the arrows. Hold Space to build power, then release near the marker. Defend with Shift near the attacker to steal or block. Shots outside the arc earn two, others one. First to 5, 7 or 11, or lead after 90 seconds. Ties go to golden point.",
     action: "Shoot",
-    special: "Drive",
+    special: "Defend",
     levels: ["Shootaround", "Street Match", "Overtime"],
     color: "#ffad76",
   },
@@ -364,12 +364,12 @@ const titles = [
     type: "Casino",
     family: "reels",
     objective:
-      "Spin a neon cabinet and line up original symbols to score points.",
+      "Time seven correct matches in ten attempts.",
     instructions:
-      "Press Space to spin. Matching symbols across an active payline earn points. Use Shift to view the symbols and their point values.",
-    action: "Spin reels",
-    special: "Paylines",
-    levels: ["Electric Avenue", "Prism Cabinet", "Midnight Grid"],
+      "Press Space when the centre matches the target, its successor or its predecessor, depending on the challenge. Shift shows the cycle.",
+    action: "Match",
+    special: "Cycle",
+    levels: ["Match the target", "Next symbol", "Previous symbol"],
     color: "#ffa4df",
   },
   {
@@ -408,7 +408,7 @@ const titles = [
     objective:
       "Bank your putts through moving obstacles and finish each course under par.",
     instructions:
-      "Aim with A/D or tap the course. Hold and release Space to putt. Shift lines up the cup. Advance through three holes on each course.",
+      "Aim with A/D or tap the course. Hold and release Space to putt. Shift lines up the cup. Advance through nine holes on each course.",
     action: "Putt",
     special: "Aim at cup",
     levels: ["Lantern Gardens", "Windmill Run", "Cloud Course"],

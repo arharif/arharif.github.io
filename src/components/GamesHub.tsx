@@ -1,4 +1,3 @@
-import "./cyber-strip.css";
 import {
   lazy,
   Suspense,
@@ -7,54 +6,87 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import {
-  ArrowDown,
-  ArrowRight,
-  Award,
-  Gamepad2,
   Heart,
   Play,
   Search,
-  Target,
   X,
-  Zap,
+  Users,
+  Map,
+  SlidersHorizontal,
+  Trophy,
+  Star,
+  ChevronRight,
 } from "lucide-react";
 import {
-  activeGames,
   arcadeGame,
-  categories,
   casinoGame,
-  coverPath,
   type ArcadeGame,
   type ArcadeId,
 } from "./arcade/entertainment/catalogue";
-import { gameIds, isFavorite, recentGames, recentKey, toggleGameFavorite, favoriteChanged } from "./arcade/library";
+import {
+  recentKey,
+  toggleGameFavorite,
+  favoriteChanged,
+} from "./arcade/library";
 import { safeStorage } from "@/lib/storage";
 import { validCheckpoint, timeGoals, type Checkpoint } from "./arcade/odyssey";
-import { emptyProgress, playerProgress, utcDay, type Progress } from "./arcade/progress";
+import {
+  emptyProgress,
+  playerProgress,
+  type Progress,
+} from "./arcade/progress";
 import { supports3D } from "./arcade/entertainment/graphics";
-import type {DisplayMode} from "./arcade/entertainment/display";
+import type { DisplayMode } from "./arcade/entertainment/display";
 import type { RoundEnd } from "./arcade/entertainment/world";
 import "./arcade/entertainment/arcadePremium.css";
 
+const Preferences = lazy(() =>
+  import("./arcade/Preferences").then((m) => ({ default: m.Preferences })),
+);
 const PlayGame = lazy(() => import("./arcade/entertainment/PlayGame"));
-const highlights = [
-  "x1-grand-casino",
-  "neon-racing",
-  "moroccan-carta",
-  "monster-trucks",
-  "x1-super-adventure",
-].map((key) => arcadeGame(key)!);
-const fiction =
-  "Casino games use fictional points with no purchase, redemption or monetary value.";
-const queryTerms = (query: string) =>
-  query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+import {
+  catalog,
+  dailyEntry,
+  fav,
+  genres,
+  item,
+  legends,
+  localMode,
+  matches,
+  recentTime,
+  shared,
+  type Entry,
+} from "./arcade/playverse";
+import { titles, guide, goals } from "@/experiences/cyber/engine";
+import "./arcade/playverse.css";
+import { keyMap } from "./arcade/entertainment/controls";
+const pairRules: Record<string, string> = {
+  "x1-basketball":
+    "Take turns attacking the same basket. Hold Shoot and release near 65%. Score two from outside the arc. Defend close to steal or contest.",
+  "x1-tennis":
+    "Serve with the action button. Move into range and hit before the second bounce. Steer left or right to place your return. Win by two.",
+  "x1-football":
+    "P1 attacks the far goal and P2 the near goal. Dribble into space and release a charged kick near the ball. Dash to intercept. A draw goes to penalties.",
+  "battle-arena":
+    "P1 attacks the far end and P2 the near end. Dash to intercept. Strike within three units to launch the core towards goal. A tie goes to sudden death.",
+  "x1-super-adventure":
+    "Move left or right. Jump twice and hold to glide. Sprint across wide gaps. Land on the gold islands together and bring both explorers to the gate.",
+  "air-hockey":
+    "P1 guards the near goal and P2 the far goal. Move your mallet into the puck, boost to defend or strike from close range. First to seven wins.",
+  "billiards-pro":
+    "P1 plays gold and P2 blue. Turn left or right, hold to charge and release to shoot. Sink your seven, then the black on a separate shot.",
+  "x1-chess":
+    "White starts. Select a piece and a legal destination by tapping or using the arrows and Space. Pass the board after each move. Pawns promote to queens.",
+};
+const fiction = "Free practice only. Points have no cash value.";
 const artwork = (game: ArcadeGame) =>
   ({ "--game-color": game.color }) as CSSProperties;
 
 function PlayRoom({
   game,
+  duo,
   close,
   visit,
   record,
@@ -64,6 +96,7 @@ function PlayRoom({
   started,
 }: {
   game: ArcadeGame;
+  duo: boolean;
   close: () => void;
   visit: (id: ArcadeId) => void;
   record: (id: ArcadeId, result: RoundEnd) => void;
@@ -73,8 +106,11 @@ function PlayRoom({
   started: (id: ArcadeId) => void;
 }) {
   const [supported, setSupported] = useState<boolean>();
-  const [graphics,graphicsMode] = useState<DisplayMode>("auto");
- const [local,players]=useState(false)
+  const [graphics, graphicsMode] = useState<DisplayMode>(() =>
+    safeStorage.get("x1-arcade-lite") === "1" ? "lightweight" : "auto",
+  );
+  const [local, players] = useState(duo && localMode(game.key));
+  const entry = item(game.key)!;
   useEffect(() => {
     const check = requestAnimationFrame(() => setSupported(supports3D()));
     return () => cancelAnimationFrame(check);
@@ -82,14 +118,37 @@ function PlayRoom({
   const [round, setRound] = useState(0);
   const [mood, setMood] = useState("selected");
   const adventure = game.key === "x1-super-adventure";
-  const [level, setLevel] = useState(adventure ? 3 : 0);
+  const [level, setLevel] = useState(adventure ? 6 : 0);
   const [resume, setResume] = useState<Checkpoint>();
-  const checkpoint = adventure && validCheckpoint(gardens?.checkpoint) ? gardens.checkpoint : undefined;
-  const mission = adventure && level >= 3;
-  const instructions = mission
-    ? "Move with WASD or arrows. Jump twice with Space, hold to glide and dash with Shift. Each gold fragment saves a checkpoint."
-    : game.instructions;
-  const best = mission ? gardens?.records?.[level-3] : undefined;
+  const checkpoint =
+    adventure && validCheckpoint(gardens?.checkpoint)
+      ? gardens.checkpoint
+      : undefined;
+  const mission = adventure && level >= 3 && level < 6;
+  const sky = adventure && level >= 6;
+  const [resumeSky, continueSky] = useState(false);
+  const skySave =
+    sky &&
+    safeStorage.get("x1-arcade-sky:" + (level - 6) + ":" + (local ? 2 : 1));
+  const bindings = keyMap().map((code) => code.replace(/^Key|^Digit/, ""));
+  const showKeys = (i: number) => bindings.slice(i, i + 6).join(" / ");
+  const keyHelp =
+    shared.has(game.key) && local
+      ? "Move up, down, left, right, then action and special. P1 · " +
+        showKeys(0) +
+        ". P2 · " +
+        showKeys(6) +
+        "."
+      : "";
+  const instructions =
+    local && pairRules[game.key]
+      ? pairRules[game.key]
+      : sky
+        ? "Run with A/D or the arrows. Jump with Space, jump again in midair and hold to glide. Shift sprints. Land on each gold island and meet at the gate."
+        : mission
+          ? "Move with WASD or arrows. Jump twice with Space, hold to glide and dash with Shift. Each gold fragment saves a checkpoint."
+          : game.instructions;
+  const best = mission ? gardens?.records?.[level - 3] : undefined;
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -114,31 +173,80 @@ function PlayRoom({
       aria-labelledby="arcade-play-title"
       onCancel={(event) => {
         event.preventDefault();
-        if(!round||mood!=="playing")close();
+        if (!round || mood !== "playing") close();
       }}
     >
       <header className="arcade-room-header">
         <div>
-          <p>{game.type}</p>
+          <p>
+            {entry.category} · {entry.name.split(" — ")[1] || "Playverse"}
+          </p>
           <h2 id="arcade-play-title" ref={heading} tabIndex={-1}>
-            {game.title}
+            {entry.title}
           </h2>
         </div>
         <button type="button" onClick={close} aria-label="Exit game">
           <X size={22} />
         </button>
       </header>
-      {storageNotice && <p role="status">Local saving is unavailable. Your progress may be lost when you exit.</p>}
+      {storageNotice && (
+        <p role="status">
+          Local saving is unavailable. Your progress may be lost when you exit.
+        </p>
+      )}
       {round === 0 ? (
         <div className="arcade-ready">
-          <img src={coverPath(game.key)} alt="" width={800} height={450} />
+          <img src={entry.cover} alt="" width={800} height={450} />
           <div>
-            <p className="arcade-objective">{game.objective}</p>
+            <p className="arcade-objective">
+              {local && pairRules[game.key]
+                ? "Two players · " + entry.title
+                : game.objective}
+            </p>
             <p>{instructions}</p>
-            {mission && <p><strong>Celestial Odyssey · Sunken Gardens</strong><br/>
-              Earn stars for reaching the gate, keeping all hearts and finishing within {timeGoals[level-3]} seconds.
-              {best && Number.isInteger(best.stars) && Number.isFinite(best.seconds) && <><br/>Best · {best.stars} / 3 stars · {best.seconds.toFixed(1)} s</>}
-            </p>}
+            {localMode(game.key) && (
+              <label>
+                Players
+                <select
+                  value={local ? "2" : "1"}
+                  onChange={(e) => {
+                    players(e.target.value === "2");
+                    if (adventure && level < 6) setLevel(6);
+                  }}
+                >
+                  <option value="1">Solo</option>
+                  <option value="2">
+                    {shared.has(game.key)
+                      ? "Two players · shared keyboard"
+                      : "Two players · take turns"}
+                  </option>
+                </select>
+              </label>
+            )}
+            {local && (
+              <p>
+                {shared.has(game.key)
+                  ? keyHelp + " Some keyboards limit simultaneous keys."
+                  : "Pass the controls at the end of each turn."}
+              </p>
+            )}
+            {mission && (
+              <p>
+                <strong>Celestial Odyssey · Sunken Gardens</strong>
+                <br />
+                Earn stars for reaching the gate, keeping all hearts and
+                finishing within {timeGoals[level - 3]} seconds.
+                {best &&
+                  Number.isInteger(best.stars) &&
+                  Number.isFinite(best.seconds) && (
+                    <>
+                      <br />
+                      Best · {best.stars} / 3 stars · {best.seconds.toFixed(1)}{" "}
+                      s
+                    </>
+                  )}
+              </p>
+            )}
             {casinoGame(game) && <p className="arcade-fiction">{fiction}</p>}
             {game.key === "moroccan-carta" && (
               <p className="arcade-rules">
@@ -158,8 +266,23 @@ function PlayRoom({
                 </a>
               </p>
             )}
-            {supported===false&&<p role="status">WebGL 2 is unavailable. {game.title} will use lightweight graphics.</p>}
-<label>Graphics<select value={graphics} onChange={e=>graphicsMode(e.target.value as DisplayMode)}><option value="auto">Auto</option><option value="3d">3D</option><option value="lightweight">Lightweight</option></select></label>
+            {supported === false && (
+              <p role="status">
+                WebGL 2 is unavailable. {game.title} will use lightweight
+                graphics.
+              </p>
+            )}
+            <label>
+              Graphics
+              <select
+                value={graphics}
+                onChange={(e) => graphicsMode(e.target.value as DisplayMode)}
+              >
+                <option value="auto">Auto</option>
+                <option value="3d">3D</option>
+                <option value="lightweight">Lightweight</option>
+              </select>
+            </label>
             <label>
               Challenge
               <select
@@ -168,8 +291,17 @@ function PlayRoom({
                 onChange={(event) => setLevel(Number(event.target.value))}
               >
                 {game.levels.map((name, index) => (
-                  <option key={name} value={index}>
-                    {adventure ? (index < 3 ? "Classic · " : (index - 2) + " · ") : ""}{name}
+                  <option
+                    key={name}
+                    value={index}
+                    disabled={adventure && local && index < 6}
+                  >
+                    {adventure
+                      ? index < 3
+                        ? "Classic · "
+                        : index - 2 + " · "
+                      : ""}
+                    {name}
                   </option>
                 ))}
               </select>
@@ -185,19 +317,40 @@ function PlayRoom({
               <Play size={16} fill="currentColor" />
               Start game
             </button>
-            {checkpoint && <button type="button" onClick={() => {
-              setLevel(checkpoint.stage + 3);
-              setResume(checkpoint);
-              setMood("playing");
-              setRound(1);
-            }}>Continue {game.levels[checkpoint.stage+3]} · {checkpoint.found} collected</button>}
+            {skySave && (
+              <button
+                onClick={() => {
+                  continueSky(true);
+                  setMood("playing");
+                  setRound(1);
+                }}
+              >
+                Continue sky checkpoint
+              </button>
+            )}
+            {checkpoint && !local && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLevel(checkpoint.stage + 3);
+                  setResume(checkpoint);
+                  setMood("playing");
+                  setRound(1);
+                }}
+              >
+                Continue {game.levels[checkpoint.stage + 3]} ·{" "}
+                {checkpoint.found} collected
+              </button>
+            )}
           </div>
         </div>
       ) : (
         <>
           <details className="arcade-help">
             <summary>Controls &middot; {game.levels[level]}</summary>
-            <p>{instructions} Press P to pause or resume.</p>
+            <p>
+              {instructions} Press P to pause or resume. {keyHelp}
+            </p>
           </details>
           <Suspense
             fallback={
@@ -206,12 +359,15 @@ function PlayRoom({
               </p>
             }
           >
-            <PlayGame graphics={graphics} local={local}
+            <PlayGame
+              resumeSky={resumeSky}
+              graphics={graphics}
+              local={local}
               key={round}
               game={game}
               started={() => started(game.key)}
               difficulty={level}
-              campaign={mission ? {resume, save} : undefined}
+              campaign={mission ? { resume, save } : undefined}
               visit={visit}
               finish={(result) => {
                 setMood(result.won ? "win" : "loss");
@@ -219,11 +375,13 @@ function PlayRoom({
               }}
               restart={() => {
                 setResume(undefined);
+                continueSky(false);
                 setMood("playing");
                 setRound((value) => value + 1);
               }}
               advance={() => {
                 setResume(undefined);
+                continueSky(false);
                 setMood("playing");
                 setLevel((value) =>
                   Math.min(game.levels.length - 1, value + 1),
@@ -240,323 +398,358 @@ function PlayRoom({
 
 export function GamesHub() {
   const [query, setQuery] = useSearchParams();
-  const [featuredIndex, setFeaturedIndex] = useState(1);
-  const featured = highlights[featuredIndex];
+  const navigate = useNavigate();
   const selected = arcadeGame(query.get("game"));
+  const cyber = catalog.find((c) => c.mission && c.key === query.get("game"));
   const [progress, setProgress] = useState(emptyProgress);
   const [storageNotice, setStorageNotice] = useState(false);
-  const [category, setCategory] = useState("All games");
-  const [search, setSearch] = useState("");
-  const [recent, setRecent] = useState(recentGames);
-  useEffect(() => {
-    const update = (event: StorageEvent) => {
-      if (event.key === null || event.key.startsWith("x1-arcade-started:")) setRecent(recentGames());
-    };
-    window.addEventListener("storage", update);
-    return () => window.removeEventListener("storage", update);
-  }, []);
-  function started(id: ArcadeId) {
-    safeStorage.set(recentKey(id), String(Date.now()));
-    setRecent(recentGames());
-  }
-  const [favorites, setFavorites] = useState(
-    () => new Set(gameIds.filter(isFavorite)),
+  const [category, filter] = useState(() => query.get("genre") || "All");
+  const [search, find] = useState(() => query.get("q")?.slice(0, 80) || "");
+  const [duo, pair] = useState(query.get("players") === "2");
+  const [shelf, show] = useState(() => query.get("shelf") || "");
+  const [options, settings] = useState(false);
+  const [lite, prefer] = useState(
+    () => safeStorage.get("x1-arcade-lite") === "1",
   );
+  const [, refresh] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLElement | null>(null);
+  const daily = dailyEntry(new Date());
+  const date = new Date().toDateString();
+  const complete = safeStorage.get("x1-arcade-daily") === date;
+  function update() {
+    refresh((n) => n + 1);
+  }
   useEffect(() => {
+    window.addEventListener(favoriteChanged, update);
+    window.addEventListener("storage", update);
     let current = true;
-    void playerProgress()
-      .then((saved) => {
-        if (current) setProgress(saved);
+    playerProgress()
+      .then((p) => {
+        if (current) setProgress(p);
       })
-      .catch(() => {
-        if (current) setStorageNotice(true);
-      });
+      .catch(() => setStorageNotice(true));
     return () => {
       current = false;
+      window.removeEventListener(favoriteChanged, update);
+      window.removeEventListener("storage", update);
     };
   }, []);
-  function open(game: ArcadeGame, button: HTMLElement) {
+  function write(key: string, val: string) {
+    safeStorage.set(key, val);
+    if (safeStorage.get(key) !== val) setStorageNotice(true);
+    update();
+  }
+  function started(key: ArcadeId) {
+    write(recentKey(key), String(Date.now()));
+  }
+  function star(c: Entry) {
+    if (c.game) {
+      if (!toggleGameFavorite(c.game.key)) setStorageNotice(true);
+    } else write("x1-arcade-favorite:" + c.key, fav(c) ? "0" : "1");
+  }
+  function params() {
+    const p = new URLSearchParams();
+    if (search) p.set("q", search);
+    if (category !== "All") p.set("genre", category);
+    if (duo) p.set("players", "2");
+    if (shelf) p.set("shelf", shelf);
+    return p;
+  }
+  function open(c: Entry, button: HTMLElement) {
     trigger.current = button;
-    setQuery({ game: game.key });
+    const p = params();
+    p.set("game", c.key);
+    setQuery(p, { preventScrollReset: true });
   }
   function visit(id: ArcadeId) {
-    setQuery({ game: id, from: "casino" });
+    const p = params();
+    p.set("game", id);
+    p.set("from", "casino");
+    setQuery(p);
   }
   function close() {
-    if (query.get("from") === "casino" && selected?.key !== "x1-grand-casino") {
-      setQuery({ game: "x1-grand-casino" });
-      return;
-    }
-    setQuery({});
-    requestAnimationFrame(() => trigger.current?.focus());
+    const p = params();
+    if (query.get("from") === "casino" && selected?.key !== "x1-grand-casino")
+      p.set("game", "x1-grand-casino");
+    setQuery(p, { replace: true, preventScrollReset: true });
+    requestAnimationFrame(() =>
+      trigger.current?.focus({ preventScroll: true }),
+    );
   }
   function record(id: ArcadeId, result: RoundEnd) {
-    const round = { game: id, score: result.score, won: result.won, stageRecord:result.stageRecord };
-    void playerProgress(round)
+    if (id === daily.key && result.won) write("x1-arcade-daily", date);
+    void playerProgress({
+      game: id,
+      score: result.score,
+      won: result.won,
+      stageRecord: result.stageRecord,
+    })
       .then(setProgress)
       .catch(() => setStorageNotice(true));
   }
-  useEffect(() => {
-    const refresh = () => setFavorites(new Set(gameIds.filter(isFavorite)));
-    window.addEventListener(favoriteChanged, refresh);
-    window.addEventListener("storage", refresh);
-    return () => {
-      window.removeEventListener(favoriteChanged, refresh);
-      window.removeEventListener("storage", refresh);
-    };
-  }, []);
-  const terms = queryTerms(search);
-  const source = category === "Recently played" ? recent.flatMap(id => arcadeGame(id) ?? []) : activeGames;
-  const visible = source.filter(
-    (game) =>
-      (category === "All games" || category === "Recently played" ||
-        (category === "Favorites"
-          ? favorites.has(game.key)
-          : category === "Featured"
-            ? "featured" in game
-            : category === game.type)) &&
-      terms.every((term) =>
-        [game.title, game.objective, game.type]
-          .join(" ")
-          .toLowerCase()
-          .includes(term),
-      ),
+  function explore(two = false, section = "") {
+    filter("All");
+    pair(two);
+    show(section);
+    find("");
+    settings(false);
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start" });
+    });
+  }
+  const visible = catalog.filter(
+    (c) =>
+      (!duo || c.local) &&
+      matches(c, search) &&
+      (category === "All" ||
+        (category === "Normal games"
+          ? c.category !== "Cyber"
+          : c.category === category)) &&
+      (shelf === "Favorites"
+        ? fav(c)
+        : shelf === "Recently played"
+          ? recentTime(c) > 0
+          : shelf === "Moroccan Legends"
+            ? legends.has(c.key)
+            : shelf === "My Library"
+              ? fav(c) || recentTime(c) || c.key in progress.best
+              : true),
   );
-  const played = gameIds.filter((id) => id in progress.best).length;
-  const badges = gameIds.filter((id) => (progress.best[id] ?? 0) >= 85).length;
-  const daily = progress.day === utcDay() ? Math.min(progress.daily, 3) : 0;
+  if (shelf === "Recently played" || shelf === "My Library")
+    visible.sort((a, b) => recentTime(b) - recentTime(a));
+  const filtered = Boolean(search || duo || shelf || category !== "All");
   return (
-    <section className="x1-arcade" aria-labelledby="arcade-title">
-      <header className="arcade-hero">
-        <picture className="arcade-hero-backdrop" aria-hidden="true">
-          <source media="(max-width: 720px)" srcSet="/art/x1-racing-small.webp" />
-          <img src="/art/x1-racing.webp" alt="" width={1536} height={760} fetchPriority="high" />
-        </picture>
-        <img
-          className="arcade-feature-cover"
-          key={featured.key}
-          src={coverPath(featured.key)}
-          alt=""
-          width={800}
-          height={450}
-          decoding="async"
-          fetchPriority="low"
-        />
-        <div className="arcade-hero-sparks" aria-hidden="true" />
-        <div className="arcade-hero-copy">
-          <p>
-            <Gamepad2 size={17} aria-hidden="true" /> {featured.title}
-          </p>
-          <h1 id="arcade-title">
-            X1 Arcade<span>.</span>
-          </h1>
-          <p>{featured.objective}</p>
-          <div className="arcade-hero-actions">
-            <Link className="arcade-primary" to="/world-tour"><Play size={17}/> Explore Cyber Worlds</Link>
-            <button
-              className="arcade-primary"
-              type="button"
-              onClick={(event) => open(featured, event.currentTarget)}
-            >
-              <Play size={17} fill="currentColor" />
-              Play {featured.title}
-            </button>
-            <a href="#arcade-catalogue">
-              Legacy Collection <ArrowDown size={16} />
-            </a>
-          </div>
-          <div
-            className="arcade-featured"
-            role="group"
-            aria-label="Featured games"
+    <section className="x1-arcade pv" aria-label="X1 Arcade Playverse">
+      <div className="pv-nav">
+        <button
+          className="pv-brand"
+          onClick={() => {
+            explore();
+            requestAnimationFrame(() => window.scrollTo(0, 0));
+          }}
+        >
+          X1 <b>ARCADE</b>
+        </button>
+        <nav aria-label="Arcade">
+          <button
+            onClick={() => {
+              show("");
+              pair(false);
+              filter("All");
+              find("");
+              window.scrollTo(0, 0);
+            }}
           >
-            {highlights.map((game, index) => (
-              <button
-                type="button"
-                key={game.key}
-                aria-pressed={index === featuredIndex}
-                onClick={() => setFeaturedIndex(index)}
-              >
-                {game.title}
-              </button>
-            ))}
+            Discover
+          </button>
+          <button onClick={() => explore()}>All Games</button>
+          <button onClick={() => explore(true)}>Play Together</button>
+          <button onClick={() => explore(false, "My Library")}>
+            My Library
+          </button>
+        </nav>
+        <Link to="/world-tour/" aria-label="World map">
+          <Map size={19} /> <span>World map</span>
+        </Link>
+        <button
+          aria-label="Arcade settings"
+          aria-expanded={options}
+          onClick={() => settings(!options)}
+        >
+          <SlidersHorizontal size={19} />
+        </button>
+      </div>
+      {options && (
+        <div className="pv-prefs">
+          <label>
+            <input
+              type="checkbox"
+              checked={lite}
+              onChange={(e) => {
+                prefer(e.target.checked);
+                write("x1-arcade-lite", e.target.checked ? "1" : "0");
+              }}
+            />{" "}
+            Prefer lightweight graphics
+          </label>
+          <Suspense fallback={<p>Loading preferences…</p>}>
+            <Preferences done={() => settings(false)} />
+          </Suspense>
+        </div>
+      )}
+      <header className="arcade-hero pv-hero">
+        <img
+          alt=""
+          fetchPriority="high"
+          width="1920"
+          height="640"
+          src="/art/arcade/playverse/horizon.webp"
+        />
+        <div>
+          <h1>
+            Find your next
+            <br />
+            adventure<span>.</span>
+          </h1>
+          <div className="pv-cta">
+            <button onClick={() => explore()}>
+              <Play size={16} fill="currentColor" />
+              Explore games
+            </button>
+            <button onClick={() => explore(true)}>
+              <Users size={18} />
+              Play together
+            </button>
           </div>
         </div>
       </header>
-      <section className="cyber-strip" aria-labelledby="cyber-title">
-        <div>
-          <h2 id="cyber-title">Cyber Worlds</h2>
-          <p>Five worlds · Six missions · Three difficulty levels</p>
-          <Link to="/world-tour">Open the world map →</Link>
-        </div>
-        <nav aria-label="Start a Scout mission">
-          {[
-            ["guardian", "Cyber City Guardian"],
-            ["architect", "Network Architect"],
-            ["courier", "Packet Courier"],
-            ["logic", "Logic Chamber"],
-            ["rescue", "Resilience Rescue"],
-            ["memory", "Memory Matrix"],
-          ].map(([id, title]) => (
-            <Link key={id} to={"/world-tour/?mission=" + id}>
-              <Play size={14} aria-hidden="true" /> {title}
-            </Link>
-          ))}
-        </nav>
-      </section>
-      <nav className="x1-actions" aria-label="Explore Arcade">
-            <Link to="/arcade-trials">Arcade Trials →</Link>
-            <Link to="/world-tour">World Tour →</Link>
-            <Link to="/field-missions">Field Missions →</Link>
-      </nav>
-      <div className="arcade-player" aria-label="Player statistics">
-        <div>
-          <Zap aria-hidden="true" />
-          <span>
-            <strong>{progress.xp} XP</strong>
-            <small>Player level {Math.floor(progress.xp / 100) + 1}</small>
-          </span>
-        </div>
-        <div>
-          <Gamepad2 aria-hidden="true" />
-          <span>
-            <strong>
-              {played}/{gameIds.length} played
-            </strong>
-            <small>{progress.rounds} total rounds</small>
-          </span>
-        </div>
-        <div>
-          <Award aria-hidden="true" />
-          <span>
-            <strong>{badges} distinctions</strong>
-            <small>Score 85 or higher</small>
-          </span>
-        </div>
-        <div>
-          <Target aria-hidden="true" />
-          <span>
-            <strong>{daily}/3 daily rounds</strong>
-            <small>
-              {daily === 3
-                ? "Daily challenge complete"
-                : `${progress.completedDays} daily challenges completed`}
-            </small>
-          </span>
-        </div>
-      </div>
-      <section className="arcade-library" aria-labelledby="arcade-catalogue">
-        <div className="arcade-library-heading">
-          <div><strong>Legacy Collection</strong><h2 id="arcade-catalogue">Game catalogue</h2></div>
-          <label className="arcade-search">
-            <Search size={18} aria-hidden="true" />
+      <section className="pv-list" aria-labelledby="arcade-catalogue">
+        <div className="pv-heading">
+          <h2 ref={heading} tabIndex={-1} id="arcade-catalogue">
+            {shelf || "All games"}{" "}
+            <small aria-live="polite">{visible.length}</small>
+          </h2>
+          <label>
+            <Search size={19} />
             <input
-              type="search"
               aria-label="Search games"
-              placeholder="Search games"
+              maxLength={80}
+              type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(e) => find(e.target.value)}
+              placeholder="Search games by title, genre or keyword…"
             />
           </label>
         </div>
-        <div
-          className="arcade-categories"
-          role="group"
-          aria-label="Game categories"
-        >
-          {["All games", "Featured", "Recently played", ...categories, "Favorites"].map((name) => (
+        <div className="pv-tags" role="group" aria-label="Game filters">
+          {genres.map((g) => (
             <button
-              key={name}
-              type="button"
-              aria-pressed={category === name}
-              onClick={() => setCategory(name)}
+              key={g}
+              aria-pressed={g === category}
+              onClick={() => {
+                filter(g);
+                if (g === "All") show("");
+              }}
             >
-              {name}
+              {g}
             </button>
           ))}
+          <button aria-pressed={duo} onClick={() => pair(!duo)}>
+            <Users size={16} />
+            Two players
+          </button>
+          <button
+            aria-label="Favorites"
+            aria-pressed={shelf === "Favorites"}
+            onClick={() => show(shelf === "Favorites" ? "" : "Favorites")}
+          >
+            <Heart size={16} />
+          </button>
+          {filtered && (
+            <button onClick={() => explore()}>
+              Clear <X size={16} />
+            </button>
+          )}
         </div>
-        {category === "Casino" && <p className="arcade-fiction">{fiction}</p>}
-        {visible.length === 0 && (
-          <p role="status" className="arcade-empty">
-            {category === "Favorites" && !search
-              ? "Choose the heart on a game to save it here."
-              : category === "Recently played" && !search
-                ? "Games you start will appear here."
-                : "No games match your search."}
+        {shelf === "My Library" && (
+          <div className="pv-prefs">
+            <Trophy /> {progress.xp} XP · {progress.rounds} rounds ·{" "}
+            {Object.values(progress.best).filter((n) => n >= 85).length}{" "}
+            distinctions (85+) · {progress.completedDays} three-round days
+          </div>
+        )}
+        {storageNotice && (
+          <p role="status">
+            Storage unavailable or damaged. New progress may be lost on exit.
           </p>
         )}
-        <div className="arcade-catalog-grid">
-          {visible.map((game) => {
-            const best = progress.best[game.key];
-            const wins = progress.wins?.[game.key];
-            const label = favorites.has(game.key)
-              ? "Remove from favorites"
-              : "Add to favorites";
+        {!visible.length && (
+          <div className="pv-prefs">
+            <p>
+              {shelf === "My Library"
+                ? "Play a game or save a favourite to build your library."
+                : "No games match your filters."}
+            </p>
+            <button onClick={() => explore()}>Browse all games</button>
+          </div>
+        )}
+        <div className="pv-grid">
+          {visible.map((c, i) => {
+            const saved = fav(c),
+              best = progress.best[c.key];
             return (
-              <article
-                className="arcade-game-card"
-                style={artwork(game)}
-                key={game.key}
-              >
-                <div className="arcade-card-art">
-                  <img
-                    src={coverPath(game.key)}
-                    alt=""
-                    width={800}
-                    height={450}
-                    loading={game === featured ? "eager" : "lazy"}
-                    decoding="async"
-                  />
-                  <div className="arcade-card-flags">
-                    <span>{game.type}</span>
-                    <button
-                      type="button"
-                      aria-label={`${label} · ${game.title}`}
-                      title={label}
-                      aria-pressed={favorites.has(game.key)}
-                      onClick={() => { if (!toggleGameFavorite(game.key)) setStorageNotice(true); }}
-                    >
-                      <Heart
-                        size={17}
-                        fill={favorites.has(game.key) ? "currentColor" : "none"}
-                      />
-                    </button>
-                  </div>
+              <article key={c.key} className="arcade-game-card pv-card">
+                <img
+                  src={c.cover}
+                  alt=""
+                  loading={i < 4 ? "eager" : "lazy"}
+                  width="544"
+                  height="306"
+                />
+                <h3>{c.title}</h3>
+                <div className="pv-meta">
+                  <span>{c.local ? "1–2 players" : "Solo"}</span>
+                  <span>{c.category}</span>
+                  <button
+                    aria-label={"Play " + c.title}
+                    onClick={(e) => open(c, e.currentTarget)}
+                  >
+                    <Play size={13} fill="currentColor" /> Play
+                  </button>
                 </div>
-                <div className="arcade-card-copy">
-                  <h3>{game.title}</h3>
-                  <p>{game.objective}</p>
-                  <div>
-                    <button
-                      type="button"
-                      aria-label={"Play " + game.title}
-                      onClick={(event) => open(game, event.currentTarget)}
-                    >
-                      Play <ArrowRight size={15} />
-                    </button>
-                    {best !== undefined && (
-                      <span>
-                        {best >= 85 && (
-                          <Award size={16} aria-label="Distinction" />
-                        )}
-                        Best {best}
-                        {wins
-                          ? ` · ${wins} ${wins === 1 ? "win" : "wins"}`
-                          : ""}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                <button
+                  className="pv-fav"
+                  aria-pressed={saved}
+                  aria-label={
+                    (saved ? "Remove from favorites" : "Add to favorites") +
+                    " · " +
+                    c.title
+                  }
+                  onClick={() => star(c)}
+                >
+                  <Heart size={17} fill={saved ? "currentColor" : "none"} />
+                </button>
+                {best !== undefined && (
+                  <small>
+                    <Star size={13} /> Best {best}
+                  </small>
+                )}
               </article>
             );
           })}
         </div>
+        <div className="pv-prefs">
+          <button onClick={(e) => open(daily, e.currentTarget)}>
+            <Trophy size={18} />
+            {complete ? "Daily challenge cleared" : "Daily challenge"} ·{" "}
+            {daily.title}
+            <ChevronRight size={16} />
+          </button>
+          <button onClick={() => explore(false, "Moroccan Legends")}>
+            Moroccan Legends
+          </button>
+          <button onClick={() => explore(false, "Recently played")}>
+            Recently played
+          </button>
+          <Link to="/arcade-trials">Arcade Trials</Link>
+        </div>
       </section>
-      {storageNotice && (
-        <p role="status">This browser could not save your progress.</p>
+      {cyber && (
+        <CyberLaunch
+          key={cyber.key}
+          c={cyber}
+          close={close}
+          duo={duo}
+          lite={lite}
+          start={(p) => {
+            write("x1-arcade-started:" + cyber.key, String(Date.now()));
+            navigate("/world-tour/?" + p);
+          }}
+        />
       )}
-      {query.has("game") && !selected && (
+      {query.has("game") && !selected && !cyber && (
         <p role="status">
           This game has been retired. Choose another game from the catalogue.
         </p>
@@ -565,17 +758,102 @@ export function GamesHub() {
         <PlayRoom
           key={selected.key}
           game={selected}
+          duo={duo}
           close={close}
           visit={visit}
           record={record}
           storageNotice={storageNotice}
-          gardens={progress.gardens?.version === 1 ? progress.gardens : undefined}
-          save={checkpoint => {
-            void playerProgress({checkpoint}).then(setProgress).catch(()=>setStorageNotice(true));
+          gardens={
+            progress.gardens?.version === 1 ? progress.gardens : undefined
+          }
+          save={(checkpoint) => {
+            void playerProgress({ checkpoint })
+              .then(setProgress)
+              .catch(() => setStorageNotice(true));
           }}
           started={started}
         />
       )}
     </section>
+  );
+}
+function CyberLaunch({
+  c,
+  close,
+  duo,
+  lite,
+  start,
+}: {
+  c: Entry;
+  close: () => void;
+  duo: boolean;
+  lite: boolean;
+  start: (p: URLSearchParams) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    return () => el.close();
+  }, []);
+  return (
+    <dialog
+      className="arcade-play-room"
+      aria-labelledby="cyber-name"
+      onCancel={close}
+      ref={dialog}
+    >
+      <header className="arcade-room-header">
+        <h2 id="cyber-name">{titles[c.index]}</h2>
+        <button aria-label="Exit game" onClick={close}>
+          <X />
+        </button>
+      </header>
+      <form
+        className="arcade-ready"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const params = new URLSearchParams({ mission: c.mission! });
+          new FormData(e.currentTarget).forEach((x, k) =>
+            params.set(k, String(x)),
+          );
+          start(params);
+        }}
+      >
+        <img src={c.cover} alt="" />
+        <div>
+          <p className="arcade-objective">{goals[c.index]}</p>
+          <p>{guide[c.index]}</p>
+          {c.local && (
+            <label>
+              Players
+              <select name="team" defaultValue={duo ? "2" : "1"}>
+                <option value="1">Solo</option>
+                <option value="2">
+                  Two players · operations and continuity
+                </option>
+              </select>
+            </label>
+          )}
+          <label>
+            Challenge
+            <select name="stage">
+              {["Scout", "Pilot", "Expert"].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Graphics
+            <select name="view" defaultValue={lite ? "lite" : "auto"}>
+              <option value="auto">Auto</option>
+              <option value="3d">3D</option>
+              <option value="lite">Lightweight</option>
+            </select>
+          </label>
+          <button className="arcade-primary">Start game</button>
+        </div>
+      </form>
+    </dialog>
   );
 }

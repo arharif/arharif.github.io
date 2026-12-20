@@ -13,7 +13,7 @@ import { cardDisplay, cardSalon } from "./tableArt";
 import { clamp, type Input, type Setup } from "./world";
 
 const rival = (player: number) => 1 - player;
-const who = (player: number) => (player ? "Rival" : "You");
+const soloName = (player: number) => (player ? "Rival" : "You");
 const choose = (selected: number, count: number, input: Input) => {
   const step =
     Number(input.pressed.has("right")) - Number(input.pressed.has("left"));
@@ -27,6 +27,8 @@ const palette = {
 };
 
 export const setupMoroccanCards: Setup = (world, game, level) => {
+  const who = (i: number) => (world.local ? "P" + (i + 1) : soloName(i));
+  let viewer = world.local ? -1 : 0;
   const discardMode = level === 3;
   cardSalon(
     world,
@@ -61,14 +63,24 @@ export const setupMoroccanCards: Setup = (world, game, level) => {
   const target = level === 0 ? 25 : 41;
 
   function sync() {
-    selected = clamp(selected, 0, Math.max(0, hands[0].length - 1));
+    if (world.local && viewer !== turn) {
+      viewer = -1;
+      selected = 0;
+      rules = false;
+      display.layout([]);
+      return;
+    }
+    selected = clamp(selected, 0, Math.max(0, hands[viewer].length - 1));
     const offset = Math.floor(selected / 8) * 8;
     const center = discardMode
       ? discards.slice(-1)
       : table.slice().sort((a, b) => a.rank - b.rank);
     display.layout([
       {
-        cards: Array.from({ length: Math.min(8, hands[1].length) }, () => null),
+        cards: Array.from(
+          { length: Math.min(8, hands[1 - viewer].length) },
+          () => null,
+        ),
         z: -2.65,
         scale: 0.75,
       },
@@ -79,10 +91,10 @@ export const setupMoroccanCards: Setup = (world, game, level) => {
       },
       { cards: center.slice(8), z: 0.43, scale: 0.69 },
       {
-        cards: hands[0].slice(offset, offset + 8),
+        cards: hands[viewer].slice(offset, offset + 8),
         z: 2.38,
         selected: selected - offset,
-        scale: hands[0].length > 5 ? 0.84 : 1.13,
+        scale: hands[viewer].length > 5 ? 0.84 : 1.13,
       },
     ]);
   }
@@ -299,7 +311,7 @@ export const setupMoroccanCards: Setup = (world, game, level) => {
       return;
     }
     if (card.rank === 7) {
-      if (player === 0) {
+      if (world.local || player === 0) {
         choosingSuit = true;
         message = "Choose a suit with A/D, then press Space.";
         sync();
@@ -335,7 +347,14 @@ export const setupMoroccanCards: Setup = (world, game, level) => {
     update(dt, input) {
       display.update(dt);
       if (over) return;
-      if (turn === 1) {
+      if (viewer < 0) {
+        if (input.pressed.has("action")) {
+          viewer = turn;
+          sync();
+        }
+        return;
+      }
+      if (!world.local && turn === 1) {
         wait += dt;
         if (wait < 0.55) return;
         wait = 0;
@@ -353,18 +372,19 @@ export const setupMoroccanCards: Setup = (world, game, level) => {
         suit = choose(suit, 4, input);
         if (input.pressed.has("action")) {
           choosingSuit = false;
-          turn = 1;
+          turn = rival(turn);
+          sync();
           message = "Your suit is " + spanishSuits[suit] + ".";
         }
         return;
       }
       const before = selected;
-      selected = choose(selected, hands[0].length, input);
+      selected = choose(selected, hands[viewer].length, input);
       if (input.clicked) {
         const point = world.aim(input, 1.35);
         const offset = Math.floor(selected / 8) * 8;
-        const count = Math.min(8, hands[0].length - offset);
-        const size = hands[0].length > 5 ? 0.84 : 1.13;
+        const count = Math.min(8, hands[viewer].length - offset);
+        const size = hands[viewer].length > 5 ? 0.84 : 1.13;
         if (point && count && point.z > 1.5 && Math.abs(point.x) < 4.9)
           selected =
             offset +
@@ -378,46 +398,72 @@ export const setupMoroccanCards: Setup = (world, game, level) => {
       }
       if (selected !== before) sync();
       if (input.pressed.has("special")) {
-        if (discardMode) drawHez(0);
+        if (discardMode) drawHez(viewer);
         else rules = !rules;
       }
-      if (input.pressed.has("action")) {
+      if (
+        viewer >= 0 &&
+        input.pressed.has("action") &&
+        !input.pressed.has("special")
+      ) {
         rules = false;
-        if (discardMode) playHez(0, selected);
-        else playRonda(0, selected);
+        if (discardMode) playHez(viewer, selected);
+        else playRonda(viewer, selected);
       }
     },
-    frame: () => ({
-      instruction: rules
-        ? "Ronda · match ranks, take the run, clear for Missa and match the last discard for Caída. Over 20 captured cards score at the end."
-        : choosingSuit
-          ? "Choose a suit, then confirm."
-          : message + (turn ? " Rival’s turn." : " Your turn."),
-      stats: [
-        [
-          "Selected",
-          choosingSuit
-            ? spanishSuits[suit]
-            : hands[0][selected]
-              ? cardName(hands[0][selected], true)
-              : "—",
-        ],
-        [
-          discardMode ? "Cards left" : "Points",
-          discardMode ? hands[0].length : `${scores[0]} / ${target}`,
-        ],
-        [
-          "Rival",
-          discardMode ? hands[1].length + " cards" : scores[1] + " points",
-        ],
-        [
-          discardMode ? "Current suit" : "Captured",
-          discardMode ? spanishSuits[suit] : captures[0],
-        ],
-      ],
-      progress: discardMode
-        ? clamp(1 - hands[0].length / 8, 0, 1)
-        : scores[0] / target,
-    }),
+    frame: () =>
+      viewer < 0
+        ? {
+            instruction:
+              "Pass the device to " +
+              who(turn) +
+              ". Press Space or Play card to reveal your hand.",
+            stats: [
+              ["Private hand", who(turn)],
+              ["Score", scores.join(" – ")],
+            ],
+            progress: 0,
+          }
+        : {
+            instruction: rules
+              ? "Ronda · match ranks, take the run, clear for Missa and match the last discard for Caída. Over 20 captured cards score at the end."
+              : choosingSuit
+                ? "Choose a suit, then confirm."
+                : message +
+                  (world.local
+                    ? " " + who(turn) + " to play."
+                    : turn
+                      ? " Rival’s turn."
+                      : " Your turn."),
+            stats: [
+              [
+                "Selected",
+                choosingSuit
+                  ? spanishSuits[suit]
+                  : hands[viewer][selected]
+                    ? cardName(hands[viewer][selected], true)
+                    : "—",
+              ],
+              [
+                discardMode ? "Cards left" : "Points",
+                discardMode
+                  ? hands[viewer].length
+                  : `${scores[viewer]} / ${target}`,
+              ],
+              [
+                who(1 - viewer),
+                discardMode
+                  ? hands[1 - viewer].length + " cards"
+                  : scores[1 - viewer] + " points",
+              ],
+              [
+                discardMode ? "Current suit" : "Captured",
+                discardMode ? spanishSuits[suit] : captures[viewer],
+              ],
+            ],
+            progress: discardMode
+              ? clamp(1 - hands[viewer].length / 8, 0, 1)
+              : scores[viewer] / target,
+          },
   };
 };

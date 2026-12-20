@@ -1,3 +1,4 @@
+import {rivals} from "./rivals"
 import * as T from "three";
 import { axis, clamp, distance, figure, random, v, type Setup, type World } from "./world";
 
@@ -69,6 +70,7 @@ const football: Setup = (world, game, level) => {
     world.box(0, 0.025, z - side * 5, 14.5, 0.03, 0.1, "#e1f5e6");
     for (const x of [-7.25, 7.25]) world.box(x, 0.026, z - side * 2.5, 0.1, 0.025, 5, "#e1f5e6");
   }
+  if(world.local)return rivals(world,level)
   const home = figure(world, 0, 3, "#73dced", "#20486f");
   const player = home.actor.position;
   const opponents = Array.from({ length: level === 2 ? 3 : 2 }, (_, i) =>
@@ -102,10 +104,29 @@ const football: Setup = (world, game, level) => {
     const focus = v(player.x * 0.55, 0, clamp(player.z * 0.33, -7, 7));
     world.view(focus.clone().add(v(0, 23, 24)), focus.clone().add(v(0, 0, -4)), dt, 6);
   }
+  let penalty=false,attempts=0,remaining=8
+  const shot=random(451+level)
   reset(true);
   camera(1);
   return {
     update(dt, input) {
+      if(penalty){
+ remaining-=dt
+ const side=axis(input,"right","left")
+ const keeper=keepers[0].actor.position
+ keeper.x=1.8*Math.sin(remaining*2.3)
+ status="Penalty · aim with left or right and shoot past the moving keeper. Each side gets one kick."
+ ball.position.set(side*.55,.29,-half+6)
+ home.actor.position.set(0,0,-half+7)
+ world.view(v(0,8,-half+15),v(0,0,-half+2),dt)
+ if(input.pressed.has("action")||remaining<=0){
+ if(remaining>0&&Math.abs(side*1.9-keeper.x)>.74)homeScore++
+ if(shot()<.45+level*.1)awayScore++
+ remaining=8;attempts++
+ if(homeScore!==awayScore)world.end({won:homeScore>awayScore,score:homeScore>awayScore?100:40,detail:"After "+attempts+" penalty rounds · "+homeScore+" – "+awayScore})
+ }
+ return
+ }
       time += dt;
       cooldown = Math.max(0, cooldown - dt);
       const direction = v(axis(input, "right", "left"), 0, -axis(input, "up", "down"));
@@ -199,8 +220,8 @@ const football: Setup = (world, game, level) => {
         ball.position.x = Math.sign(ball.position.x) * 15.3;
         ballV.x *= -0.62;
       }
-      if (Math.abs(ball.position.z) > half && Math.abs(old.z) <= half) {
-        if (Math.abs(ball.position.x) < netWidth / 2 - 0.15) {
+      if (Math.abs(ball.position.z) > half+.29 && Math.abs(old.z) <= half+.29) {
+        if (Math.abs(ball.position.x) < netWidth / 2 - 0.29) {
           if (ball.position.z < 0) {
             homeScore++;
             status = "Goal for X1!";
@@ -218,6 +239,7 @@ const football: Setup = (world, game, level) => {
       }
       camera(dt);
       if (homeScore >= targetScore || awayScore >= targetScore || time >= limit) {
+        if(homeScore===awayScore){penalty=true;return}
         world.end({
           won: homeScore > awayScore,
           score: clamp(35 + homeScore * 15 - awayScore * 8, 0, 100),
@@ -229,7 +251,7 @@ const football: Setup = (world, game, level) => {
       instruction: status,
       stats: [
         ["Score", `${homeScore} – ${awayScore}`],
-        ["Clock", Math.max(0, Math.ceil(limit - time)) + " s"],
+        ["Clock", Math.max(0, Math.ceil(penalty?remaining:limit - time)) + " s"],
         ["Shot power", Math.round(held * 100) + "%"],
       ],
       progress: clamp(time / limit, 0, 1),
@@ -238,6 +260,7 @@ const football: Setup = (world, game, level) => {
 };
 
 const arena: Setup = (world, game, level) => {
+  if(world.local)return rivals(world,level,true)
   const half = 17;
   world.light("#2e1c47", "#20214a", "#e8baff", 0.013, 1.9);
   world.stars(420, 170, 95);

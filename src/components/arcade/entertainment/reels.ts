@@ -1,6 +1,6 @@
 import * as T from "three";
 import { panel } from "./tableArt";
-import { clamp, v, type Setup } from "./world";
+import { v, type Setup } from "./world";
 
 const symbols = [
   { name: "Star", glyph: "✦", ink: "#fed585", value: 32 },
@@ -9,26 +9,6 @@ const symbols = [
   { name: "Moon", glyph: "☾", ink: "#d2aaff", value: 14 },
   { name: "Sun", glyph: "☀", ink: "#ffab79", value: 10 },
 ];
-const lines = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 4, 8],
-  [6, 4, 2],
-];
-const drawSymbol = () => {
-  const rolled = Math.random() * 100;
-  return rolled < 8
-    ? 0
-    : rolled < 21
-      ? 1
-      : rolled < 42
-        ? 2
-        : rolled < 69
-          ? 3
-          : 4;
-};
-
 export const setupReels: Setup = (world, game, level) => {
   world.light("#24102f", "#21143f", "#e4c9ff", 0.016, 1.75);
   world.box(0, -0.2, 0, 45, 0.24, 36, "#251635");
@@ -77,99 +57,64 @@ export const setupReels: Setup = (world, game, level) => {
   });
   const marker = world.box(0, 4.02, 0.64, 8.1, 0.047, 0.043, "#ffdf8f", 0.8);
   world.view(v(0, 5.7, 14.5), v(0, 4.04, 0));
-  const duration = world.reducedMotion ? 0.48 : 2.1,
-    maxSpins = 7 + 2 * level;
-  const payLines =
-    level === 0 ? [lines[1]] : level === 1 ? lines.slice(0, 3) : lines;
-  const goal = level === 0 ? 14 : level === 1 ? 32 : 64;
-  let grid = tiles.map((_, i) => i % symbols.length),
-    next = grid,
-    spins = 0,
-    points = 0,
-    time = 0,
-    sampleAt = 0;
-  let spinning = false,
-    showPay = false,
-    last = "—",
-    message = "Free spins. Match three symbols across an active line.";
+  let elapsed = 0,
+    attempts = 0,
+    correct = 0,
+    notice = "Press when the target is in the centre.",
+    reverse = false;
+  const pattern = [0, 3, 1, 2, 4, 2, 1, 4, 0, 3];
+  const focus = () => pattern[attempts % 10];
+  const interval = [0.64, 0.49, 0.4][level];
+  const current = () => Math.floor(elapsed / interval) % 5;
+  const target = () =>
+    level === 1 ? (focus() + 1) % 5 : level === 2 ? (focus() + 4) % 5 : focus();
+  const update = () => {
+    const index = current();
+    tiles.forEach((tile, i) => {
+      const n = i === 4 ? index : i === 1 ? focus() : (i + index) % 5;
+      tile.material.map = textures[n];
+      tile.scale.setScalar(i === 4 ? 1 : i === 1 ? 0.78 : 0.38);
+    });
+    marker.position.y = 3.22;
+  };
+  update();
   return {
     update(dt, input) {
-      if (input.pressed.has("special")) showPay = !showPay;
-      if (!spinning && input.pressed.has("action")) {
-        spinning = true;
-        showPay = false;
-        time = 0;
-        sampleAt = 0;
-        marker.visible = false;
-        next = grid.map(drawSymbol);
-        world.sound("hit");
-      }
-      if (!spinning) return;
-      time += dt;
-      if (time >= sampleAt) {
-        sampleAt = time + 0.12;
-        for (let i = 0; i < 9; i++) {
-          const stopped = time >= duration * (0.7 + (i % 3) * 0.15);
-          if (stopped || !world.reducedMotion) {
-            grid[i] = stopped
-              ? next[i]
-              : (grid[i] + 1 + (i % 2)) % symbols.length;
-            tiles[i].material.map = textures[grid[i]];
-          }
-          tiles[i].rotation.x =
-            stopped || world.reducedMotion
-              ? 0
-              : Math.sin(time * 14 + (i % 3)) * 0.14;
-        }
-      }
-      if (time >= duration + 0.12) {
-        spinning = false;
-        spins++;
-        const matches = payLines.filter((line) =>
-          line.every((index) => next[index] === next[line[0]]),
-        );
-        const award = matches.reduce(
-          (sum, line) => sum + symbols[next[line[0]]].value,
-          0,
-        );
-        points += award;
-        last = symbolRow(next.slice(3, 6));
-        marker.visible = payLines.length === 1;
-        message = matches.length
-          ? matches.length +
-            " matching " +
-            (matches.length === 1 ? "line" : "lines") +
-            " · +" +
-            award +
-            " points."
-          : "Keep spinning to line up the symbols.";
-        if (matches.length) world.sound("collect");
-        if (spins === maxSpins)
+      elapsed += dt;
+      if (input.pressed.has("special")) reverse = !reverse;
+      update();
+      if (input.pressed.has("action")) {
+        const hit = current() === target();
+        if (hit) correct++;
+        world.sound(hit ? "collect" : "miss");
+        notice =
+          (hit ? "Matched. " : "Missed " + symbols[target()].name + ". ") +
+          (level === 0
+            ? "Match the target."
+            : level === 1
+              ? "Choose the next symbol in the cycle."
+              : "Choose the previous symbol in the cycle.");
+        attempts++;
+        if (attempts === 10)
           world.end({
-            won: points >= goal,
-            score: Math.round(clamp((points / goal) * 85, 0, 100)),
-            detail: `You collected ${points} fictional points across ${spins} free spins.`,
+            won: correct >= 7,
+            score: 10 * correct,
+            detail: correct + " correct out of 10. Target 7.",
           });
+        else update();
       }
     },
     frame: () => ({
-      instruction: showPay
-        ? payLines.length +
-          " active paylines · " +
-          symbols.map((s) => s.name + " " + s.value).join(" · ")
-        : spinning
-          ? "The reels are spinning."
-          : message,
+      instruction: reverse
+        ? "Star → Crown → Diamond → Moon → Sun → Star"
+        : notice,
       stats: [
-        ["Spins", spins + " / " + maxSpins],
-        ["Fictional points", points],
-        ["Target", goal],
-        ["Center line", last],
+        ["Attempts", attempts + " / 10"],
+        ["Correct", correct],
+        ["Target", symbols[focus()].name],
+        ["Centre", symbols[current()].name],
       ],
-      progress: spins / maxSpins,
+      progress: attempts / 10,
     }),
   };
 };
-function symbolRow(values: number[]) {
-  return values.map((symbol) => symbols[symbol].name).join(" · ");
-}

@@ -60,7 +60,8 @@ export const setupAirHockey: Setup = (world, game, level) => {
   const handle = mallet(playerColor),
     ai = mallet(rivalColor);
   const piece = world.cylinder(0, 1.555, 0, 0.33, 0.16, "#ffe5a4", 0.49);
-  const winning = level ? 7 : 5;
+  const winning = 7;
+  let secondCharge = 0;
   let mine = 0,
     theirs = 0,
     serve = 0.84,
@@ -110,7 +111,9 @@ export const setupAirHockey: Setup = (world, game, level) => {
         score: Math.round(
           clamp((mine / winning) * 83 + Math.max(0, mine - theirs) * 3, 0, 100),
         ),
-        detail: `Final score ${mine}–${theirs}.`,
+        detail:
+          (world.local ? (mine > theirs ? "P1 wins. " : "P2 wins. ") : "") +
+          `Final score ${mine}–${theirs}.`,
       });
     }
     puck.position.set(0, 0, 0);
@@ -155,7 +158,42 @@ export const setupAirHockey: Setup = (world, game, level) => {
         0,
         chase ? Math.min(-0.58, puck.position.z - 0.47) : -5.7 - 0.55 * level,
       );
-      move(rival, aiTarget, -halfLength + 0.61, -0.55, dt, 7.1 + level * 2.15);
+      if (world.local) {
+        const other = world.second;
+        secondCharge = Math.max(0, secondCharge - dt);
+        if (other.pressed.has("special") && !secondCharge) secondCharge = 2.4;
+        const dest = rival.position
+          .clone()
+          .add(
+            v(
+              axis(other, "right", "left") * 4,
+              0,
+              axis(other, "down", "up") * 4,
+            ),
+          );
+        move(
+          rival,
+          dest,
+          -halfLength + 0.61,
+          -0.55,
+          dt,
+          secondCharge > 2.12 ? 26 : 16.6,
+        );
+        if (
+          !serve &&
+          other.pressed.has("action") &&
+          rival.position.distanceTo(puck.position) < 1.72
+        )
+          puck.velocity.z += 7.3;
+      } else
+        move(
+          rival,
+          aiTarget,
+          -halfLength + 0.61,
+          -0.55,
+          dt,
+          7.1 + level * 2.15,
+        );
       if (serve > 0) {
         serve -= dt;
         if (serve <= 0 || input.pressed.has("action")) {
@@ -205,8 +243,8 @@ export const setupAirHockey: Setup = (world, game, level) => {
     frame: () => ({
       instruction: message,
       stats: [
-        ["You", mine],
-        ["Rival", theirs],
+        [world.local ? "P1" : "You", mine],
+        [world.local ? "P2" : "Rival", theirs],
         ["Target", winning],
         [
           "Mallet",

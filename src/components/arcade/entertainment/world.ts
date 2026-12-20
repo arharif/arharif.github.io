@@ -47,6 +47,7 @@ export class World {
   readonly camera = new T.PerspectiveCamera(48, 1, 0.12, 700);
   readonly views=[this.camera];
   local=false;
+  resumeSky=false;
   second:Input={held:new Set(),pressed:new Set(),released:new Set(),clicked:false,pointer:null};
   private materials = new Map<string, T.MeshStandardMaterial>();
   private geometries = new Map<string, T.BufferGeometry>();
@@ -91,6 +92,14 @@ export class World {
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.04;
     this.scene.add(fill, sun);
+  }
+
+  backdrop(name:"corniche"|"cloudbank"|"stardust"){
+    if(typeof document==="undefined")return
+    const texture=new T.TextureLoader().load("/art/arcade/playverse/"+name+".webp",map=>{
+    if(this.textures.has(map)){map.colorSpace=T.SRGBColorSpace;this.scene.background=map}
+    })
+    this.textures.add(texture)
   }
 
   material(color: string, glow = 0) {
