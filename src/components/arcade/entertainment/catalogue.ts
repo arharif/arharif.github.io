@@ -79,7 +79,7 @@ const titles = [
     objective:
       "Find space, read the defender and time your release to beat the clock.",
     instructions:
-      "Move with WASD or the arrows. Hold Space to build power, then release near the marker. Defend with Shift near the attacker to steal or block. Shots outside the arc earn two, others one. First to 5, 7 or 11, or lead after 90 seconds. Ties go to golden point.",
+      "Move with WASD or the arrows. Hold Space to build power, then release near the marker. Defend with Shift near the attacker to steal or block. Shots outside the arc earn two, others one. Each possession lasts 12 seconds. Timed ties go to golden point.",
     action: "Shoot",
     special: "Defend",
     levels: ["Shootaround", "Street Match", "Overtime"],

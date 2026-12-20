@@ -2,6 +2,8 @@ import type { Campaign, StageRecord } from "../odyssey";
 import * as T from "three";
 import type { ArcadeGame, ArcadeId } from "./catalogue";
 
+export type MatchRules =
+  "standard" | "clock" | "points" | "cup" | "60" | "120" | "180";
 export type Direction = "up" | "down" | "left" | "right";
 export type Key = Direction | "action" | "special";
 export type Input = {
@@ -58,6 +60,12 @@ export class World {
   local = false;
   steeringAssist = false;
   timeTrial = false;
+  matchRules: MatchRules = "standard";
+  get footballSeconds() {
+    return ["60", "120", "180"].includes(this.matchRules)
+      ? Number(this.matchRules)
+      : 0;
+  }
   resumeSky = false;
   second: Input = {
     held: new Set(),

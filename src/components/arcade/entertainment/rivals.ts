@@ -54,7 +54,8 @@ export function rivals(w: World, level: number, robots = false): Game {
   w.ring(0, 0, 0, 1, robots ? "#ffffff" : "#172143", ball);
   const pos = ball.position,
     vel = v(0, 0, 0);
-  let clock = 60 + 30 * level,
+  const duration = (!robots && w.footballSeconds) || 60 + 30 * level;
+  let clock = duration,
     lock = 0,
     penalty = false,
     kicker = 0,
@@ -209,7 +210,7 @@ export function rivals(w: World, level: number, robots = false): Game {
             .join(" / "),
         ],
       ],
-      progress: 1 - clock / (60 + 30 * level),
+      progress: penalty ? 1 : 1 - clock / duration,
     }),
   };
 }

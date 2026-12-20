@@ -46,6 +46,54 @@ try {
         pointer: null,
       };
     }
+    const sports = [];
+    for (const rules of ["60", "120", "180", "clock", "points", "cup"]) {
+      const football = Number(rules) > 0;
+      const game = activeGames.find(
+        (g) => g.key === (football ? "x1-football" : "x1-basketball"),
+      );
+      const level = 0,
+        start = await setup(game, level);
+      for (const side of ["solo", "P1", "P2"]) {
+        const row = { rules, side, seconds: 0 };
+        const world = new World(
+          (result) => {
+            row.result = result;
+          },
+          () => {},
+        );
+        world.matchRules = rules;
+        world.local = side !== "solo";
+        const run = start(world, game, level);
+        const first = input();
+        function press(p, keys) {
+          p.pressed = new Set(keys.filter((k) => !p.held.has(k)));
+          p.released = new Set([...p.held].filter((k) => !keys.includes(k)));
+          p.held = new Set(keys);
+        }
+        for (let i = 0; i < 60 * 360 && !row.result; i++) {
+          let a = [],
+            b = [];
+          if (football) {
+            if (i / 60 >= Number(rules)) {
+              if (i % 60 === 10)
+                a = side === "P2" ? ["action"] : ["action", "right"];
+              if (i % 60 === 30)
+                b = side === "P2" ? ["action", "right"] : ["action"];
+            }
+          } else {
+            if (i % 120 < (side === "P2" ? 11 : 41)) a = ["action"];
+            if (i % 120 < (side === "P1" ? 11 : 41)) b = ["action"];
+          }
+          press(first, a);
+          press(world.second, b);
+          run.update(1 / 60, first);
+          row.seconds = (i + 1) / 60;
+        }
+        world.dispose();
+        sports.push(row);
+      }
+    }
     for (const game of activeGames) {
       const nova = game.key === "x1-super-adventure",
         local = catalog.find((c) => c.key === game.key).local;
@@ -806,10 +854,25 @@ try {
     }
     return {
       rows,
+      sports,
       perfect: bowlingScore(Array(12).fill(10)),
       spares: bowlingScore(Array(21).fill(5)),
     };
   });
+  console.error(JSON.stringify(data.sports));
+  for (const row of data.sports) {
+    const ctx = JSON.stringify(row);
+    assert.ok(row.result, ctx);
+    if (Number(row.rules)) {
+      assert.ok(row.seconds >= Number(row.rules), ctx);
+      assert.match(row.result.detail, /penalt/i, ctx);
+    }
+    if (row.rules === "clock") assert.ok(row.seconds >= 90, ctx);
+    if (row.side !== "solo")
+      assert.equal(row.result.won, row.side === "P1", ctx);
+    if (row.rules === "cup")
+      assert.match(row.result.detail, /Street Cup.*\//, ctx);
+  }
   assert.equal(data.perfect, 300);
   assert.equal(data.spares, 150);
   assert.equal(new Set(data.rows.map((r) => r.game)).size, 35);

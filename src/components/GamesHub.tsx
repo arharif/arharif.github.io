@@ -61,6 +61,7 @@ import {
 } from "./arcade/playverse";
 import { titles, guide, goals } from "@/experiences/cyber/engine";
 import "./arcade/playverse.css";
+import type { MatchRules } from "./arcade/entertainment/world";
 import { keyMap } from "./arcade/entertainment/controls";
 const pairRules: Record<string, string> = {
   "x1-basketball":
@@ -111,6 +112,7 @@ function PlayRoom({
   );
   const circuit = ["neon-racing", "speed-kart"].includes(game.key);
   const [assist, setAssist] = useState(false);
+  const [rules, setRules] = useState<MatchRules>("standard");
   const [trial, setTrial] = useState(false);
   const [local, players] = useState(duo && localMode(game.key));
   const entry = item(game.key)!;
@@ -211,6 +213,62 @@ function PlayRoom({
                   : game.objective}
             </p>
             <p>{instructions}</p>
+            {game.key === "x1-football" && (
+              <label>
+                Match length
+                <select
+                  value={rules}
+                  onChange={(e) => setRules(e.target.value as MatchRules)}
+                >
+                  <option value="standard">
+                    {local
+                      ? 60 + 30 * level + " seconds"
+                      : "First to " +
+                        (3 + level) +
+                        " or " +
+                        (95 + 15 * level) +
+                        " s"}{" "}
+                    · standard
+                  </option>
+                  {[60, 120, 180].map((n) => (
+                    <option key={n} value={n}>
+                      Full match · {n} seconds
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {game.key === "x1-basketball" && (
+              <>
+                <label>
+                  Match format
+                  <select
+                    value={rules}
+                    onChange={(e) => setRules(e.target.value as MatchRules)}
+                  >
+                    <option value="standard">
+                      First to {[5, 7, 11][level]} or 90 seconds
+                    </option>
+                    <option value="clock">Timed · 90 seconds</option>
+                    <option value="points">
+                      First to {[5, 7, 11][level]} · no time limit
+                    </option>
+                    <option value="cup">
+                      Street Cup · {local ? "best of three" : "three rounds"}
+                    </option>
+                  </select>
+                </label>
+                {rules === "cup" && (
+                  <p>
+                    {local
+                      ? "Win two games to lift the cup. The opening possession alternates."
+                      : "Beat three opponents in a row. Each round gets faster."}{" "}
+                    Targets rise from 5 to 7 to 11. Each round lasts up to 90
+                    seconds plus a golden point if tied.
+                  </p>
+                )}
+              </>
+            )}
             {circuit && (
               <>
                 <label>
@@ -395,6 +453,7 @@ function PlayRoom({
             <PlayGame
               steeringAssist={assist}
               timeTrial={trial && !local}
+              matchRules={rules}
               resumeSky={resumeSky}
               graphics={graphics}
               local={local}
@@ -667,7 +726,7 @@ export function GamesHub() {
               type="search"
               value={search}
               onChange={(e) => find(e.target.value)}
-              placeholder="Search games by title, genre or keyword…"
+              placeholder="Search by title, genre or keyword"
             />
           </label>
         </div>

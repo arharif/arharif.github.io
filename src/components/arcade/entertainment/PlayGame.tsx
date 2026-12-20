@@ -19,7 +19,15 @@ import {
 } from "lucide-react";
 import type { Campaign } from "../odyssey";
 import type { ArcadeGame, ArcadeId } from "./catalogue";
-import type { Direction, Frame, Input, Key, RoundEnd, Setup } from "./world";
+import type {
+  Direction,
+  Frame,
+  Input,
+  Key,
+  MatchRules,
+  RoundEnd,
+  Setup,
+} from "./world";
 import { safeStorage } from "@/lib/storage";
 
 const engines = {
@@ -125,6 +133,7 @@ type Props = {
   resumeSky: boolean;
   steeringAssist: boolean;
   timeTrial: boolean;
+  matchRules: MatchRules;
   game: ArcadeGame;
   difficulty: number;
   campaign?: Campaign;
@@ -140,6 +149,7 @@ export default function PlayGame({
   resumeSky,
   steeringAssist,
   timeTrial,
+  matchRules,
   game,
   difficulty,
   campaign,
@@ -355,6 +365,7 @@ export default function PlayGame({
         world.local = local;
         world.steeringAssist = steeringAssist;
         world.timeTrial = timeTrial;
+        world.matchRules = matchRules;
         world.resumeSky = resumeSky;
         world.second = second.current;
         dispose = () => world.dispose();
@@ -535,7 +546,15 @@ export default function PlayGame({
         void soundContext.current.close().catch(() => undefined);
       soundContext.current = null;
     };
-  }, [game, difficulty, graphics, local, steeringAssist, timeTrial]);
+  }, [
+    game,
+    difficulty,
+    graphics,
+    local,
+    steeringAssist,
+    timeTrial,
+    matchRules,
+  ]);
 
   useEffect(() => {
     if (ready !== "active") return;
@@ -875,6 +894,7 @@ export default function PlayGame({
             <div>
               <button onClick={restart}>Play again</button>
               {result.won &&
+                matchRules !== "cup" &&
                 difficulty < game.levels.length - 1 &&
                 !(game.key === "x1-super-adventure" && difficulty === 2) && (
                   <button className="arcade-primary" onClick={advance}>

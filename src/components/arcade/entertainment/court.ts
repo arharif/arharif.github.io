@@ -184,8 +184,15 @@ const basketball: Setup = (world, game, level) => {
     worth = 1,
     made = false,
     clock = 0;
-  const target = [5, 7, 11][level],
-    rng = random(831 + level),
+  const cup = world.matchRules === "cup",
+    timed = world.matchRules !== "points",
+    points = world.matchRules !== "clock";
+  const wins = [0, 0],
+    results: string[] = [];
+  let target = [5, 7, 11][cup ? 0 : level],
+    breakTime = 0;
+  const skill = () => level + (cup ? results.length * 0.35 : 0);
+  const rng = random(831 + level),
     goal = v(0, 0, 0),
     from = v(0, 0, 0);
   const name = (i: number) => (i === 0 ? "P1" : world.local ? "P2" : "CPU");
@@ -212,7 +219,11 @@ const basketball: Setup = (world, game, level) => {
       camera();
       t += dt;
       clock += dt;
-      timer = Math.max(0, timer - dt);
+      if (breakTime > 0) {
+        breakTime -= dt;
+        return;
+      }
+      if (timed) timer = Math.max(0, timer - dt);
       const side = [input, world.second];
       for (let i = 0; i < 2; i++) {
         const p = position(i),
@@ -224,7 +235,9 @@ const basketball: Setup = (world, game, level) => {
         else {
           const dest =
             i === owner ? v(2, 0, -4.8) : other.clone().lerp(hoop, 0.2).setY(0);
-          const velocity = dest.sub(p).clampLength(0, (2.2 + level * 0.7) * dt);
+          const velocity = dest
+            .sub(p)
+            .clampLength(0, (2.2 + skill() * 0.7) * dt);
           p.add(velocity);
           team[i].animate(t, velocity.length() / dt);
         }
@@ -265,7 +278,7 @@ const basketball: Setup = (world, game, level) => {
             : side[owner].released.has("action") || power === 1)
         ) {
           const error = bot
-            ? (rng() - 0.5) * (0.43 - 0.11 * level)
+            ? (rng() - 0.5) * (0.43 - 0.11 * skill())
             : power - 0.65;
           const contested = d < 1.9 && block[guard] > 0;
           from.copy(ball.position);
@@ -306,9 +319,47 @@ const basketball: Setup = (world, game, level) => {
       shade.position.set(ball.position.x, 0.05, ball.position.z);
       if (
         !flight &&
-        (Math.max(...marks) >= target || timer <= 0) &&
+        ((points && Math.max(...marks) >= target) || timer <= 0) &&
         marks[0] !== marks[1]
       ) {
+        if (cup) {
+          const winner = marks[0] > marks[1] ? 0 : 1;
+          wins[winner]++;
+          results.push(marks.join("–"));
+          if (
+            world.local ? wins[winner] === 2 : winner === 1 || wins[0] === 3
+          ) {
+            world.end({
+              won: winner === 0,
+              score: Math.round((100 * wins[0]) / (world.local ? 2 : 3)),
+              detail:
+                (world.local || !winner
+                  ? name(winner) + " wins the Street Cup"
+                  : "Eliminated in round " + results.length) +
+                " · " +
+                results.join(" / "),
+            });
+            return;
+          }
+          target = [5, 7, 11][results.length];
+          owner = 1 - (results.length % 2);
+          swap(true);
+          marks.fill(0);
+          cool.fill(0);
+          block.fill(0);
+          timer = 90;
+          breakTime = 2;
+          note =
+            name(winner) +
+            " wins " +
+            results.at(-1) +
+            ". Round " +
+            (results.length + 1) +
+            " · first to " +
+            target +
+            ".";
+          return;
+        }
         world.end({
           won: marks[0] > marks[1],
           score: Math.min(100, Math.round((100 * marks[0]) / target)),
@@ -322,11 +373,24 @@ const basketball: Setup = (world, game, level) => {
       stats: [
         ["P1", marks[0]],
         [name(1), marks[1]],
-        ["Clock", timer ? Math.ceil(timer) + " s" : "Golden point"],
+        [
+          timed ? "Clock" : "Target",
+          !timed ? target : timer ? Math.ceil(timer) + " s" : "Golden point",
+        ],
+        ...(cup
+          ? [
+              ["Cup · " + wins.join("–"), "Race to " + target] as [
+                string,
+                string,
+              ],
+            ]
+          : []),
         ["Ball", name(owner) + " · " + Math.max(0, Math.ceil(attack)) + " s"],
         ["Power (aim 65%)", Math.round(power * 100) + "%"],
       ],
-      progress: Math.min(1, Math.max(...marks) / target),
+      progress: points
+        ? Math.min(1, Math.max(...marks) / target)
+        : 1 - timer / 90,
     }),
   };
 };

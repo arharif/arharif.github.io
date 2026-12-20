@@ -180,8 +180,8 @@ const football: Setup = (world, game, level) => {
     cooldown = 0.7,
     ballOwner = "free",
     status = "Move to the ball and shoot toward the far goal.";
-  const targetScore = 3 + level;
-  const limit = 95 + level * 15;
+  const targetScore = world.footballSeconds ? Infinity : 3 + level;
+  const limit = world.footballSeconds || 95 + level * 15;
   let lastMove = v(0, 0, -1);
   function reset(towardPlayer: boolean) {
     player.set(0, 0, 3);
