@@ -51,8 +51,8 @@ test("academy sections, route refresh, metadata and static teaching content", as
   });
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(base);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "X1 Academic",
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Master cybersecurity in practice.",
   );
   cspViolations.push(
     ...(await page.evaluate(() => (window as any).__x1CspViolations)),

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useState, type CSSProperties } from "react";
 import {
   CalendarDays,
@@ -43,7 +43,11 @@ export function Planner() {
   const { project, change, notify } = useProject(),
     schedule = plan(project.tasks, project.start),
     { rows } = schedule;
-  const [draft, edit] = useState<Task | null>(null),
+  const [params] = useSearchParams();
+  const [draft, edit] = useState<Task | null>(() => {
+    const task = project.tasks.find(t => t.id === params.get("task"));
+    return task ? { ...task } : null;
+  }),
     [error, fail] = useState(""),
     [closed, collapse] = useState<string[]>([]),
     [view, setView] = useState("Dashboard"),

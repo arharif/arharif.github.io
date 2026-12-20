@@ -22,6 +22,8 @@ type Context = {
   pending: { message: string; apply: () => void } | null;
   cancel: () => void;
   message: string;
+  persistence: string;
+  retry:()=>void;
   notify: (message: string) => void;
 };
 import { consoleProjectKey, markPersonalProjectSaved } from "./savedProjects";
@@ -76,6 +78,14 @@ export function ProjectProvider({
   const [project, setProject] = useState(initial.p),
     [message, notify] = useState(initial.notice);
   const current = useRef(project);
+  const [persistence,status]=useState(initial.notice?"Restore failed":last.current[project.demo?"demo":"work"]?"Saved on this device":"No changes yet");
+  useEffect(()=>{
+    if(persistence!=="Save failed") return;
+    const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true}
+    const guard=(e:MouseEvent)=>{if((e.target as Element)?.closest?.("a[href]")&&!window.confirm("Changes are unsaved. Leave without exporting?")){e.preventDefault();e.stopPropagation()}}
+    window.addEventListener("beforeunload",warn);document.addEventListener("click",guard,true)
+    return ()=>{window.removeEventListener("beforeunload",warn);document.removeEventListener("click",guard,true)}
+  },[persistence]);
   const [pending, setPending] = useState<Context["pending"]>(null);
   function commit(p: Project, notice = "") {
     const mode = p.demo ? "demo" : "work";
@@ -95,9 +105,9 @@ export function ProjectProvider({
       last.current[mode] = raw;
       localStorage.setItem(key, mode);
       if (mode === "work") markPersonalProjectSaved(framework);
-      notify(notice);
+      status("Saved on this device");notify(notice);
     } catch (e) {
-      notify(
+      status("Save failed");notify(
         e instanceof Error
           ? e.message
           : "Browser storage is unavailable. Export a copy.",
@@ -105,6 +115,7 @@ export function ProjectProvider({
     }
   }
   function switchMode(mode: Mode) {
+    if (persistence === "Save failed" && !window.confirm("Switch away from unsaved changes? Export a recovery copy first to keep them.")) return;
     try {
       commit(
         read(mode),
@@ -120,7 +131,12 @@ export function ProjectProvider({
   }
   const consumedDemoRequest = useRef(false);
   useEffect(() => {
-    if (openPersonal && current.current.demo) switchMode("work");
+    if (!openPersonal) return;
+    if (current.current.demo) switchMode("work");
+    else if (!initial.notice) {
+      // Remember a personal selection without creating an untouched project.
+      try { localStorage.setItem(key,"work") } catch { notify("Storage unavailable. Export your project before leaving.") }
+    }
   }, [openPersonal]);
   useEffect(() => {
     if (!openDemo) {
@@ -195,11 +211,11 @@ export function ProjectProvider({
   return (
     <Store.Provider
       value={{
-        project,
+        project,persistence,retry:()=>commit(current.current),
         change: (update) => {
           const before = current.current;
           const next = update(before);
-          const result = next.assessments === before.assessments && next.risks === before.risks && next.scope === before.scope
+          const result = next.assessments === before.assessments && next.risks === before.risks && next.scope === before.scope && next.trustCategories===before.trustCategories
             ? next
             : syncPlan(next, before);
           commit(result, result.planIssue === before.planIssue ? "" : result.planIssue);

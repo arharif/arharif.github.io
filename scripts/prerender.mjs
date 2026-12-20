@@ -125,17 +125,35 @@ for (const page of pages) {
       `$1${escape(page.description)}`,
     )
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`);
-  if (!page.path) {
+  if (["", "/assess-simulate", "/implement-plan", "/explore"].includes(page.path)) {
     const app = manifest["src/academic/app/AcademicApp.tsx"] ??
       Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === "AcademicApp");
-    const assets = new Set([app.file, ...app.imports.map(key => manifest[key].file)]);
-    const css = new Set([...(app.css ?? []), ...app.imports.flatMap(key => manifest[key].css ?? [])]);
+    // Fetch only static imports of the selected Academic entry. Keep charts,
+    // legacy tools, Three.js and export engines behind their own dynamic imports.
+    const entry = (path) => {
+      const route = manifest["src/academic/" + path + ".tsx"] ??
+        Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === path.split("/").at(-1));
+      if (!route) throw Error("Missing Academic entry " + path);
+      return route;
+    };
+    const modules = new Set(), css = new Set();
+    function collect(route) {
+      if (modules.has(route.file) || template.includes('src="/' + route.file + '"')) return;
+      modules.add(route.file);
+      for (const file of route.css ?? []) if (!template.includes('href="/' + file + '"')) css.add(file);
+      for (const key of route.imports ?? []) collect(manifest[key]);
+    }
+    collect(app);
+    if (page.path) collect(entry("console/Console"));
+    if (page.path === "/assess-simulate") collect(entry("campus/Studio"));
     const early = [
-      ...Array.from(css).filter(f => !template.includes(`href="/${f}"`)).map(f => `<link rel="stylesheet" crossorigin href="/${f}">`),
-      ...Array.from(assets).filter(f => !template.includes(`src="/${f}"`)).map(f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
+      ...Array.from(css, f => `<link rel="stylesheet" crossorigin href="/${f}">`),
+      ...Array.from(modules, f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
       '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
-      '<link rel="preload" as="image" href="/art/academic/node-3.webp">',
     ];
+    if (!page.path) {
+      early.unshift('<link rel="preload" as="image" media="(max-width:760px)" href="/art/campus/small.webp"><link rel="preload" as="image" media="(min-width:761px)" href="/art/campus/campus.webp">');
+    }
     html = html.replace("</head>", early.join("") + "</head>");
   }
   if (page.path === "/progress")

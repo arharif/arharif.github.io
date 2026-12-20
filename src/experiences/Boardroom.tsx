@@ -1,5 +1,6 @@
+import {CasePin} from "@/academic/campus/CasePin"
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link,useSearchParams } from "react-router-dom";
 import { TrendingDown, SlidersHorizontal, MapPinned } from "lucide-react";
 import { z } from "@/academic/studio/schema";
 import { Lever, Trend } from "@/academic/hybrid/Widgets";
@@ -23,7 +24,8 @@ const checks = [
   "Document service boundaries",
 ];
 export default function Boardroom() {
-  const [id, pick] = useState(0);
+  const [params]=useSearchParams()
+  const [id,pick]=useState(()=>/^[012]$/.test(params.get("profile")??"")?Number(params.get("profile")):0);
   return (
     <>
       <Picker label="Fictional organisation" items={profiles.map((p) => p.name)} value={id} set={pick} />
@@ -87,6 +89,7 @@ function Budget({ id }: { id: number }) {
   ].join("\n");
   return (
     <>
+      <CasePin step={7} body={ready?[profiles[id].name,method,"Budget "+budget+" · Effect "+effect+"% · Model residual "+plan.score.toFixed(2),...sequence.map(r=>r.join(" · "))].join("\n"):""}/>
       <div className="xp-split hx-plan">
         <section className="hx-paper hx-pad">
           <h2>

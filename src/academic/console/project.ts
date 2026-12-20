@@ -50,6 +50,14 @@ const assessment = z.object({
   location: short.default(""),
   asset: short.default(""),
   finding: z.string().max(3000),
+  passport: short.optional(),
+  provenance: short.optional(),
+  confidence: short.optional(),
+  rationale: z.string().max(2000).optional(),
+  nextAction: z.string().max(2000).optional(),
+  design: short.optional(),
+  operation: short.optional(),
+  reviewLog: z.array(z.object({date:isoDate,reference:z.string().max(3000),result:short,reviewer:short})).max(12).optional(),
   soa: z.enum(["Pending", "Included", "Excluded"]).default("Pending"),
   selection: z.enum(["System-specific", "Inherited", "Shared"]).default("System-specific"),
   tailoring: z.string().max(3000).default(""),
@@ -126,6 +134,9 @@ const projectSchema = z.object({
   name: short.min(1),
   start: isoDate,
   assessments: z.record(short, assessment),
+  practice: z.record(short,z.string().max(1500)).optional(),
+  briefing: z.string().max(4000).optional(),
+  mappings: z.array(z.object({origin:short,target:z.enum(frameworkIds),destination:short,sourceEdition:short,targetEdition:short,relation:z.enum(["Related","Supports","Partial"]),reason:z.string().trim().min(1).max(1200),reviewer:short.min(1),date:isoDate})).max(250).optional(),
   workpapers: z.array(z.object({id: z.uuid(), tool: short, values: z.array(z.string().max(2500)).max(20), updated: isoDate})).max(500).default([]),
   trustCategories: z.array(z.enum(["A","PI","C","P"])).max(4).default([]),
   risks: z.array(riskSchema).max(2000),
@@ -168,6 +179,12 @@ export function parseProject(raw: string) {
     return !tool || row.values.length > tool.fields.length || !row.values[0]?.trim();
   })) throw Error("Invalid practitioner workpapers.");
   const allowed = new Set(catalogue(p.framework).items.map((c) => c.id));
+  const seen = new Set<string>();
+  for (const m of p.mappings ?? []) {
+    const key = JSON.stringify([m.origin,m.target,m.destination]);
+    if (seen.has(key) || !allowed.has(m.origin) || m.target===p.framework || !catalogue(m.target).items.some(c=>c.id===m.destination)) throw Error("Check linked control references.");
+    seen.add(key);
+  }
   if (p.framework === "iso-27001") allowed.add("ISO-A.5"); // Retain the historic aggregate in project exports.
   if (p.framework === "nist-800-53" && p.scope.added.some((id) => !nistActiveIds.has(id)))
     throw Error("Unknown overlay or tailored control.");

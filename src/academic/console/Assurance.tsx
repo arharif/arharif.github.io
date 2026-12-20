@@ -1,3 +1,4 @@
+import {CasePin} from "@/academic/campus/CasePin"
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Download, Search } from "lucide-react";
@@ -66,6 +67,7 @@ export default function Assurance() {
 
   return (
     <section className="assurance" aria-labelledby="assurance-title">
+      {project.demo&&<CasePin step={6} body={project.name+" · "+trace.summary.scored.length+" rated · "+trace.summary.gaps.length+" gaps · "+trace.current.length+" current passes · "+trace.requests.length+" open evidence reviews"}/>}
       <header>
         <div>
           <small>Assurance Studio · {day} UTC</small>

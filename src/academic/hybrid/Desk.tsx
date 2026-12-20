@@ -31,6 +31,7 @@ import { AcademicFrame } from "../console/AcademicFrame";
 import { frameworkIds, type Framework } from "../console/editions";
 import { savedPersonalProjects } from "../console/savedProjects";
 import "./hybrid.css";
+import "../campus/campus.css";
 
 export const base = "/x1-academic";
 export function workspace(id: Framework, view = "profile") {
@@ -54,6 +55,7 @@ export default function Desk({
   const { pathname, search, hash } = useLocation();
   const path = pathname.replace(/\/$/, "");
   const [theme, setTheme] = useTheme();
+  const [collapsed, collapse]=useState(false);
   const [filter, find] = useState("");
   const drawer = useRef<HTMLDialogElement>(null);
   const dest = routeFor(path);
@@ -66,8 +68,10 @@ export default function Desk({
       "Workspace",
       [
         ["Overview", base, LayoutDashboard, "home"],
-        ["Frameworks", base + "#frameworks", Layers, "standards catalogue GRC"],
-        ["Assessments", workspace(framework), ClipboardCheck, "controls risk compliance"],
+        ["Framework Library", base + "#frameworks", Layers, "standards catalogue GRC"],
+        ["My Workspaces",base+"?area=work",Folders,"saved projects demos"],
+        ["Case Files",base+"?area=cases",Layers,"guided scenarios"],
+        ["Assessments", workspace(framework,"bench"), ClipboardCheck, "controls risk compliance"],
       ],
     ],
     [
@@ -86,6 +90,8 @@ export default function Desk({
     [
       "Evidence & assurance",
       [
+        ["Control Atlas",workspace(framework,"atlas"),Network,"mapping"],
+        ["Evidence Journey",workspace(framework,"evidence"),ClipboardCheck,"validation"],
         ["Evidence Passport", "/evidence-passport", Folders, "mapping audit"],
         ["Assurance Studio", workspace(framework, "assurance"), ShieldCheck, "test controls"],
       ],
@@ -94,6 +100,7 @@ export default function Desk({
       "Executive strategy",
       [
         ["Boardroom", "/boardroom", UsersRound, "investment budget"],
+        ["Executive Briefing",workspace(framework,"brief"),BookOpen,"memo"],
         ["Executive reports", workspace(framework, "executive"), ChartNoAxesCombined, "dashboard export"],
         ["Implementation", workspace(framework, "planner"), CalendarRange, "planning roadmap"],
       ],
@@ -107,7 +114,7 @@ export default function Desk({
       ],
     ],
   ] as const;
-  const active = path === base && (hash === "#frameworks" || selected) ? base + "#frameworks" : path;
+  const active = path === base && new URLSearchParams(search).has("area") ? base+"?area="+new URLSearchParams(search).get("area"):path === base && (hash === "#frameworks" || selected) ? base + "#frameworks" : path;
   useEffect(() => {
     drawer.current?.close();
     find("");
@@ -159,7 +166,7 @@ export default function Desk({
   );
   return (
     <AcademicFrame focus title={title} description={description}>
-      <div className="hx">
+      <div className={"hx"+(collapsed?" a2-collapsed":"")}>
         <header className="hx-head">
           <button className="hx-menu" aria-label="Academic menu" onClick={() => drawer.current?.showModal()}>
             <Menu />
@@ -167,6 +174,7 @@ export default function Desk({
           <Link className="hx-brand" aria-label="X1 Academic overview" to={base}>
             <span className="x1-mark">X1</span> Academic
           </Link>
+          <button className="a2-collapse" aria-label={collapsed?"Show navigation":"Hide navigation"} aria-expanded={!collapsed} onClick={()=>collapse(!collapsed)}><Menu/></button>
           <nav aria-label="Academic navigation">
             <Link to="/" aria-label="X1 Universe · Main website">
               <Globe /> X1 Universe

@@ -1,3 +1,7 @@
+import {Journey} from "../campus/Journey"
+import {go,studios} from "../campus/paths"
+import "../campus/campus.css"
+import "../campus/work.css"
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
@@ -40,6 +44,8 @@ import { Planner } from "./Planner";
 import { Experiment } from "./Experiment";
 
 import { isEnterpriseFramework } from "../enterprise/workpapers";
+const Studio=lazy(()=>import("../campus/Studio"))
+const studioViews:Record<string,string>={scope:"Define scope",bench:"Control assessment",evidence:"Evidence Journey",brief:"Executive Briefing",atlas:"Control Atlas"}
 const Assurance = lazy(() => import("./Assurance"));
 const Practice = lazy(() => import("../enterprise/Practice"));
 
@@ -102,7 +108,7 @@ function Workspace({
   setFocus: (v: boolean) => void;
 }) {
   const {
-    project,
+    project,persistence,retry,
     message,
     notify,
     pending,
@@ -116,12 +122,14 @@ function Workspace({
   } = useProject();
   const [exporting, setExporting] = useState(false);
   const [params, setParams] = useSearchParams(),
+    [expandedTools, expandTools] = useState(false),
     [projectMenu, setMenu] = useState(false),
     [compact, setCompact] = useState(true);
   const availableViews = space.path === "assess-simulate" && isEnterpriseFramework(project.framework)
     ? [...space.views, {id:"workpapers",label:"Practitioner workpapers",icon:FolderOpen}]
     : space.views;
-  const selected = availableViews.find((v) => v.id === view) ?? availableViews[0];
+  const studio=space.path==="assess-simulate" && Object.prototype.hasOwnProperty.call(studioViews,view)
+  const selected = studio ? {id:view,label:studioViews[view],icon:ShieldCheck} : availableViews.find((v) => v.id === view) ?? availableViews[0];
   const input = useRef<HTMLInputElement>(null);
   const [rename, setRename] = useState(project.name);
   function demoButton() {
@@ -135,7 +143,7 @@ function Workspace({
   return (
     <div
       className={
-        "xc-work " +
+        "xc-work a2-shell " + (studio?"a2-studio "+(expandedTools||focus?"":"a2-simple "):"") +
         (focus ? "focus-mode " : "") +
         (compact ? "rail-small" : "rail-large")
       }
@@ -174,14 +182,17 @@ function Workspace({
       <main id="xc-main" className="xc-workmain">
         {!focus && (
           <>
-            <div className="xc-breadcrumb">
+            <div className="xc-breadcrumb a2-crumb">
               <Link to={base}>X1 Academic</Link>
               <ChevronRight />
-              {space.title}
+              <Link to={base+"?standard="+project.framework}>{names[project.framework]}</Link> / {studio?studios[project.framework].studio:space.title}
+              <Link to={base+"?area=work"}>My Workspaces</Link>
+              <Link to={base+"?area=cases"}>Case Files</Link>
+              <Link to={go(project.framework,"atlas",project.demo?"demo":"work")}>Control Atlas</Link>
             </div>
             <div className="xc-workhead">
               <div>
-                <h1>{space.title}</h1>
+                <h1>{studio?selected.label:space.title}</h1>
                 <p>
                   {project.name} <span> / </span>
                   <b className={project.demo ? "demo-status" : ""}>
@@ -195,7 +206,9 @@ function Workspace({
                   value={project.framework}
                   onChange={(e) => {
                     const next = new URLSearchParams(params);
+                    if (persistence==="Save failed"&&!window.confirm("Leave this unsaved project?")) return;
                     next.set("standard", e.target.value);
+                    for(const key of ["control","item","zone","case","task"]) next.delete(key);
                     setParams(next);
                   }}
                 >
@@ -205,7 +218,8 @@ function Workspace({
                     </option>
                   ))}
                 </select>
-                {demoButton()}
+                {studio && <button aria-expanded={expandedTools} onClick={()=>expandTools(!expandedTools)}>{expandedTools?"Hide tools":"Tools & exports"}</button>}
+                {(!studio||expandedTools)&&<> {demoButton()}
                 {space.path === "assess-simulate" && selected.id !== "assurance" && <button disabled={exporting} onClick={async () => {
                   setExporting(true);
                   try {
@@ -221,7 +235,7 @@ function Workspace({
                   <button onClick={resetDemo}>Reset Demo</button>
                   <button onClick={() => startBlank()}>{space.path === "implement-plan" ? "Start New Plan" : "Start New Assessment"}</button>
                   <button onClick={resume}>{space.path === "implement-plan" ? "Return to my plan" : "Return to my assessment"}</button>
-                </>}
+                </>}</>}
                 <button
                   className="xc-icon"
                   title="Project actions"
@@ -259,7 +273,7 @@ function Workspace({
                     "?standard=" +
                     project.framework +
                     "&view=" +
-                    v.id
+                    v.id + (project.demo?"&demo=1":"&project=personal")
                   }
                   aria-current={v.id === selected.id ? "page" : undefined}
                 >
@@ -278,7 +292,9 @@ function Workspace({
             {focus ? <Minimize2 /> : <Expand />}
           </button>
         </div>
-        {message && (
+        {!focus && <Journey f={project.framework} view={selected.id} mode={project.demo?"demo":"work"} item={params.get("item")??undefined}/>}
+        {(studio||persistence.includes("failed"))&&<div className="a2-saved" role="status">{persistence} · {project.demo?"Fictional demo":"Personal project"} · {names[project.framework]} {persistence.includes("failed")&&<><button onClick={retry}>Retry save</button><button onClick={()=>downloadProject(project)}>Export recovery copy</button></>}</div>}
+        {message && !(studio&&message==="SAMPLE DATA · Fictional scenario ready.") && (
           <div className="xc-notice" role="status">
             {message}
             <button aria-label="Dismiss status" onClick={() => notify("")}>
@@ -293,7 +309,7 @@ function Workspace({
           {project.demo && space.path === "explore" && selected.id !== "learn" && <details className="xc-framework-scope">
             <summary>Guided example and cheat sheet</summary><LearningGuide />
           </details>}
-          {selected.id === "learn" ? (
+          {studio ? <Suspense fallback={<p role="status">Opening workspace…</p>}><Studio key={project.framework+String(project.demo)+view} view={view}/></Suspense> : selected.id === "learn" ? (
             <Learn />
           ) : selected.id === "profile" ? (
             <Profile />

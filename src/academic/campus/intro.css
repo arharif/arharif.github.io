@@ -1,0 +1,304 @@
+.hx .a2-intro {
+  font-size: 15px;
+}
+.a2-intro a:not(.hx-btn) {
+  color: var(--mint);
+  font-weight: 600;
+}
+.a2-mast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.93fr);
+  align-items: center;
+  gap: 18px;
+}
+.a2-mast h1 {
+  font: 550 clamp(38px, 4.8vw, 74px)/1.1 var(--serif);
+  letter-spacing: -0.035em;
+  margin: 22px 0 8px;
+}
+.a2-mast p {
+  font-size: 16px;
+  color: var(--soft);
+  margin: 18px 0;
+}
+.a2-visual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel);
+  border-radius: 15px;
+  padding-right: 12px;
+  overflow: hidden;
+}
+.a2-visual img {
+  width: 52%;
+  height: auto;
+  mask-image: linear-gradient(90deg, black 78%, transparent);
+}
+.a2-visual p {
+  font-size: 14px;
+}
+.a2-ring {
+  justify-self: center;
+  width: min(100%, 428px);
+  aspect-ratio: 1.28;
+  position: relative;
+  background: radial-gradient(
+    ellipse,
+    #0d444d 35%,
+    #003334 58%,
+    transparent 71%
+  );
+  isolation: isolate;
+  font-size: clamp(12px, 1.14vw, 17px);
+}
+.a2-ring:before {
+  content: "";
+  position: absolute;
+  inset: 3% 4%;
+  border-radius: 47%;
+  box-shadow:
+    0 9px #084147,
+    0 11px #37dfd3,
+    0 18px 30px #0aded045;
+  background: #102d35;
+  z-index: -1;
+}
+.xc .a2-ring button,
+.a2-ring strong {
+  display: grid;
+  position: absolute;
+  place-content: center;
+  justify-items: center;
+  left: 34%;
+  width: 32%;
+  height: 33%;
+  border-radius: 24%;
+  color: white;
+  background: linear-gradient(140deg, var(--tone, #143345), #051927);
+  font-weight: 700;
+  font-size: inherit;
+  box-shadow:
+    inset 0 0 0 1px #b5ffff70,
+    0 5px #06141c;
+  text-align: center;
+  padding: 0;
+  transition: transform 0.18s;
+}
+.a2-ring strong {
+  top: 33%;
+  height: 34%;
+  font: 600 1.2em/1.05 var(--serif);
+  border: 2px solid #3ef4d9;
+}
+.a2-ring button svg {
+  font-size: 1.35em;
+  margin-bottom: 4px;
+}
+.a2-ring button:nth-child(1) {
+  top: -1%;
+  --tone: #a66105;
+}
+.a2-ring button:nth-child(2) {
+  left: 66%;
+  top: 15%;
+  --tone: #1a79ba;
+}
+.a2-ring button:nth-child(3) {
+  left: 66%;
+  top: 50%;
+  --tone: #8243c0;
+}
+.a2-ring button:nth-child(4) {
+  top: 68%;
+  --tone: #087651;
+}
+.a2-ring button:nth-child(5) {
+  left: 2%;
+  top: 50%;
+  --tone: #c04a43;
+}
+.a2-ring button:nth-child(6) {
+  left: 2%;
+  top: 15%;
+  --tone: #00796f;
+}
+.xc .a2-ring button:is([aria-pressed="true"], :hover) {
+  border: 2px solid #84ffdf;
+  transform: translateY(-4px);
+}
+.a2-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px 0 28px;
+  align-items: start;
+}
+.a2-grid img {
+  border-radius: 10px;
+  width: 100%;
+  height: 165px;
+  object-fit: cover;
+}
+.a2-grid h2,
+.a2-grid h3 {
+  font: 600 21px/1.15 var(--serif);
+}
+.a2-grid h3 {
+  font-size: 18px;
+  margin-top: 12px;
+}
+.a2-step,
+.a2-process {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.a2-step {
+  flex-wrap: nowrap;
+  color: var(--ink) !important;
+  font-weight: 500 !important;
+}
+.a2-step b,
+.a2-process a {
+  padding: 4px 10px;
+  background: var(--tint);
+  border-radius: 12px;
+  color: var(--mint);
+}
+.xc .a2-search {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 6px;
+}
+@media (max-width: 1200px) {
+  .a2-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 810px) {
+  .a2-mast {
+    grid-template-columns: 1fr;
+  }
+  .a2-visual {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    padding: 12px;
+  }
+  .a2-visual img {
+    width: 100%;
+  }
+  .a2-ring {
+    margin: 14px auto;
+  }
+}
+@media (max-width: 550px) {
+  .a2-grid,
+  .a2-visual {
+    grid-template-columns: 1fr;
+  }
+  .a2-visual img {
+    max-height: 190px;
+    object-fit: contain;
+  }
+  .a2-ring {
+    width: 96%;
+  }
+}
+.a2-mast h1[tabindex="-1"]:focus {
+  outline: none;
+}
+.a2-ring {
+  filter: drop-shadow(0 12px 13px #002f3966);
+  background: radial-gradient(ellipse, #184752, transparent 70%);
+}
+.a2-ring:before {
+  inset: 4% 0 -5%;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 92% 20%, 100% 76%, 50% 100%, 0 76%, 8% 20%);
+  background: linear-gradient(
+    120deg,
+    #21717a,
+    #041922 28%,
+    #06323d 75%,
+    #108584
+  );
+}
+.xc .a2-ring button,
+.a2-ring strong {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+  clip-path: var(--shape);
+  background: linear-gradient(
+    120deg,
+    #a6fff4,
+    var(--tone, #2fffee) 46%,
+    #103544
+  );
+  isolation: isolate;
+}
+.a2-ring strong {
+  --shape: polygon(50% 0, 100% 22%, 100% 76%, 50% 100%, 0 76%, 0 22%);
+  font-size: 1.1em;
+}
+.a2-ring button:before,
+.a2-ring strong:before {
+  content: "";
+  position: absolute;
+  inset: 2px 2px 7px;
+  clip-path: var(--shape);
+  z-index: -1;
+  background: linear-gradient(
+    150deg,
+    var(--tone, #123e4b),
+    color-mix(in srgb, var(--tone, #123e4b) 48%, #011423)
+  );
+}
+.a2-ring button:nth-child(1) {
+  --shape: polygon(50% 0, 100% 27%, 80% 100%, 50% 83%, 20% 100%, 0 27%);
+}
+.a2-ring button:nth-child(2) {
+  --shape: polygon(18% 0, 94% 30%, 100% 100%, 23% 100%, 0 43%);
+  padding-left: 3%;
+}
+.a2-ring button:nth-child(3) {
+  --shape: polygon(23% 2%, 100% 2%, 96% 69%, 20% 100%, 0 56%);
+  padding-left: 3%;
+}
+.a2-ring button:nth-child(4) {
+  --shape: polygon(20% 0, 50% 17%, 80% 0, 100% 73%, 50% 100%, 0 73%);
+}
+.a2-ring button:nth-child(5) {
+  --shape: polygon(0 2%, 77% 2%, 100% 56%, 80% 100%, 4% 69%);
+  padding-right: 3%;
+}
+.a2-ring button:nth-child(6) {
+  --shape: polygon(6% 30%, 82% 0, 100% 43%, 77% 100%, 0 100%);
+  padding-right: 3%;
+}
+.xc .a2-ring button:is([aria-pressed="true"], :hover, :focus-visible) {
+  background: #adfff7;
+  border: 0;
+}
+.xc .a2-ring button:focus-visible {
+  background: #ffdc66;
+  outline: none;
+}
+.xc .a2-ring button:focus-visible:before {
+  inset: 5px;
+}
+@media (forced-colors: active) {
+  .xc .a2-ring button,
+  .a2-ring strong {
+    clip-path: none;
+    border: 1px solid ButtonText;
+    background: Canvas;
+    color: CanvasText;
+  }
+  .xc .a2-ring button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
