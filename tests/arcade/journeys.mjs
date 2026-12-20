@@ -71,13 +71,11 @@ try {
   expect(data.data["unrelated-test-sentinel"]).toBeUndefined();
   expect(data.progress.rounds).toBe(1);
   const upload = (buffer) =>
-    p
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: "data.json",
-        mimeType: "application/json",
-        buffer,
-      });
+    p.locator("input[type=file]").setInputFiles({
+      name: "data.json",
+      mimeType: "application/json",
+      buffer,
+    });
   for (const invalid of [
     Buffer.from("[]"),
     Buffer.alloc(131073),
@@ -158,6 +156,28 @@ try {
     "370 independent trials",
   );
   await expect(hud).toContainText("Spins0 / 6");
+  for (const players of [1, 2]) {
+    for (const [id, label, value, stat] of [
+      ["x1-football", "Match length", "180", "180 s"],
+      ["x1-basketball", "Match format", "cup", "Race to 5"],
+      ["x1-basketball", "Match format", "points", "Target5"],
+      ["x1-basketball", "Match format", "clock", "90 s"],
+    ]) {
+      await p.goto(base + "/games/?game=" + id + "&players=" + players);
+      await p.getByLabel(label).selectOption(value);
+      await btn("Start game").tap();
+      await expect(hud).toContainText(stat);
+      await expect(hud).toContainText(
+        players === 2 ? "P2" : id === "x1-football" ? "Score" : "CPU",
+      );
+      await btn("Restart").tap();
+      await btn("Restart round").tap();
+      await expect(hud).toContainText(stat);
+    }
+  }
+  console.log(
+    "PASS Solo and local football and basketball formats survive restart",
+  );
   expect(errors).toEqual([]);
   console.log("PASS Undo and probability experiment");
 } finally {

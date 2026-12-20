@@ -1,0 +1,19 @@
+sport,rule,scenario,elapsed_seconds,solo_or_p1_won,score,result
+football,60,solo,62.183,True,100,After 3 penalty rounds · 3 – 2
+football,60,P1,60.517,True,70,P1 wins 1 – 0 after penalties.
+football,60,P2,60.517,False,30,P2 wins 0 – 1 after penalties.
+football,120,solo,122.183,True,100,After 3 penalty rounds · 3 – 2
+football,120,P1,120.517,True,70,P1 wins 1 – 0 after penalties.
+football,120,P2,120.517,False,30,P2 wins 0 – 1 after penalties.
+football,180,solo,182.183,True,100,After 3 penalty rounds · 3 – 2
+football,180,P1,180.517,True,70,P1 wins 1 – 0 after penalties.
+football,180,P2,180.517,False,30,P2 wins 0 – 1 after penalties.
+basketball,clock,solo,90.017,True,100,P1 wins · 30 – 6
+basketball,clock,P1,90.017,True,100,P1 wins · 46 – 0
+basketball,clock,P2,90.017,False,0,P2 wins · 0 – 44
+basketball,points,solo,13.95,True,100,P1 wins · 6 – 2
+basketball,points,P1,9.95,True,100,P1 wins · 6 – 0
+basketball,points,P2,11.95,False,0,P2 wins · 0 – 6
+basketball,cup,solo,71.95,True,100,P1 wins the Street Cup · 6–2 / 8–1 / 12–2
+basketball,cup,P1,27.95,True,100,P1 wins the Street Cup · 6–0 / 8–0
+basketball,cup,P2,27.95,False,0,P2 wins the Street Cup · 0–6 / 0–8

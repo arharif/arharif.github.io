@@ -2,4 +2,5 @@ PASS Search, filters, co-op role enforcement, mission reload, result and return
 PASS Remapping, backup, malformed and oversized import rejection, reset, restore and storage isolation
 PASS Synthetic standard pad, accelerator, disconnect pauses and keyboard resumes
 PASS Ronda private hand handoff
+PASS Solo and local football and basketball formats survive restart
 PASS Undo and probability experiment

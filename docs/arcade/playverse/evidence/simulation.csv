@@ -64,7 +64,7 @@ x1-tennis,True,1,True,100,P1 wins 7 – 2
 x1-tennis,True,2,False,40,P2 wins 7 – 9
 x1-chess,False,0,False,72,Draw by stalemate.
 x1-chess,False,1,False,68,Checkmate. Black wins.
-x1-chess,False,2,False,72,The position is drawn.
+x1-chess,False,2,False,68,Checkmate. Black wins.
 x1-chess,True,0,False,30,Checkmate. Black wins.
 x1-chess,True,1,True,100,Checkmate. White wins.
 x1-chess,True,2,False,30,Checkmate. Black wins.
