@@ -622,13 +622,19 @@ export function GamesHub() {
         </div>
       )}
       <header className="arcade-hero pv-hero">
-        <img
-          alt=""
-          fetchPriority="high"
-          width="1920"
-          height="640"
-          src="/art/arcade/playverse/horizon.webp"
-        />
+        <picture>
+          <source
+            media="(max-width: 720px)"
+            srcSet="/art/arcade/playverse/horizon-mobile.webp"
+          />
+          <img
+            alt=""
+            fetchPriority="high"
+            width="1920"
+            height="640"
+            src="/art/arcade/playverse/horizon.webp"
+          />
+        </picture>
         <div>
           <h1>
             Find your next

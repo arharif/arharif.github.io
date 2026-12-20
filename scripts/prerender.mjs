@@ -252,8 +252,8 @@ const publicRouteAssets = {
   "/games": {
     entry: "src/components/GamesHub.tsx",
     links: [
-      '<link rel="preload" as="image" href="/art/x1-racing-small.webp" media="(max-width: 720px)" fetchpriority="high">',
-      '<link rel="preload" as="image" href="/art/x1-racing.webp" media="(min-width: 721px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/arcade/playverse/horizon-mobile.webp" media="(max-width: 720px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/arcade/playverse/horizon.webp" media="(min-width: 721px)" fetchpriority="high">',
     ],
   },
   "/about-x1": { entry: "src/pages/AboutX1Page.tsx", links: [headlineFont] },

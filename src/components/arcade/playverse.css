@@ -92,7 +92,8 @@
     ),
     linear-gradient(transparent 76%, #10102055);
 }
-.pv-hero > img {
+.pv-hero > picture,
+.pv-hero > picture img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -376,7 +377,7 @@
     padding: 20px var(--pad);
     align-items: end;
   }
-  .pv-hero > img {
+  .pv-hero > picture img {
     object-position: 78% 50%;
   }
   .pv .pv-hero:after {
