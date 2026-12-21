@@ -41,6 +41,8 @@ const Planner = lazy(() =>
   import("./Planner").then((m) => ({ default: m.Planner })),
 );
 const views = {
+  board:lazy(()=>import("./Board")),
+  academy: lazy(()=>import("./Academy")),
   executive: Executive,
   home: Home,
   frameworks: Catalogue,

@@ -48,7 +48,7 @@ export function ThemeSwitcher({ mode, onChange }: { mode: ThemeMode; onChange: (
           close();
           return;
         }
-        const buttons = Array.from(event.currentTarget.querySelectorAll(event.target instanceof HTMLElement && event.target.closest(".appearance") ? ".appearance button" : "[role=menuitemradio]"));
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(event.target instanceof HTMLElement && event.target.closest(".appearance") ? ".appearance button" : "[role=menuitemradio]"));
         const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
         const count = buttons.length;
         const next = {

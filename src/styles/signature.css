@@ -43,3 +43,5 @@
  [data-page="/insights-innovation"] .palette-menu{position:fixed;inset:auto auto 85px 12px}
 }
 .palette-menu .appearance{grid-row:1}
+:root:not([data-arcade]) .uni-nav #gateway-nav a:is(.active,:hover,:focus-visible){background:#28495d!important;color:white!important}
+@media(max-width:830px){:root:not([data-arcade]) #gateway-nav[data-open=true]{background:#102637!important}}

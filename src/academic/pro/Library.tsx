@@ -1,3 +1,4 @@
+import { Engagements } from "./Portfolio";
 import { Preview } from "./Preview";
 import { useState } from "react";
 import {
@@ -543,13 +544,14 @@ export function Learn() {
   return (
     <>
       <Title title={names[f]} sub={e.description}>
+        <a className="btn primary" href={link("academy")}>Executive learning</a>
         <a className="btn" href={link("executive")}>
           Executive overview
         </a>
         <a className="btn" href={url("assess", f, true)}>
           Try guided demo
         </a>
-        <a className="btn primary" href={url("scope", f)}>
+        <a className="btn primary" href={link("scope")}>
           {getSaved().some((p) => p.framework === f)
             ? "Open workspace"
             : "Create workspace"}
@@ -645,15 +647,16 @@ export function Workspaces() {
     <>
       <Title
         title="Workspaces"
-        sub="One personal project and a separate fictional case per framework. Saved in this browser."
+        sub="Manage local engagements. Original projects and fictional cases remain separate."
       >
         <a className="btn primary" href={url("frameworks")}>
           Choose framework
         </a>
       </Title>
+      <Engagements/>
       {saved.length === 0 && (
         <div className="note">
-          No personal projects yet. Define a scope to begin, or try a fictional
+          No original projects in this browser. Define a scope to begin, or try a fictional
           case.
         </div>
       )}

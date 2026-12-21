@@ -1,0 +1,11 @@
+.xpro .academy{display:grid;gap:20px;font-size:15px}
+.xpro .academy :is(select,textarea,input){display:block;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;width:100%;max-width:100%;padding:11px;margin:6px 0 12px}
+.xpro .academy textarea{min-height:96px}
+.xpro .academy .answer{display:block;width:100%;margin:10px 0;text-align:left;height:auto;white-space:normal}
+.academy .case-photo{width:100%;height:165px;object-fit:cover;border-radius:6px}
+.academy .flowline{display:flex;align-items:center;gap:12px;list-style:none;padding:15px 0;color:var(--accent);font-weight:600}
+.academy .flowline li+li:before{content:'→ ';font-weight:bold}
+.xpro .academy .brief{background:linear-gradient(90deg,#102637,#102637aa),url('/art/practice/03.webp') center/cover;padding:32px;color:white;border-radius:8px;width:100%}
+.xpro .academy .brief h2{color:white;margin:1em 0}
+.academy meter{width:100%;height:18px;accent-color:var(--accent)}
+.xpro .academy .panel{overflow-wrap:anywhere}

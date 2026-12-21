@@ -84,8 +84,10 @@ export function useDesk() {
         [id]: { ...(prev.assessments[id] ?? unassessed), ...v },
       },
     }));
+  const slot=new URLSearchParams(search).get("engagement");
+  const suffix=slot&&/^[0-9a-f-]{36}$/.test(slot)&&!p.demo?"&engagement="+slot:"";
   const link = (d: string, id = "", filter = "") =>
-    url(d, f, p.demo, id, filter);
+    url(d, f, p.demo, id, filter)+([ ...work,"learn","academy","executive"].includes(d)?suffix:"");
   const classic = (view: string) =>
     base +
     (["graph", "learn", "governance"].includes(view)
@@ -97,7 +99,7 @@ export function useDesk() {
     f +
     "&view=" +
     view +
-    (p.demo ? "&demo=1" : "&project=personal");
+    (p.demo ? "&demo=1" : "&project=personal"+suffix);
   const binding = (id: string) => {
     const a = p.assessments[id] ?? unassessed;
     return JSON.stringify([
@@ -239,7 +241,7 @@ export const work = [
   "evidence",
   "plan",
   "implement",
-  "monitor",
+  "monitor","board",
 ];
 export function Tabs() {
   const { link, desk } = useDesk();
@@ -251,7 +253,7 @@ export function Tabs() {
           key={d}
           aria-current={desk === d ? "page" : undefined}
         >
-          {label(d)}
+          {d==="board"?"Boardroom":d==="evidence"?"Validate":d==="monitor"?"Monitor & report":label(d)}
         </a>
       ))}
     </nav>
