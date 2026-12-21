@@ -110,7 +110,7 @@ export function Engagements() {
         >
           New engagement
         </button>
-        <label className="btn">
+        <label className="btn import-backup">
           Restore backup as new
           <input
             className="sr-only"

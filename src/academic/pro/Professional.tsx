@@ -25,9 +25,12 @@ import {useTheme, useTone} from "@/lib/theme";
 import {ThemeSwitcher} from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
-import { Assessment, Scope, Dashboard, Risks } from "./Workspace";
+const Assessment = lazy(() => import("./Workspace").then(m=>({default:m.Assessment})));
+const Scope = lazy(() => import("./Workspace").then(m=>({default:m.Scope})));
+const Dashboard = lazy(() => import("./Workspace").then(m=>({default:m.Dashboard})));
+const Risks = lazy(() => import("./Workspace").then(m=>({default:m.Risks})));
 
-import { Evidence } from "./Evidence";
+const Evidence = lazy(() => import("./Evidence").then(m=>({default:m.Evidence})));
 import { Labs, Sandbox } from "./Labs";
 
 import "./professional.css";

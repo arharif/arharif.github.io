@@ -331,3 +331,4 @@
 .insights .cosmic-filters button{border-radius:4px;padding:10px}
 .insights .cosmic-filters button svg{display:none}
 @media(max-width:800px){.insights .editorial-lead>a{display:block}.insights .editorial-lead .editorial-copy{padding:18px 0}}
+.universe-shell .insights .collection-links a{color:var(--x1-text);text-decoration-color:var(--x1-accent);text-underline-offset:3px}
