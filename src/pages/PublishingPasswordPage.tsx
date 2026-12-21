@@ -75,7 +75,12 @@ export default function PublishingPasswordPage() {
       }
       const { error } = await recoveryIdentity.auth.updateUser({ password });
       if (error) throw error;
-      await recoveryIdentity.auth.signOut({ scope: "global" });
+      const logout = await recoveryIdentity.auth.signOut({ scope: "global" });
+      if (logout.error) {
+        setSession(null);
+        setError("Password saved, but global sign-out was not confirmed. Close this browser and contact the account administrator.");
+        return;
+      }
       navigate("/login", { replace: true, state: { email: session.user.email, passwordSaved: true } });
     } catch (failure) {
       const status = (failure as {status?: number} | null)?.status;
@@ -93,7 +98,7 @@ export default function PublishingPasswordPage() {
       <header className="owner-sign-in-header">
         <X1Mark size="lg" />
         <h1 id="publishing-password-title">{session ? "Choose a password" : sent ? "Check your inbox" : "Set or reset your password"}</h1>
-        <p>{session ? "Use at least 12 characters. You’ll use this password with an emailed code to sign in."
+        <p>{session ? "Saving will sign you out on all devices. Use at least 12 characters. You’ll use this password with an emailed code to sign in."
           : sent ? "If the address is approved, you’ll receive a setup link. Open it in this browser."
           : "Enter your publishing email to receive a secure setup link."}</p>
       </header>

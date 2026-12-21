@@ -122,7 +122,7 @@ test("Password and email verification open Studio directly, rejects an invalid c
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.locator('input[type="password"]')).toHaveCount(1);
-  await expect(page.getByRole("link", {name:"Set or reset password"})).toHaveCount(0);
+  await expect(page.getByRole("link", {name:"Forgot your password?"})).toHaveAttribute("href","/account/recovery/");
   await page.getByLabel("Email address").fill(administrator);
   const passwordField = page.getByLabel("Password", { exact: true });
   await passwordField.fill("wrong-password");
