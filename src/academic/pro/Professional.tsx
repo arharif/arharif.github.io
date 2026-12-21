@@ -40,7 +40,9 @@ const Crisis = lazy(() =>
 const Planner = lazy(() =>
   import("./Planner").then((m) => ({ default: m.Planner })),
 );
+const Studios=lazy(()=>import("../../astra/Studios"))
 const views = {
+ "threat-model":Studios,oversight:Studios,
   board:lazy(()=>import("./Board")),
   academy: lazy(()=>import("./Academy")),
   executive: Executive,
@@ -107,7 +109,7 @@ function Frame() {
     ? "workspaces"
     : desk === "learn" || desk === "executive"
       ? "frameworks"
-      : ["crisis", "twins", "network", "basics"].includes(desk)
+      : ["crisis", "twins", "network", "basics","threat-model","oversight"].includes(desk)
         ? "labs"
         : desk;
   const Page = Object.prototype.hasOwnProperty.call(views, desk)

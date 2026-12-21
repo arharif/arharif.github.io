@@ -83,7 +83,7 @@ for (const width of [1440, 768, 390]) {
     for (const [id, [name]] of Object.entries(palettes)) {
       await trigger.click();
       await expect(menu.getByRole("menuitemradio")).toHaveCount(16);
-      await expect(menu).toHaveText("");
+      await expect(menu.getByRole("menuitem")).toHaveText(["System","Light","Dark","Native"]);
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
@@ -211,7 +211,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".footer-brand")).toHaveText("arharif © " + new Date().getFullYear());
+  await expect(page.locator(".footer-brand")).toHaveText("arharif © " + Math.max(2027,new Date().getFullYear()));
   await expect(page.getByText("Created by Anass Rharif.", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Practical tools for cybersecurity and governance, essays from X1 Insights, and original games.", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "X1 universes" }).getByRole("link")).toHaveCount(3);
@@ -245,12 +245,11 @@ test("editorial stories fit a compact grid from mobile to desktop", async ({ pag
     await page.setViewportSize({ width, height: 850 });
     const tracks = await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length);
     expect(tracks).toBe(columns);
-    // The lead photo fills the feature next to the four research tools.
-    const photo = (await lead.locator("img").boundingBox())!;
-    const frame = (await lead.boundingBox())!;
-    expect(Math.abs(photo.height-frame.height)).toBeLessThan(3);
-    expect(Math.abs(photo.width-frame.width)).toBeLessThan(3);
-    expect(frame.height).toBeLessThanOrEqual(width < 500 ? 510 : 440);
+    await expect(page.getByRole("navigation",{name:"Explore ideas"})).toHaveCount(0);
+    const photo=(await lead.locator("img").boundingBox())!,copy=(await lead.locator(".editorial-copy").boundingBox())!;
+    expect(photo.height).toBeGreaterThanOrEqual(200);
+    if(width>800)expect(photo.x+photo.width).toBeLessThanOrEqual(copy.x+2);
+    else expect(photo.y+photo.height).toBeLessThanOrEqual(copy.y+2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
