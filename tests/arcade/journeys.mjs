@@ -22,6 +22,7 @@ try {
     await expect(p.locator("canvas[data-ready=true]")).toBeVisible({
       timeout: 15000,
     });
+    await expect(p.locator("canvas[data-ready=true]")).toBeFocused();
   };
   await p.goto(base + "/games/");
   await expect(cards).toHaveCount(41);
