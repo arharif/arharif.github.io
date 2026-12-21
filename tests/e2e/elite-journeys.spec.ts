@@ -26,8 +26,8 @@ for (const width of [1440, 390]) {
       await page.goto("/");
       await expect(page.locator(".destination")).toHaveCount(3);
       await page.locator(".dest-academic").click();
-      await page.getByRole("link", { name: "Try Demo for NIST CSF 2.0", exact: true }).click();
-      await expect(page.locator(".demo-status")).toHaveText("SAMPLE DATA · Fictional demo");
+      await page.getByRole("link", { name: "Try guided demo", exact: true }).click();
+      await expect(page.locator(".context .chip")).toHaveText("Fictional demo");
       await expect(page.getByRole("dialog", { name: /entrance/ })).toHaveCount(0);
 
       await page.goto("/");
@@ -89,7 +89,7 @@ test("home journeys repeat, internal and history navigation stay immediate", asy
   await page.locator(".dest-academic").click();
   await expect(intro).toBeVisible();
   await intro.getByRole("button", { name: "Skip journey" }).click();
-  await expect(page.locator(".xc")).toBeVisible();
+  await expect(page.locator(".xpro")).toBeVisible();
   const replay = page.getByRole("button", { name: "Replay introduction" });
   await replay.click();
   await expect(intro).toBeVisible();
@@ -103,7 +103,7 @@ test("home journeys repeat, internal and history navigation stay immediate", asy
   await expect(page.getByRole("button", { name: "Replay introduction" })).toBeFocused();
   await page.goBack();
   await page.goForward();
-  await expect(page.locator(".xc")).toBeVisible();
+  await expect(page.locator(".xpro")).toBeVisible();
   await expect(intro).toHaveCount(0);
 });
 

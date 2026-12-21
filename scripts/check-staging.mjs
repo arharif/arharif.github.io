@@ -1,0 +1,74 @@
+// Check the generated site without a router fallback hiding a missing document.
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { gzipSync } from "node:zlib";
+import { createHash } from "node:crypto";
+import { strict as assert } from "node:assert";
+const root = resolve("dist"),
+  origin = "https://arharif.github.io";
+const files = readdirSync(root, { recursive: true })
+  .filter((f) => statSync(join(root, f)).isFile())
+  .sort();
+const pages = files.filter((f) => f.endsWith(".html"));
+const refs = new Set(),
+  missing = new Set(),
+  forbidden = [],
+  hashes = {};
+for (const f of files) {
+  const bytes = readFileSync(join(root, f));
+  hashes[f] = createHash("sha256").update(bytes).digest("hex");
+  if (
+    /(?:^|\/)(?:\.env|\.git|tests|node_modules|supabase)(?:\/|$)|\.(?:map|pem|key|sql|tsx|zip)$/.test(
+      f,
+    )
+  )
+    forbidden.push(f);
+  if (/\.(?:html|js|css|json)$/.test(f)) {
+    const text = bytes.toString();
+    if (
+      /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|sb_secret_[a-zA-Z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{36}/.test(
+        text,
+      )
+    )
+      forbidden.push(f);
+    if (f.endsWith(".html") && f !== "404.html") {
+      assert.ok(text.includes("Content-Security-Policy"), f);
+      for (const match of text.matchAll(/(?:href|src)=["']([^"']+)["']/gi)) {
+        const url = new URL(match[1], origin + "/" + f);
+        if (url.origin !== origin) continue;
+        const path = decodeURIComponent(url.pathname).slice(1);
+        refs.add(path);
+        if (!files.includes(path) && !files.includes(join(path, "index.html")))
+          missing.add(path);
+      }
+    }
+  }
+}
+const entryBytes = files
+  .filter(
+    (f) =>
+      /^assets\/index-[^/]+\.js$/.test(f) &&
+      readFileSync(join(root, "index.html"), "utf8").includes(f),
+  )
+  .reduce((a, f) => a + gzipSync(readFileSync(join(root, f))).length, 0);
+const photos = files.filter((f) =>
+  /^art\/gateway\/(academic|insights|games)(-small)?\.webp$/.test(f),
+);
+const maxPhoto = Math.max(...photos.map((f) => statSync(join(root, f)).size));
+console.log(
+  JSON.stringify({
+    pages: pages.length,
+    files: files.length,
+    localReferences: refs.size,
+    missing: [...missing],
+    forbidden,
+    entryBytes,
+    maxPhoto,
+  }),
+);
+assert.ok(entryBytes > 0 && entryBytes <= 250 * 1024);
+assert.ok(photos.length === 6 && maxPhoto <= 200 * 1024);
+assert.equal(forbidden.length, 0);
+assert.equal(missing.size, 0);
+if (process.argv[2])
+  writeFileSync(process.argv[2], JSON.stringify(hashes, null, 2) + "\n");

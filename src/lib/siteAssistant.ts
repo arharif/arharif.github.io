@@ -1,7 +1,7 @@
 import {routeFor,routes} from "../experiences/registry";
 import {rules,trials} from "../experiences/puzzles";
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
-import { articlePath } from "@/lib/articlePath";
+import { articlePath, topicPath } from "@/lib/articlePath";
 import { assistantKnowledge } from '@/data/assistantKnowledge';
 import { resolveAssistantSection } from '@/components/site-assistant/assistantContext';
 import { publicCatalogue } from '@/lib/cms';
@@ -89,16 +89,18 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   // boundary used by the website. Drafts and administrative state never enter
   // assistant context. Retrieved text is used only as searchable data.
   let liveKnowledge: typeof assistantKnowledge = [];
+  let publishedArticles: typeof assistantKnowledge = [];
   let retrievalAvailable = true;
   try {
     const {topics, rows: content, limited} = await publicCatalogue();
     retrievalAvailable = !limited;
     const publicTopics = new Map(topics.map(topic => [topic.id,topic]));
-    liveKnowledge = [
-      ...topics.map((item) => ({ title: item.title, route: item.universe === 'professional' ? `/professional/topic/${encodeURIComponent(item.slug)}` : '/personal', description: item.description, categories: [item.category], tags: [], keywords: [item.title, item.category, item.description] })),
-      ...content.filter(item => item.status === 'published').map((item) => {
+    publishedArticles = content.filter(item => item.status === 'published').map((item) => {
         const topic = item.topic || publicTopics.get(item.topicId);
-        return { title: item.title, route: articlePath(item, topic), description: item.excerpt || 'Published X1 content.', categories: [item.contentType], tags: item.tags ?? [], keywords: [item.title, item.excerpt, topic?.category || '', ...(item.tags ?? [])] }; }),
+        return { title: item.title, route: articlePath(item, topic), description: item.excerpt || 'Published X1 content.', categories: [item.contentType], tags: item.tags ?? [], keywords: [item.title, item.excerpt, topic?.category || '', ...(item.tags ?? [])] }; });
+    liveKnowledge = [
+      ...topics.map((item) => ({ title: item.title, route: item.universe === 'professional' ? topicPath(item.slug) : '/personal', description: item.description, categories: [item.category], tags: [], keywords: [item.title, item.category, item.description] })),
+      ...publishedArticles,
     ];
   } catch {
     retrievalAvailable = false;
@@ -106,7 +108,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
 
   if (/articles?|posts?|essays?/.test(query)) {
     const terms = tokenize(query).filter(word => !['find','show','me','about','on','articles','article','posts','post','essays','please','for','the','an','and'].includes(word));
-    const matches = liveKnowledge.filter(item => /#|\/personal\/post\//.test(item.route) && terms.every(term => tokenize(item.keywords.join(' ')).some(word=>word===term || (term.length>3 && word.startsWith(term)))));
+    const matches = publishedArticles.filter(item => terms.every(term => tokenize(item.keywords.join(' ')).some(word=>word===term || (term.length>3 && word.startsWith(term)))));
     return {unavailable: !retrievalAvailable, text: matches.length ? 'Published articles matching your request:' : retrievalAvailable ? 'No published articles match those terms.' : 'Published content is currently unavailable.', sources:matches.slice(0,5).map(item=>({title:item.title,route:item.route,excerpt:item.description})),quickActions:[{label:'Browse Insights',route:'/insights-innovation'}]};
   }
   const authoritativeKnowledge = [...liveKnowledge, ...assistantKnowledge];

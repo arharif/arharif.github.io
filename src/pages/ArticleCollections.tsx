@@ -11,7 +11,7 @@ import { normalizeUniverse, universeMeta } from '@/lib/universe';
 import { ContentRecord, TopicRecord } from '@/content/types';
 import { articleDate, relatedContent } from '@/lib/articleMetadata';
 import { safeStorage } from "@/lib/storage";
-import { readerPath } from '@/lib/articlePath';
+import { readerPath, topicPath, articlePath } from '@/lib/articlePath';
 
 function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
   useEffect(() => {
@@ -37,7 +37,7 @@ function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
     document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', cover ? item.title : "X1 Insights artwork");
     const url = isArticle
       ? new URL(readerPath(item), window.location.origin).href
-      : new URL(window.location.pathname, window.location.origin).href;
+      : new URL(topicPath(item.slug), window.location.origin).href;
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
     if (!isArticle) return;
@@ -153,7 +153,7 @@ export function ProfessionalHome() {
         <div className="glass mb-6 mt-4 rounded-2xl p-4 text-sm" role="alert">We couldn’t load this content. Please try again. <button className="ml-2 underline" onClick={() => setReload((value) => value + 1)}>Retry</button></div>
       ) : filteredTopics.length > 0 ? (
         <div className="mb-6 mt-4 grid gap-4 md:grid-cols-3">
-          {filteredTopics.map((t)=><motion.button whileHover={{y:-5}} key={t.id} onClick={()=>nav(`/professional/topic/${t.slug}`)} className="glass rounded-2xl p-5 text-left"><p className="text-xs text-muted">{t.category} · {t.displayStyle}</p><h3 className="mt-2 text-xl font-semibold">{t.title}</h3><p className="mt-2 text-sm text-muted">{t.description}</p></motion.button>)}
+          {filteredTopics.map((t)=><motion.button whileHover={{y:-5}} key={t.id} onClick={()=>nav(topicPath(t.slug))} className="glass rounded-2xl p-5 text-left"><p className="text-xs text-muted">{t.category} · {t.displayStyle}</p><h3 className="mt-2 text-xl font-semibold">{t.title}</h3><p className="mt-2 text-sm text-muted">{t.description}</p></motion.button>)}
         </div>
       ) : filteredPosts.length > 0 ? null : (
         <div className="glass mb-6 mt-4 rounded-2xl p-4 text-sm text-muted">No technology and innovation topics match this filter.</div>
@@ -163,7 +163,7 @@ export function ProfessionalHome() {
         <>
           <h2 className="mb-3 text-xl font-semibold">Latest Technology & Innovation Posts</h2>
           <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPosts.map((p) => { const topic = topics.find((t) => t.id === p.topicId); return <ContentCard key={p.id} item={p} onOpen={() => nav(topic ? `/professional/topic/${topic.slug}` : '/professional')} />; })}
+            {filteredPosts.map((p) => { const topic = topics.find((t) => t.id === p.topicId); return <ContentCard key={p.id} item={p} onOpen={() => nav(articlePath(p,topic))} />; })}
           </div>
         </>
       ) : (
@@ -175,7 +175,9 @@ export function ProfessionalHome() {
 }
 
 export function TechnologyBook() {
-  const { slug } = useParams();
+  const { slug: legacyTopic } = useParams();
+  const [params] = useSearchParams();
+  const slug = legacyTopic ?? params.get("topic");
   const [topic, setTopic] = useState<TopicRecord | null>(null);
   const [chapters, setChapters] = useState<ContentRecord[]>([]);
   const [progress, setProgress] = useState(0);
@@ -293,7 +295,7 @@ export function CuriositiesHub() {
         <div className="glass rounded-xl p-4 text-sm" role="alert">We couldn’t load this content. Please try again. <button className="ml-2 underline" onClick={() => setReload((value) => value + 1)}>Retry</button></div>
       ) : searched.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {searched.map((p) => <ContentCard key={p.id} item={p} onOpen={() => nav(`/personal/post/${p.slug}`)} />)}
+          {searched.map((p) => <ContentCard key={p.id} item={p} onOpen={() => nav(readerPath(p))} />)}
         </div>
       ) : (
         <div className="glass rounded-xl p-4 text-sm text-muted">{content.length === 0 ? 'No published content is available in this section yet.' : 'No content matches your current search or filters.'}</div>

@@ -1,5 +1,7 @@
-import { Twins } from "./Twins";
-import { useEffect, useState } from "react";
+import { ReplayIntroduction } from "@/components/UniverseTransition";
+import { Link } from "react-router-dom";
+
+import { lazy, useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   House,
@@ -21,12 +23,24 @@ import { safeStorage } from "@/lib/storage";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
 import { Assessment, Scope, Dashboard, Risks } from "./Workspace";
-import { Planner } from "./Planner";
+
 import { Evidence } from "./Evidence";
 import { Labs, Sandbox } from "./Labs";
-import { Crisis } from "./Crisis";
+
 import "./professional.css";
+import "./practice.css";
+const Executive = lazy(() =>
+  import("./Executive").then((m) => ({ default: m.Executive })),
+);
+const Twins = lazy(() => import("./Twins").then((m) => ({ default: m.Twins })));
+const Crisis = lazy(() =>
+  import("./Crisis").then((m) => ({ default: m.Crisis })),
+);
+const Planner = lazy(() =>
+  import("./Planner").then((m) => ({ default: m.Planner })),
+);
 const views = {
+  executive: Executive,
   home: Home,
   frameworks: Catalogue,
   learn: Learn,
@@ -89,15 +103,29 @@ function Frame() {
     crisis = desk === "crisis";
   const section = workspace
     ? "workspaces"
-    : desk === "learn"
+    : desk === "learn" || desk === "executive"
       ? "frameworks"
       : ["crisis", "twins", "network", "basics"].includes(desk)
         ? "labs"
         : desk;
   const Page = Object.prototype.hasOwnProperty.call(views, desk)
     ? views[desk as keyof typeof views]
-    : Home;
+    : () => (
+        <section className="panel">
+          <h1>Workspace view unavailable</h1>
+          <p>Check the saved link or choose another view.</p>
+          <a className="btn" href={base}>
+            Return to overview
+          </a>
+        </section>
+      );
   useEffect(() => {
+    document
+      .querySelector("link[rel=canonical]")
+      ?.setAttribute(
+        "href",
+        "https://arharif.github.io" + location.pathname.replace(/\/$/, ""),
+      );
     document.title =
       (desk === "home" ? "Overview" : label(desk)) + " · X1 Academic";
     document
@@ -130,9 +158,7 @@ function Frame() {
         e.preventDefault();
         navigate(dest.pathname + dest.search);
       }}
-      className={
-        "xpro " + (dark || crisis ? "night " : "") + (crisis ? "command" : "")
-      }
+      className={"xpro " + (dark ? "night " : "") + (crisis ? "command" : "")}
     >
       <a className="skip" href="#main">
         Skip to content
@@ -154,11 +180,20 @@ function Frame() {
                 aria-current={section === d ? "page" : undefined}
               >
                 <Icon />
-                {d === "home" ? "Overview" : label(d)}
+                {d === "home"
+                  ? "Overview"
+                  : d === "labs"
+                    ? "Cyber Labs"
+                    : label(d)}
               </a>
             );
           })}
         </nav>
+        <div className="rail-extras">
+          <Link to="/insights-innovation">X1 Insights</Link>
+          <Link to="/games">X1 Arcade</Link>
+          {desk === "home" && <ReplayIntroduction />}
+        </div>
         <a className="universe" href="/">
           <Globe /> X1 Universe
         </a>
@@ -188,7 +223,7 @@ function Frame() {
                     ? "Crisis Room"
                     : desk === "home"
                       ? "Overview"
-                      : desk === "learn"
+                      : desk === "learn" || desk === "executive"
                         ? names[f]
                         : label(desk)}
                 </b>
@@ -211,7 +246,7 @@ function Frame() {
               onChange={(e) => Q(e.target.value)}
             />
           </form>
-          {!crisis && (
+          {
             <button
               aria-label="Toggle colour theme"
               className="flat"
@@ -225,7 +260,7 @@ function Frame() {
             >
               {dark ? <Sun /> : <Moon />}
             </button>
-          )}
+          }
           <span className="avatar">X1</span>
         </header>
         <main id="main" tabIndex={-1}>

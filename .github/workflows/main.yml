@@ -24,6 +24,7 @@ jobs:
           check-latest: false
       - run: npm ci
       - run: npm run build
+      - run: node scripts/check-staging.mjs
       - run: npm run lint
       - run: npm test
       - run: npx playwright install --with-deps ${{ matrix.browser }}

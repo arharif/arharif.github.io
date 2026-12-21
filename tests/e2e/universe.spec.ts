@@ -195,13 +195,13 @@ for (const [name] of Object.values(palettes)) {
     );
     await page.getByRole("link", { name: "X1 Academic", exact: true }).click();
     await expect(page.locator("body")).toHaveAttribute("data-test-transition", "insights:academic");
-    await expect(page.locator(".xc")).toBeVisible();
+    await expect(page.locator(".xpro")).toBeVisible();
     await page.getByRole("link", { name: "X1 Arcade", exact: true }).click();
     await expect(
       page.getByRole("heading", { name: "Find your next adventure.", exact: true }),
     ).toBeVisible();
     await page.goBack();
-    await expect(page.locator(".xc")).toBeVisible();
+    await expect(page.locator(".xpro")).toBeVisible();
     await page.goForward();
     await expect(page.locator(".x1-arcade")).toBeVisible();
   });
@@ -241,11 +241,16 @@ test("editorial stories fit a compact grid from mobile to desktop", async ({ pag
   const lead = page.locator(".editorial-lead");
   const grid = page.locator(".editorial-grid");
   await expect(lead).toBeVisible();
-  for (const [width, columns] of [[1440, 4], [900, 3], [700, 2], [390, 1]]) {
+  for (const [width, columns] of [[1440, 3], [900, 2], [700, 2], [390, 1]]) {
     await page.setViewportSize({ width, height: 850 });
     const tracks = await grid.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(" ").length);
     expect(tracks).toBe(columns);
-    expect((await lead.locator("img").boundingBox())!.height).toBeLessThanOrEqual(215);
+    // The lead photo fills the feature next to the four research tools.
+    const photo = (await lead.locator("img").boundingBox())!;
+    const frame = (await lead.boundingBox())!;
+    expect(Math.abs(photo.height-frame.height)).toBeLessThan(3);
+    expect(Math.abs(photo.width-frame.width)).toBeLessThan(3);
+    expect(frame.height).toBeLessThanOrEqual(width < 500 ? 510 : 440);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
@@ -278,7 +283,7 @@ test("assistant uses the game registry, real publications and academic routes", 
     [
       "/insights-innovation",
       "Find philosophy articles",
-      "/personal/post/freedom-and-identity",
+      "/insights-innovation/read/?article=freedom-and-identity",
     ],
     [
       "/x1-academic?classic=1",

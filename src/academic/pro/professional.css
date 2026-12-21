@@ -1082,7 +1082,7 @@
 .xpro .topo .line button {
   padding: 7px;
 }
-.xpro.command .panel {
+.xpro.night.command .panel {
   background: linear-gradient(130deg, #192d3a, #12232e);
 }
 .xpro.command .entry {
@@ -1090,10 +1090,10 @@
   border-radius: 6px;
   margin: 8px 0;
 }
-.xpro.command .canvas {
+.xpro.night.command .canvas {
   background-color: #10212c;
 }
-.xpro.command .note {
+.xpro.night.command .note {
   background: #183c40;
 }
 .xpro .grid .panel {

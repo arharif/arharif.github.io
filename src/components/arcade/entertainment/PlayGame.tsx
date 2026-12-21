@@ -3,7 +3,7 @@ import { actions, command, keyMap, padInput } from "./controls";
 import { defaultQuality } from "./graphics";
 import type { Quality } from "./graphics";
 import type { DisplayMode } from "./display";
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import {
   ArrowDown,
   ArrowLeft,
@@ -556,7 +556,8 @@ export default function PlayGame({
     matchRules,
   ]);
 
-  useEffect(() => {
+  // Attach keyboard input and focus before the ready canvas is painted.
+  useLayoutEffect(() => {
     if (ready !== "active") return;
     if (!pausedRef.current && !resultRef.current)
       visible()?.focus({ preventScroll: true });

@@ -63,7 +63,14 @@ export default function Desk({
   const framework = frameworkIds.includes(selected)
     ? selected
     : (savedPersonalProjects()[0]?.framework ?? "nist-csf-2");
-  const groups = [
+  const guided=!!dest||path==="/decision-lab"||path==="/knowledge-atlas";
+  const groups = guided ? [["X1 Academic",[
+    ["Overview",base,LayoutDashboard,"home"],
+    ["Frameworks",base+"/?desk=frameworks",Layers,"standards catalogue"],
+    ["Workspaces",base+"/?desk=workspaces",Folders,"projects"],
+    ["Cyber Labs",base+"/?desk=labs",FlaskConical,"practice simulations"],
+    ["Resources",base+"/?desk=resources",BookOpen,"sources"]
+  ]]] as const : [
     [
       "Workspace",
       [
@@ -138,7 +145,7 @@ export default function Desk({
             key={url}
             to={url}
             onClick={() => drawer.current?.close()}
-            aria-current={active === url ? "page" : undefined}
+            aria-current={(guided ? label==="Cyber Labs" : active === url) ? "page" : undefined}
           >
             <Icon />
             {label}
@@ -166,7 +173,7 @@ export default function Desk({
   );
   return (
     <AcademicFrame focus title={title} description={description}>
-      <div className={"hx"+(collapsed?" a2-collapsed":"")}>
+      <div className={"hx"+(guided?" guided-activity":"")+(collapsed?" a2-collapsed":"")}>
         <header className="hx-head">
           <button className="hx-menu" aria-label="Academic menu" onClick={() => drawer.current?.showModal()}>
             <Menu />
@@ -199,6 +206,13 @@ export default function Desk({
         <div className="hx-layout">
           <div className="hx-rail">{nav}</div>
           <main className="hx-main" id="xc-main" tabIndex={-1}>
+            {guided&&<div className="activity-path">
+              <Link to={base+"/?desk=labs"}><ArrowLeft/> Cyber Labs</Link>
+              <details><summary>Practice guide</summary>
+                <div>{(dest?.guide??(path==="/decision-lab"?"Select a service, vary the processing capacity and compare recovery times.":"Explore a concept, follow its evidence links and review the corresponding assessment."))}</div>
+                <p>Review the result and identify the assumption most likely to change your decision. Use fictional data only.</p>
+              </details>
+            </div>}
             {children}
             <footer>
               <Link to="/">
@@ -207,12 +221,6 @@ export default function Desk({
               <Link to={base + "/standards?previous=1"}>
                 Extended standards library <ArrowUpRight />
               </Link>
-              {dest && (
-                <details>
-                  <summary>How to use {dest.title}</summary>
-                  {dest.guide}
-                </details>
-              )}
             </footer>
           </main>
         </div>

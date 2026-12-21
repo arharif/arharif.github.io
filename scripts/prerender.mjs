@@ -151,9 +151,6 @@ for (const page of pages) {
       ...Array.from(modules, f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
       '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
     ];
-    if (!page.path) {
-      early.unshift('<link rel="preload" as="image" media="(max-width:760px)" href="/art/campus/small.webp"><link rel="preload" as="image" media="(min-width:761px)" href="/art/campus/campus.webp">');
-    }
     html = html.replace("</head>", early.join("") + "</head>");
   }
   if (page.path === "/progress")
@@ -196,6 +193,8 @@ for (const page of pages) {
 }
 // Give shared destinations their own Pages documents and social metadata.
 const publicPages = [
+  ["/professional/topic", "Technology guide", "Read the selected guide and its published chapters.", "insights"],
+  ...["grc","iam","pci-dss"].map(slug => ["/professional/topic/"+slug,"Technology guide","Read this published technology guide.", "insights"]),
   ...experiences.map(r => [r.path, "X1 " + r.title, r.description, r.art]),
   ["/search", "Search X1 Universe", "Find tools, frameworks, published work and games.", "academic"],
   ["/professional", "Technology & Innovation", "Read published articles and guides on technology and cybersecurity.", "insights"],
@@ -243,11 +242,7 @@ const publicRouteAssets = {
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
-    links: [
-      '<link rel="preload" as="image" href="/art/insights-observatory-mobile.webp" media="(max-width: 620px)" fetchpriority="high">',
-      '<link rel="preload" as="image" href="/art/insights-observatory.webp" media="(min-width: 621px)" fetchpriority="high">',
-      headlineFont,
-    ],
+    links: [readingFont],
   },
   "/games": {
     entry: "src/components/GamesHub.tsx",

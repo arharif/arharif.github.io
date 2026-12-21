@@ -203,7 +203,7 @@ function PlayRoom({
       )}
       {round === 0 ? (
         <div className="arcade-ready">
-          <img src={entry.cover} alt="" width={800} height={450} />
+          <img src={entry.cover} loading="lazy" decoding="async" alt="" width={800} height={450} />
           <div>
             <p className="arcade-objective">
               {game.key === "midnight-service" && level >= 3
@@ -928,7 +928,7 @@ function CyberLaunch({
           start(params);
         }}
       >
-        <img src={c.cover} alt="" />
+        <img src={c.cover} alt="" width={800} height={450} decoding="async" />
         <div>
           <p className="arcade-objective">{goals[c.index]}</p>
           <p>{guide[c.index]}</p>

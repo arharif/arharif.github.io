@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { incidents, dimensions } from "../../experiences/industry";
 import { z } from "../studio/schema";
+import { Steps } from "./Practice";
 import { checkpoint } from "./engine";
 import { Title, Metrics, Field, num, save, useDesk } from "./shared";
 import { Topology } from "./Topology";
@@ -80,6 +81,7 @@ export function Crisis() {
     S(value);
     try {
       localStorage.setItem(key, JSON.stringify(value));
+      localStorage.setItem("x1:last-lab", "crisis");
       E("");
     } catch {
       E("Storage unavailable. Export the history before leaving.");
@@ -160,6 +162,7 @@ export function Crisis() {
           </>
         )}
       </Title>
+      <Steps crisis step={!started ? 0 : done ? 3 : step === 0 ? 1 : 2} />
       {error && <p role="alert">{error}</p>}
       {!!state.archive.length && (
         <details>

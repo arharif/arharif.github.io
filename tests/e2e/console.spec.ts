@@ -276,8 +276,10 @@ test("main-site navigation, resource links, themes, keyboard and responsive layo
     .getByRole("link", { name: "X1 Academic", exact: true })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Master cybersecurity in practice.",
+    "Build cybersecurity expertise, in practice.",
   );
+  await expect(page.getByRole("navigation", {name:"Main"}).getByRole("link")).toHaveCount(5);
+  await page.goto(base+"?classic=1");
   await expect(
     page.getByRole("navigation", { name: "Academic navigation" }).getByRole("link"),
   ).toHaveCount(3);

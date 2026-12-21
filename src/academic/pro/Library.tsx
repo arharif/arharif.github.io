@@ -1,3 +1,4 @@
+import { Preview } from "./Preview";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -72,7 +73,13 @@ export function Diagram({
     ) : (
       <span key={id}>{name}</span>
     );
-  const gov = f === "nist-csf-2" || f === "nist-ai-rmf";
+  if (f === "nist-csf-2")
+    return (
+      <div className="function-map" aria-label="Six concurrent CSF functions">
+        {groups.map((g) => node(g.id, label(g.title.toLowerCase())))}
+      </div>
+    );
+  const gov = f === "nist-ai-rmf";
   const cycle = f === "iso-27001" || f === "iso-22301";
   if (gov)
     return (
@@ -199,13 +206,31 @@ export function Home() {
   return (
     <>
       <Title
-        title="Cybersecurity, in practice."
+        title="Build cybersecurity expertise, in practice."
         sub="Learn standards, assess risk and build operational resilience."
       >
         <a className="btn primary" href={url("assess", p.framework, p.demo)}>
           {p.demo ? "Try guided demo" : "Resume workspace"} <ArrowRight />
         </a>
       </Title>
+      <section className="practice-banner">
+        <img
+          src="/art/practice/02.webp"
+          fetchPriority="high"
+          width="960"
+          height="720"
+          alt=""
+        />
+        <div>
+          <h2>Start with a guided practice</h2>
+          <p>
+            Trace a decision from a security objective to a working control.
+          </p>
+          <a className="btn primary" href={url("learn", "nist-csf-2")}>
+            Explore NIST CSF 2.0 <ArrowRight />
+          </a>
+        </div>
+      </section>
       <div className="grid three hero">
         <a className="panel" href={url("frameworks")}>
           <h2>
@@ -219,7 +244,7 @@ export function Home() {
         </a>
         <a className="panel" href={url("labs")}>
           <h2>
-            Practice labs <ArrowRight />
+            Cyber Labs <ArrowRight />
           </h2>
           <p>Test decisions in fictional environments.</p>
           <div className="illustration">
@@ -242,6 +267,14 @@ export function Home() {
           <b>
             {s.scored.length} of {s.applicable.length} applicable items rated
           </b>
+        </a>
+      </div>
+      <div className="line">
+        <a className="external" href="/decision-lab/">
+          Test recovery in Decision Lab <ArrowRight />
+        </a>
+        <a className="external" href={url("executive", p.framework, p.demo)}>
+          Brief leadership on {names[p.framework]} <ArrowRight />
         </a>
       </div>
       <div className="panel pro-steps">
@@ -463,22 +496,25 @@ export function Catalogue() {
           const e = editions[f],
             p = projects.find((p) => p.framework === f);
           return (
-            <a className="panel framework" href={url("learn", f)} key={f}>
-              {!list && (
-                <div className="illustration">
-                  <Diagram f={f} />
+            <article key={f} className="framework-wrap">
+              <a className="panel framework" href={url("learn", f)}>
+                {!list && (
+                  <div className="illustration">
+                    <Diagram f={f} />
+                  </div>
+                )}
+                <div>
+                  <h2>{names[f]}</h2>
+                  <small>{e.edition}</small>
+                  <p>{e.description}</p>
+                  {p && <Chip value={stats(p).scored.length + " rated"} />}
                 </div>
-              )}
-              <div>
-                <h2>{names[f]}</h2>
-                <small>{e.edition}</small>
-                <p>{e.description}</p>
-                {p && <Chip value={stats(p).scored.length + " rated"} />}
-              </div>
-              <span className="btn primary">
-                Explore framework <ArrowRight />
-              </span>
-            </a>
+                <span className="btn primary">
+                  Explore framework <ArrowRight />
+                </span>
+              </a>
+              <Preview f={f} />
+            </article>
           );
         })}
       </div>
@@ -507,6 +543,9 @@ export function Learn() {
   return (
     <>
       <Title title={names[f]} sub={e.description}>
+        <a className="btn" href={link("executive")}>
+          Executive overview
+        </a>
         <a className="btn" href={url("assess", f, true)}>
           Try guided demo
         </a>

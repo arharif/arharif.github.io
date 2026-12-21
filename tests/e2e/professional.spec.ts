@@ -203,27 +203,24 @@ test("payment preview, pause, confirmed transition, durable checkpoint, replay, 
   await button(p, "Archive & restart").click();
   await expect(p.getByText(/Archived exercises · 1/)).toBeVisible();
 });
-test("accessibility checks on key pages", async ({ page: p }) => {
-  const issues = [];
-  for (const desk of [
-    "home",
-    "frameworks",
-    "assess",
-    "labs",
-    "network",
-    "twins",
-    "crisis",
-  ]) {
+for (const desk of [
+  "home",
+  "frameworks",
+  "assess",
+  "labs",
+  "network",
+  "twins",
+  "crisis",
+]) {
+  test("accessibility checks on key pages – " + desk, async ({ page: p }) => {
     await visit(p, desk);
     const results = await new AxeBuilder({ page: p })
       .include(".xpro")
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
       .analyze();
-    for (const v of results.violations)
-      issues.push([desk, v.id, v.nodes.map((n) => n.target).slice(0, 3)]);
-  }
-  expect(issues).toEqual([]);
-});
+    expect(results.violations.map((v) => [desk, v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+  });
+}
 test("service comparison and mobile node inspector", async ({ page: p }) => {
   await p.setViewportSize({ width: 390, height: 844 });
   await visit(p, "twins");

@@ -70,7 +70,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
     <Bookmark id={row.id} title={row.title} />
     <Link to={row.topic?.universe === "professional" ? articlePath(row) : readerPath(row)}>
       <EditorialImage
-        src={cover(row, index)}
+        src={lead && !row.coverImageUrl ? "/art/practice/03.webp" : cover(row, index)}
         fallbackSrc={`/art/editorial-${index % 4}.webp`}
         alt=""
         width={760}
@@ -91,6 +91,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
           {row.authorName && <span>{row.authorName}</span>}
           <span>{readingStats(row.body ?? "", row.readingMinutes).minutes} min read</span>
         </div>
+        {lead&&<span className="read-now">Read article <ArrowUpRight size={16}/></span>}
       </div>
     </Link>
   </article>;
@@ -160,27 +161,12 @@ export default function Insights() {
   return (
     <section className="insights">
       <header className="insights-hero">
-        <picture className="insights-panorama" aria-hidden="true">
-          <source media="(max-width: 620px)" srcSet="/art/insights-observatory-mobile.webp" />
-          <img src="/art/insights-observatory.webp" alt="" width="1536" height="513" fetchPriority="high" decoding="async" />
-        </picture>
         <div className="insights-hero-copy">
         <h1>X1 Insights &amp; Innovation<span>.</span></h1>
         <p className="insights-intro">
           Articles on technology, philosophy, human behaviour and emerging trends.
         </p>
-        <div className="insights-hero-actions">
-          <a href="#published-insights">Explore Insights <ArrowUpRight size={16} aria-hidden="true" /></a>
         </div>
-        </div>
-      </header>
-      <nav className="x1-actions" aria-label="Explore ideas">
-            <Link to="/idea-museum">Idea Museum →</Link>
-            <Link to="/observatory">Research Observatory →</Link>
-            <Link to="/counterargument">Counterargument →</Link>
-            <Link to="/field-missions">Field Missions →</Link>
-      </nav>
-      <div className="insights-discovery" id="published-insights">
         <div className="insights-search">
           <Search size={19} aria-hidden="true" />
           <input
@@ -197,6 +183,8 @@ export default function Insights() {
             </button>
           )}
         </div>
+      </header>
+      <div className="insights-discovery" id="published-insights">
         <div className="cosmic-filters" role="group" aria-label="Article categories">
           {topics.map(([name, Icon]) => (
             <button
@@ -218,7 +206,18 @@ export default function Insights() {
             Bookmarks{saved.size ? ` (${saved.size})` : ""}
           </button>
         </div>
-        {lead && <div className="editorial-featured"><EditorialCard row={lead} index={items.indexOf(lead)} lead /></div>}
+        {unfiltered && <div className="editorial-featured">
+          {lead && <EditorialCard row={lead} index={items.indexOf(lead)} lead />}
+          <nav className="idea-tools" aria-label="Explore ideas">
+            <h2>Explore ideas</h2>
+            {[
+              ["idea-museum","Idea Museum","Browse the collections",0],
+              ["observatory","Research Observatory","Follow the evidence",4],
+              ["counterargument","Counterargument","Challenge a position",7],
+              ["field-missions","Field Missions","Practise in context",5]
+            ].map(([path,title,subtitle,n])=><Link key={path} to={"/"+path}><img alt="" width="360" height="360" src={"/art/practice/lab-"+n+".webp"}/><span><b>{title}</b><small>{subtitle}</small></span></Link>)}
+          </nav>
+        </div>}
         {remaining.length > 0 && <section className="editorial-recent" aria-labelledby="recent-articles">
           <h2 id="recent-articles">{unfiltered ? "Recent articles" : savedOnly ? "Bookmarked articles" : "Matching articles"}</h2>
           <div className="editorial-grid">

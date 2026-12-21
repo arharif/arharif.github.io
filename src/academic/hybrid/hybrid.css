@@ -1748,3 +1748,17 @@ body:has(.hx) .site-guide[data-identity] .assistant-launcher {
     margin-left: auto;
   }
 }
+.xc .hx.guided-activity{
+  --panel:light-dark(#fff,#162833);--bgx:light-dark(#f6f8fa,#0c1d31);
+  --ink:light-dark(#102238,#f4f8fb);--mint:light-dark(#076d70,#69dfcb);
+  --soft:light-dark(#495e72,#b6c8d3);--line:light-dark(#d9e3e8,#394f5e);
+}
+.guided-activity .activity-path{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;margin-bottom:18px;color:var(--mint);font-weight:600}
+.guided-activity .activity-path a{display:inline-flex;gap:8px;align-items:center}
+.guided-activity .activity-path svg{width:18px}
+.guided-activity .activity-path details[open]{background:var(--panel);padding:14px;border:1px solid var(--line);border-radius:12px;max-width:48rem;color:var(--ink)}
+.guided-activity .activity-path details :is(p,div){margin-top:12px;font-weight:400}
+.hx.guided-activity .hx-rail{background:#11283b;color:#fff}
+.hx.guided-activity .hx-rail :is(.hx-caption,.hx-nav a){color:#fff}
+.hx.guided-activity .hx-rail .hx-nav a:is(:hover,[aria-current]){background:#076d70;color:white}
+.hx.guided-activity .hx-rail .hx-filter{display:none}

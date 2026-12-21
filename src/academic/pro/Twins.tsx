@@ -1,3 +1,4 @@
+import { Steps, useModels } from "./Practice";
 import { useState } from "react";
 import { industries, disruption } from "../../experiences/industry";
 import { topology } from "../hybrid/topology";
@@ -27,9 +28,10 @@ function simulate(config: typeof start) {
 }
 export function Twins() {
   const { link } = useDesk(),
-    [config, C] = useState(start),
-    [runs, R] = useState<ReturnType<typeof simulate>[]>([]),
-    [observed, O] = useState(false);
+    { history, append, warning } = useModels(),
+    runs = history.map(simulate),
+    [config, C] = useState(history.at(-1) ?? start),
+    [observed, O] = useState(!!runs.length);
   const { sector, fault, demand, delay, backup } = config,
     m = industries[sector],
     last = observed ? runs.at(-1) : undefined;
@@ -59,7 +61,7 @@ export function Twins() {
           className="primary"
           onClick={() => {
             const r = simulate(config);
-            R([...runs, r]);
+            append(config);
             O(true);
             if (r.within) safeStorage.set("x1:pro:pass:twins", today());
           }}
@@ -67,6 +69,8 @@ export function Twins() {
           Run scenario
         </button>
       </Title>
+      <Steps step={last ? 3 : 1} />
+      {warning && <p role="alert">{warning}</p>}
       <div className="grid wide">
         <div>
           <Topology key={sector} nodes={graph.nodes} edges={graph.links} />
@@ -112,8 +116,10 @@ export function Twins() {
                 <p>
                   {last.result.safety
                     ? "A safety dependency blocks failover. Review clearance with the responsible operator."
-                    : "Failover saves " +
-                      (last.primary.total - last.reserve.total) +
+                    : (last.primary.total >= last.reserve.total
+                        ? "Failover saves "
+                        : "Failover adds ") +
+                      Math.abs(last.primary.total - last.reserve.total) +
                       " minutes in this run. Review the assumed switching delay and verify available capacity."}
                 </p>
                 <Training
