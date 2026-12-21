@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import { ProjectProvider, downloadProject } from "../console/context";
 import { names } from "../console/editions";
-import { safeStorage } from "@/lib/storage";
+import {useTheme, useTone} from "@/lib/theme";
+import {ThemeSwitcher} from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
 import { Assessment, Scope, Dashboard, Risks } from "./Workspace";
@@ -95,10 +96,9 @@ function Frame() {
     resetDemo,
     startBlank,
   } = useDesk();
-  const [dark, D] = useState(
-      safeStorage.get("x1:professional:theme") === "dark",
-    ),
-    [query, Q] = useState("");
+  const dark=useTone()==="dark";
+  const [palette,changePalette]=useTheme();
+  const [query, Q] = useState("");
   const workspace = work.includes(desk),
     crisis = desk === "crisis";
   const section = workspace
@@ -246,21 +246,7 @@ function Frame() {
               onChange={(e) => Q(e.target.value)}
             />
           </form>
-          {
-            <button
-              aria-label="Toggle colour theme"
-              className="flat"
-              onClick={() => {
-                D(!dark);
-                safeStorage.set(
-                  "x1:professional:theme",
-                  dark ? "light" : "dark",
-                );
-              }}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
-          }
+          <ThemeSwitcher mode={palette} onChange={changePalette}/>
           <span className="avatar">X1</span>
         </header>
         <main id="main" tabIndex={-1}>

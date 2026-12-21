@@ -1,6 +1,6 @@
 import { ArrowUpRight, BookOpen, Gamepad2, ShieldCheck } from "lucide-react";
 import { prepareJourney } from "@/components/UniverseTransition";
-import { activeGames } from "@/components/arcade/entertainment/catalogue";
+import { catalog } from "@/components/arcade/playverse";
 import type { PointerEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -9,27 +9,24 @@ const worlds = [
     id: "academic",
     path: "/x1-academic",
     icon: ShieldCheck,
-    load: () => import("@/academic/pro/Professional"),
     title: "X1 Academic",
-    sub: "Assess cybersecurity controls and plan improvements.",
+    sub: "Learn. Assess. Lead.",
     action: "Explore standards",
   },
   {
     id: "insights",
     path: "/insights-innovation",
     icon: BookOpen,
-    load: () => import("./Insights"),
     title: "X1 Insights & Innovation",
-    sub: "Essays on technology, philosophy and human behaviour.",
+    sub: "Explore. Question. Understand.",
     action: "Read insights",
   },
   {
     id: "games",
     path: "/games",
     icon: Gamepad2,
-    load: () => import("@/components/GamesHub"),
     title: "X1 Arcade",
-    sub: `Race, explore and compete in ${activeGames.length} original browser games.`,
+    sub: `Play. Discover. Master. · ${catalog.length} games`,
     action: "Play games",
   },
 ];
@@ -58,16 +55,7 @@ export function Gateway() {
             className={"destination dest-" + world.id}
             to={world.path}
             onPointerMove={lightCard}
-            onPointerEnter={(event) => {
-              if (event.pointerType !== "touch") {
-                prepareJourney();
-                void world.load().catch(() => undefined);
-              }
-            }}
-            onFocus={() => {
-              prepareJourney();
-              void world.load().catch(() => undefined);
-            }}
+            onFocus={prepareJourney}
           >
             <div className="destination-art">
               {/* WebKit can fetch immediately on src or srcSet. Set dimensions and sizes first. */}
