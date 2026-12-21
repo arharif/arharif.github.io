@@ -1,7 +1,7 @@
 import {routeFor,routes} from "../experiences/registry";
 import {rules,trials} from "../experiences/puzzles";
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
-import { articlePath } from "@/lib/articlePath";
+import { articlePath, topicPath } from "@/lib/articlePath";
 import { assistantKnowledge } from '@/data/assistantKnowledge';
 import { resolveAssistantSection } from '@/components/site-assistant/assistantContext';
 import { publicCatalogue } from '@/lib/cms';
@@ -95,7 +95,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     retrievalAvailable = !limited;
     const publicTopics = new Map(topics.map(topic => [topic.id,topic]));
     liveKnowledge = [
-      ...topics.map((item) => ({ title: item.title, route: item.universe === 'professional' ? `/professional/topic/${encodeURIComponent(item.slug)}` : '/personal', description: item.description, categories: [item.category], tags: [], keywords: [item.title, item.category, item.description] })),
+      ...topics.map((item) => ({ title: item.title, route: item.universe === 'professional' ? topicPath(item.slug) : '/personal', description: item.description, categories: [item.category], tags: [], keywords: [item.title, item.category, item.description] })),
       ...content.filter(item => item.status === 'published').map((item) => {
         const topic = item.topic || publicTopics.get(item.topicId);
         return { title: item.title, route: articlePath(item, topic), description: item.excerpt || 'Published X1 content.', categories: [item.contentType], tags: item.tags ?? [], keywords: [item.title, item.excerpt, topic?.category || '', ...(item.tags ?? [])] }; }),

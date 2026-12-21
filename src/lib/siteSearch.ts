@@ -5,7 +5,7 @@ import { activeGames } from '@/components/arcade/entertainment/catalogue';
 import { useEffect, useMemo, useState } from "react";
 import { publicCatalogue } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";
-import { articlePath, readerPath } from "@/lib/articlePath";
+import { articlePath, readerPath, topicPath } from "@/lib/articlePath";
 import type { TopicRecord } from "@/content/types";
 
 export type Result = { reader?: string; id: string; title: string; path: string; description?: string; keywords?: string[] };
@@ -49,7 +49,7 @@ function publications() {
         limited, topics: topics.map((topic: TopicRecord) => ({
           id: topic.id, title: topic.title, description: topic.description, keywords: [topic.category],
           path: topic.universe === "professional"
-            ? "/professional/topic/" + encodeURIComponent(topic.slug)
+            ? topicPath(topic.slug)
             : "/insights-innovation?q=" + encodeURIComponent(topic.title),
         })),
         articles: rows.filter((row) => row.status === "published" && row.contentType !== "game").map((row) => {

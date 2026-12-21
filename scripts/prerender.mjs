@@ -193,6 +193,8 @@ for (const page of pages) {
 }
 // Give shared destinations their own Pages documents and social metadata.
 const publicPages = [
+  ["/professional/topic", "Technology guide", "Read the selected guide and its published chapters.", "insights"],
+  ...["grc","iam","pci-dss"].map(slug => ["/professional/topic/"+slug,"Technology guide","Read this published technology guide.", "insights"]),
   ...experiences.map(r => [r.path, "X1 " + r.title, r.description, r.art]),
   ["/search", "Search X1 Universe", "Find tools, frameworks, published work and games.", "academic"],
   ["/professional", "Technology & Innovation", "Read published articles and guides on technology and cybersecurity.", "insights"],

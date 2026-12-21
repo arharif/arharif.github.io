@@ -114,3 +114,15 @@ for (const width of [360, 768, 1440])
       expect(issues).toEqual([]);
     },
   );
+test("every bundled editorial link resolves directly and after refresh",async({page})=>{
+  await page.goto("/insights-innovation/");
+  await expect(page.locator(".editorial-lead")).toBeVisible();
+  const entries=await page.locator(".editorial-card>a").evaluateAll(links=>links.map(a=>({url:(a as HTMLAnchorElement).href,title:a.querySelector("h2,h3")!.textContent!})));
+  expect(entries.length).toBeGreaterThan(0);
+  for(const item of entries){
+    expect((await page.goto(item.url))?.status()).toBe(200);
+    await expect(page.getByRole("heading",{name:item.title,exact:true}).first()).toBeVisible();
+    expect((await page.reload())?.status()).toBe(200);
+    await expect(page.getByRole("heading",{name:item.title,exact:true}).first()).toBeVisible();
+  }
+});

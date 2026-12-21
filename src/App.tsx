@@ -98,7 +98,7 @@ function Shell() {
       '/account': { title: 'Account', description: 'Manage access to your X1 account.' },
     };
     const pathname = location.pathname.replace(/\/+$/, '') || '/';
-    const page = pathname.startsWith('/professional/topic/') ? { title: 'Technology Topic', description: pages['/professional'].description }
+    const page = (pathname === '/professional/topic' || pathname.startsWith('/professional/topic/')) ? { title: 'Technology Topic', description: pages['/professional'].description }
       : pathname.startsWith('/personal/post/') ? { title: 'Curiosity Post', description: pages['/personal'].description }
       : pages[pathname] || { title: 'Page not found', description: 'The requested X1 page could not be found.' };
     const url = new URL(pathname, 'https://arharif.github.io');
@@ -115,7 +115,7 @@ function Shell() {
       document.querySelector(`meta[property="${name}"]`)?.setAttribute('content', `https://arharif.github.io/art/${art}.webp`);
     }
     document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', 'X1 ' + art + ' artwork');
-    const privatePage = pathname === '/admin' || pathname === '/login' || pathname.startsWith('/account') || !pages[pathname] && !pathname.startsWith('/professional/topic/') && !pathname.startsWith('/personal/post/');
+    const privatePage = pathname === '/admin' || pathname === '/login' || pathname.startsWith('/account') || !pages[pathname] && !(pathname === '/professional/topic' || pathname.startsWith('/professional/topic/')) && !pathname.startsWith('/personal/post/');
     document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.setAttribute('content', privatePage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
   }, [location.pathname]);
 
@@ -162,7 +162,7 @@ function Shell() {
               {experiences.map(route => <Route key={route.id} path={route.path} element={<Experience route={route} />} />)}
               <Route path="/search" element={<Suspense fallback={<RouteLoading label="search" />}><SearchPage /></Suspense>} />
               <Route path="/professional" element={<ProfessionalHome />} />
-              <Route path="/professional/topic/:slug" element={<TechnologyBook />} />
+              <Route path="/professional/topic/:slug?" element={<TechnologyBook />} />
               <Route path="/personal" element={<CuriositiesHub />} />
               <Route path="/personal/post/:slug" element={<CuriosityPost />} />
               <Route path="/compliance-frameworks" element={<Suspense fallback={<div className="glass rounded-2xl p-6">Loading compliance frameworks…</div>}><ComplianceFrameworksPage /></Suspense>} />
