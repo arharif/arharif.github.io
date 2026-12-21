@@ -283,7 +283,7 @@ test("assistant uses the game registry, real publications and academic routes", 
     [
       "/insights-innovation",
       "Find philosophy articles",
-      "/personal/post/freedom-and-identity",
+      "/insights-innovation/read/?article=freedom-and-identity",
     ],
     [
       "/x1-academic?classic=1",
