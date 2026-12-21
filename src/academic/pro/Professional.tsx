@@ -1,3 +1,5 @@
+import { consoleProjectKey } from "../console/savedProjects";
+import { safeStorage } from "@/lib/storage";
 import { ReplayIntroduction } from "@/components/UniverseTransition";
 import { Link } from "react-router-dom";
 
@@ -19,7 +21,8 @@ import {
 } from "lucide-react";
 import { ProjectProvider, downloadProject } from "../console/context";
 import { names } from "../console/editions";
-import { safeStorage } from "@/lib/storage";
+import {useTheme, useTone} from "@/lib/theme";
+import {ThemeSwitcher} from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
 import { Assessment, Scope, Dashboard, Risks } from "./Workspace";
@@ -39,7 +42,11 @@ const Crisis = lazy(() =>
 const Planner = lazy(() =>
   import("./Planner").then((m) => ({ default: m.Planner })),
 );
+const Studios=lazy(()=>import("../../astra/Studios"))
 const views = {
+ "threat-model":Studios,oversight:Studios,
+  board:lazy(()=>import("./Board")),
+  academy: lazy(()=>import("./Academy")),
   executive: Executive,
   home: Home,
   frameworks: Catalogue,
@@ -65,6 +72,17 @@ const nav = ["home", "frameworks", "workspaces", "labs", "resources"];
 export default function Professional() {
   const { search, pathname } = useLocation(),
     { f, demo, desk } = route(search, pathname);
+  const params = new URLSearchParams(search);
+  const slot = params.get("engagement");
+  if (slot !== null) {
+    const key = consoleProjectKey(f) + ":engagement:" + slot + "-work";
+    if (demo || !/^[0-9a-f-]{36}$/.test(slot) || params.get("standard") !== f ||
+        !safeStorage.get(key) || safeStorage.get(key + ":archive")) {
+      return <main className="xpro"><h1>Engagement unavailable</h1>
+        <p>This device has no active copy for this link. Restore the archived project or import a backup in Workspaces.</p>
+        <a href={url("workspaces", f)}>Open Workspaces</a></main>;
+    }
+  }
   const project =
     work.includes(desk) ||
     ["crisis", "twins", "network", "basics", "labs", "learn"].includes(desk);
@@ -95,17 +113,16 @@ function Frame() {
     resetDemo,
     startBlank,
   } = useDesk();
-  const [dark, D] = useState(
-      safeStorage.get("x1:professional:theme") === "dark",
-    ),
-    [query, Q] = useState("");
+  const dark=useTone()==="dark";
+  const [palette,changePalette]=useTheme();
+  const [query, Q] = useState("");
   const workspace = work.includes(desk),
     crisis = desk === "crisis";
   const section = workspace
     ? "workspaces"
     : desk === "learn" || desk === "executive"
       ? "frameworks"
-      : ["crisis", "twins", "network", "basics"].includes(desk)
+      : ["crisis", "twins", "network", "basics","threat-model","oversight"].includes(desk)
         ? "labs"
         : desk;
   const Page = Object.prototype.hasOwnProperty.call(views, desk)
@@ -246,21 +263,7 @@ function Frame() {
               onChange={(e) => Q(e.target.value)}
             />
           </form>
-          {
-            <button
-              aria-label="Toggle colour theme"
-              className="flat"
-              onClick={() => {
-                D(!dark);
-                safeStorage.set(
-                  "x1:professional:theme",
-                  dark ? "light" : "dark",
-                );
-              }}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
-          }
+          <ThemeSwitcher mode={palette} onChange={changePalette}/>
           <span className="avatar">X1</span>
         </header>
         <main id="main" tabIndex={-1}>

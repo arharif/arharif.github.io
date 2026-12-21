@@ -17,7 +17,7 @@ export function Navbar() {
   const [mode, setMode] = useTheme();
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const arcade = /^\/games\/?$/.test(location.pathname);
+  const arcade = /^\/(games|world-tour)\/?$/.test(location.pathname);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [location.pathname]);
   return (

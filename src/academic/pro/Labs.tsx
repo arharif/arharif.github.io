@@ -90,6 +90,8 @@ export const labs = [
     "Multi-sector",
     45,
   ],
+  ["AI & Agentic AI Threat Modelling Studio","threat-model",2,"Architect","Validate trust boundaries, identity and delegated actions.","All sectors",60],
+  ["AGI Security, Safety & Oversight Studio","oversight",3,"AI assurance","Investigate a hypothetical sandbox, evidence gaps and deployment gates.","All sectors",75],
 ].map(([name, path, i, role, skills, industry, time]) => ({
   name: String(name),
   path: String(path),
@@ -178,7 +180,7 @@ export function Labs() {
           name="Up to (minutes)"
           value={time}
           set={T}
-          options={["", "20", "30", "45"]}
+          options={["", "20", "30", "45","60","75"]}
         />
       </div>
       <div className="segments path">
@@ -214,7 +216,7 @@ export function Labs() {
         {list.map((l) => (
           <article className="practice-card" key={l.name}>
             <img
-              src={"/art/practice/lab-" + labs.indexOf(l) + ".webp"}
+              src={"/art/practice/lab-" + (labs.indexOf(l)%9) + ".webp"}
               width="360"
               height="360"
               loading="lazy"
