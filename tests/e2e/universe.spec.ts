@@ -4,7 +4,7 @@ import { palettes, legacyThemes, chaosKey } from "../../src/lib/palettes";
 
 async function palette(page: Page, name: string) {
   await page.getByRole("button", { name: "Open theme selector" }).click();
-  await expect(page.getByRole("menuitemradio")).toHaveCount(Object.keys(palettes).length);
+  await expect(page.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(Object.keys(palettes).length);
   await page
     .getByRole("menuitemradio", { name: "Activate " + name, exact: true })
     .click();
@@ -82,8 +82,8 @@ for (const width of [1440, 768, 390]) {
     const menu = page.getByRole("menu", { name: "Theme options" });
     for (const [id, [name]] of Object.entries(palettes)) {
       await trigger.click();
-      await expect(menu.getByRole("menuitemradio")).toHaveCount(16);
-      await expect(menu.getByRole("menuitem")).toHaveText(["System","Light","Dark","Native"]);
+      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(16);
+      await expect(menu.locator(".appearance").getByRole("menuitemradio")).toHaveText(["System","Light","Dark","Native"]);
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
@@ -91,7 +91,7 @@ for (const width of [1440, 768, 390]) {
       await expect(page.locator("html")).toHaveAttribute("data-palette", id);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    await expect(menu.getByRole("menuitemradio", { checked: true })).toHaveAccessibleName("Activate Chromatic Chaos");
+    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate Chromatic Chaos");
     const audit = await new AxeBuilder({ page }).include(".palette-picker").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(audit.violations.map(item => item.id)).toEqual([]);
     await page.keyboard.press("Escape");

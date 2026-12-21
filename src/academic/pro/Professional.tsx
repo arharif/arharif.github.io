@@ -1,3 +1,5 @@
+import { consoleProjectKey } from "../console/savedProjects";
+import { safeStorage } from "@/lib/storage";
 import { ReplayIntroduction } from "@/components/UniverseTransition";
 import { Link } from "react-router-dom";
 
@@ -70,6 +72,17 @@ const nav = ["home", "frameworks", "workspaces", "labs", "resources"];
 export default function Professional() {
   const { search, pathname } = useLocation(),
     { f, demo, desk } = route(search, pathname);
+  const params = new URLSearchParams(search);
+  const slot = params.get("engagement");
+  if (slot !== null) {
+    const key = consoleProjectKey(f) + ":engagement:" + slot + "-work";
+    if (demo || !/^[0-9a-f-]{36}$/.test(slot) || params.get("standard") !== f ||
+        !safeStorage.get(key) || safeStorage.get(key + ":archive")) {
+      return <main className="xpro"><h1>Engagement unavailable</h1>
+        <p>This device has no active copy for this link. Restore the archived project or import a backup in Workspaces.</p>
+        <a href={url("workspaces", f)}>Open Workspaces</a></main>;
+    }
+  }
   const project =
     work.includes(desk) ||
     ["crisis", "twins", "network", "basics", "labs", "learn"].includes(desk);

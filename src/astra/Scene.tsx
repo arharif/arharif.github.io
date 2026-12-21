@@ -205,13 +205,12 @@ export default function Scene({
             }
             key={p.id}
             disabled={paused}
-            aria-label={p.label}
             title={p.label}
             draggable={!!move}
             onDragStart={(e) => e.dataTransfer.setData("text/plain", p.id)}
             onClick={() => pick(p.id)}
           >
-            <b>{p.kind === "player" ? "◆" : p.kind === "npc" ? "◉" : i + 1}</b>
+            <b aria-hidden="true">{p.kind === "player" ? "◆" : p.kind === "npc" ? "◉" : i + 1}</b>
             <span>{p.label}</span>
           </button>
         ))}

@@ -123,6 +123,7 @@ test("Password and email verification open Studio directly, rejects an invalid c
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.locator('input[type="password"]')).toHaveCount(1);
   await expect(page.getByRole("link", {name:"Forgot your password?"})).toHaveAttribute("href","/account/recovery/");
+  if(process.env.ASTRA_EVIDENCE) await page.screenshot({path:process.env.ASTRA_EVIDENCE+"/fixture-signin.jpg",fullPage:true,mask:[page.locator("input, #owner-code-address")]});
   await page.getByLabel("Email address").fill(administrator);
   const passwordField = page.getByLabel("Password", { exact: true });
   await passwordField.fill("wrong-password");
@@ -135,6 +136,7 @@ test("Password and email verification open Studio directly, rejects an invalid c
   expect(auth.sends()).toBe(0);
   await signIn(page, administrator);
   await expect(page.getByRole("heading",{name:"Check your inbox"})).toBeVisible();
+  if(process.env.ASTRA_EVIDENCE) await page.screenshot({path:process.env.ASTRA_EVIDENCE+"/fixture-verify.jpg",fullPage:true,mask:[page.locator("input, #owner-code-address")]});
   expect(auth.sends()).toBe(1);
   expect(auth.verified()).toBe(false);
   await expect(page.getByRole("button",{name:/Resend in/})).toBeDisabled();
@@ -237,6 +239,7 @@ test("a failed resend returns to password sign-in once the old proof is replaced
 test("password setup accepts the recovery email link and returns to regular sign-in", async ({page}) => {
   const auth = await install(page);
   await page.goto("/account/recovery/");
+  if(process.env.ASTRA_EVIDENCE) await page.screenshot({path:process.env.ASTRA_EVIDENCE+"/fixture-recovery.jpg",fullPage:true,mask:[page.locator("input, #owner-code-address")]});
   await page.getByLabel("Email address").fill(secondAdministrator);
   await page.getByRole("button", {name:"Send setup email"}).click();
   await expect(page.getByRole("heading", {name:"Check your inbox"})).toBeVisible();

@@ -25,6 +25,10 @@ for (const [k, f] of frameworkIds.entries())
         .fill(
           "Review the operating sample and retest missing dependencies with the assigned owner.",
         );
+      await page.getByLabel("Case calculation").fill("999");
+      await expect(page.getByText(/80\/100/)).toBeVisible();
+      const expected = [4, 3, 6, 13, 2, 10, 6, 9, 17, 5, 10][k];
+      await page.getByLabel("Case calculation").fill(String(expected));
       await page.reload();
       await expect(page.getByText(/100\/100/)).toBeVisible();
       const file = page.waitForEvent("download");
@@ -34,6 +38,7 @@ for (const [k, f] of frameworkIds.entries())
       );
       expect(saved.framework).toBe(f);
       expect(saved.score).toBe(100);
+      expect(saved.caseReview.result).toBe(expected);
       expect(saved.decisions.length).toBe(3);
       if (process.env.ASTRA_EVIDENCE)
         await page.screenshot({
@@ -58,6 +63,11 @@ test("W01 W02 W03 • independent local records and backup", async ({ page }) =>
   await expect(page.getByRole("link", { name: "Open engagement" })).toHaveCount(
     2,
   );
+  if (process.env.ASTRA_EVIDENCE)
+    await page.screenshot({
+      path: process.env.ASTRA_EVIDENCE + "/portfolio.jpg",
+      fullPage: true,
+    });
   const file = page.waitForEvent("download");
   await page
     .getByRole("button", { name: "Backup", exact: true })
@@ -84,7 +94,9 @@ test("W04 W05 • boardroom and native downloads", async ({ page }) => {
       .locator("button")
       .first()
       .click();
-    await page.getByLabel("Decision owner").fill("Service lead");
+    await page
+      .getByLabel("Decision owner")
+      .fill(i === 0 ? "=1+2" : "Service lead");
     await page
       .getByLabel("Decision rationale")
       .fill("Review service risk before the next change.");
@@ -94,6 +106,11 @@ test("W04 W05 • boardroom and native downloads", async ({ page }) => {
   await expect(
     page.locator(".academy section").last().locator("details"),
   ).toHaveCount(5);
+  if (process.env.ASTRA_EVIDENCE)
+    await page.screenshot({
+      path: process.env.ASTRA_EVIDENCE + "/board.jpg",
+      fullPage: true,
+    });
   for (const name of ["Excel workpapers", "PowerPoint brief"]) {
     const file = page.waitForEvent("download");
     await page.getByRole("button", { name }).click();
@@ -183,3 +200,16 @@ for (const name of ["threat-model", "oversight"])
         }
       },
     );
+test("Missing and malformed engagement links never open the personal record", async ({
+  page,
+}) => {
+  for (const id of ["unknown", "00000000-0000-0000-0000-000000000000"]) {
+    await page.goto(desk + "scope&standard=nist-csf-2&engagement=" + id);
+    await expect(page.getByText("Engagement unavailable")).toBeVisible();
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("x1-academic-console-v1-nist-csf-2-work"),
+      ),
+    ).toBeNull();
+  }
+});

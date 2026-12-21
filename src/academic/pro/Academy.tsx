@@ -1,3 +1,4 @@
+import { workpapers } from "./workpapers";
 import { useState, useEffect } from "react";
 import { frameworkIds, editions, names } from "../console/editions";
 import { catalogue } from "../console/catalogue";
@@ -198,6 +199,10 @@ const roles = [
 const pathState = z.strictObject({
   version: z.literal(1),
   sector: z.number().int().min(0).max(5),
+  count: z
+    .string()
+    .regex(/^\d{0,4}$/)
+    .default(""),
   control: z.string().max(200),
   record: z.string().max(1500),
   evidence: z.number().int().min(0).max(2),
@@ -243,6 +248,7 @@ export default function Academy() {
     version: 1 as const,
     sector: 0,
     control: "",
+    count: "",
     record: "",
     evidence: 0,
     answers: [-1, -1, -1],
@@ -260,8 +266,14 @@ export default function Academy() {
     ["Choose an operational response", s[6], s[7], s[5]],
     role.slice(4).concat(role[3]),
   ];
+  const exercise = workpapers[f];
+  const checked = a.count !== "" && Number(a.count) === exercise[2];
+  const task = String(exercise[4 + r]);
   const score =
-    25 * (a.answers.filter((x) => x === 1).length + Number(a.evidence === 2));
+    20 *
+    (a.answers.filter((x) => x === 1).length +
+      Number(a.evidence === 2) +
+      Number(checked));
   const complete = score === 100 && a.record.trim().length >= 24;
   return (
     <div className="academy">
@@ -291,7 +303,7 @@ export default function Academy() {
             value={a.sector}
             onChange={(ev) => {
               if (
-                (!a.tries && !a.record) ||
+                (!a.tries && !a.record && !a.count) ||
                 confirm(
                   "Start a new case for this level and replace its checkpoint?",
                 )
@@ -355,7 +367,14 @@ export default function Academy() {
           <select
             value={c.id}
             onChange={(e) =>
-              set({ ...a, control: e.target.value, record: "", evidence: 0 })
+              set({
+                ...a,
+                control: e.target.value,
+                record: "",
+                evidence: 0,
+                answers: [-1, -1, -1],
+                count: "",
+              })
             }
           >
             {items.map((x) => (
@@ -428,15 +447,43 @@ export default function Academy() {
         ))}
       </div>
       <section className="panel">
-        <small>04 / Report</small>
+        <small>04 / Reconcile the case file</small>
+        <h2>
+          {s[1]} · {s[2]}
+        </h2>
+        <p>{exercise[0]}</p>
+        <label>
+          {exercise[1]}
+          <input
+            aria-label="Case calculation"
+            inputMode="numeric"
+            maxLength={4}
+            value={a.count}
+            onChange={(ev) => {
+              if (/^\d{0,4}$/.test(ev.target.value))
+                set({ ...a, count: ev.target.value });
+            }}
+          />
+        </label>
+        <p role="status">
+          {checked
+            ? exercise[3]
+            : a.count
+              ? "Reconcile the full population with the records in scope. Try again."
+              : "Enter a whole number. This check affects only the learning score."}
+        </p>
+      </section>
+      <section className="panel">
+        <small>05 / Report</small>
         <h2>{d[5]}</h2>
         <p>
-          {score}/100 · 25 per supported decision including the evidence review.
-          This exercise does not certify compliance.
+          {score}/100 · 20 per supported decision, evidence review and case
+          calculation. This exercise does not certify compliance.
         </p>
+        <h3>{task}</h3>
         <label>
-          {role[2]} for {s[2]}. Record the evidence, remaining uncertainty and
-          next action (24 characters minimum).
+          Record the evidence, remaining uncertainty and next action (24
+          characters minimum).
           <textarea
             maxLength={1500}
             value={a.record}
@@ -453,7 +500,13 @@ export default function Academy() {
                 framework: f,
                 edition: e.edition,
                 workProduct: d[5],
-                objective: role[2],
+                objective: task,
+                caseReview: {
+                  population: exercise[0],
+                  question: exercise[1],
+                  result: Number(a.count),
+                  interpretation: exercise[3],
+                },
                 level: role[0],
                 organisation: s[1],
                 service: s[2],

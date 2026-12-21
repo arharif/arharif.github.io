@@ -21,8 +21,10 @@ for (const [width, theme] of [
       for (const r of routes) {
         const res = await page.goto(r.path + (r.path==="/crisis-room"?"/?classic=1":"/"));
         expect(res?.status()).toEqual(200);
-        await expect(page.locator(".xp h1")).toHaveText(r.title);
-        await expect(page.locator(".xp > .xp-split,.xp > .xp-picker").first()).toBeVisible();
+        const tour = r.path === "/world-tour";
+        await expect(page.locator(tour ? ".guardian h1" : ".xp h1")).toHaveText(tour ? "Become an AI Guardian" : r.title);
+        if (tour) await expect(page.getByRole("button", { name: "Start adventure" })).toBeVisible();
+        else await expect(page.locator(".xp > .xp-split,.xp > .xp-picker").first()).toBeVisible();
         await expect(page.locator("link[rel=canonical]")).toHaveAttribute(
           "href",
           "https://arharif.github.io" + r.path,
@@ -31,7 +33,7 @@ for (const [width, theme] of [
           width,
         );
         const result = await new AxeBuilder({ page })
-          .include(".xp")
+          .include(tour ? ".guardian" : ".xp")
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();
         expect(

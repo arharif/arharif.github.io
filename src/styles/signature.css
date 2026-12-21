@@ -20,7 +20,7 @@
 :root:not([data-arcade]) .palette-menu{background:#102637;color:white;z-index:101;max-height:75dvh;overflow:auto}
 .palette-menu .appearance{grid-column:1/-1;display:flex;justify-content:space-between;gap:3px}
 .palette-menu .appearance button[role]{width:auto;flex:auto;font:500 12px Inter;padding:6px 3px;color:white}
-.palette-menu .appearance button:is([aria-pressed=true],:hover){background:#12666e}
+.palette-menu .appearance button:is([aria-checked=true],:hover){background:#12666e}
 :root[data-palette]:not([data-arcade]) .xpro:not(.command){
  --bg:var(--x1-bg);--ink:var(--x1-text);--paper:var(--x1-surface);--accent:var(--x1-accent);--muted:var(--x1-text-muted);--line:color-mix(in srgb,var(--ink) 17%,var(--bg));--wash:color-mix(in srgb,var(--accent) 10%,var(--paper));background:transparent
 }
@@ -45,3 +45,7 @@
 .palette-menu .appearance{grid-row:1}
 :root:not([data-arcade]) .uni-nav #gateway-nav a:is(.active,:hover,:focus-visible){background:#28495d!important;color:white!important}
 @media(max-width:830px){:root:not([data-arcade]) #gateway-nav[data-open=true]{background:#102637!important}}
+/* Darker teal for small foregrounds on tinted controls. Keep the brand primary on solid actions. */
+:root[data-tone=light][data-palette]:not([data-arcade]) .xpro:not(.command){--accent:color-mix(in srgb,var(--x1-accent) 80%,#102637)}
+:root[data-tone=light][data-palette=mature-white] .xpro:not(.command){--accent:#05686c;--wash:#e3f2f2}
+:root[data-palette]:not([data-arcade]) .uni-nav .x1-mark.universe-mark{background:#f5f7f8;color:#102637;box-shadow:none}
