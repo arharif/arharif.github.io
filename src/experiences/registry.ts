@@ -93,7 +93,7 @@ export const routes = [
     "world-tour",
     "games",
     "World Tour",
-    "Explore five worlds and play six cyber missions.",
+    "Explore five connected worlds, 20 AI Guardian missions and the original cyber challenges.",
     "Select a destination, choose a stage and play. Use Legacy Trials for the original crest challenges.",
     ["world tour", "worlds", "unlock", "cyber city guardian", "network architect", "packet courier", "logic chamber", "resilience rescue", "memory matrix"],
   ),

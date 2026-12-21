@@ -155,6 +155,7 @@ test("solve three other trials from visible inputs and unlock the library", asyn
   }
   await expect(page.getByText(/Stage complete/)).toBeVisible();
   await page.goto("/world-tour/");
+  await page.getByRole("link",{name:/Legacy challenges/}).click();
   await expect(page.getByText(/Forgotten Library · Open/)).toBeEnabled();
   await page.goto("/arcade-trials/?id=1");
   await expect(tiles).toHaveCount(9);

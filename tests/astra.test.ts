@@ -51,3 +51,24 @@ for (let i = 0; i < 5; i++) {
     assert.equal(evaluate(c, i, 2).passed, false);
   });
 }
+import {
+  act,
+  checkpoint,
+  initial,
+  score,
+  stories,
+} from "../src/astra/campaign.ts";
+test("20 campaign receipts, no unsafe win or double reward", () => {
+  let g = initial;
+  assert.equal(stories.length, 20);
+  stories.forEach((row, index) => {
+    assert.equal(row.length, 12);
+    g = checkpoint.parse({ ...g, index, clues: [0, 1, 2], stage: 0 });
+    g = act(g, false, row[8]);
+    assert.equal(score(g), index * 100);
+    for (const j of [7, 9, 11]) g = checkpoint.parse(act(g, true, row[j]));
+    assert.equal(score(g), (index + 1) * 100);
+    assert.equal(score(act(g, true, row[11])), score(g));
+  });
+  assert.equal(checkpoint.safeParse({ ...g, version: 2 }).success, false);
+});

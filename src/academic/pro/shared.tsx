@@ -54,15 +54,7 @@ export const scale = [
 export const num = (n: number) =>
   n.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 export const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export const save = (name: string, data: unknown) => {
-  const a = document.createElement("a");
-  a.download = "X1-" + name + ".json";
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
-  );
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-};
+export {save} from "../../lib/saveJson";
 export function useDesk() {
   const store = useProject(),
     { project: p, change } = store,
