@@ -3,9 +3,10 @@
  --signature-tone:var(--x1-accent);
 }
 :root[data-tone=light]:not([data-arcade]):is([data-palette="onyx-black"],[data-palette=champagne-gold],[data-palette=deep-space],[data-palette=imperial-forest],[data-palette=starry-night],[data-palette=vintage-retro],[data-palette=crystal-amethyst],[data-palette=midnight-blue],[data-palette=aurora],[data-palette=chromatic-chaos]){
- color-scheme:light;--x1-text:#102637;--x1-text-muted:#526575;--x1-bg:color-mix(in srgb,var(--x1-secondary) 10%,white);--x1-surface:white;--x1-accent:color-mix(in srgb,var(--x1-secondary) 48%,#102637);
+ color-scheme:light;--x1-text:#102637;--x1-text-muted:#526575;--x1-bg:color-mix(in srgb,var(--x1-secondary) 10%,white);--x1-surface:white;--x1-accent:color-mix(in srgb,var(--x1-secondary) 38%,#102637);
 }
 :root[data-palette=crystal-amethyst][data-tone=light]:not([data-arcade]){--x1-bg:#efecfb;--x1-accent:#7354a5}
+:root[data-palette="onyx-black"][data-tone=light] .gateway em{color:var(--x1-accent)}
 :root[data-tone=dark]:not([data-arcade]):is([data-palette=mature-white],[data-palette=rainbow],[data-palette=nordic-pastel],[data-palette=ocean-breeze],[data-palette=crystal-frost],[data-palette=candy-universe]){
  color-scheme:dark;--x1-bg:#101a25;--x1-surface:#192733;--x1-text:#edf3f6;--x1-text-muted:#bac9d1;--x1-accent:color-mix(in srgb,var(--x1-secondary) 40%,white)
 }
