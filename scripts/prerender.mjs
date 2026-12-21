@@ -242,7 +242,7 @@ const publicRouteAssets = {
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
-    links: [readingFont],
+    links: ['<link rel="preload" as="font" href="/fonts/newsreader-normal.woff2" type="font/woff2" crossorigin>'],
   },
   "/games": {
     entry: "src/components/GamesHub.tsx",

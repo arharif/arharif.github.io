@@ -103,6 +103,7 @@ async function install(page: Page, isolated = false) {
   return {
     scope: () => logoutScope, sends: () => sent, verified: () => publishing, requests: () => authRequests,
     stopDelivery: () => { deliveryDenied = true; },
+    suspend: () => { suspended = true; },
     expire: () => { refreshDenied = true; }, refreshes: () => refreshes,
   };
 }
@@ -408,4 +409,48 @@ test("a verified publisher manages a collection and image, previews, publishes a
     .filter({ hasText: /^Image library$/ })
     .click();
   await expect(page.getByRole("button", { name: "Image 1 as cover" })).toBeVisible();
+});
+
+test("a role withdrawn during code entry cannot open Studio", async ({page}) => {
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page, administrator);
+  await expect(page.getByLabel("Verification code")).toBeVisible();
+  auth.suspend();
+  await verify(page, token);
+  await expect(page.getByRole("alert")).toContainText("could not open Publishing Studio");
+  expect(auth.verified()).toBe(false);
+  await expect(page.getByLabel("Password", {exact:true})).toBeVisible();
+  expect(await page.evaluate(() => Boolean(sessionStorage.getItem("x1-publishing-password-email-v2")))).toBe(false);
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/login$/);
+});
+
+test("expired pending verification stops submission and is discarded on reload", async ({page}) => {
+  await page.clock.install();
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page,administrator);
+  await page.getByLabel("Verification code").fill(token);
+  await page.clock.fastForward(301_000);
+  await expect(page.getByRole("button",{name:"Verify and sign in"})).toBeDisabled();
+  expect(auth.requests()).not.toContain("verify");
+  await page.reload();
+  await expect(page.getByLabel("Password",{exact:true})).toBeVisible();
+  expect(auth.verified()).toBe(false);
+});
+
+test("Studio removes access on server revocation at the next check", async ({page}) => {
+  await page.clock.install();
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page,administrator);
+  await verify(page,token);
+  await expect(page.getByRole("button",{name:"Logout",exact:true})).toBeVisible();
+  auth.suspend();
+  await page.clock.fastForward(61_000);
+  await expect(page).toHaveURL(/\/login$/);
+  await expect.poll(auth.verified).toBe(false);
+  await page.reload();
+  await expect(page.getByLabel("Password",{exact:true})).toBeVisible();
 });
