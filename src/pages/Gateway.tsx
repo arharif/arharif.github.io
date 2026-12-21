@@ -9,7 +9,7 @@ const worlds = [
     id: "academic",
     path: "/x1-academic",
     icon: ShieldCheck,
-    load: () => import("@/academic/app/AcademicApp"),
+    load: () => import("@/academic/pro/Professional"),
     title: "X1 Academic",
     sub: "Assess cybersecurity controls and plan improvements.",
     action: "Explore standards",
@@ -72,7 +72,7 @@ export function Gateway() {
             <div className="destination-art">
               {/* WebKit can fetch immediately on src or srcSet. Set dimensions and sizes first. */}
               <img
-                alt=""
+                alt={world.id === "academic" ? "Analyst reviewing network activity" : world.id === "insights" ? "Researcher in a sunlit library" : "Game controller on a blue desk"}
                 width="506"
                 height="850"
                 fetchPriority={world.id === "academic" ? "high" : "auto"}

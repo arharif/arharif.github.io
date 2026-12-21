@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Layers, ShieldCheck, Route, Radio, ArrowRight } from "lucide-react";
 import { useDesk, Title, Field, Chip, save, url } from "./shared";
-import { NetworkArt } from "./Library";
+import { Steps, useValidation } from "./Practice";
 import { Topology } from "./Topology";
 import { evaluate } from "./engine";
 import { stats } from "../console/project";
@@ -107,6 +107,7 @@ export function Labs() {
     [sector, S] = useState(""),
     [time, T] = useState(""),
     [type, Y] = useState("");
+  const recent = labs.find((l) => l.path === safeStorage.get("x1:last-lab"));
   const list = labs.filter(
     (l) =>
       (!sector || l.industry === sector || l.industry === "All sectors") &&
@@ -118,9 +119,47 @@ export function Labs() {
   return (
     <>
       <Title
-        title="Cyber labs"
+        title="Cyber Labs"
         sub="Choose a role, test a decision and inspect the consequences. Practice uses fictional data."
       />
+      <div className="lab-intro">
+        <section>
+          <img src="/art/practice/lab-0.webp" width="360" height="360" alt="" />
+          <div>
+            <small>Start here · 15 minutes</small>
+            <h2>Control fundamentals</h2>
+            <p>Learn how an access rule protects a service.</p>
+            <a className="btn primary" href={link("basics")}>
+              Start lab <ArrowRight />
+            </a>
+          </div>
+        </section>
+        <section>
+          <div>
+            <h2>Resume a lab</h2>
+            {recent ? (
+              <>
+                <p>{recent.skills}</p>
+                <a
+                  className="external"
+                  href={
+                    recent.path.startsWith("/")
+                      ? recent.path
+                      : link(recent.path)
+                  }
+                >
+                  {recent.name} <ArrowRight />
+                </a>
+              </>
+            ) : (
+              <p>
+                Your last activity will appear here. Practice on this device
+                with fictional data only.
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
       <div className="filters">
         <Field name="Search labs" value={q} set={Q} type="search" />
         <Field
@@ -157,42 +196,53 @@ export function Labs() {
           );
         })}
       </div>
-      <div className="grid four">
+      <div className="line spread">
+        <b role="status">{list.length} labs</b>
+        <button
+          onClick={() => {
+            Q("");
+            L("");
+            S("");
+            T("");
+            Y("");
+          }}
+        >
+          Clear filters
+        </button>
+      </div>
+      <div className="lab-grid">
         {list.map((l) => (
-          <section key={l.name} className="panel lab">
-            <div>
-              <Chip value={l.level} />
-            </div>
-            <h3>{l.name}</h3>
-            <p>{l.skills}</p>
-            <NetworkArt
-              labels={
-                l.path === "network"
-                  ? ["Guest", "Staff", "Gateway", "App", "Data"]
-                  : l.path === "crisis"
-                    ? ["Channel", "Branch", "Queue", "Ledger", "Relay"]
-                    : l.path === "basics"
-                      ? ["Staff", "Owner", "Policy", "Service", "Log"]
-                      : ["User", "Team", "Review", "Service", "Log"]
-              }
+          <article className="practice-card" key={l.name}>
+            <img
+              src={"/art/practice/lab-" + labs.indexOf(l) + ".webp"}
+              width="360"
+              height="360"
+              loading="lazy"
+              alt=""
             />
-            <small>
-              {l.role} · ~{l.time} min
-            </small>
-            <p>
-              Suggested background ·{" "}
-              {levels[levels.indexOf(l.level) - 1] || "None"}
-            </p>
-            <a
-              href={l.path.startsWith("/") ? l.path : link(l.path)}
-              className="btn"
-            >
-              {safeStorage.get("x1:pro:pass:" + l.path)
-                ? "Practise again"
-                : "Open lab"}{" "}
-              <ArrowRight />
-            </a>
-          </section>
+            <div>
+              <h2>{l.name}</h2>
+              <small>
+                {l.level} · {l.time} min
+              </small>
+              <p>{l.skills}</p>
+              <a
+                className="btn primary"
+                aria-label={
+                  (safeStorage.get("x1:pro:pass:" + l.path)
+                    ? "Practise again · "
+                    : "Open lab · ") + l.name
+                }
+                href={l.path.startsWith("/") ? l.path : link(l.path)}
+                onClick={() => safeStorage.set("x1:last-lab", l.path)}
+              >
+                {safeStorage.get("x1:pro:pass:" + l.path)
+                  ? "Practise again"
+                  : "Open lab"}{" "}
+                <ArrowRight />
+              </a>
+            </div>
+          </article>
         ))}
       </div>
       {!list.length && (
@@ -249,14 +299,13 @@ export function Training({ log, suggest }: { log: string; suggest: string }) {
 export function Sandbox() {
   const { desk, link } = useDesk(),
     basic = desk === "basics",
-    [employee, A] = useState(false),
-    [guest, B] = useState(true),
-    [online, O] = useState(true),
+    { runs, append, warning } = useValidation(desk),
+    previous = runs.at(-1)?.rules,
+    [employee, A] = useState(previous?.[0] ?? false),
+    [guest, B] = useState(previous?.[1] ?? true),
+    [online, O] = useState(previous?.[2] ?? true),
     [guided, G] = useState(true),
-    [runs, R] = useState<
-      { time: string; rules: boolean[]; result: ReturnType<typeof evaluate> }[]
-    >([]),
-    [fresh, F] = useState(false);
+    [fresh, F] = useState(!!previous);
   const last = fresh ? runs.at(-1) : undefined,
     passed = last?.result.every((r) => r.pass);
   const clients = basic
@@ -264,14 +313,10 @@ export function Sandbox() {
     : ["Employee", "Guest"];
   function run() {
     const result = evaluate(employee, guest, online);
-    R([
-      ...runs,
-      {
-        time: new Date().toISOString(),
-        rules: [employee, guest, online],
-        result,
-      },
-    ]);
+    append({
+      time: new Date().toISOString(),
+      rules: [employee, guest, online],
+    });
     F(true);
     if (result.every((r) => r.pass))
       safeStorage.set("x1:pro:pass:" + desk, today());
@@ -299,6 +344,10 @@ export function Sandbox() {
           Exit
         </a>
       </Title>
+      <Steps
+        step={last ? 3 : employee || !guest || !online || runs.length ? 1 : 0}
+      />
+      {warning && <p role="alert">{warning}</p>}
       <div className="grid wide">
         <Topology
           network
@@ -315,7 +364,9 @@ export function Sandbox() {
                   : "Offline"
                 : i === 3
                   ? "Protected"
-                  : "Client",
+                  : i < 2 && last
+                    ? last.result[i].actual
+                    : "Client",
             role: [
               "Authorised business user",
               "Untrusted visitor",
@@ -380,7 +431,7 @@ export function Sandbox() {
         <section className="panel">
           <h2>Validation results</h2>
           <div className="scroll">
-            <table>
+            <table aria-live="polite">
               <thead>
                 <tr>
                   <th>Source</th>
@@ -426,6 +477,10 @@ export function Sandbox() {
         </section>
         <section className="panel">
           <h2>Activity log</h2>
+          <small>
+            Latest 50 validations on this device. Restore settings and run again
+            to retest.
+          </small>
           {runs.length === 0 && <p>Awaiting first validation.</p>}
           {runs.map((v, i) => (
             <button

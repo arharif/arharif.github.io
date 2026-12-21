@@ -1,0 +1,403 @@
+.xpro:not(.night) {
+  --bg: #f6f8fa;
+  --line: #d9e3e8;
+  --ink: #102238;
+  --muted: #495f72;
+  --accent: #066f72;
+}
+.xpro .rail {
+  background: linear-gradient(170deg, #11283b, #0c1d31);
+  overflow-y: auto;
+}
+.xpro .rail nav a[aria-current] {
+  background: #087477;
+}
+.xpro .rail-extras {
+  margin-top: auto;
+  padding: 20px 10px 8px;
+  display: grid;
+  gap: 12px;
+  color: #daedf3;
+  font-size: 13px;
+}
+.xpro .rail-extras .replay-intro {
+  color: inherit;
+  background: none;
+  border: none;
+  justify-content: start;
+  padding: 0;
+}
+.xpro .universe {
+  margin-top: 0;
+}
+.xpro .practice-banner,
+.xpro .lab-intro section,
+.xpro .practice-card {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.xpro .practice-banner {
+  min-height: 190px;
+  margin: 20px 0;
+  background: linear-gradient(115deg, var(--wash), var(--paper));
+}
+.xpro .practice-banner > div {
+  width: 51%;
+  padding: clamp(18px, 2vw, 36px);
+}
+.xpro .practice-banner img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 38%;
+  clip-path: polygon(10% 0, 100% 0, 100% 100%, 0% 100%);
+}
+.xpro .practice-banner h2 {
+  font-size: clamp(22px, 2.1vw, 34px);
+}
+.xpro .practice-banner p {
+  margin-bottom: 16px;
+}
+.xpro .function-map {
+  position: relative;
+  isolation: isolate;
+  width: 176px;
+  height: 168px;
+  max-width: 100%;
+  font-size: 11px;
+}
+.xpro .function-map::before {
+  content: "";
+  position: absolute;
+  inset: 15%;
+  border: 5px solid #91c9cb;
+  border-radius: 100%;
+}
+.xpro .function-map > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: white;
+  background: #146990;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  width: 34%;
+  height: 35%;
+  font-size: inherit;
+  font-weight: 650;
+}
+.xpro .function-map > :first-child {
+  left: 50%;
+  top: 50%;
+  background: #11283b;
+}
+.xpro .function-map > :nth-child(2) {
+  left: 50%;
+  top: 16%;
+  background: #007478;
+}
+.xpro .function-map > :nth-child(3) {
+  left: 83%;
+  top: 40%;
+}
+.xpro .function-map > :nth-child(4) {
+  left: 70%;
+  top: 80%;
+  background: #325c99;
+}
+.xpro .function-map > :nth-child(5) {
+  left: 30%;
+  top: 80%;
+  background: #00675d;
+}
+.xpro .function-map > :nth-child(6) {
+  left: 17%;
+  top: 40%;
+  background: #185f71;
+}
+.xpro .function-map button:is(:hover, [aria-pressed="true"]) {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 2;
+}
+.xpro .large .function-map {
+  width: min(290px, 95%);
+  height: auto;
+  aspect-ratio: 1.05;
+  font-size: clamp(12px, 1vw, 15px);
+  margin-block: 8px;
+}
+.xpro .framework-wrap {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.xpro .framework-wrap:hover,
+.xpro .framework-wrap:focus-within,
+.xpro .practice-card:focus-within {
+  border-color: var(--accent);
+}
+.xpro .framework-wrap .framework {
+  border: none;
+  box-shadow: none;
+  flex: 1;
+  margin: 0;
+}
+.xpro .framework-wrap .illustration {
+  min-height: 193px;
+}
+.xpro .framework-wrap .peek {
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+  color: var(--accent);
+}
+.xpro .list .framework-wrap {
+  margin-top: 12px;
+}
+.xpro .brief-preview {
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(100%, 440px);
+  height: 100dvh;
+  max-height: none;
+  max-width: 100%;
+  padding: 28px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: -8px 0 32px #07192b25;
+}
+.xpro .brief-preview::backdrop {
+  background: #10223855;
+}
+.xpro .brief-preview .btn,
+.xpro .deck aside .btn {
+  width: 100%;
+  margin-block: 5px;
+}
+.xpro .brief-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) minmax(190px, 22%);
+  gap: 16px;
+  align-items: start;
+  margin-top: 18px;
+}
+.xpro .deck.presenting {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  padding: clamp(14px, 3vw, 46px);
+  overflow: auto;
+}
+.xpro .brief-layout nav {
+  display: grid;
+  gap: 6px;
+}
+.xpro .brief-layout nav button {
+  text-align: left;
+  justify-content: flex-start;
+}
+.xpro .brief-layout nav [aria-current] {
+  background: var(--wash);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.xpro .deck .slide {
+  padding: clamp(16px, 2vw, 36px);
+  min-height: 400px;
+  font-size: 16px;
+}
+.xpro .deck h1 {
+  margin: 12px 0;
+  font-size: clamp(24px, 2.2vw, 40px);
+}
+.xpro .deck aside p {
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+}
+.xpro .deck details {
+  margin: 16px 0;
+}
+.xpro .lab-grid,
+.xpro .lab-intro {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 18px 0;
+}
+.xpro .lab-intro {
+  grid-template-columns: 1.65fr 1fr;
+}
+.xpro .lab-intro section:first-child {
+  background: linear-gradient(115deg, var(--paper), var(--wash));
+}
+.xpro :is(.lab-intro section, .practice-card) > div {
+  padding: 16px;
+  flex: 1;
+}
+.xpro :is(.lab-intro, .practice-card) img {
+  width: 33%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+  inset: 0 auto 0 0;
+}
+.xpro :is(.lab-intro, .practice-card) img + div {
+  margin-left: 33%;
+}
+.xpro .practice-card h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.xpro .practice-card p {
+  font-size: 13px;
+  margin: 8px 0 12px;
+}
+.xpro .practice-steps {
+  display: flex;
+  list-style: none;
+  margin: 15px 0 24px;
+  padding: 0;
+  align-items: center;
+}
+.xpro .practice-steps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.xpro .practice-steps b {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 28px;
+  aspect-ratio: 1;
+  background: var(--line);
+}
+.xpro .practice-steps [data-reached="true"] b {
+  background: var(--accent);
+  color: var(--paper);
+}
+.xpro .practice-steps li:not(:last-child)::after {
+  content: "";
+  height: 2px;
+  background: var(--line);
+  flex: 1;
+  margin-right: 10px;
+}
+.xpro .practice-steps [aria-current] {
+  color: var(--accent);
+}
+.xpro .canvas .node svg {
+  color: var(--accent);
+}
+.xpro .node.Deny rect {
+  stroke: #b23c44;
+}
+.xpro .node.Allow rect {
+  stroke: #237a55;
+}
+@media (max-width: 1330px) {
+  .xpro .lab-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xpro .brief-layout {
+    grid-template-columns: minmax(0, 1fr) 220px;
+  }
+  .xpro .brief-layout nav {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 1060px) {
+  .xpro .rail-extras {
+    display: none;
+  }
+  .xpro .rail {
+    overflow: visible;
+  }
+  .xpro .rail .universe {
+    display: flex;
+    font-size: 12px;
+    padding: 6px;
+  }
+  .xpro .rail {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 850px) {
+  .xpro .brief-layout,
+  .xpro .lab-intro,
+  .xpro .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xpro .brief-layout nav {
+    grid-template-columns: 1fr 1fr;
+  }
+  .xpro .rail .universe {
+    display: none;
+  }
+  .xpro .rail nav a {
+    padding: 7px;
+  }
+  .xpro .practice-steps li {
+    font-size: 12px;
+    flex-direction: column;
+  }
+  .xpro .practice-steps li::after {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .xpro .practice-banner > div {
+    width: 65%;
+  }
+  .xpro .practice-banner img {
+    width: 37%;
+    object-position: 78% center;
+  }
+  .xpro .practice-banner p {
+    font-size: 13px;
+  }
+  .xpro .rail nav a {
+    flex-direction: column;
+    min-height: 48px;
+    padding: 5px 2px;
+    font-size: 11px;
+  }
+  .xpro .rail .universe {
+    display: block;
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    font-size: 0;
+  }
+  .xpro .brief-layout nav button {
+    font-size: 12px;
+  }
+  .xpro .practice-steps li {
+    font-size: 11px;
+  }
+  .xpro .practice-card h2 {
+    font-size: 16px;
+  }
+  .xpro .lab-intro section > div {
+    padding: 12px;
+  }
+}

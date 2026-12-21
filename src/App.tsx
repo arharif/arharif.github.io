@@ -226,7 +226,7 @@ export default function App() {
   const practice = activity?.area === 'academic' || activity?.area === 'field' || /^\/(knowledge-atlas|decision-lab)\/?$/.test(location.pathname);
   const query = new URLSearchParams(location.search);
   const professional = !query.has("classic") && ((/^\/x1-academic\/?$/.test(location.pathname) && (query.has("desk") || (!query.has("view") && !query.has("area") && !query.has("goal") && !query.has("coverage") && (!location.hash || location.hash==="#main")))) || !query.has("id") && /^\/crisis-room\/?$/.test(location.pathname));
-  if(professional) return <ErrorBoundary><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense></ErrorBoundary>;
+  if(professional) return <ErrorBoundary><UniverseTransition/><CommandCentre/><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense>{location.pathname.startsWith("/crisis-room") && <Suspense fallback={null}><SiteAssistantLauncher/></Suspense>}</ErrorBoundary>;
   const page = practice ? <AcademicActivity/> : academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
   return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>

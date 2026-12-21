@@ -151,9 +151,6 @@ for (const page of pages) {
       ...Array.from(modules, f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
       '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
     ];
-    if (!page.path) {
-      early.unshift('<link rel="preload" as="image" media="(max-width:760px)" href="/art/campus/small.webp"><link rel="preload" as="image" media="(min-width:761px)" href="/art/campus/campus.webp">');
-    }
     html = html.replace("</head>", early.join("") + "</head>");
   }
   if (page.path === "/progress")
@@ -243,11 +240,7 @@ const publicRouteAssets = {
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
-    links: [
-      '<link rel="preload" as="image" href="/art/insights-observatory-mobile.webp" media="(max-width: 620px)" fetchpriority="high">',
-      '<link rel="preload" as="image" href="/art/insights-observatory.webp" media="(min-width: 621px)" fetchpriority="high">',
-      headlineFont,
-    ],
+    links: [readingFont],
   },
   "/games": {
     entry: "src/components/GamesHub.tsx",

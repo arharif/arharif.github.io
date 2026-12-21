@@ -20,6 +20,8 @@ test("frameworks lead to three workspaces and retain the selected theme", async 
   await expect(page.getByRole("heading", { name: "Plan & Implement", exact: true })).toBeVisible();
   await expect(page.getByLabel("Standard edition")).toHaveValue("pci-dss");
   await page.getByRole("link", { name: "X1 Academic overview" }).click();
+  await expect(page.locator(".xpro .brand")).toBeVisible();
+  await page.goto(base+"?classic=1");
   await expect(page.locator(".x1-mark")).toBeVisible();
   await page.getByRole("button", { name: "Open theme selector" }).click();
   await page.getByRole("menuitemradio", { name: "Activate Rainbow" }).click();

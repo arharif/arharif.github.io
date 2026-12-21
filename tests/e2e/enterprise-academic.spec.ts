@@ -66,7 +66,7 @@ const cases = [
 ] as const;
 for(const scenario of cases){
   test(scenario.title+' demo includes linked workpapers, calculated dashboards and editable isolated data',async({page})=>{
-    await page.goto('/x1-academic');
+    await page.goto('/x1-academic?classic=1');
     await page.getByRole('link',{name:`Try Demo for ${scenario.title}`,exact:true}).click();
     await expect(page.locator('.xc-workhead')).toContainText(scenario.company);
     await expect(page.locator('.demo-status')).toBeVisible();
@@ -109,7 +109,7 @@ for(const scenario of cases){
 }
 
 test('catalogue filters are shareable and a demo preserves personal work', async ({page}) => {
-  await page.goto('/x1-academic');
+  await page.goto('/x1-academic?classic=1');
   await page.getByRole('button', {name:'Practitioner workpapers'}).click();
   await expect(page.locator('.standard-card')).toHaveCount(3);
   await page.reload();
@@ -120,10 +120,10 @@ test('catalogue filters are shareable and a demo preserves personal work', async
   await page.getByRole('button', {name:'Add workpaper'}).click();
   await page.getByLabel('Critical process or service').fill('Personal continuity record');
   await page.getByRole('button', {name:'Save workpaper'}).click();
-  await page.goto('/x1-academic');
+  await page.goto('/x1-academic?classic=1');
   await page.getByRole('link', {name:'Try Demo for ISO 22301'}).click();
   await expect(page.locator('.demo-status')).toHaveText('SAMPLE DATA · Fictional demo');
-  await page.goto('/x1-academic');
+  await page.goto('/x1-academic?classic=1');
   await expect(page.getByRole('region', {name:'Continue an assessment'})).toHaveCount(0);
   await page.getByRole('link', {name:'Try Demo for ISO 22301'}).click();
   await page.getByRole('button', {name:'Return to my assessment', exact:true}).click();

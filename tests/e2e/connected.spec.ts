@@ -19,7 +19,7 @@ for (const [width, theme] of [
       const errors: string[] = [];
       page.on("pageerror", (e) => errors.push(e.message));
       for (const r of routes) {
-        const res = await page.goto(r.path + "/");
+        const res = await page.goto(r.path + (r.path==="/crisis-room"?"/?classic=1":"/"));
         expect(res?.status()).toEqual(200);
         await expect(page.locator(".xp h1")).toHaveText(r.title);
         await expect(page.locator(".xp > .xp-split,.xp > .xp-picker").first()).toBeVisible();
@@ -189,7 +189,7 @@ test("command search and existing Assistant guide users into an activity", async
   const dialog = page.getByRole("dialog", { name: "Search X1" });
   await dialog.getByRole("searchbox").fill("Crisis Room");
   await dialog.getByRole("link", { name: "X1 Crisis Room" }).click();
-  await expect(page.locator(".xp h1")).toHaveText("Crisis Room");
+  await expect(page.locator(".xpro h1")).toHaveText("Payments at cutoff");
   await page.getByLabel("Open X1 assistant").click();
   await expect(page.locator(".assistant-welcome-body")).toContainText("Start untimed");
   const input = page.getByLabel("Ask X1 about this website");

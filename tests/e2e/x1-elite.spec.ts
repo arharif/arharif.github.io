@@ -79,7 +79,7 @@ test("a published article renders its cover and a draft stays out of Insights", 
   await page.route("https://covers.example.test/editorial.webp", (route) => route.fulfill({
     status: 200,
     contentType: "image/webp",
-    path: "public/art/insights-observatory-mobile.webp",
+    path: "public/art/practice/03.webp",
   }));
   await page.addInitScript(() => localStorage.setItem("arharif-local-content", JSON.stringify([
     { id: "public-cover-fixture", slug: "public-cover", title: "Cover fixture", status: "published", coverImageUrl: "https://covers.example.test/editorial.webp", contentType: "article", body: "Public content." },
@@ -88,7 +88,7 @@ test("a published article renders its cover and a draft stays out of Insights", 
   await page.goto("/insights-innovation");
   const cover = page.locator(".editorial-card img");
   await expect(cover).toHaveAttribute("src", "https://covers.example.test/editorial.webp");
-  await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(720);
+  await expect.poll(() => cover.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(960);
   await expect(page.getByText("Draft cover fixture")).toHaveCount(0);
 });
 
