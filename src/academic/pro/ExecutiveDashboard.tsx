@@ -152,12 +152,24 @@ export function Roadmap() {
 function Actions({ rows }: { rows: Rows }) {
   const { link } = useDesk();
   const [owner, set] = useState(""),
-    [phase, stage] = useState("");
-  const shown = rows.filter(
+    [phase, stage] = useState(""),
+    [cell, selectCell] = useState("");
+  const urgency = (row: Rows[number]) =>
+    !row.open
+      ? "Closed"
+      : !row.v.due
+        ? "Undated"
+        : row.v.due < today()
+          ? "Overdue"
+          : "Scheduled";
+  const key = (r: Rows[number]) =>
+    (r.v.priority || "Unprioritised") + " · " + urgency(r);
+  const matches = rows.filter(
     (r) =>
       (!owner || owner === (r.v.owner || "Unassigned")) &&
       (!phase || phase === (r.open ? "Open" : "Closed")),
   );
+  const shown = matches.filter((r) => !cell || key(r) === cell);
   return (
     <section className="panel">
       <h2>Remediation roadmap</h2>
@@ -166,15 +178,63 @@ function Actions({ rows }: { rows: Rows }) {
           name="Filter action owner"
           options={["", ...new Set(rows.map((x) => x.v.owner || "Unassigned"))]}
           value={owner}
-          set={set}
+          set={(value) => {
+            set(value);
+            selectCell("");
+          }}
         />
         <Field
           name="Action filter"
           options={["", "Open", "Closed"]}
           value={phase}
-          set={stage}
+          set={(value) => {
+            stage(value);
+            selectCell("");
+          }}
         />
       </div>
+      {!!matches.length && (
+        <details open>
+          <summary>
+            Priority matrix · {shown.length} of {matches.length} actions
+          </summary>
+          <div className="priorities">
+            {["Critical", "High", "Routine", "Unprioritised"].map(
+              (priority) => (
+                <div key={priority}>
+                  <strong>{priority}</strong>
+                  {["Overdue", "Scheduled", "Undated", "Closed"].map(
+                    (label) => {
+                      const choice = priority + " · " + label;
+                      const count = matches.filter(
+                        (r) => key(r) === choice,
+                      ).length;
+                      return (
+                        <button
+                          key={choice}
+                          disabled={!count}
+                          aria-label={choice + " · " + count}
+                          aria-pressed={cell === choice}
+                          onClick={() =>
+                            selectCell(cell === choice ? "" : choice)
+                          }
+                        >
+                          {label} <b>{count}</b>
+                        </button>
+                      );
+                    },
+                  )}
+                </div>
+              ),
+            )}
+          </div>
+          {cell && (
+            <button onClick={() => selectCell("")}>
+              Clear priority filter
+            </button>
+          )}
+        </details>
+      )}
       {!shown.length && <p>No matching actions recorded.</p>}
       {shown.map(({ id, v, title, state, open }) => (
         <details className="milestone" key={id}>
@@ -207,6 +267,257 @@ function Actions({ rows }: { rows: Rows }) {
       ))}
     </section>
   );
+}
+function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
+  const { link } = useDesk();
+  const { f, l } = data;
+  const tests = rows.filter((r) => r.tested);
+  if (!tests.length || f === "pci-dss") return null;
+  const record = (id: string, body: React.ReactNode) => (
+    <a
+      key={id}
+      className="external record observation"
+      href={link("assess", id)}
+    >
+      <strong>{id}</strong>
+      {body}
+    </a>
+  );
+  const comparison = (
+    label: string,
+    actual: string,
+    target: string,
+    unit: string,
+  ) => {
+    const known = !!actual?.trim() && !!target?.trim();
+    const min = known ? Math.min(0, +actual, +target) : 0;
+    const max = known ? Math.max(0, +actual, +target) : 0;
+    const range = max - min;
+    return (
+      <span className="compare">
+        <span>
+          {label} · {actual || "—"} / {target || "—"} {unit}
+        </span>
+        {known && Number.isFinite(range) && range > 0 && (
+          <span className="pairs" aria-hidden="true">
+            {[+actual, +target].map((n, i) => (
+              <i
+                key={i}
+                style={{
+                  background: i ? "var(--warning)" : "var(--accent)",
+                  marginLeft: (100 * (Math.min(0, n) - min)) / range + "%",
+                  width: (100 * Math.abs(n)) / range + "%",
+                }}
+              />
+            ))}
+          </span>
+        )}
+      </span>
+    );
+  };
+  if (f === "iso-27001") {
+    return (
+      <>
+        <h3>Statement of Applicability</h3>
+        {["Management clauses", "Annex A controls"].map((name, i) => {
+          const a = rows.filter((r) => Number(r.id.startsWith("A.")) === i);
+          const covered = a.filter((r) => r.tested).length;
+          return (
+            <details key={name}>
+              <summary>
+                {name} · {covered} / {a.length} assessed
+              </summary>
+              {a.map(({ id, v, state }) =>
+                record(
+                  id,
+                  <span>
+                    {state} · {v.rationale || "No justification"}{" "}
+                    {v.treatment && state !== "Excluded" && " · " + v.treatment}
+                  </span>,
+                ),
+              )}
+            </details>
+          );
+        })}
+      </>
+    );
+  }
+  if (f === "nist-800-53") {
+    return (
+      <>
+        <h3>POA&amp;M · open actions over time</h3>
+        <small>Entire workspace · snapshots use the scope at capture.</small>
+        {!l.history.length && (
+          <p>No history recorded. Capture a snapshot below.</p>
+        )}
+        {l.history.map((h, i) => (
+          <div className="breakdown" key={i}>
+            <span>{new Date(h.at).toLocaleDateString()}</span>
+            <meter
+              aria-label="Open actions"
+              min={0}
+              max={Math.max(1, ...l.history.map((s) => s.open))}
+              value={h.open}
+            />
+            <b>{h.open} open</b>
+          </div>
+        ))}
+        <details>
+          <summary>Determination statements and objects</summary>
+          {tests.map(({ id, v }) =>
+            record(
+              id,
+              <span>
+                {v.objective} · {v.method} · {v.objects}
+              </span>,
+            ),
+          )}
+        </details>
+      </>
+    );
+  }
+  if (f === "dora")
+    return (
+      <>
+        <h3>Critical function dependencies</h3>
+        {counts(tests, "service").map(([service, n]) => {
+          const dependencies = tests.filter((r) => r.v.service === service);
+          return (
+            <details key={service} open>
+              <summary>
+                {service} · {counts(dependencies, "supplier").length}{" "}
+                dependencies across {n} duties
+              </summary>
+              {dependencies.map(({ id, v }) =>
+                record(
+                  id,
+                  <span>
+                    ↳ {v.supplier} · {v.contract} · {v.incident} ·{" "}
+                    {v.deadline || "Undated"}
+                  </span>,
+                ),
+              )}
+            </details>
+          );
+        })}
+      </>
+    );
+  if (f === "gdpr" || f === "eu-ai-act") {
+    const ai = f === "eu-ai-act";
+    return (
+      <>
+        <h3>
+          {ai
+            ? "Operator duties by effective date"
+            : "Rights and breach deadlines"}
+        </h3>
+        {tests
+          .slice()
+          .sort((a, b) =>
+            (a.v.deadline || "~").localeCompare(b.v.deadline || "~"),
+          )
+          .map(({ id, v, state }) =>
+            record(
+              id,
+              <>
+                <strong>
+                  {v.deadline || (ai ? "Verify date" : "Undated")}
+                </strong>
+                <span>
+                  {ai
+                    ? [v.role, v.class, v.oversight + " oversight"].join(" · ")
+                    : [v.basis, v.rights, v.incident].join(" · ")}{" "}
+                  · {state}
+                </span>
+              </>,
+            ),
+          )}
+      </>
+    );
+  }
+  if (f === "soc-2" || f === "itgc") {
+    const point = f === "soc-2" && l.scope.type !== "Type 2";
+    return (
+      <>
+        <h3>
+          {point
+            ? "Design at the examination date"
+            : "Test samples and exceptions"}
+        </h3>
+        {!point && (
+          <small>
+            Items tested / population. Each control has its own population.
+          </small>
+        )}
+        {tests.map(({ id, v }) =>
+          record(
+            id,
+            <>
+              <span>{v.assertion || v.mapping}</span>
+              {v.from && (
+                <span>
+                  {v.from}
+                  {!point && " – " + (v.through || "Unconfirmed")}
+                </span>
+              )}
+              {point ? (
+                <span>{v.design}</span>
+              ) : (
+                <>
+                  {comparison("Sample", v.sample, v.population, "items")}
+                  <span>
+                    {v.operation} · {v.exceptions || "—"} exceptions
+                  </span>
+                </>
+              )}
+            </>,
+          ),
+        )}
+      </>
+    );
+  }
+  if (f === "iso-22301")
+    return (
+      <>
+        <h3>Recovery exercises · actual / objective</h3>
+        {tests
+          .slice()
+          .sort((a, b) =>
+            (a.v.deadline || "~").localeCompare(b.v.deadline || "~"),
+          )
+          .map(({ id, v }) =>
+            record(
+              id,
+              <>
+                <span>
+                  {v.deadline || "Undated"} · {v.service} → {v.bia}
+                </span>
+                {comparison("RTO", v.restore, v.rto, "min")}
+                {comparison("RPO", v.loss, v.rpo, "min")}
+              </>,
+            ),
+          )}
+      </>
+    );
+  if (f === "nist-ai-rmf")
+    return (
+      <>
+        <h3>Observed measures / thresholds</h3>
+        {tests.map(({ id, v }) =>
+          record(
+            id,
+            <>
+              <span>{v.metric}</span>
+              {comparison(v.direction, v.observed, v.limit, "")}
+              <span>
+                {v.uncertainty} · {v.treatment}
+              </span>
+            </>,
+          ),
+        )}
+      </>
+    );
+  return null;
 }
 function Detail({ data, rows }: { data: Report; rows: Rows }) {
   const { link } = useDesk(),
@@ -286,68 +597,7 @@ function Detail({ data, rows }: { data: Report; rows: Rows }) {
           AOC.
         </p>
       )}
-      {tests
-        .slice()
-        .sort((a, b) =>
-          (a.v.deadline || "~").localeCompare(b.v.deadline || "~"),
-        )
-        .map(({ id, v }) => {
-          const detail =
-            f === "nist-ai-rmf"
-              ? [
-                  v.metric,
-                  v.observed || "Unmeasured",
-                  v.direction,
-                  v.limit,
-                  v.uncertainty,
-                  v.treatment,
-                ]
-              : f === "iso-22301"
-                ? [
-                    v.service,
-                    v.bia,
-                    v.deadline || "Undated exercise",
-                    "RTO " + v.rto + " / actual " + (v.restore || "—"),
-                    "RPO " + v.rpo + " / actual " + (v.loss || "—") + " min",
-                  ]
-                : f === "itgc" || f === "soc-2"
-                  ? [
-                      v.assertion || v.mapping,
-                      v.from,
-                      v.through,
-                      v.sample
-                        ? "Sample " +
-                          v.sample +
-                          " / " +
-                          v.population +
-                          " · exceptions " +
-                          v.exceptions
-                        : "No operating sample",
-                    ]
-                  : f === "dora"
-                    ? [
-                        v.service,
-                        v.supplier,
-                        v.contract,
-                        v.incident,
-                        v.deadline || "Undated",
-                      ]
-                    : f === "gdpr"
-                      ? [v.basis, v.rights, v.incident, v.deadline || "Undated"]
-                      : f === "eu-ai-act"
-                        ? [
-                            v.role,
-                            v.class,
-                            v.deadline || "Effective date unknown",
-                            v.oversight,
-                          ]
-                        : [];
-          return detail.length ? (
-            <a key={id} className="external record" href={link("assess", id)}>
-              {id} · {detail.filter(Boolean).join(" · ")}
-            </a>
-          ) : null;
-        })}
+      <DecisionView data={data} rows={rows} />
     </section>
   );
 }
@@ -479,6 +729,12 @@ export function Intelligence({ data }: { data: Report }) {
             <h2>
               {f === "nist-csf-2" ? "Evidence coverage" : "Findings by status"}
             </h2>
+            {f === "nist-csf-2" && (
+              <small>
+                Ring · reviewed outcomes / all selected references, including
+                unresolved scope
+              </small>
+            )}
             <div className="ringrow">
               <div
                 className="ring"
@@ -489,7 +745,7 @@ export function Intelligence({ data }: { data: Report }) {
                     : f === "nist-csf-2"
                       ? "conic-gradient(var(--positive) " +
                         (x.applicable
-                          ? ratio(x.reviewed, x.applicable)
+                          ? ratio(x.reviewed, selected.length)
                           : "0%") +
                         ",var(--line) 0)"
                       : "conic-gradient(" + ring + ")",
@@ -497,7 +753,7 @@ export function Intelligence({ data }: { data: Report }) {
               >
                 <strong>
                   {f === "nist-csf-2"
-                    ? ratio(x.reviewed, x.applicable)
+                    ? ratio(x.reviewed, selected.length)
                     : selected.length}
                 </strong>
               </div>

@@ -9,6 +9,7 @@ import {
   emptyLedger,
   totals,
   filled,
+  secondReview,
   inactive,
   type Values,
   type Ledger,
@@ -135,7 +136,8 @@ export function exercise(p: Project) {
     if (i % m.states.length && finding !== "Not Applicable") {
       v.action = m.correction;
       v.progress = "Open";
-      v.priority = "High";
+      v.priority = i % 2 ? "High" : "Critical";
+      v.due = "2027-0" + ((i % 3) + 1) + "-15";
       v.criteria = "Repeat the documented procedure and resolve the exception.";
     }
     l.entries[id] = v;
@@ -151,8 +153,7 @@ export function completed(v: Values) {
   return (
     v.progress === "Closed" &&
     [v.action, v.owner, v.criteria, v.retest, v.verifier].every(filled) &&
-    v.verification === "Verified" &&
-    v.verifier.trim() !== v.reviewer?.trim()
+    secondReview(v)
   );
 }
 export function intelligence(p: Project) {
@@ -162,15 +163,30 @@ export function intelligence(p: Project) {
     now = today();
   const groups = catalogue(f).groups;
   const rows = scoped(p).map(({ id, group, title }) => {
-    const v: Values = l.entries[id] ?? {},
-      state = classify(f, l.scope, id, v, now);
+    const v: Values = { ...l.entries[id] };
+    if (f === "soc-2" && l.scope.type !== "Type 2") {
+      // Preserve Type 2 workpapers in storage, never project them into a Type 1 report.
+      for (const key of [
+        "through",
+        "operation",
+        "population",
+        "sample",
+        "sampling",
+        "exceptions",
+      ])
+        delete v[key];
+    }
+    const state = classify(f, l.scope, id, v, now);
     const tested = !inactive.includes(state);
     const gap =
       tested &&
       (f === "nist-csf-2"
         ? m.states.indexOf(state) > m.states.indexOf(v.target)
         : state !== m.states[0]);
-    const open = gap || state === "Not Tested" || (!!v.action && !completed(v));
+    const open =
+      gap ||
+      state === "Not Tested" ||
+      (filled(v.action) && (!tested || !completed(v)));
     return { id, group, title, v, state, tested, open, gap };
   });
   const indexed = catalogue(f).items.filter(
@@ -198,9 +214,9 @@ export function intelligence(p: Project) {
     : metrics.assessed < metrics.total - metrics.excluded - metrics.na
       ? "Resolve scope, missing tests and evidence review before drawing conclusions."
       : "Recheck the scope and evidence with an independent reviewer.";
-  const scope = m.scope.map(
-    ([key, label]) => label + " · " + (l.scope[key] || "Unspecified"),
-  );
+  const scope = m.scope
+    .filter(([k]) => k !== "end" || l.scope.type === "Type 2")
+    .map(([key, label]) => label + " · " + (l.scope[key] || "Unspecified"));
   if (f === "nist-800-53")
     scope.push(
       "Baseline · " +
@@ -276,7 +292,10 @@ export function management(p: Project) {
     findings: d.rows.map(({ id, state, v }) => ({
       id,
       state,
-      review: v.review || "Unknown",
+      review:
+        !inactive.includes(state) || state === "Not Applicable"
+          ? v.review
+          : "Unconfirmed",
       action: v.action,
       owner: v.owner,
       due: v.due,

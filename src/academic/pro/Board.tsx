@@ -1,4 +1,4 @@
-import { Intelligence } from "./Intelligence";
+import { Intelligence } from "./ExecutiveDashboard";
 import { intelligence } from "./intelligence";
 import { allocation } from "./investment";
 import { useState } from "react";

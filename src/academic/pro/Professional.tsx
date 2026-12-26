@@ -74,7 +74,7 @@ const views = {
   ratings: Assessment,
   assess: lazy(() => import("./Findings")),
   roadmap: lazy(() =>
-    import("./Intelligence").then((m) => ({ default: m.Roadmap })),
+    import("./ExecutiveDashboard").then((m) => ({ default: m.Roadmap })),
   ),
   maturity: Dashboard,
   monitor: Dashboard,

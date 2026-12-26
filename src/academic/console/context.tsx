@@ -194,8 +194,7 @@ export function ProjectProvider({
       const raw=await file.text();
       const p = parseProject(JSON.stringify(JSON.parse(raw)));
       if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
-      if(!raw&&p.demo)p.findings=exercise(p);
-    if (p.framework !== framework)
+      if (p.framework !== framework)
         throw Error(
           "Select the matching standard before importing this project.",
         );

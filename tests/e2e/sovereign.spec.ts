@@ -84,7 +84,9 @@ test("Personal PCI testing and legacy planning restore without conversion", asyn
   const fill = (name: string, value: string) =>
     page.getByLabel(name, { exact: true }).fill(value);
   const pick = (name: string, value: string) =>
-    page.getByLabel(name, { exact: true }).selectOption({ label: value });
+    page
+      .getByRole("combobox", { name, exact: true })
+      .selectOption({ label: value });
   await fill(
     "CDE, payment channels, connected systems and providers",
     "Test terminal",

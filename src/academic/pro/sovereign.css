@@ -560,3 +560,45 @@
 .xpro .canvas .node text {
   fill: var(--ink);
 }
+.xpro .record.observation {
+  display: grid;
+  gap: 6px;
+  border-inline-start: 3px solid var(--accent);
+  padding: 10px 12px;
+  margin-block: 10px;
+  background: var(--wash);
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.xpro .observation .compare {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr) 42%;
+  align-items: center;
+}
+.xpro .compare .pairs {
+  background: var(--line);
+}
+.xpro .insight-grid > div,
+.xpro .insight-grid .panel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.xpro .priorities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.xpro .priorities > div {
+  display: grid;
+  gap: 5px;
+}
+.xpro .priorities button {
+  justify-content: space-between;
+  font-size: 13px;
+}
+.xpro .priorities button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--bg);
+}

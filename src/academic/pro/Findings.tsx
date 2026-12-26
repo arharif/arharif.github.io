@@ -105,6 +105,17 @@ export default function Findings() {
     c = catalogue(f).items.find((x) => x.id === id);
   const errors = issues(f, l.scope, id || "", v, today());
   function write(values: Values) {
+    // A status transition or owner edit must never move the editor to a different record.
+    choose(id);
+    if (filter) status("");
+    if (
+      term &&
+      ![id, current.title, values.owner]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.toLowerCase())
+    )
+      search("");
     update({ findings: { ...l, entries: { ...l.entries, [id]: values } } });
   }
   function edit(k: string, x: string) {
@@ -122,8 +133,10 @@ export default function Findings() {
       "risk",
       "comments",
     ].includes(k);
-    const clear = action
-      ? {}
+    const clear: Values = action
+      ? ["action", "owner", "criteria", "retest", "verifier"].includes(k)
+        ? { verification: "Pending" }
+        : {}
       : {
           committed: "No",
           verification: "Pending",
@@ -177,7 +190,12 @@ export default function Findings() {
                       ? ["Applicable"]
                       : ["Applicable", "Excluded"],
                   ],
-                  ["rationale", "Applicability rationale"],
+                  [
+                    "rationale",
+                    f === "iso-27001" && id.startsWith("A.")
+                      ? "SoA inclusion or exclusion justification"
+                      : "Applicability rationale",
+                  ],
                 ]}
                 data={v}
                 onEdit={edit}
@@ -270,6 +288,15 @@ export default function Findings() {
                   ["action", "Action"],
                   ["owner", "Action owner"],
                   ["due", "Due date", "date"],
+                  ...(f === "nist-csf-2"
+                    ? []
+                    : [
+                        [
+                          "priority",
+                          "Action priority",
+                          ["Critical", "High", "Routine"],
+                        ] as FieldSpec,
+                      ]),
                   ["risk", "Risk reference"],
                   ["dependency", "Dependencies"],
                   ["effort", "Estimated hours", "number"],

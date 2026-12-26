@@ -74,7 +74,7 @@ export const methods: Record<Framework, Method> = {
       [
         "implementation",
         "SoA implementation",
-        ["Implemented", "Partial", "Not implemented", "Excluded from SoA"],
+        ["Implemented", "Partial", "Not implemented"],
       ],
     ],
     views: ["implementation", "progress"],
@@ -430,7 +430,10 @@ export function issues(
         errors.push(label);
     }
   };
-  check(s, m.scope, s.type === "Type 1" ? ["end"] : []);
+  check(
+    s,
+    m.scope.filter(([k]) => k !== "end" || s.type === "Type 2"),
+  );
   if (f === "soc-2" && s.type === "Type 2" && s.end <= s.start)
     errors.push("Period must end after its start");
   if (!["Applicable", "Excluded"].includes(v.scope))
@@ -477,7 +480,8 @@ export function issues(
   if (f === "pci-dss") {
     if (v.approach === "Customised" && s.path === "SAQ")
       errors.push("Customised approach requires a ROC");
-    if (v.approach !== "Defined") need("worksheet", "Approach documentation");
+    if (v.approach && v.approach !== "Defined")
+      need("worksheet", "Approach documentation");
   }
   if (
     f === "iso-27001" &&
@@ -572,6 +576,13 @@ export const inactive = [
   "Excluded",
   "Not Applicable",
 ];
+export function secondReview(v: Values) {
+  return (
+    v.verification === "Verified" &&
+    [v.retest, v.verifier, v.reviewer].every(filled) &&
+    v.verifier.trim().toLowerCase() !== v.reviewer.trim().toLowerCase()
+  );
+}
 export function totals(rows: { state: string; v: Values }[]) {
   const count = (s: string) => rows.filter((r) => r.state === s).length;
   const applicable = rows.filter(
@@ -585,13 +596,7 @@ export function totals(rows: { state: string; v: Values }[]) {
     applicable: applicable.length,
     assessed: assessed.length,
     reviewed: assessed.filter((r) => r.v.review === "Reviewed").length,
-    verified: assessed.filter(
-      (r) =>
-        r.v.verification === "Verified" &&
-        filled(r.v.retest) &&
-        filled(r.v.verifier) &&
-        r.v.verifier.trim() !== r.v.reviewer.trim(),
-    ).length,
+    verified: assessed.filter((r) => secondReview(r.v)).length,
     na: count("Not Applicable"),
     excluded: count("Excluded"),
     untested: count("Not Tested"),

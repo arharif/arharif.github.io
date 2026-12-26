@@ -138,3 +138,14 @@ test("SOC 2 as-of and period testing use different predicates", () => {
       issues("soc-2", period, "CC1.1", { ...tested, ...invalid }, now).length,
     );
 });
+test("A second review requires independent names and a recorded retest", () => {
+  const row = {
+    state: "In Place",
+    v: { ...v, verification: "Verified", verifier: " ONE ", retest: "Test B" },
+  };
+  assert.equal(totals([row]).verified, 0);
+  row.v.verifier = "Two";
+  assert.equal(totals([row]).verified, 1);
+  row.v.retest = "";
+  assert.equal(totals([row]).verified, 0);
+});

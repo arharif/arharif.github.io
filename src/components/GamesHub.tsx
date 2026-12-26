@@ -340,7 +340,7 @@ function PlayRoom({
             )}
             {casinoGame(game) && <p className="arcade-fiction">{fiction}</p>}
             {game.key === "moroccan-carta" && (
-              <p className="arcade-rules">
+              <div className="arcade-rules">
                 <a
                   href="https://www.pagat.com/fishing/ronda.html"
                   target="_blank"
@@ -348,14 +348,13 @@ function PlayRoom({
                 >
                   Ronda rules
                 </a>
-                <a
-                  href="https://www.hezz2.com/help"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Hez Jouj rules
-                </a>
-              </p>
+                <details>
+                  <summary>Hez Jouj rules</summary>
+                  Match the suit or rank and empty your hand first. Draw with Shift
+                  if you have no play. A two adds two cards to the penalty, an ace
+                  skips a turn and a seven lets you choose the suit.
+                </details>
+              </div>
             )}
             {supported === false && (
               <p role="status">

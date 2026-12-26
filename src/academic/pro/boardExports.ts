@@ -1,3 +1,4 @@
+import { secondReview } from "./methods";
 import type { Project } from "../console/project";
 import { limitNotice, type Report } from "./intelligence";
 type Data = {
@@ -97,11 +98,13 @@ export async function xlsx(d: Data) {
       v.risk,
       v.dependency,
       v.effort,
-      v.verification,
-      v.progress,
-      ...r.m.fields.map(([k]) =>
-        k === "operation" && r.l.scope.type === "Type 1" ? "" : v[k] || "",
-      ),
+      tested && secondReview(v) ? "Verified" : "Unconfirmed",
+      open
+        ? v.progress === "Closed"
+          ? "Closure pending"
+          : v.progress || "Open"
+        : v.progress,
+      ...r.m.fields.map(([k]) => (tested ? v[k] || "" : "")),
     ]),
   );
   sheet(
