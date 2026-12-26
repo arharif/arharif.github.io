@@ -94,10 +94,10 @@ export default function GlobalSearch({ close }: { close: (restoreFocus?: boolean
         ) : mode === "What’s new" ? (
           <div className="site-search-results">
             <section className="command-wide">
-              <h3>Universe · Foundation update</h3>
+              <h3>Universe · Sovereign Edition</h3>
               <p>Use Ctrl or ⌘ + K to find tools, save resources or return to recent work on this device.</p>
               <p>
-                Themes now include Midnight Blue and Aurora. The sound button starts a quiet ambient chord
+                Choose from six themes, including Diplomatic Ivory and Sovereign Navy. The sound button starts a quiet ambient chord
                 until you turn it off, leave the tab or open a game.
               </p>
               <p>

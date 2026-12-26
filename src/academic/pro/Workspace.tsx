@@ -1,3 +1,5 @@
+import {MethodScope} from "./Findings";
+import {management} from "./intelligence";
 import { useState } from "react";
 import { stats } from "../console/project";
 import { catalogue, cases } from "../console/catalogue";
@@ -101,6 +103,7 @@ export function Scope() {
             </fieldset>
           )}
           <FrameworkScope expanded />
+          <MethodScope/>
         </div>
         <aside className="panel">
           <h2>Scope review</h2>
@@ -178,8 +181,8 @@ export function Assessment() {
   return (
     <>
       <Title
-        title={guided ? "Assess controls" : "Assessment register"}
-        sub="Ratings describe implementation. Evidence is reviewed independently."
+        title="Internal planning ratings"
+        sub="Planning only. These ratings never determine assessment findings or compliance."
       >
         <button onClick={() => guide(!guided)}>
           {guided ? "Expert register" : "Guided mode"}
@@ -601,27 +604,13 @@ export function Dashboard() {
         title={
           desk === "monitor" ? "Risk & assurance" : "Maturity & gap analysis"
         }
-        sub="Implementation, review coverage and follow-up"
+        sub="Internal planning ratings only. Executive reporting uses separate findings."
       >
         <button onClick={() => window.print()}>Print report</button>
         <button
           className="primary"
           onClick={() =>
-            save("management", {
-              date: today(),
-              project: p.name,
-              framework: p.framework,
-              counts: {
-                rated: s.scored.length,
-                applicable: s.applicable.length,
-                met: s.met,
-              },
-              gaps,
-              risks,
-              workpapers: pro.proofs,
-              actions: actions.map(([name, due]) => ({ name, due })),
-              assurance: s.applicable.map((r) => [r.id, status(r.id)]),
-            })
+            save("management",management(p))
           }
         >
           <Download /> Executive report

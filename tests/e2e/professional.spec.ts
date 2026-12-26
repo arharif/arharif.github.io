@@ -29,7 +29,7 @@ test("catalogue, global search, all editions and native controls", async ({
     await expect(p.locator("h1")).toHaveText(names[f]);
     await p.getByLabel("Explore all domains").selectOption({ index: 1 });
     await p.getByText("Try guided demo").click();
-    await expect(p.getByText("Expert register")).toBeVisible();
+    await expect(p.getByText("Assessment register")).toBeVisible();
     await expect(p.locator(".entry").first()).toBeVisible();
   }
   await p.getByLabel("Search X1 Academic").fill("PR.AA-05");
@@ -45,6 +45,7 @@ test("scope, ratings, separate demo, versioned backup and malformed import", asy
   await p.getByLabel("Project or organisation").fill("Local project");
   await p.getByLabel("Critical service").first().fill("Billing");
   await p.getByRole("link", { name: "Assess", exact: true }).click();
+  await p.getByText("Open planning ratings").click();
   await button(p, "current 0 Absent").click();
   await p.getByLabel("Rating rationale").fill("Sampled a missing record");
   await p.reload();

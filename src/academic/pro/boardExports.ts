@@ -1,38 +1,14 @@
-import type { Project, stats } from "../console/project";
-import type { Pro } from "./engine";
+import type { Project } from "../console/project";
+import { limitNotice, type Report } from "./intelligence";
 type Data = {
   name: string;
   framework: string;
-  conclusion: string;
-  current: number | null;
-  target: number | null;
-  snapshot: { rated: number; total: number; supported: number };
+  report: Report;
   risks: Project["risks"];
   governance: NonNullable<Project["governance"]>;
-  controls: Array<
-    ReturnType<typeof stats>["rows"][number] & { confidence: string }
-  >;
   tasks: Array<Project["tasks"][number] & { rate: number }>;
-  proofs: Pro["proofs"];
-  cost: number;
-  budget: number;
 };
-const summary = (d: Data) => [
-  d.conclusion,
-  "Rated " +
-    d.snapshot.rated +
-    " / " +
-    d.snapshot.total +
-    " · " +
-    d.snapshot.supported +
-    " supported",
-  "Current " +
-    (d.current ?? "Unrated") +
-    " · Target " +
-    (d.target ?? "Unrated"),
-  "Unweighted means on paired rated items · internal 0–4 scale",
-  "Scenario cost " + d.cost + " / " + d.budget + " · hours × role rate",
-];
+const summary = (d: Data) => d.report.summary;
 export async function xlsx(d: Data) {
   const Excel = (await import("exceljs")).default,
     book = new Excel.Workbook();
@@ -70,61 +46,63 @@ export async function xlsx(d: Data) {
     ["Project", "Edition", "Brief"],
     summary(d).map((t) => [d.name, d.framework, t]),
   );
-  const ws = sheet(
-    "Assessment",
-    [
-      "ID",
-      "Outcome",
-      "Applicability",
-      "Current",
-      "Target",
-      "Confidence",
-      "Rationale",
-      "Gap",
-    ],
-    d.controls.map((r) => [
-      r.id,
-      r.title,
-      r.applicability,
-      r.current,
-      r.target,
-      r.confidence,
-      r.note,
-      null,
-    ]),
-  );
-  d.controls.forEach((r, i) => {
-    const n = i + 2;
-    if (r.current !== null && r.applicability === "Applicable")
-      ws.getCell("H" + n).value = {
-        formula: "IF(ISNUMBER(D" + n + "),E" + n + "-D" + n + ',"")',
-        result: r.target - r.current,
-      };
-  });
+  const r = d.report;
   sheet(
-    "Evidence",
-    ["Control", "Claim", "Source", "Reviewer", "Date", "Expiry", "Result"],
-    d.proofs.map((v) => [
-      v.control,
-      v.claim,
-      v.source,
-      v.reviewer,
-      v.date,
-      v.expiry,
-      v.result,
-    ]),
+    "Scope",
+    ["Basis"],
+    [r.at, ...r.scope, r.m.instruction, limitNotice].map((x) => [x]),
+  );
+  sheet(
+    "Counts",
+    ["Measure", "Count"],
+    [
+      ...Object.entries(r.metrics),
+      ...Object.entries(r.distribution),
+      ["Indexed", r.indexed],
+    ],
   );
   sheet(
     "Findings",
-    ["ID", "Outcome", "Gap", "Owner"],
-    d.controls
-      .filter(
-        (r) =>
-          r.current !== null &&
-          r.current < r.target &&
-          r.applicability === "Applicable",
-      )
-      .map((r) => [r.id, r.title, r.target - r.current!, r.owner]),
+    [
+      "ID",
+      "Domain",
+      "Reference",
+      "Status",
+      "Evidence reviewed",
+      "Review date",
+      "Reviewer",
+      "Open action",
+      "Owner",
+      "Due",
+      "Criteria",
+      "Risk",
+      "Dependencies",
+      "Hours",
+      "Second review",
+      "Progress",
+      ...r.m.fields.map((x) => x[1]),
+    ],
+    r.rows.map(({ id, group, title, v, state, tested, open }) => [
+      id,
+      group,
+      title,
+      state,
+      tested ? "Yes" : state === "Not Applicable" ? "Applicability only" : "No",
+      v.reviewed,
+      v.reviewer,
+      open ? v.action || "Action required" : "",
+      v.owner,
+      v.due || "Undated",
+      v.criteria,
+      v.risk,
+      v.dependency,
+      v.effort,
+      v.verification,
+      v.progress,
+      ...r.m.fields.map(([k]) =>
+        k === "operation" && r.l.scope.type === "Type 1" ? "" : v[k] || "",
+      ),
+    ]),
   );
   sheet(
     "Open risks",
@@ -206,20 +184,18 @@ export async function pptx(d: Data) {
       color: "102637",
       fit: "shrink",
     });
-    lines
-      .slice(0, 5)
-      .forEach((text, i) =>
-        page.addText(text.slice(0, 240), {
-          x: 0.6,
-          y: 1.5 + i,
-          w: 12,
-          h: 0.92,
-          color: "153449",
-          fontSize: 18,
-          fit: "shrink",
-          fill: { color: i % 2 ? "FFFFFF" : "E9F4F4" },
-        }),
-      );
+    lines.slice(0, 5).forEach((text, i) =>
+      page.addText(text.slice(0, 240), {
+        x: 0.6,
+        y: 1.5 + i,
+        w: 12,
+        h: 0.92,
+        color: "153449",
+        fontSize: 18,
+        fit: "shrink",
+        fill: { color: i % 2 ? "FFFFFF" : "E9F4F4" },
+      }),
+    );
     page.addText(
       d.framework +
         " · Internal decision support · Long entries abbreviated in this brief",
@@ -227,6 +203,40 @@ export async function pptx(d: Data) {
     );
   }
   slide(d.name, summary(d));
+  slide("Scope and method", [
+    d.report.at,
+    d.report.m.instruction,
+    ...d.report.scope.slice(0, 2),
+    limitNotice,
+  ]);
+  slide(
+    "Findings",
+    Object.entries(d.report.distribution)
+      .filter(([, n]) => n)
+      .map(([s, n]) => s + " · " + n)
+      .reduce<string[]>((out, x, i) => {
+        const j = Math.floor(i / 2);
+        out[j] = out[j] ? out[j] + "   |   " + x : x;
+        return out;
+      }, []),
+  );
+  slide(
+    "Priority actions",
+    d.report.open
+      ? d.report.actions
+          .filter((x) => x.open)
+          .map(({ id, state, v }) =>
+            [
+              id,
+              state,
+              v.owner || "Unassigned",
+              v.due || "Undated",
+              v.action || d.report.m.correction,
+            ].join(" · "),
+          )
+      : ["No open actions recorded"],
+  );
+
   slide(
     "Priority risks",
     d.risks.length
@@ -242,7 +252,7 @@ export async function pptx(d: Data) {
       : ["No open risks recorded"],
   );
   slide(
-    "Roadmap",
+    "Implementation schedule",
     d.tasks.length
       ? d.tasks.map((t) =>
           [t.title, t.owner, t.deadline, t.status, t.effort + " hours"].join(

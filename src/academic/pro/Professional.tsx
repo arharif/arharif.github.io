@@ -3,7 +3,7 @@ import { safeStorage } from "@/lib/storage";
 import { ReplayIntroduction } from "@/components/UniverseTransition";
 import { Link } from "react-router-dom";
 
-import { lazy, useEffect, useState } from "react";
+import { lazy, useEffect, useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   House,
@@ -14,27 +14,38 @@ import {
   Search,
   ChevronRight,
   Globe,
-  Sun,
-  Moon,
+  PanelLeft,
+  X,
   ArrowLeft,
   Download,
 } from "lucide-react";
 import { ProjectProvider, downloadProject } from "../console/context";
 import { names } from "../console/editions";
-import {useTheme, useTone} from "@/lib/theme";
-import {ThemeSwitcher} from "@/components/ThemeSwitcher";
+import { useTheme, useTone } from "@/lib/theme";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
-const Assessment = lazy(() => import("./Workspace").then(m=>({default:m.Assessment})));
-const Scope = lazy(() => import("./Workspace").then(m=>({default:m.Scope})));
-const Dashboard = lazy(() => import("./Workspace").then(m=>({default:m.Dashboard})));
-const Risks = lazy(() => import("./Workspace").then(m=>({default:m.Risks})));
+const Assessment = lazy(() =>
+  import("./Workspace").then((m) => ({ default: m.Assessment })),
+);
+const Scope = lazy(() =>
+  import("./Workspace").then((m) => ({ default: m.Scope })),
+);
+const Dashboard = lazy(() =>
+  import("./Workspace").then((m) => ({ default: m.Dashboard })),
+);
+const Risks = lazy(() =>
+  import("./Workspace").then((m) => ({ default: m.Risks })),
+);
 
-const Evidence = lazy(() => import("./Evidence").then(m=>({default:m.Evidence})));
+const Evidence = lazy(() =>
+  import("./Evidence").then((m) => ({ default: m.Evidence })),
+);
 import { Labs, Sandbox } from "./Labs";
 
 import "./professional.css";
 import "./practice.css";
+import "./sovereign.css";
 const Executive = lazy(() =>
   import("./Executive").then((m) => ({ default: m.Executive })),
 );
@@ -45,11 +56,12 @@ const Crisis = lazy(() =>
 const Planner = lazy(() =>
   import("./Planner").then((m) => ({ default: m.Planner })),
 );
-const Studios=lazy(()=>import("../../astra/Studios"))
+const Studios = lazy(() => import("../../astra/Studios"));
 const views = {
- "threat-model":Studios,oversight:Studios,
-  board:lazy(()=>import("./Board")),
-  academy: lazy(()=>import("./Academy")),
+  "threat-model": Studios,
+  oversight: Studios,
+  board: lazy(() => import("./Board")),
+  academy: lazy(() => import("./Academy")),
   executive: Executive,
   home: Home,
   frameworks: Catalogue,
@@ -59,7 +71,11 @@ const views = {
   resources: Reading,
   search: Reading,
   scope: Scope,
-  assess: Assessment,
+  ratings: Assessment,
+  assess: lazy(() => import("./Findings")),
+  roadmap: lazy(() =>
+    import("./Intelligence").then((m) => ({ default: m.Roadmap })),
+  ),
   maturity: Dashboard,
   monitor: Dashboard,
   risks: Risks,
@@ -79,11 +95,23 @@ export default function Professional() {
   const slot = params.get("engagement");
   if (slot !== null) {
     const key = consoleProjectKey(f) + ":engagement:" + slot + "-work";
-    if (demo || !/^[0-9a-f-]{36}$/.test(slot) || params.get("standard") !== f ||
-        !safeStorage.get(key) || safeStorage.get(key + ":archive")) {
-      return <main className="xpro"><h1>Engagement unavailable</h1>
-        <p>This device has no active copy for this link. Restore the archived project or import a backup in Workspaces.</p>
-        <a href={url("workspaces", f)}>Open Workspaces</a></main>;
+    if (
+      demo ||
+      !/^[0-9a-f-]{36}$/.test(slot) ||
+      params.get("standard") !== f ||
+      !safeStorage.get(key) ||
+      safeStorage.get(key + ":archive")
+    ) {
+      return (
+        <main className="xpro">
+          <h1>Engagement unavailable</h1>
+          <p>
+            This device has no active copy for this link. Restore the archived
+            project or import a backup in Workspaces.
+          </p>
+          <a href={url("workspaces", f)}>Open Workspaces</a>
+        </main>
+      );
     }
   }
   const project =
@@ -116,8 +144,57 @@ function Frame() {
     resetDemo,
     startBlank,
   } = useDesk();
-  const dark=useTone()==="dark";
-  const [palette,changePalette]=useTheme();
+  const rail = (mobile: boolean) => (
+    <aside className="rail" id={mobile ? "drawer-rail" : "main-rail"}>
+      {mobile && (
+        <button
+          aria-label="Close navigation"
+          onClick={() => drawer.current?.close()}
+        >
+          <X />
+        </button>
+      )}
+      <a className="brand" href={base}>
+        <span>
+          <strong>X1</strong> Academic
+        </span>
+        <small>by Arharif</small>
+      </a>
+      <nav aria-label="Main">
+        {nav.map((d, i) => {
+          const Icon = [House, Layers, Folder, FlaskConical, BookOpen][i];
+          return (
+            <a
+              key={d}
+              href={link(d)}
+              aria-current={section === d ? "page" : undefined}
+            >
+              <Icon />
+              {d === "home"
+                ? "Overview"
+                : d === "labs"
+                  ? "Cyber Labs"
+                  : label(d)}
+            </a>
+          );
+        })}
+      </nav>
+      <div className="rail-extras">
+        <Link to="/insights-innovation">X1 Insights</Link>
+        <Link to="/games">X1 Arcade</Link>
+        {desk === "home" && <ReplayIntroduction />}
+      </div>
+      <a className="universe" href="/">
+        <Globe /> X1 Universe
+      </a>
+    </aside>
+  );
+  const [compact, collapse] = useState(
+    safeStorage.get("x1:rail") === "compact",
+  );
+  const drawer = useRef<HTMLDialogElement>(null);
+  const dark = useTone() === "dark";
+  const [palette, changePalette] = useTheme();
   const [query, Q] = useState("");
   const workspace = work.includes(desk),
     crisis = desk === "crisis";
@@ -125,7 +202,14 @@ function Frame() {
     ? "workspaces"
     : desk === "learn" || desk === "executive"
       ? "frameworks"
-      : ["crisis", "twins", "network", "basics","threat-model","oversight"].includes(desk)
+      : [
+            "crisis",
+            "twins",
+            "network",
+            "basics",
+            "threat-model",
+            "oversight",
+          ].includes(desk)
         ? "labs"
         : desk;
   const Page = Object.prototype.hasOwnProperty.call(views, desk)
@@ -169,6 +253,7 @@ function Frame() {
         const a = (e.target as Element).closest("a");
         if (!a || a.target || a.hasAttribute("download")) return;
         const dest = new URL(a.href);
+        if (drawer.current?.open) drawer.current.close();
         if (
           dest.origin !== location.origin ||
           dest.pathname !== base ||
@@ -178,48 +263,41 @@ function Frame() {
         e.preventDefault();
         navigate(dest.pathname + dest.search);
       }}
-      className={"xpro " + (dark ? "night " : "") + (crisis ? "command" : "")}
+      className={
+        "xpro " +
+        (compact ? "compact " : "") +
+        (dark ? "night " : "") +
+        (crisis ? "command" : "")
+      }
     >
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside className="rail">
-        <a className="brand" href={base}>
-          <span>
-            <strong>X1</strong> Academic
-          </span>
-          <small>by Arharif</small>
-        </a>
-        <nav aria-label="Main">
-          {nav.map((d, i) => {
-            const Icon = [House, Layers, Folder, FlaskConical, BookOpen][i];
-            return (
-              <a
-                key={d}
-                href={link(d)}
-                aria-current={section === d ? "page" : undefined}
-              >
-                <Icon />
-                {d === "home"
-                  ? "Overview"
-                  : d === "labs"
-                    ? "Cyber Labs"
-                    : label(d)}
-              </a>
-            );
-          })}
-        </nav>
-        <div className="rail-extras">
-          <Link to="/insights-innovation">X1 Insights</Link>
-          <Link to="/games">X1 Arcade</Link>
-          {desk === "home" && <ReplayIntroduction />}
-        </div>
-        <a className="universe" href="/">
-          <Globe /> X1 Universe
-        </a>
-      </aside>
+      {rail(false)}
+      <dialog className="drawer" aria-label="Academic navigation" ref={drawer}>
+        {rail(true)}
+      </dialog>
       <div className="surface">
         <header>
+          <button
+            className="rail-control"
+            aria-controls="main-rail"
+            aria-label="Toggle sidebar"
+            aria-expanded={!compact}
+            onClick={() => {
+              safeStorage.set("x1:rail", compact ? "wide" : "compact");
+              collapse(!compact);
+            }}
+          >
+            <PanelLeft />
+          </button>
+          <button
+            className="drawer-control"
+            aria-label="Open navigation"
+            onClick={() => drawer.current?.showModal()}
+          >
+            <PanelLeft />
+          </button>
           <div className="line crumb">
             {desk !== "home" && (
               <a
@@ -266,15 +344,14 @@ function Frame() {
               onChange={(e) => Q(e.target.value)}
             />
           </form>
-          <ThemeSwitcher mode={palette} onChange={changePalette}/>
-          <span className="avatar">X1</span>
+          <ThemeSwitcher mode={palette} onChange={changePalette} />
         </header>
         <main id="main" tabIndex={-1}>
           {workspace && (
             <>
               <div className="line spread context">
                 <div>
-                  <b>{names[f]}</b>　
+                  <b>{names[f]}</b>
                   <span className="chip">
                     {p.demo ? "Fictional demo" : "Personal workspace"}
                   </span>
@@ -284,6 +361,27 @@ function Frame() {
                   <details>
                     <summary>Project tools</summary>
                     <div className="menu">
+                      <nav className="tool-links" aria-label="Planning tools">
+                        {[
+                          "ratings",
+                          "maturity",
+                          "plan",
+                          "implement",
+                          "monitor",
+                        ].map((t, i) => (
+                          <a href={link(t)} key={t}>
+                            {
+                              [
+                                "Planning ratings",
+                                "Planning gaps",
+                                "Schedule",
+                                "Implementation",
+                                "Monitoring",
+                              ][i]
+                            }
+                          </a>
+                        ))}
+                      </nav>
                       <label>
                         Import matching project
                         <input

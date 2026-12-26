@@ -13,7 +13,7 @@ try {
     await page.getByLabel('Open theme selector').click();
     await page.getByRole('menuitemradio',{name:'Activate '+label,exact:true}).click();
     const readTokens = () => page.evaluate(keys=>keys.map(k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()),keys);
-    const expected = id === 'chromatic-chaos' ? await readTokens() : [bg,surface,ink,accent,muted];
+    const expected = [bg,surface,ink,accent,muted];
     const routes = [];
     for (const path of ['/','/insights-innovation','/x1-academic','/about-x1']) {
       await page.goto(origin+path);

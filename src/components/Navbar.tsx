@@ -17,7 +17,6 @@ export function Navbar() {
   const [mode, setMode] = useTheme();
   const [open, setOpen] = useState(false);
   const location = useLocation();
-  const arcade = /^\/(games|world-tour)\/?$/.test(location.pathname);
   const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => setOpen(false), [location.pathname]);
   return (
@@ -32,7 +31,7 @@ export function Navbar() {
     >
       <div className="uni-nav-inner">
         <Link to="/" aria-label="X1 home">
-          <X1Mark size="sm" mode={arcade ? "onyx-black" : undefined} />
+          <X1Mark size="sm" />
         </Link>
         <nav id="gateway-nav" aria-label="Primary navigation" data-open={open}>
           {links.map(([to, label]) => {
@@ -45,7 +44,7 @@ export function Navbar() {
         </nav>
         <div className="uni-utilities">
           <SiteSearchButton />
-          {!arcade && <ThemeSwitcher mode={mode} onChange={setMode} />}
+          <ThemeSwitcher mode={mode} onChange={setMode} />
           <Link to="/account" aria-label="X1 account" title="X1 account">
             <UserRound size={19} />
           </Link>

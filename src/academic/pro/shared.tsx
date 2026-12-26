@@ -228,7 +228,7 @@ export function External({
 export const work = [
   "scope",
   "assess",
-  "maturity",
+  "ratings","maturity","roadmap",
   "risks",
   "evidence",
   "plan",
@@ -239,13 +239,13 @@ export function Tabs() {
   const { link, desk } = useDesk();
   return (
     <nav className="tabs" aria-label="Project navigation">
-      {["learn", ...work].map((d) => (
+      {["learn","scope","assess","evidence","risks","roadmap","board"].map((d) => (
         <a
           href={link(d)}
           key={d}
           aria-current={desk === d ? "page" : undefined}
         >
-          {d==="board"?"Boardroom":d==="evidence"?"Validate":d==="monitor"?"Monitor & report":label(d)}
+          {d==="board"?"Boardroom":d==="evidence"?"Evidence":d==="monitor"?"Monitor & report":label(d)}
         </a>
       ))}
     </nav>

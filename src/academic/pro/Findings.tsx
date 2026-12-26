@@ -1,0 +1,395 @@
+import { useState } from "react";
+import { useDesk, Title, Field, External } from "./shared";
+import { editions } from "../console/editions";
+import { catalogue, cases } from "../console/catalogue";
+import { today } from "../studio/model";
+import {
+  fieldsFor,
+  issues,
+  methods,
+  type Values,
+  type FieldSpec,
+} from "./methods";
+import {
+  intelligence,
+  ledger,
+  invalidate,
+  limitNotice,
+  completed,
+} from "./intelligence";
+import { ArrowRight } from "lucide-react";
+
+function Inputs({
+  fields,
+  data,
+  onEdit,
+}: {
+  fields: FieldSpec[];
+  data: Values;
+  onEdit: (k: string, x: string) => void;
+}) {
+  return (
+    <div className="formgrid">
+      {fields.map(([k, label, kind]) => (
+        <label key={k}>
+          {label}
+          {Array.isArray(kind) ? (
+            <select
+              value={data[k] || ""}
+              onChange={(e) => onEdit(k, e.target.value)}
+            >
+              <option value="">Select…</option>
+              {kind.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          ) : (
+            <input
+              maxLength={600}
+              type={kind || "text"}
+              step={kind === "number" ? "any" : undefined}
+              value={data[k] || ""}
+              onChange={(e) => onEdit(k, e.target.value)}
+            />
+          )}
+        </label>
+      ))}
+    </div>
+  );
+}
+export function MethodScope() {
+  const { p, f, update } = useDesk(),
+    l = ledger(p),
+    m = methods[f];
+  return (
+    <section className="panel method-scope">
+      <h2>{m.title}</h2>
+      <p>{m.instruction}</p>
+      <Inputs
+        fields={m.scope.filter(
+          ([k]) => k !== "end" || l.scope.type === "Type 2",
+        )}
+        data={l.scope}
+        onEdit={(k, x) =>
+          update({
+            findings: invalidate({ ...l, scope: { ...l.scope, [k]: x } }),
+          })
+        }
+      />
+      <small>
+        Scope changes return findings to draft. Use sanitised metadata only.
+      </small>
+    </section>
+  );
+}
+export default function Findings() {
+  const { p, f, link, item, q, update } = useDesk(),
+    d = intelligence(p),
+    { m, l, rows } = d;
+  const [domain, group] = useState(q),
+    [term, search] = useState(""),
+    [filter, status] = useState(""),
+    [selected, choose] = useState(item);
+  const matches = rows.filter(
+    (r) =>
+      (!domain || domain === r.group) &&
+      (!filter || r.state === filter) &&
+      [r.id, r.title, r.v.owner]
+        .join(" ")
+        .toLowerCase()
+        .includes(term.toLowerCase()),
+  );
+  const current = matches.find((r) => r.id === selected) ?? matches[0];
+  const id = current?.id,
+    v: Values = current?.v ?? {},
+    c = catalogue(f).items.find((x) => x.id === id);
+  const errors = issues(f, l.scope, id || "", v, today());
+  function write(values: Values) {
+    update({ findings: { ...l, entries: { ...l.entries, [id]: values } } });
+  }
+  function edit(k: string, x: string) {
+    const action = [
+      "owner",
+      "action",
+      "due",
+      "criteria",
+      "progress",
+      "dependency",
+      "effort",
+      "verifier",
+      "verification",
+      "retest",
+      "risk",
+      "comments",
+    ].includes(k);
+    const clear = action
+      ? {}
+      : {
+          committed: "No",
+          verification: "Pending",
+          ...(k === "review" ? {} : { review: "Pending" }),
+        };
+    write({ ...v, ...clear, [k]: x });
+  }
+  const index = matches.indexOf(current);
+  const old = p.assessments[id];
+  return (
+    <>
+      <Title title={m.title} sub={editions[f].edition}>
+        <a className="btn" href={link("scope")}>
+          Review scope
+        </a>
+        <a className="btn primary" href={link("board")}>
+          Executive Intelligence <ArrowRight />
+        </a>
+      </Title>
+      {p.demo && (
+        <div className="note">
+          <strong>Fictional exercise · {cases[f].name}</strong>
+          <p>{editions[f].scenario}</p>Choose a reference, inspect the example,
+          record your test and confirm review. Open the board to see which
+          actions need an owner.
+        </div>
+      )}
+      <div className="grid wide register">
+        <div>
+          {c && current ? (
+            <section className="panel">
+              <div className="line spread">
+                <small>
+                  {c.group} · {c.id}
+                </small>
+                <b role="status">{current.state}</b>
+              </div>
+              <h2>{c.title}</h2>
+              <p>{c.explanation}</p>
+              <details>
+                <summary>Worked example and evidence requirements</summary>
+                <p>{c.example}</p>
+                <p>{c.evidence}</p>
+              </details>
+              <Inputs
+                fields={[
+                  [
+                    "scope",
+                    "Applicability",
+                    f === "pci-dss"
+                      ? ["Applicable"]
+                      : ["Applicable", "Excluded"],
+                  ],
+                  ["rationale", "Applicability rationale"],
+                ]}
+                data={v}
+                onEdit={edit}
+              />
+              {v.scope !== "Excluded" && (
+                <>
+                  <Inputs
+                    fields={[
+                      [
+                        "finding",
+                        f === "nist-csf-2" ? "Current Profile" : "Finding",
+                        m.states,
+                      ],
+                      ...(v.finding === "Not Applicable"
+                        ? [
+                            [
+                              "validation",
+                              "Test of non-applicability",
+                            ] as FieldSpec,
+                          ]
+                        : v.finding === "Not Tested"
+                          ? []
+                          : fieldsFor(f, l.scope, id)),
+                    ]}
+                    data={v}
+                    onEdit={edit}
+                  />
+                  {v.finding !== "Not Tested" && (
+                    <>
+                      <h3>Testing and evidence</h3>
+                      <p>{c.evidence}</p>
+                      <Field
+                        name="Procedure and results"
+                        type="area"
+                        max={1500}
+                        value={v.test || ""}
+                        set={(x) => edit("test", x)}
+                      />
+                      <Inputs
+                        fields={[
+                          ["reference", "Evidence reference"],
+                          ["reviewer", "Evidence reviewer"],
+                          ["reviewed", "Evidence review date", "date"],
+                          [
+                            "review",
+                            "Evidence review",
+                            ["Pending", "Reviewed"],
+                          ],
+                        ]}
+                        data={v}
+                        onEdit={edit}
+                      />
+                      <a className="external" href={link("evidence", id)}>
+                        Inspect supporting workpapers
+                      </a>
+                    </>
+                  )}
+                </>
+              )}
+              <p className="note" aria-live="polite">
+                {errors.length
+                  ? "Draft · " + errors.join(" · ")
+                  : v.committed === "Yes"
+                    ? "Recorded in this workspace."
+                    : "Ready to record. Draft saved locally when storage is available."}
+              </p>
+              <div className="line">
+                <button
+                  className="primary"
+                  disabled={!!errors.length || v.committed === "Yes"}
+                  onClick={() => write({ ...v, committed: "Yes" })}
+                >
+                  Record finding
+                </button>
+                <button
+                  disabled={matches.length < 2}
+                  onClick={() =>
+                    choose(matches[(index + 1) % matches.length].id)
+                  }
+                >
+                  Next reference
+                </button>
+              </div>
+              <h3>Corrective action</h3>
+              <p>{m.correction}</p>
+              <Inputs
+                data={v}
+                onEdit={edit}
+                fields={[
+                  ["action", "Action"],
+                  ["owner", "Action owner"],
+                  ["due", "Due date", "date"],
+                  ["risk", "Risk reference"],
+                  ["dependency", "Dependencies"],
+                  ["effort", "Estimated hours", "number"],
+                  ["criteria", "Closure criteria"],
+                  ["retest", "Retest results"],
+                  ["verifier", "Second reviewer"],
+                  ["verification", "Re-verification", ["Pending", "Verified"]],
+                  [
+                    "progress",
+                    "Action status",
+                    ["Open", "In progress", "Retest", "Closed"],
+                  ],
+                  ["comments", "Review comments"],
+                ]}
+              />
+              {v.progress === "Closed" && (!completed(v) || current.open) && (
+                <p role="alert">
+                  Closure pending. Resolve the finding and record an action,
+                  owner, closure criteria, retest and distinct second reviewer.
+                </p>
+              )}
+              <div className="line">
+                <a className="external" href={link("risks")}>
+                  Risk register
+                </a>
+                <a className="external" href={link("roadmap")}>
+                  Review roadmap
+                </a>
+              </div>
+            </section>
+          ) : (
+            <div className="panel">
+              No matching references. Review the scope or clear the filters.
+            </div>
+          )}
+        </div>
+        <aside>
+          <section className="panel">
+            <h2>Assessment register</h2>
+            <Field
+              name="Search references"
+              type="search"
+              set={search}
+              value={term}
+            />
+            <label>
+              Domain
+              <select value={domain} onChange={(e) => group(e.target.value)}>
+                <option value="">All domains</option>
+                {d.groups.map((g) => (
+                  <option value={g.id} key={g.id}>
+                    {g.id} · {g.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <Field
+              name="Recorded status"
+              options={["", ...Object.keys(d.distribution)]}
+              value={filter}
+              set={status}
+            />
+            <p>
+              {matches.length} of {rows.length} in scope
+            </p>
+            <div className="refpick">
+              {matches
+                .slice(Math.max(0, index - 3), Math.max(0, index - 3) + 12)
+                .map((x) => (
+                  <button
+                    className="entry"
+                    key={x.id}
+                    aria-pressed={x === current}
+                    onClick={() => choose(x.id)}
+                  >
+                    {x.id} · {x.title}
+                    <small>{x.state}</small>
+                  </button>
+                ))}
+            </div>
+            <div className="line">
+              <button
+                disabled={index < 1}
+                onClick={() => choose(matches[Math.max(0, index - 10)].id)}
+              >
+                Previous 10
+              </button>
+              <button
+                disabled={index >= matches.length - 1}
+                onClick={() =>
+                  choose(matches[Math.min(index + 10, matches.length - 1)].id)
+                }
+              >
+                Next 10
+              </button>
+            </div>
+          </section>
+          <MethodScope />
+          <section className="panel">
+            <h2>Method and sources</h2>
+            <p>{limitNotice}</p>
+            {editions[f].sources.map(([name, href]) => (
+              <External key={href} href={href}>
+                {name}
+              </External>
+            ))}
+            <h3>Internal planning only</h3>
+            <p>
+              Version {p.version} planning ratings are kept separately.{" "}
+              {old?.current != null
+                ? "Saved rating " + old.current + " / 4. "
+                : ""}
+              They do not determine findings or CSF Tiers.
+            </p>
+            <a href={link("ratings", id)} className="external">
+              Open planning ratings
+            </a>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}

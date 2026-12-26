@@ -7,8 +7,8 @@ import { network, rotate, flip } from "../../src/experiences/puzzles";
 
 test.use({ reducedMotion: "reduce" });
 for (const [width, theme] of [
-  [390, "mature-white"],
-  [1440, "onyx-black"],
+  [390, "diplomatic-ivory"],
+  [1440, "obsidian-graphite"],
 ] as const) {
   test(
     "activity pages have canonical entries, accessible controls and no overflow at " + width,

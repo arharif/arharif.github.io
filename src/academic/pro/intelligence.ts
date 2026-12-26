@@ -1,0 +1,286 @@
+import { stats, type Project } from "../console/project";
+import { catalogue, cases } from "../console/catalogue";
+import { editions } from "../console/editions";
+import { today } from "../studio/model";
+import {
+  methods,
+  fieldsFor,
+  classify,
+  emptyLedger,
+  totals,
+  filled,
+  inactive,
+  type Values,
+  type Ledger,
+} from "./methods";
+export const limitNotice =
+  "Internal review of indexed references only. Evidence metadata is self-reported. No compliance determination, certification, validation document or audit opinion.";
+export function ledger(p: Project) {
+  return p.findings ?? emptyLedger(p.framework);
+}
+export function invalidate(l: Ledger): Ledger {
+  return {
+    ...l,
+    entries: Object.fromEntries(
+      Object.entries(l.entries).map(([id, v]) => [
+        id,
+        { ...v, committed: "No", verification: "Pending", review: "Pending" },
+      ]),
+    ),
+  };
+}
+export function exercise(p: Project) {
+  const f = p.framework,
+    l = emptyLedger(f),
+    m = methods[f];
+  const scope: Values = {
+    boundary: cases[f].scope,
+    path: "ROC",
+    eligibility: "Illustrative full merchant review",
+    rts: "2024/1774 and 2025/301",
+    date: "2026-09-20",
+    retention: "Service metadata, purge after 90 days",
+    transfer: "Domestic hosting only",
+    exception: "No exception assumed in this exercise",
+    type: "Type 2",
+    start: "2026-04-01",
+    end: "2026-06-30",
+  };
+  for (const [k] of m.scope) l.scope[k] = scope[k];
+  const groups = catalogue(f).groups;
+  const rows = scoped(p);
+  const examples = groups.flatMap((g) =>
+    rows.filter((x) => x.group === g.id).slice(0, f === "nist-csf-2" ? 3 : 1),
+  );
+  examples.forEach(({ id, title, evidence }, i) => {
+    const finding = m.states[i % m.states.length];
+    const v: Values = {
+      scope: "Applicable",
+      finding,
+      rationale: cases[f].scope + " · " + title,
+      reference: "Fictional file S-" + (i + 1),
+      reviewer: "Case reviewer",
+      reviewed: "2026-09-21",
+      review: "Reviewed",
+      committed: "Yes",
+      owner: cases[f].owner,
+      test:
+        "Exercise sample · " +
+        evidence +
+        " " +
+        (i % m.states.length
+          ? "Test identified a documentation exception."
+          : "Sample matched the documented procedure."),
+    };
+    const fields: Values = {
+      target: "Achieved",
+      priority: ["Critical", "High", "Routine"][i % 3],
+      treatment: "Reduce exposure and review residual access risk",
+      implementation: i % 4 ? "Partial" : "Implemented",
+      approach: "Defined",
+      objective: id + " · selected objective, see case file",
+      objects: "Policy and sampled records",
+      method: ["Examine", "Interview", "Test"][i % 3],
+      service: "Settlement",
+      supplier: i % 2 ? "Atlas Cloud" : "Mercury Network",
+      contract: "Exit plan F-02",
+      exercise: i % 3 ? "Pending" : "Passed",
+      incident: f === "gdpr" ? "No breach" : "No incident",
+      basis: "Contract",
+      dpia: "Screening",
+      rights: "No request",
+      role: "Deployer",
+      class: "Annex III",
+      oversight: "Tested",
+      deadline: f === "eu-ai-act" ? "2027-12-02" : "2026-08-15",
+      metric: "False positives per 100 orders",
+      observed: String(i + 1),
+      limit: "4",
+      direction: "At most",
+      uncertainty: "Small sample, single region",
+      bia: "Clearing cut-off depends on reconciliation",
+      rto: "60",
+      restore: i % 4 ? "73" : "47",
+      rpo: "10",
+      loss: "6",
+      assertion: "Posting accuracy in ledger",
+      design: "Suitable",
+      implemented: "Yes",
+      operation: i % 3 ? "Exception" : "Effective",
+      population: "60",
+      sample: "8",
+      exceptions: i % 3 ? "1" : "0",
+      sampling: "Every seventh transaction",
+      mapping: "Service description §3 · " + id,
+      from: l.scope.start,
+      through: l.scope.end,
+    };
+    for (const [k] of fieldsFor(f, l.scope, id))
+      if (fields[k]) v[k] = fields[k];
+    if (f === "eu-ai-act") {
+      v.basis =
+        "Recruitment screening by an employer, review the specific article";
+      v.deadline = id.includes("26") ? "2027-12-02" : "";
+    }
+    if (finding === "Not Applicable") {
+      v.validation =
+        "Case inventory and walkthrough confirmed that this data flow is absent.";
+      v.test = v.validation;
+    }
+    if (finding === "Not Tested") {
+      v.test = "";
+      v.reference = "";
+      v.review = "Pending";
+    }
+    if (i % m.states.length && finding !== "Not Applicable") {
+      v.action = m.correction;
+      v.progress = "Open";
+      v.priority = "High";
+      v.criteria = "Repeat the documented procedure and resolve the exception.";
+    }
+    l.entries[id] = v;
+  });
+  return l;
+}
+export function scoped(p: Project) {
+  return stats(p).rows.filter(
+    (r) => p.framework !== "pci-dss" || !r.id.startsWith("PCI-"),
+  );
+}
+export function completed(v: Values) {
+  return (
+    v.progress === "Closed" &&
+    [v.action, v.owner, v.criteria, v.retest, v.verifier].every(filled) &&
+    v.verification === "Verified" &&
+    v.verifier.trim() !== v.reviewer?.trim()
+  );
+}
+export function intelligence(p: Project) {
+  const f = p.framework,
+    m = methods[f],
+    l = ledger(p),
+    now = today();
+  const groups = catalogue(f).groups;
+  const rows = scoped(p).map(({ id, group, title }) => {
+    const v: Values = l.entries[id] ?? {},
+      state = classify(f, l.scope, id, v, now);
+    const tested = !inactive.includes(state);
+    const gap =
+      tested &&
+      (f === "nist-csf-2"
+        ? m.states.indexOf(state) > m.states.indexOf(v.target)
+        : state !== m.states[0]);
+    const open = gap || state === "Not Tested" || (!!v.action && !completed(v));
+    return { id, group, title, v, state, tested, open, gap };
+  });
+  const indexed = catalogue(f).items.filter(
+    (r) => !r.withdrawn && (f !== "pci-dss" || !r.id.startsWith("PCI-")),
+  ).length;
+  const metrics = totals(rows);
+  const actions = rows
+    .filter((r) => r.open || r.v.action)
+    .sort(
+      (a, b) =>
+        Number(b.open) - Number(a.open) ||
+        ["Critical", "High", "Routine", ""].indexOf(a.v.priority || "") -
+          ["Critical", "High", "Routine", ""].indexOf(b.v.priority || "") ||
+        (a.v.due || "~").localeCompare(b.v.due || "~"),
+    );
+  const open = actions.filter((x) => x.open).length;
+  const distribution = Object.fromEntries(
+    [...new Set([...m.states, ...inactive])].map((state) => [
+      state,
+      rows.filter((x) => x.state === state).length,
+    ]),
+  );
+  const recommendation = open
+    ? m.correction
+    : metrics.assessed < metrics.total - metrics.excluded - metrics.na
+      ? "Resolve scope, missing tests and evidence review before drawing conclusions."
+      : "Recheck the scope and evidence with an independent reviewer.";
+  const scope = m.scope.map(
+    ([key, label]) => label + " · " + (l.scope[key] || "Unspecified"),
+  );
+  if (f === "nist-800-53")
+    scope.push(
+      "Baseline · " +
+        p.scope.baseline +
+        " · " +
+        p.scope.added.length +
+        " additions" +
+        (p.scope.privacy ? " + privacy" : ""),
+    );
+  if (f === "soc-2")
+    scope.push("Common criteria " + p.trustCategories.join(" · "));
+  const heading =
+    (p.demo ? "Fictional case · " : "Personal workspace · ") +
+    editions[f].edition;
+  const summary = [
+    heading,
+    m.title,
+    metrics.assessed +
+      " assessed / " +
+      metrics.applicable +
+      " applicable of " +
+      metrics.total +
+      " in scope",
+    metrics.reviewed +
+      " reviewed · " +
+      metrics.verified +
+      " second reviews · " +
+      open +
+      " open actions",
+    recommendation,
+  ];
+  return {
+    f,
+    m,
+    l,
+    groups,
+    rows,
+    metrics,
+    open,
+    actions,
+    distribution,
+    indexed,
+    recommendation,
+    scope,
+    heading,
+    summary,
+    at: new Date().toISOString(),
+  };
+}
+export type Report = ReturnType<typeof intelligence>;
+export function management(p: Project) {
+  const d = intelligence(p);
+  return {
+    date: d.at,
+    project: p.name,
+    framework: d.heading,
+    method: d.m.instruction,
+    scope: d.scope,
+    counts: d.metrics,
+    indexed: d.indexed,
+    distribution: d.distribution,
+    limitations: limitNotice,
+    recommendation: d.recommendation,
+    risks: p.risks.map(
+      ({ id, owner, status, residualImpact, residualLikelihood }) => ({
+        id,
+        owner,
+        status,
+        residualImpact,
+        residualLikelihood,
+      }),
+    ),
+    findings: d.rows.map(({ id, state, v }) => ({
+      id,
+      state,
+      review: v.review || "Unknown",
+      action: v.action,
+      owner: v.owner,
+      due: v.due,
+    })),
+    decisions: p.governance?.decisions ?? [],
+  };
+}
