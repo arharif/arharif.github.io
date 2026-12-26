@@ -1,3 +1,4 @@
+import { oralCases } from "./oralCases";
 import { workpapers } from "./workpapers";
 import { useState, useEffect } from "react";
 import { frameworkIds, editions, names } from "../console/editions";
@@ -198,6 +199,7 @@ const roles = [
 ];
 const pathState = z.strictObject({
   version: z.literal(1),
+  exam: z.literal(2).optional(),
   sector: z.number().int().min(0).max(5),
   count: z
     .string()
@@ -246,6 +248,7 @@ export default function Academy() {
     items = catalogue(f).items.filter((x) => !x.withdrawn);
   const fresh = {
     version: 1 as const,
+    exam: 2 as const,
     sector: 0,
     control: "",
     count: "",
@@ -261,10 +264,12 @@ export default function Academy() {
   );
   const s = sectors[a.sector],
     c = items.find((x) => x.id === a.control) ?? items[(r * 3) % items.length];
+  // Honour a previously marked exam until the learner deliberately starts again.
+  const legacy = !a.exam && a.answers[2] !== -1;
   const questions = [
     [d[1], d[3], d[4], d[2]],
     ["Choose an operational response", s[6], s[7], s[5]],
-    role.slice(4).concat(role[3]),
+    legacy ? role.slice(4).concat(role[3]) : oralCases[f][r],
   ];
   const exercise = workpapers[f];
   const checked = a.count !== "" && Number(a.count) === exercise[2];
@@ -303,7 +308,7 @@ export default function Academy() {
             value={a.sector}
             onChange={(ev) => {
               if (
-                (!a.tries && !a.record && !a.count) ||
+                (!a.tries && !a.record && !a.count && !a.control) ||
                 confirm(
                   "Start a new case for this level and replace its checkpoint?",
                 )
@@ -324,12 +329,28 @@ export default function Academy() {
         />
       </div>
       {error && <p role="alert">{error}</p>}
+      <div className="line spread">
+        <label htmlFor="learning-progress">
+          {role[0]} · {Math.round(score / 20)} of 5 checks passed
+        </label>
+        <progress id="learning-progress" value={score} max={100} />
+        <span>
+          {complete
+            ? "Work product ready"
+            : score === 100
+              ? "Write your conclusion"
+              : "Review the open checks"}
+        </span>
+      </div>
       <div className="grid wide">
         <section className="panel">
           <small>01 / Learn</small>
           <h2>{role[2]}</h2>
           <p>{d[0]}</p>
-          <p>{role[3]}</p>
+          <h3>Role objective</h3>
+          <p>
+            {role[3]} {task}
+          </p>
           <h3>Worked example</h3>
           <p>
             {d[2]} {d[3]}. Record the limit on what can be concluded.
@@ -366,16 +387,24 @@ export default function Academy() {
           Select a control or outcome
           <select
             value={c.id}
-            onChange={(e) =>
+            onChange={(e) => {
+              if (
+                (a.tries || a.record || a.count) &&
+                !confirm(
+                  "Change control and clear the current answers and workpaper notes?",
+                )
+              )
+                return;
               set({
                 ...a,
+                exam: 2,
                 control: e.target.value,
                 record: "",
                 evidence: 0,
                 answers: [-1, -1, -1],
                 count: "",
-              })
-            }
+              });
+            }}
           >
             {items.map((x) => (
               <option key={x.id} value={x.id}>
@@ -428,6 +457,7 @@ export default function Academy() {
                   set({
                     ...a,
                     tries: a.tries + 1,
+                    exam: legacy && i === 2 ? undefined : 2,
                     answers: a.answers.map((v, j) =>
                       j < i ? v : j === i ? Number(x === yes) : -1,
                     ),
@@ -441,6 +471,14 @@ export default function Academy() {
               <p role="status">
                 {a.answers[i] ? "Supported. " : "Reconsider. "}
                 {why}
+                {a.answers[i] === 0 &&
+                  i === 1 &&
+                  " Revisit the dependency with " +
+                    s[4] +
+                    " before proceeding."}
+                {a.answers[i] === 0 &&
+                  i === 2 &&
+                  " Use the case file below to challenge your conclusion."}
               </p>
             )}
           </section>
@@ -516,6 +554,17 @@ export default function Academy() {
                 evidenceRequested: c.evidence,
                 exception: d[2],
                 decisions: questions.map((q) => q[1]),
+                oralExam: {
+                  question: questions[2][0],
+                  answer: questions[2][1],
+                  reasoning: questions[2][3],
+                },
+                evidenceBoundary: s[5],
+                scope: {
+                  industry: s[0],
+                  controlTitle: c.title,
+                  operationalTest: c.example,
+                },
                 sources: e.sources,
                 score,
               })

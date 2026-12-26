@@ -68,6 +68,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
         alt=""
         width={760}
         height={420}
+        fetchPriority={lead ? "high" : "auto"}
         loading={lead ? "eager" : "lazy"}
         decoding="async"
         onError={event => {

@@ -1,3 +1,4 @@
+import { checkRoute } from "./relay.ts";
 import { z } from "../academic/studio/schema.ts";
 export const worlds = [
   "Cyber City",
@@ -308,10 +309,17 @@ export const checkpoint = z
     stage: z.number().int().min(0).max(3),
     log: z.array(z.string().max(220)).max(120),
     wins: z.array(z.boolean()).length(20),
+    trails: z
+      .array(z.array(z.number().int().min(0).max(15)).max(16))
+      .length(20)
+      .optional(),
+    deliveries: z.array(z.boolean()).length(20).optional(),
     mistakes: z.number().int().nonnegative(),
   })
   .refine(
     (s) =>
+      (!s.trails ||
+        s.trails.every((trail, i) => !trail.length || !checkRoute(i, trail))) &&
       new Set(s.clues).size === s.clues.length &&
       (!s.stage || s.clues.length === 3) &&
       s.wins.every((done, i) => !done || !i || s.wins[i - 1]) &&

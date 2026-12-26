@@ -147,6 +147,8 @@ for (const page of pages) {
     if (page.path) collect(entry("console/Console"));
     if (page.path === "/assess-simulate") collect(entry("campus/Studio"));
     const early = [
+      // Only the unfiltered overview uses this hero. The Pages CSP hashes the script.
+      ...(!page.path ? ['<script>if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="/art/practice/02.webp";l.fetchPriority="high";document.head.append(l)}</script>'] : []),
       ...Array.from(css, f => `<link rel="stylesheet" crossorigin href="/${f}">`),
       ...Array.from(modules, f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
       '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
@@ -300,6 +302,11 @@ for (const page of publicPages) {
   await writeFile(directory + "/index.html", html);
 }
 
+// The legacy bookmarked route uses the same client handler and canonical URL.
+// Serve the real entry so deep links retain their query and fragment on Pages.
+await mkdir("dist/Security_Mindmap", { recursive: true });
+await writeFile("dist/Security_Mindmap/index.html", await readFile("dist/security-mindmap/index.html"));
+
 for (const accountPath of ["/login", "/account", "/account/recovery", "/admin"]) {
   const directory = "dist" + accountPath;
   await mkdir(directory, { recursive: true });
@@ -314,7 +321,7 @@ const heroPreload = '<link rel="preload" as="image" imagesrcset="/art/gateway/ac
 const gatewayFonts = ["normal", "italic"].map(style =>
   `<link rel="preload" as="font" href="/fonts/newsreader-${style}.woff2" type="font/woff2" crossorigin>`
 ).join("");
-await writeFile("dist/index.html", template.replace("</head>", heroPreload + gatewayFonts + readingFont + "</head>"));
+await writeFile("dist/index.html", template.replace("</head>", heroPreload + heroPreload.replaceAll("academic", "insights").replace("<link ", '<link media="(max-width: 740px)" ') + gatewayFonts + readingFont + "</head>"));
 const existing = await readFile("public/sitemap.xml", "utf8");
 const additional = pages
   .filter((page) => page.path !== "/progress")

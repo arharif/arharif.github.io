@@ -1,3 +1,4 @@
+import RelayBoard from "./RelayBoard";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -43,6 +44,8 @@ export default function Guardian() {
     w = Math.floor(i / 4),
     next = g.wins.findIndex((v) => !v),
     completed = score(g) / 100;
+  const trails = g.trails ?? Array.from({ length: 20 }, () => [] as number[]);
+  const deliveries = g.deliveries ?? Array<boolean>(20).fill(false);
   const [region, select] = useState(w),
     [paused, pause] = useState(false),
     [feedback, tell] = useState(""),
@@ -121,6 +124,8 @@ export default function Guardian() {
         index: n,
         level: g.level,
         wins: g.wins,
+        trails,
+        deliveries,
         log: g.log,
       });
     else set({ ...g, playing: true });
@@ -222,7 +227,7 @@ export default function Guardian() {
               </ol>
               <p>
                 {next === -1
-                  ? "All badges earned. Revisit any mission."
+                  ? "All mission badges earned. Revisit any mission."
                   : "Next · " + stories[next][0]}
               </p>
               <button
@@ -251,6 +256,10 @@ export default function Guardian() {
               </span>
             ))}
           </div>
+          <p>
+            Courier badges · {deliveries.filter(Boolean).length} / 20. Each
+            mission has a bonus route below its evidence.
+          </p>
           <div className="tour-badges">
             <Link to="?legacy=1">Legacy challenges · Cyber Worlds</Link>
             <button onClick={() => save("guardian-log", g)}>
@@ -326,6 +335,24 @@ export default function Guardian() {
                   </p>
                 ))}
               </details>
+              {!paused && (
+                <RelayBoard
+                  key={i}
+                  i={i}
+                  trail={trails[i]}
+                  level={g.level}
+                  earned={deliveries[i]}
+                  move={(v, finish) => {
+                    set({
+                      ...g,
+                      trails: trails.map((old, j) => (i === j ? v : old)),
+                      deliveries: deliveries.map(
+                        (won, j) => won || (i === j && finish),
+                      ),
+                    });
+                  }}
+                />
+              )}
             </div>
             <aside>
               <small>
