@@ -1277,40 +1277,40 @@
   border-radius: 5px;
 }
 .xa .color-0 {
-  color: #b5a3ff;
+  color: color-mix(in srgb, #b5a3ff 65%, var(--xa-text));
 }
 .xa .color-1 {
-  color: #7abbfb;
+  color: color-mix(in srgb, #7abbfb 65%, var(--xa-text));
 }
 .xa .color-2 {
-  color: #6bd8b7;
+  color: color-mix(in srgb, #6bd8b7 65%, var(--xa-text));
 }
 .xa .color-3 {
-  color: #f6c068;
+  color: color-mix(in srgb, #f6c068 65%, var(--xa-text));
 }
 .xa .color-4 {
-  color: #f6a0b2;
+  color: color-mix(in srgb, #f6a0b2 65%, var(--xa-text));
 }
 .xa .color-5 {
-  color: #a6b5cd;
+  color: color-mix(in srgb, #a6b5cd 65%, var(--xa-text));
 }
 .xa[data-scheme="light"] .color-0 {
-  color: #6743ae;
+  color: color-mix(in srgb, #6743ae 65%, var(--xa-text));
 }
 .xa[data-scheme="light"] .color-1 {
-  color: #1a65a8;
+  color: color-mix(in srgb, #1a65a8 65%, var(--xa-text));
 }
 .xa[data-scheme="light"] .color-2 {
-  color: #097158;
+  color: color-mix(in srgb, #097158 65%, var(--xa-text));
 }
 .xa[data-scheme="light"] .color-3 {
-  color: #885413;
+  color: color-mix(in srgb, #885413 65%, var(--xa-text));
 }
 .xa[data-scheme="light"] .color-4 {
-  color: #a52f52;
+  color: color-mix(in srgb, #a52f52 65%, var(--xa-text));
 }
 .xa[data-scheme="light"] .color-5 {
-  color: #4a6078;
+  color: color-mix(in srgb, #4a6078 65%, var(--xa-text));
 }
 .xa .xa-chain {
   display: grid;

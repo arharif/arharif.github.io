@@ -166,7 +166,7 @@ function Layout() {
           <div className="xa-brand-pair">
             <Link to="/" aria-label="X1 home"><X1Mark size="sm" mode={theme} /></Link>
             <Link className="xa-brand" aria-label="X1 Academic overview" to={base}>
-              <span>ACADEMIC<small>THE CONNECTED ACADEMY</small></span>
+              <span>ACADEMIC <small>Overview</small></span>
             </Link>
           </div>
           <GlobalSearch />
@@ -217,7 +217,7 @@ function Layout() {
             onClick={() => setCollapsed(!collapsed)}
           >
             <Menu size={16} />
-            <span>Workspace</span>
+            <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
           </button>
           <NavLink className="xs-overview-link" to={base} end>
             <LayoutDashboard size={17} />
