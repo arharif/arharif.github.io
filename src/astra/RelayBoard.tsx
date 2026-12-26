@@ -95,6 +95,9 @@ export default function RelayBoard({
             key={n}
             type="button"
             aria-label={
+              ([start, first, second, end].includes(n)
+                ? label(n) + " · "
+                : "") +
               "Row " +
               (1 + Math.floor(n / 4)) +
               ", column " +
@@ -108,9 +111,7 @@ export default function RelayBoard({
                     ? row[5]
                     : n === end
                       ? row[1]
-                      : n === start
-                        ? "start"
-                        : "path") +
+                      : "path") +
               (steps.includes(n) ? ", visited" : "")
             }
             aria-current={n === current ? "step" : undefined}
