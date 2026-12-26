@@ -17,7 +17,9 @@ import {
   seed,
   evaluate,
   chain,
-  connect,
+  routedEdge,
+  port,
+  portsIn,
   type Graph,
   type Edge,
   type Node,
@@ -165,6 +167,10 @@ function Exercise({ agi, i, slot }: { agi: boolean; i: number; slot: string }) {
     "Monitoring",
   ];
   const label = (x: Node) => g.nodes.indexOf(x) + 1 + " · " + x.kind;
+  const available = g.nodes.filter(
+    (v) => port(n, v) && !g.edges.some((e) => e.from === n.id && e.to === v.id),
+  );
+  const destination = available.find((v) => label(v) === to);
   return (
     <>
       <section className="line spread">
@@ -404,20 +410,18 @@ function Exercise({ agi, i, slot }: { agi: boolean; i: number; slot: string }) {
               <div className="line">
                 <Field
                   name="Connect to"
-                  options={["", ...g.nodes.filter((v) => v !== n).map(label)]}
-                  value={to}
+                  options={["", ...available.map(label)]}
+                  value={destination ? to : ""}
                   set={T}
                 />
                 <button
                   className="btn"
-                  disabled={!g.nodes.some((t) => label(t) === to)}
+                  disabled={!destination}
                   onClick={() => {
+                    if (!destination) return;
                     apply({
                       ...g,
-                      edges: [
-                        ...g.edges,
-                        connect(n.id, g.nodes.find((v) => label(v) === to)!.id),
-                      ],
+                      edges: [...g.edges, routedEdge(n, destination)],
                     });
                     T("");
                   }}
@@ -441,6 +445,19 @@ function Exercise({ agi, i, slot }: { agi: boolean; i: number; slot: string }) {
                   Delete node
                 </button>
               </div>
+              <p aria-live="polite">
+                {destination
+                  ? port(n, destination) +
+                    " port · " +
+                    n.zone +
+                    " → " +
+                    destination.zone
+                  : available.length
+                    ? "Choose a compatible destination. Tool actions require Approval and external releases require Policy."
+                    : n.kind === "Monitoring"
+                      ? "Monitoring only receives events."
+                      : "No unused compatible input. Add another component or inspect a different source."}
+              </p>
               {g.edges
                 .filter((v) => v.from === n.id)
                 .map((e) => (
@@ -448,6 +465,15 @@ function Exercise({ agi, i, slot }: { agi: boolean; i: number; slot: string }) {
                     <legend>
                       → {label(g.nodes.find((v) => v.id === e.to)!)}
                     </legend>
+                    <p>
+                      {port(
+                        n,
+                        g.nodes.find((v) => v.id === e.to)!,
+                      ) ?? "Incompatible"}{" "}
+                      port · {n.zone} →{" "}
+                      {g.nodes.find((v) => v.id === e.to)!.zone} ·{" "}
+                      {e.classification}
+                    </p>
                     <div className="formgrid">
                       <Field
                         name="Purpose"
@@ -539,6 +565,14 @@ function Exercise({ agi, i, slot }: { agi: boolean; i: number; slot: string }) {
                         if (f.size > 120000) throw Error();
                         const model = graph.parse(JSON.parse(await f.text()));
                         if (
+                          portsIn(model).some((v) => v.port === "Incompatible")
+                        ) {
+                          E(
+                            "Incompatible ports in the imported model. Your graph is unchanged.",
+                          );
+                          return;
+                        }
+                        if (
                           confirm("Load this model into the current mission?")
                         ) {
                           apply(model);
@@ -575,6 +609,50 @@ function Exercise({ agi, i, slot }: { agi: boolean; i: number; slot: string }) {
                 2 minutes per case + 15 per enabled control. Performance alone
                 cannot justify release.
               </p>
+              <details>
+                <summary>
+                  Evidence catalogue ·{" "}
+                  {b.evidenceCatalogue.filter((v) => v.met).length} of 4 checks
+                  met
+                </summary>
+                {b.evidenceCatalogue.map((v) => (
+                  <p key={v.record}>
+                    <b>
+                      {v.record} · {v.met ? "Met" : "Open"}
+                    </b>
+                    <br />
+                    {v.observation} {v.owner}
+                  </p>
+                ))}
+              </details>
+              <details>
+                <summary>Compare decisions</summary>
+                {b.alternatives.map((v) => (
+                  <p key={v.decision}>
+                    <b>{v.decision}</b>
+                    <br />
+                    {v.outcome}
+                  </p>
+                ))}
+                <p>
+                  Passing the exercise can mean deferring a proposal. No outcome
+                  authorises live operation.
+                </p>
+              </details>
+              {!!b.openRisks.length && (
+                <details>
+                  <summary>Follow-up actions · {b.openRisks.length}</summary>
+                  {b.openRisks.map((v) => (
+                    <p key={v.record}>
+                      <b>
+                        {v.record} · {v.owner}
+                      </b>
+                      <br />
+                      {v.followUp}
+                    </p>
+                  ))}
+                </details>
+              )}
               {b.gates.map((v) => (
                 <p key={String(v)}>{v}</p>
               ))}

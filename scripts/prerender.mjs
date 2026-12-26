@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {routes as experiences} from "../src/experiences/registry.ts";
 import { readFile, mkdir, writeFile, unlink } from "node:fs/promises";
 import { modules, tracks } from "../src/academic/data/curriculum.ts";
@@ -99,12 +100,22 @@ const escape = (value) =>
 const template = await readFile("dist/index.html", "utf8");
 const manifestPath = "dist/.vite/manifest.json";
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+// Both document policies must recognise this exact, build-owned script.
+// Query routes share the overview document but use different artwork.
+function preloadOverview(image) {
+  return `if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="/art/practice/${image}.webp";l.fetchPriority="high";document.head.append(l)}`;
+}
+const overviewPreload = preloadOverview("02");
+const overviewHash = createHash("sha256").update(overviewPreload).digest("base64");
+const basePolicy = academicPolicy(process.env.VITE_SUPABASE_URL);
+const overviewPolicy = basePolicy.replace("script-src 'self';", `script-src 'self' 'sha256-${overviewHash}';`);
+if (basePolicy === overviewPolicy) throw Error("Unexpected Academic script policy");
 for (const page of pages) {
   const url = `https://arharif.github.io${base}${page.path}`;
   let html = template
     .replace(
       "</head>",
-      `<meta name="x1-academic-policy" content="v2"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${escape(academicPolicy(process.env.VITE_SUPABASE_URL))}">` +
+      `<meta name="x1-academic-policy" content="v2"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="${escape(page.path ? basePolicy : overviewPolicy)}">` +
         "</head>",
     )
     .replace(
@@ -147,8 +158,7 @@ for (const page of pages) {
     if (page.path) collect(entry("console/Console"));
     if (page.path === "/assess-simulate") collect(entry("campus/Studio"));
     const early = [
-      // Only the unfiltered overview uses this hero. The Pages CSP hashes the script.
-      ...(!page.path ? ['<script>if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="/art/practice/02.webp";l.fetchPriority="high";document.head.append(l)}</script>'] : []),
+      ...(!page.path ? [`<script>${overviewPreload}</script>`] : []),
       ...Array.from(css, f => `<link rel="stylesheet" crossorigin href="/${f}">`),
       ...Array.from(modules, f => `<link rel="modulepreload" href="/${f}" crossorigin>`),
       '<link rel="preload" as="font" href="/fonts/inter-latin-variable.woff2" type="font/woff2" crossorigin>',
@@ -244,7 +254,10 @@ const publicRouteAssets = {
   "/knowledge-atlas": { entry: "src/pages/KnowledgeAtlas.tsx", links: [headlineFont] },
   "/insights-innovation": {
     entry: "src/pages/Insights.tsx",
-    links: ['<link rel="preload" as="font" href="/fonts/newsreader-normal.woff2" type="font/woff2" crossorigin>'],
+    links: [
+      '<link rel="preload" as="font" href="/fonts/newsreader-normal.woff2" type="font/woff2" crossorigin>',
+      `<script>${preloadOverview("03")}</script>`,
+    ],
   },
   "/games": {
     entry: "src/components/GamesHub.tsx",

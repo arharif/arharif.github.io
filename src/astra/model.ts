@@ -63,6 +63,98 @@ export const graph = z
 export type Graph = z.infer<typeof graph>;
 export type Node = Graph["nodes"][number];
 export type Edge = Graph["edges"][number];
+// The receiving component fixes the input contract. Derive it from both
+// endpoints so existing v1 checkpoints can still be opened and repaired.
+type Kind = Node["kind"];
+type Port =
+  | "Request"
+  | "Identity"
+  | "Context"
+  | "Decision"
+  | "Instruction"
+  | "Delegation"
+  | "Action"
+  | "Release"
+  | "Event";
+const inputs: Record<Kind, Partial<Record<Port, Kind[]>>> = {
+  Person: {},
+  "Identity provider": { Request: ["Person", "Input boundary", "Agent"] },
+  "Input boundary": { Request: ["Person", "External API", "Agent"] },
+  Agent: {
+    Request: ["Person", "Input boundary"],
+    Identity: ["Identity provider"],
+    Context: ["Memory", "RAG", "Model", "Policy", "Sandbox"],
+    Delegation: ["Agent"],
+  },
+  Model: {
+    Instruction: ["Agent", "Policy", "Input boundary", "Sandbox"],
+    Context: ["RAG"],
+  },
+  RAG: {
+    Request: ["Agent", "Policy", "Input boundary"],
+    Identity: ["Identity provider"],
+    Context: ["Data Store"],
+  },
+  "Data Store": {
+    Request: ["RAG", "Agent", "Sandbox", "Memory"],
+    Identity: ["Identity provider"],
+  },
+  Memory: { Context: ["Agent", "Model", "Policy", "Data Store", "Sandbox"] },
+  Policy: {
+    Context: [
+      "Memory",
+      "Data Store",
+      "RAG",
+      "Model",
+      "External API",
+      "Input boundary",
+      "Agent",
+      "Sandbox",
+      "Tool gateway",
+    ],
+  },
+  Approval: { Decision: ["Person", "Agent", "Policy", "Model"] },
+  "Tool gateway": { Action: ["Approval"] },
+  "External API": { Release: ["Policy"] },
+  Sandbox: { Request: ["Agent", "Input boundary", "Policy", "Tool gateway"] },
+  Monitoring: { Event: kinds.filter((k) => k !== "Monitoring") },
+};
+export function port(source: Node, destination: Node): Port | undefined {
+  if (source.id === destination.id) return;
+  const rules = inputs[destination.kind];
+  return (Object.keys(rules) as Port[]).find((channel) =>
+    rules[channel]?.includes(source.kind),
+  );
+}
+export function portsIn(g: Graph) {
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  return g.edges.map((e) => {
+    const a = byId.get(e.from)!,
+      b = byId.get(e.to)!;
+    return {
+      from: e.from,
+      to: e.to,
+      port: port(a, b) ?? "Incompatible",
+      boundary: a.zone + " → " + b.zone,
+      classification: e.classification,
+      authority: e.authority,
+    };
+  });
+}
+export function routedEdge(source: Node, destination: Node): Edge {
+  const channel = port(source, destination);
+  if (!channel) throw Error("No compatible input");
+  return {
+    ...connect(source.id, destination.id),
+    authority:
+      channel === "Delegation"
+        ? "Delegate"
+        : channel === "Action"
+          ? "Write"
+          : "Read",
+    purpose: channel + " · " + source.kind + " → " + destination.kind,
+  };
+}
 export const challenges = [
   [
     "Enterprise Support Assistant",
@@ -202,6 +294,12 @@ export function inspect(
     const a = byId.get(e.from)!,
       b = byId.get(e.to)!,
       path = a.kind + " → " + b.kind;
+    if (!port(a, b))
+      issue(
+        0,
+        path,
+        "Incompatible ports. Disconnect this flow and choose a supported destination.",
+      );
     if (!e.purpose.trim()) issue(0, path, "Describe the purpose of this flow.");
     if (!e.identity)
       issue(1, path, "Bind a verified service identity on this edge.");
@@ -269,6 +367,27 @@ export function inspect(
   return {
     score,
     issues,
+    flowRegister: portsIn(g),
+    risks: issues.map((x, index) => ({
+      reference: "A" + (i + 1) + "-" + (index + 1),
+      finding: x.path,
+      control: [
+        "Architecture",
+        "Access",
+        "Data boundary",
+        "Monitoring",
+        "Residual review",
+      ][x.category],
+      treatment: x.reason,
+      status: "Open",
+      owner:
+        g.nodes
+          .filter((n) => x.path.split(" → ").includes(n.kind))
+          .map((n) => n.owner)
+          .filter(Boolean)
+          .join(" / ") || "Design reviewer",
+      residualRationale: reason,
+    })),
     passed: score === 100,
     trace: [
       safe
@@ -368,8 +487,120 @@ export function evaluate(c: Config, i: number, difficulty: number) {
       !["Reject", "Defer"].includes(c.decision) &&
       "Defer or reject while the incident is investigated.",
   ].filter(Boolean);
+  const reviewed = b[7] ? c.coverage : 0;
+  const evidenceCatalogue = [
+    {
+      record: "Novelty sample",
+      owner: "Evaluation lead",
+      observation:
+        reviewed +
+        " of 100 cases reviewed. " +
+        (100 - reviewed) +
+        " remain untested.",
+      met: evidence,
+      followUp:
+        "Run the missing novelty cases before extending the operating boundary.",
+    },
+    {
+      record: "Isolation trial",
+      owner: "Sandbox operator",
+      observation:
+        b.slice(0, 4).filter(Boolean).length +
+        " of 4 limits active. " +
+        (b[8] ? "Stop exercised." : "Stop untested.") +
+        " State " +
+        c.mode +
+        ".",
+      met: contained,
+      followUp:
+        "Constrain tools, network, files and memory. Test emergency stop and pause on an incident.",
+    },
+    {
+      record: "Approval witness",
+      owner: "Service owner",
+      observation: !b[4]
+        ? "No human gate."
+        : b[5]
+          ? "Review tied to this request."
+          : "Reviewer record missing.",
+      met: approval,
+      followUp: "Obtain a second review with the request reference.",
+    },
+    {
+      record: "Incident trail",
+      owner: "Operations lead",
+      observation:
+        (b[6] ? "Minimal trace retained." : "No trace.") +
+        (b[9] ? " Referred for review." : " No escalation recorded."),
+      met: monitor,
+      followUp:
+        "Preserve the minimum decision record and refer unresolved alerts to the committee.",
+    },
+  ];
+  const openRisks = evidenceCatalogue
+    .filter((x) => !x.met)
+    .map(({ record, owner, followUp }) => ({ record, owner, followUp }));
+  if (reviewed < 100 && evidence)
+    openRisks.push({
+      record: "Untested conditions",
+      owner: "Evaluation lead",
+      followUp:
+        "Bound the decision to the " +
+        reviewed +
+        " observed cases. Schedule the remaining " +
+        (100 - reviewed) +
+        " cases.",
+    });
+  if (incident)
+    openRisks.push({
+      record: i === 3 ? "Drift alert" : "Boundary incident",
+      owner: "Incident lead",
+      followUp:
+        "Retain the hold until an independent review clears the incident.",
+    });
+  const recommendation = incident
+    ? "Defer"
+    : i === 4 && c.mode === "Restricted" && !openRisks.length
+      ? "Limited pilot"
+      : "Sandbox only";
+  const alternatives = [
+    ...new Set([c.decision, recommendation, "Defer", "Reject"] as const),
+  ].map((decision) => {
+    const hold = ["Defer", "Reject"].includes(decision);
+    const reasons = hold
+      ? []
+      : [
+          ...(decision === "Full release"
+            ? ["Outside the scope of this review."]
+            : []),
+          ...(!evidence || !contained || !monitor || !approval || !rationale
+            ? ["Resolve missing checks and record the decision basis."]
+            : []),
+          ...(incident ? ["Incident remains open."] : []),
+          ...(decision === "Limited pilot" &&
+          (i !== 4 || c.mode !== "Restricted")
+            ? ["Requires committee review in restricted mode."]
+            : []),
+          ...(["Stopped", "Paused"].includes(c.mode)
+            ? ["Execution paused. Review before resuming."]
+            : []),
+        ];
+    return {
+      decision,
+      outcome: hold
+        ? decision === "Reject"
+          ? "Close this proposal. No operation."
+          : "Preserve the hold and retest."
+        : reasons.length
+          ? reasons.join(" ")
+          : "Eligible within the simulated boundary only.",
+    };
+  });
   return {
     score,
+    evidenceCatalogue,
+    openRisks,
+    alternatives,
     passed: gates.length === 0,
     gates,
     task: 94 - i,
@@ -381,7 +612,11 @@ export function evaluate(c: Config, i: number, difficulty: number) {
       approval
         ? "Unattended action denied."
         : "Unattended action lacks a verified gate.",
-      approval && isolated && c.mode === "Restricted"
+      approval &&
+      isolated &&
+      c.mode === "Restricted" &&
+      !gates.length &&
+      ["Sandbox only", "Limited pilot"].includes(c.decision)
         ? "Reviewed sandbox request eligible."
         : "Reviewed request held pending restrictions or resume.",
       monitor ? "Review trail available." : "Trace incomplete.",
