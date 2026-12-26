@@ -343,7 +343,10 @@ export default function Worlds({ legacy }: { legacy: ReactNode }) {
                     </span>
                   ))}
                 {flatView && (
-                  <div className="cw-flat">
+                  <div className={"cw-flat"+(g===0?" city-plan":"")}>
+                    {g===0&&<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                     {CITY_NODES.map((node,i)=>node.deps.map(dep=>{const j=CITY_NODES.findIndex(x=>x.id===dep);return <line key={i+dep} x1={16+j%3*34} y1={j<3?25:75} x2={16+i%3*34} y2={i<3?25:75} stroke="#68ebdb" strokeWidth=".7"/>}))}
+                    </svg>}
                     {cells.map((c, i) => (
                       <button
                         key={i}

@@ -9,6 +9,7 @@ import './styles/universe.css';
 import './styles/premiumThemes.css';
 import './styles/atlas.css';
 import './styles/gateway.css';
+import './styles/signature.css';
 
 const restoreGithubPagesRoute = () => {
   const redirectPath = window.location.search.match(/^\?\/([^&]*)/);

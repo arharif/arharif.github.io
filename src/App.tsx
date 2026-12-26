@@ -4,6 +4,7 @@ import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } fro
 import { Link, Navigate, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { CommandCentre } from "@/components/SiteSearchButton";
 import { Navbar } from '@/components/Navbar';
+import { editionYear } from "@/lib/edition";
 import { Gateway } from '@/pages/Gateway';
 import { ReplayIntroduction, UniverseTransition } from '@/components/UniverseTransition';
 
@@ -182,7 +183,7 @@ function Shell() {
       </main>
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
-          <span className="footer-brand">arharif © {new Date().getFullYear()}</span>
+          <span className="footer-brand">arharif © {editionYear()}</span>
           <span className="footer-separator" aria-hidden="true">|</span>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">

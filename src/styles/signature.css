@@ -1,0 +1,52 @@
+:root[data-palette]:not([data-arcade]){
+ --x1-ambient:none!important;
+ --signature-tone:var(--x1-accent);
+}
+:root[data-tone=light]:not([data-arcade]):is([data-palette="onyx-black"],[data-palette=champagne-gold],[data-palette=deep-space],[data-palette=imperial-forest],[data-palette=starry-night],[data-palette=vintage-retro],[data-palette=crystal-amethyst],[data-palette=midnight-blue],[data-palette=aurora],[data-palette=chromatic-chaos]){
+ color-scheme:light;--x1-text:#102637;--x1-text-muted:#526575;--x1-bg:color-mix(in srgb,var(--x1-secondary) 10%,white);--x1-surface:white;--x1-accent:color-mix(in srgb,var(--x1-secondary) 38%,#102637);
+}
+:root[data-palette=crystal-amethyst][data-tone=light]:not([data-arcade]){--x1-bg:#efecfb;--x1-accent:#7354a5}
+:root[data-palette="onyx-black"][data-tone=light] .gateway em{color:var(--x1-accent)}
+:root[data-tone=dark]:not([data-arcade]):is([data-palette=mature-white],[data-palette=rainbow],[data-palette=nordic-pastel],[data-palette=ocean-breeze],[data-palette=crystal-frost],[data-palette=candy-universe]){
+ color-scheme:dark;--x1-bg:#101a25;--x1-surface:#192733;--x1-text:#edf3f6;--x1-text-muted:#bac9d1;--x1-accent:color-mix(in srgb,var(--x1-secondary) 40%,white)
+}
+:root:not([data-arcade]) :is(.universe-shell,.universe-shell>main,.universe-shell>footer,.universe-shell>main>[data-route],.gateway){background:transparent!important}
+[data-page="/"]>main::before,[data-page="/"]>main::after,.gateway .destination-symbol,.gateway .destination::after{display:none!important}
+.gateway .destination{border-radius:10px;box-shadow:0 8px 22px #08192920}
+.gateway .destination h2,.gateway .destination p{color:white}
+.gateway .destination p{min-height:0}
+.gateway .destination-action{color:#fff}
+:root:not([data-arcade]) .universe-shell .uni-nav {background:#102637;color:white;--text:white;--muted:#dae6ee;--x1-text:white;--x1-text-muted:#dae6ee;--x1-accent:#81e2dc;color-scheme:dark}
+:root:not([data-arcade]) .uni-nav :is(a,button){color:white}
+:root:not([data-arcade]) .palette-menu{background:#102637;color:white;z-index:101;max-height:75dvh;overflow:auto}
+.palette-menu .appearance{grid-column:1/-1;display:flex;justify-content:space-between;gap:3px}
+.palette-menu .appearance button[role]{width:auto;flex:auto;font:500 12px Inter;padding:6px 3px;color:white}
+.palette-menu .appearance button:is([aria-checked=true],:hover){background:#12666e}
+:root[data-palette]:not([data-arcade]) .xpro:not(.command){
+ --bg:var(--x1-bg);--ink:var(--x1-text);--paper:var(--x1-surface);--accent:var(--x1-accent);--muted:var(--x1-text-muted);--line:color-mix(in srgb,var(--ink) 17%,var(--bg));--wash:color-mix(in srgb,var(--accent) 10%,var(--paper));background:transparent
+}
+:root .signature{position:absolute;inset:0;isolation:isolate;background:radial-gradient(ellipse at 65% 25%,#1b3455,#071021 78%);display:grid;place-items:center;overflow:hidden;color:white;text-align:center}
+.signature img,.signature svg{z-index:-1;position:absolute;bottom:0;width:100%;height:100%;object-fit:cover;opacity:.35;animation:approach var(--duration) ease-out both}
+.signature svg{height:60%;opacity:.82;color:#adbcff;filter:drop-shadow(0 0 6px #9ac2ff)}
+.signature.stage-insights img{object-position:50% 38%}
+.signature .journey-brand{position:static;display:block;font:500 clamp(38px,6vw,100px)/1.06 Newsreader,serif;padding:0 12px;letter-spacing:-.045em;animation:none}
+.signature div{animation:appear .38s ease-out both}
+.signature em{font:italic clamp(18px,2vw,32px) Newsreader,serif}
+.signature em:before{content:"";width:64px;height:3px;background:#ab9cef;display:block;margin:20px auto 27px}
+@keyframes approach{from{transform:scale(1.09)}to{transform:scale(1)}}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(min-width:1060px){
+ [data-page="/insights-innovation"]{padding-left:216px}
+ [data-page="/insights-innovation"] .uni-nav{position:fixed;inset:0 auto 0 0;width:216px;height:100dvh}
+ [data-page="/insights-innovation"] .uni-nav-inner{height:100%;padding:30px 18px;flex-direction:column;align-items:stretch}
+ [data-page="/insights-innovation"] .uni-nav-inner>a:after{content:" UNIVERSE";letter-spacing:.09em;margin-left:10px}
+ [data-page="/insights-innovation"] #gateway-nav{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:42px 0 auto}
+ [data-page="/insights-innovation"] .palette-menu{position:fixed;inset:auto auto 85px 12px}
+}
+.palette-menu .appearance{grid-row:1}
+:root:not([data-arcade]) .uni-nav #gateway-nav a:is(.active,:hover,:focus-visible){background:#28495d!important;color:white!important}
+@media(max-width:830px){:root:not([data-arcade]) #gateway-nav[data-open=true]{background:#102637!important}}
+/* Darker teal for small foregrounds on tinted controls. Keep the brand primary on solid actions. */
+:root[data-tone=light][data-palette]:not([data-arcade]) .xpro:not(.command){--accent:color-mix(in srgb,var(--x1-accent) 80%,#102637)}
+:root[data-tone=light][data-palette=mature-white] .xpro:not(.command){--accent:#05686c;--wash:#e3f2f2}
+:root[data-palette]:not([data-arcade]) .uni-nav .x1-mark.universe-mark{background:#f5f7f8;color:#102637;box-shadow:none}

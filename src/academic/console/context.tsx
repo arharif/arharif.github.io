@@ -40,7 +40,9 @@ export function ProjectProvider({
   openPersonal?: boolean;
   children: ReactNode;
 }) {
-  const key = consoleProjectKey(framework);
+  const id = new URLSearchParams(location.search).get("engagement");
+  const named = id && /^[0-9a-f-]{36}$/.test(id) && !openDemo;
+  const key = consoleProjectKey(framework)+(named ? ":engagement:"+id : "");
   const cache = useRef<Partial<Record<Mode, Project>>>({});
   const last = useRef<Partial<Record<Mode, string | null>>>({});
   function read(mode: Mode) {
@@ -94,6 +96,7 @@ export function ProjectProvider({
     setProject(p);
     try {
       const stored = localStorage.getItem(key + "-" + mode);
+      if (named && localStorage.getItem(key+"-work:archive"))throw Error("This engagement is archived. Restore it from Workspaces to edit.");
       if (stored !== (last.current[mode] ?? null))
         throw Error(
           "The saved copy changed in another tab or could not be read. Export this copy before leaving.",
@@ -104,7 +107,7 @@ export function ProjectProvider({
       localStorage.setItem(key + "-" + mode, raw);
       last.current[mode] = raw;
       localStorage.setItem(key, mode);
-      if (mode === "work") markPersonalProjectSaved(framework);
+      if (named) localStorage.setItem(key+"-saved",new Date().toISOString()); else if (mode === "work") markPersonalProjectSaved(framework);
       status("Saved on this device");notify(notice);
     } catch (e) {
       status("Save failed");notify(

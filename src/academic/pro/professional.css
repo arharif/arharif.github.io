@@ -1427,3 +1427,9 @@
     grid-row: 1;
   }
 }
+.xpro label.import-backup { position:relative }
+.xpro label.import-backup input[type="file"] {
+  position:absolute; inset:0 auto auto 0; width:1px; min-width:0; height:1px;
+  padding:0; margin:0; overflow:hidden; clip-path:inset(50%);
+}
+.xpro label.import-backup:focus-within {outline:3px solid var(--accent);outline-offset:3px}

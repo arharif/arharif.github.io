@@ -188,4 +188,9 @@ function LegacyTour() {
 }
 
 import Worlds from './cyber/Worlds'
-export default function Tour(){ return <Worlds legacy={<LegacyTour/>}/> }
+import {useSearchParams} from "react-router-dom"
+import Guardian from "../astra/Guardian"
+export default function Tour(){
+ const [q]=useSearchParams()
+ return q.has("legacy")||q.has("mission")||q.has("stage")||q.has("view")?<article className="xp" data-area="games"><Link to="/world-tour/">← AI Guardian Adventure</Link><Worlds legacy={<LegacyTour/>}/></article>:<Guardian/>
+}

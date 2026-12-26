@@ -29,6 +29,7 @@ function shuffleChaos() {
 
 // Preferences may change in another tab while this tab is playing Arcade.
 window.addEventListener("storage", event => {
+  if(event.key==="x1:appearance"||event.key===null) setAppearance(safeStorage.get("x1:appearance")||"system",false);
   if (event.key !== "theme" && event.key !== chaosKey && event.key !== null) return;
   const stored = safeStorage.get("theme") ?? "";
   const mode = has(palettes, stored) ? stored as ThemeMode
@@ -61,6 +62,7 @@ function applyTheme(theme: ThemeMode) {
     });
   }
   element.dataset.palette = theme;
+  resolveAppearance();
   syncBrowserThemeColor();
   window.dispatchEvent(new Event(eventName));
 }
@@ -68,6 +70,7 @@ function setTheme(theme: ThemeMode) {
   if (theme === "chromatic-chaos" &&
       (theme === current() || hue(root().style.getPropertyValue(chaosProperty).trim()) === undefined))
     shuffleChaos();
+  if(!safeStorage.get("x1:appearance"))setAppearance("native");
   safeStorage.set("theme", theme);
   applyTheme(theme);
 }
@@ -83,3 +86,19 @@ export function syncArcadeTheme(arcade: boolean) {
 export function useTheme() {
   return [useSyncExternalStore(subscribe, current), setTheme] as const;
 }
+
+const media=matchMedia("(prefers-color-scheme: dark)");
+function resolveAppearance(){
+  const d=root().dataset;
+  d.tone=d.appearance==="native"?palettes[current()][5]:d.appearance==="dark"||d.appearance==="system"&&media.matches?"dark":"light";
+  syncBrowserThemeColor();
+  window.dispatchEvent(new Event(eventName));
+}
+export function setAppearance(value:string,persist=true){
+  root().dataset.appearance=["system","light","dark","native"].includes(value)?value:"system";
+  if(persist)safeStorage.set("x1:appearance",root().dataset.appearance!);
+  resolveAppearance();
+}
+media.addEventListener("change",resolveAppearance);
+export function useTone(){return useSyncExternalStore(subscribe,()=>root().dataset.tone)}
+export function useAppearance(){return useSyncExternalStore(subscribe,()=>root().dataset.appearance)}

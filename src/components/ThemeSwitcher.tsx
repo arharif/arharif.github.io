@@ -1,3 +1,4 @@
+import { Appearance } from "@/lib/Appearance";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { palettes, themeModes, themeSwatch, type ThemeMode } from "@/lib/palettes";
@@ -47,7 +48,7 @@ export function ThemeSwitcher({ mode, onChange }: { mode: ThemeMode; onChange: (
           close();
           return;
         }
-        const buttons = Array.from(event.currentTarget.querySelectorAll("button"));
+        const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>(event.target instanceof HTMLElement && event.target.closest(".appearance") ? ".appearance button" : ":scope > [role=menuitemradio]"));
         const index = buttons.indexOf(document.activeElement as HTMLButtonElement);
         const count = buttons.length;
         const next = {
@@ -62,6 +63,7 @@ export function ThemeSwitcher({ mode, onChange }: { mode: ThemeMode; onChange: (
           buttons[next].focus();
         }
       }}>
+
         {themeModes.map(id => {
           const label = palettes[id][0];
           return <button key={id} type="button" title={id === "chromatic-chaos" && id === mode ? label + " · Select again to shuffle" : label}
@@ -76,6 +78,7 @@ export function ThemeSwitcher({ mode, onChange }: { mode: ThemeMode; onChange: (
             {id === mode && <Check className="swatch-check" size={16} strokeWidth={2.5} aria-hidden="true" />}
           </button>;
         })}
+        <Appearance/>
       </div>}
       <span className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</span>
     </div>

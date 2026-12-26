@@ -129,6 +129,11 @@ const generatedEstimate = z.object({
 });
 const projectSchema = z.object({
   professional:professional.optional(),
+  governance:z.object({
+    industry:short,objective:z.string().max(2000),rubric:z.string().max(2000),
+    decisions:z.array(z.strictObject({challenge:short,option:short,owner:short,reason:z.string().max(2000),date:isoDate,score:z.number().int().min(0).max(100),risk:short})).max(250),
+    snapshots:z.array(z.strictObject({date:isoDate,rated:z.number().int().nonnegative(),total:z.number().int().nonnegative(),mean:z.number().min(0).max(4).nullable(),supported:z.number().int().nonnegative()})).max(120)
+  }).strict().optional(),
   version: z.literal(1),
   framework: z.enum(frameworkIds),
   demo: z.boolean(),

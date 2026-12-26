@@ -311,3 +311,27 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.universe-shell .insights{--text:var(--x1-text);--accent:var(--x1-accent);--muted:var(--x1-text-muted);--surface:var(--x1-surface);--control-border:color-mix(in srgb,var(--text) 22%,var(--surface));background:transparent;color:var(--text);padding:clamp(16px,3vw,52px);font-family:Inter,sans-serif}
+.insights .insights-hero{align-items:stretch;flex-direction:column;gap:20px}
+.insights .insights-search{width:100%;background:var(--surface)}
+.insights .editorial-featured{display:block}
+.insights .editorial-card,.insights .editorial-card>a{background:transparent!important;color:var(--text)!important;box-shadow:none!important;border:none;border-radius:0}
+.insights .editorial-card h3,.insights .editorial-card h2,.insights-hero h1{font-family:Newsreader,serif;letter-spacing:-.03em;color:var(--text)}
+.insights .editorial-card .editorial-facts,.insights .editorial-excerpt{color:var(--muted)}
+.insights .editorial-card .editorial-category{color:var(--accent)}
+.insights .editorial-card>a>img{border-radius:8px}
+.insights .editorial-lead:after{display:none}
+.insights .editorial-lead>a{display:grid;grid-template-columns:1.45fr 1fr;align-items:center}
+.insights .editorial-lead>a>img{position:static;inset:auto;height:clamp(220px,25vw,400px);width:100%;object-fit:cover}
+.insights .editorial-lead .editorial-copy{position:static;width:100%;max-width:none;padding:28px;color:var(--text);background:none}
+.insights .editorial-lead{min-height:0}
+.insights .editorial-lead h2{font-size:clamp(1.9rem,3.1vw,3.7rem)}
+.insights .cosmic-filters{gap:6px}
+.insights .cosmic-filters button:not([aria-pressed=true]),.insights .editorial-toolbar button:not([aria-pressed=true]){color:var(--text);background:var(--surface)}
+.insights .cosmic-filters button{border-radius:4px;padding:10px}
+.insights .cosmic-filters button svg{display:none}
+@media(max-width:800px){.insights .editorial-lead>a{display:block}.insights .editorial-lead .editorial-copy{padding:18px 0}}
+.universe-shell .insights .collection-links a{color:var(--x1-text);text-decoration-color:var(--x1-accent);text-underline-offset:3px}
+/* Reserve the first article's place while the catalogue is in flight. */
+.insights .insights-status[data-loading="true"]{min-block-size:max(480px,75svh)}
+.universe-shell .insights .insights-status button{color:var(--x1-text)}

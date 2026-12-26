@@ -1,0 +1,218 @@
+URL or pattern,Kind,Source or title,Decision
+/,index.html,scripts/prerender or Vite,Keep compiled page
+/about-x1,index.html,scripts/prerender or Vite,Keep compiled page
+/academic-library,index.html,scripts/prerender or Vite,Keep compiled page
+/account,index.html,scripts/prerender or Vite,Keep compiled page
+/account/recovery,index.html,scripts/prerender or Vite,Keep compiled page
+/admin,index.html,scripts/prerender or Vite,Keep compiled page
+/arcade-trials,index.html,scripts/prerender or Vite,Keep compiled page
+/boardroom,index.html,scripts/prerender or Vite,Keep compiled page
+/compliance-frameworks,index.html,scripts/prerender or Vite,Keep compiled page
+/counterargument,index.html,scripts/prerender or Vite,Keep compiled page
+/crisis-room,index.html,scripts/prerender or Vite,Keep compiled page
+/decision-lab,index.html,scripts/prerender or Vite,Keep compiled page
+/evidence-passport,index.html,scripts/prerender or Vite,Keep compiled page
+/field-missions,index.html,scripts/prerender or Vite,Keep compiled page
+/games,index.html,scripts/prerender or Vite,Keep compiled page
+/idea-museum,index.html,scripts/prerender or Vite,Keep compiled page
+/industry-twins,index.html,scripts/prerender or Vite,Keep compiled page
+/insights-innovation,index.html,scripts/prerender or Vite,Keep compiled page
+/insights-innovation/read,index.html,scripts/prerender or Vite,Keep compiled page
+/knowledge-atlas,index.html,scripts/prerender or Vite,Keep compiled page
+/login,index.html,scripts/prerender or Vite,Keep compiled page
+/observatory,index.html,scripts/prerender or Vite,Keep compiled page
+/personal,index.html,scripts/prerender or Vite,Keep compiled page
+/professional,index.html,scripts/prerender or Vite,Keep compiled page
+/professional/topic,index.html,scripts/prerender or Vite,Keep compiled page
+/professional/topic/grc,index.html,scripts/prerender or Vite,Keep compiled page
+/professional/topic/iam,index.html,scripts/prerender or Vite,Keep compiled page
+/professional/topic/pci-dss,index.html,scripts/prerender or Vite,Keep compiled page
+/search,index.html,scripts/prerender or Vite,Keep compiled page
+/security-mindmap,index.html,scripts/prerender or Vite,Keep compiled page
+/submitting,index.html,scripts/prerender or Vite,Keep compiled page
+/world-tour,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/artificial-intelligence,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/assess,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/assess-simulate,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/assistant,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/case-studies,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/certifications,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/cybersecurity,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/explore,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/cis-v8-1,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/cobit-2019,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/dora,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/gdpr,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/iso-22301,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/iso-27001,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/iso-27002,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/iso-27701,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/iso-42001,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/itgc,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/nist-800-53,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/nist-ai-rmf,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/nist-csf-2,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/nist-rmf,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/pci-dss,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/frameworks/soc-2,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/grc,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/implement,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/implement-plan,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/knowledge-graph,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/labs,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/labs/ai-experiment,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/labs/ciso-boardroom,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/labs/cyber-incident,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/labs/framework-explorer,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/labs/risk-decision,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/artificial-intelligence/detection-evaluation,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/csf-profiles,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/cybersecurity/incident-triage,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/detection-evaluation,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/grc/csf-profiles,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/grc/implementation-pmo,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/grc/nist-control-implementation,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/grc/privacy-risk-governance,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/grc/risk-assessment,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/implementation-pmo,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/incident-triage,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/nist-control-implementation,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/privacy-risk-governance,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/learning/risk-assessment,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/progress,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/report,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/resources,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/risk-register,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/security-map,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/simulate,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/simulate/privacy,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/standards,index.html,scripts/prerender or Vite,Keep compiled page
+/x1-academic/standards/800-53,index.html,scripts/prerender or Vite,Keep compiled page
+/professional/topic/:slug?,Router pattern,src/App.tsx,Keep existing handler
+/personal/post/:slug,Router pattern,src/App.tsx,Keep existing handler
+/Security_Mindmap,Router pattern,src/App.tsx,Keep existing handler
+*,Router pattern,src/App.tsx,Keep existing handler
+/x1-academic/*,Router pattern,src/App.tsx,Keep existing handler
+/games?game=x1-super-adventure,Arcade,NOVA Skybound,Keep saved key and original implementation
+/games?game=x1-basketball,Arcade,X1 Basketball — Street Legends,Keep saved key and original implementation
+/games?game=neon-racing,Arcade,Neon Racing — Circuit Rivals,Keep saved key and original implementation
+/games?game=cyber-city-guardian,Arcade,Cyber City Guardian,Keep saved key and original implementation
+/games?game=x1-football,Arcade,X1 Football — Stadium Rivals,Keep saved key and original implementation
+/games?game=network-architect,Arcade,Network Architect,Keep saved key and original implementation
+/games?game=x1-chess,Arcade,X1 Chess,Keep saved key and original implementation
+/games?game=ocean-explorer,Arcade,Ocean Explorer,Keep saved key and original implementation
+/games?game=x1-tennis,Arcade,X1 Tennis — Court Masters,Keep saved key and original implementation
+/games?game=x1-bowling,Arcade,X1 Bowling — Strike Club,Keep saved key and original implementation
+/games?game=billiards-pro,Arcade,Billiards Pro,Keep saved key and original implementation
+/games?game=air-hockey,Arcade,Air Hockey — Arena Clash,Keep saved key and original implementation
+/games?game=crazy-golf,Arcade,Crazy Golf — Island Circuit,Keep saved key and original implementation
+/games?game=grand-adventure,Arcade,Grand Adventure — Expedition Trails,Keep saved key and original implementation
+/games?game=lost-kingdom,Arcade,Lost Kingdom — Rune of Dawn,Keep saved key and original implementation
+/games?game=survival-island,Arcade,Survival Island — Castaway,Keep saved key and original implementation
+/games?game=clockwork-courier,Arcade,Clockwork Courier,Keep saved key and original implementation
+/games?game=skyline-runner,Arcade,Skyline Runner,Keep saved key and original implementation
+/games?game=battle-arena,Arcade,Battle Arena — Robot Rivals,Keep saved key and original implementation
+/games?game=scrap-carnival,Arcade,Scrap Carnival,Keep saved key and original implementation
+/games?game=city-driver,Arcade,City Driver,Keep saved key and original implementation
+/games?game=speed-kart,Arcade,Speed Kart — Circuit Party,Keep saved key and original implementation
+/games?game=mountain-rider,Arcade,Mountain Rider,Keep saved key and original implementation
+/games?game=monster-trucks,Arcade,Monster Trucks — Terrain Titans,Keep saved key and original implementation
+/games?game=space-explorer,Arcade,Space Explorer,Keep saved key and original implementation
+/games?game=flight-simulator,Arcade,Flight Simulator — Sky Trails,Keep saved key and original implementation
+/games?game=neon-maze,Arcade,Neon Maze,Keep saved key and original implementation
+/games?game=gravity-shift,Arcade,Gravity Shift,Keep saved key and original implementation
+/games?game=midnight-service,Arcade,Midnight Service,Keep saved key and original implementation
+/games?game=lockdown-relay,Arcade,Lockdown Relay,Keep saved key and original implementation
+/games?game=dead-air,Arcade,Dead Air,Keep saved key and original implementation
+/games?game=moroccan-carta,Arcade,Moroccan Carta — Moroccan Legends,Keep saved key and original implementation
+/games?game=x1-grand-casino,Arcade,X1 Classic Games Lounge,Keep saved key and original implementation
+/games?game=royal-blackjack,Arcade,Royal Blackjack — Free Practice,Keep saved key and original implementation
+/games?game=poker-royale,Arcade,Poker Royale — Friendly Cards,Keep saved key and original implementation
+/games?game=golden-roulette,Arcade,Golden Roulette — Probability Lab,Keep saved key and original implementation
+/games?game=lucky-arcade,Arcade,Lucky Arcade — Mini Challenges,Keep saved key and original implementation
+/games?game=packet-courier,Arcade,Packet Courier,Keep saved key and original implementation
+/games?game=logic-chamber,Arcade,Logic Chamber,Keep saved key and original implementation
+/games?game=resilience-rescue,Arcade,Resilience Rescue,Keep saved key and original implementation
+/games?game=memory-matrix,Arcade,Memory Matrix,Keep saved key and original implementation
+/x1-academic/?desk=basics,Lab,Control fundamentals,Keep lab
+/x1-academic/?desk=network,Lab,Network access validation,Keep lab
+/x1-academic/?desk=twins,Lab,Industry Twins,Keep lab
+/x1-academic/?desk=crisis,Lab,Crisis Room,Keep lab
+/knowledge-atlas/,Lab,Knowledge Atlas,Keep lab
+/field-missions/,Lab,Field Missions,Keep lab
+/evidence-passport/,Lab,Evidence & Assurance,Keep lab
+/decision-lab/,Lab,Decision Lab,Keep lab
+/boardroom/,Lab,Executive Boardroom,Keep lab
+/x1-academic/?desk=threat-model,Lab,AI & Agentic AI Threat Modelling Studio,Add local studio
+/x1-academic/?desk=oversight,Lab,"AGI Security, Safety & Oversight Studio",Add local studio
+/x1-academic/?desk=scope,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=assess,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=maturity,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=evidence,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=risks,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=plan,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=implement,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=monitor,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=board,Workspace,src/academic/pro,Add project dashboard
+/x1-academic/?desk=workspaces,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=frameworks,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=learn,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=executive,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=resources,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=labs,Workspace,src/academic/pro,Keep route
+/x1-academic/?desk=academy&standard=nist-csf-2&item=0,Learning,nist-csf-2,Add learning path
+/x1-academic/?desk=academy&standard=nist-csf-2&item=1,Learning,nist-csf-2,Add learning path
+/x1-academic/?desk=academy&standard=nist-csf-2&item=2,Learning,nist-csf-2,Add learning path
+/x1-academic/?desk=academy&standard=nist-csf-2&item=3,Learning,nist-csf-2,Add learning path
+/x1-academic/?desk=academy&standard=iso-27001&item=0,Learning,iso-27001,Add learning path
+/x1-academic/?desk=academy&standard=iso-27001&item=1,Learning,iso-27001,Add learning path
+/x1-academic/?desk=academy&standard=iso-27001&item=2,Learning,iso-27001,Add learning path
+/x1-academic/?desk=academy&standard=iso-27001&item=3,Learning,iso-27001,Add learning path
+/x1-academic/?desk=academy&standard=pci-dss&item=0,Learning,pci-dss,Add learning path
+/x1-academic/?desk=academy&standard=pci-dss&item=1,Learning,pci-dss,Add learning path
+/x1-academic/?desk=academy&standard=pci-dss&item=2,Learning,pci-dss,Add learning path
+/x1-academic/?desk=academy&standard=pci-dss&item=3,Learning,pci-dss,Add learning path
+/x1-academic/?desk=academy&standard=nist-800-53&item=0,Learning,nist-800-53,Add learning path
+/x1-academic/?desk=academy&standard=nist-800-53&item=1,Learning,nist-800-53,Add learning path
+/x1-academic/?desk=academy&standard=nist-800-53&item=2,Learning,nist-800-53,Add learning path
+/x1-academic/?desk=academy&standard=nist-800-53&item=3,Learning,nist-800-53,Add learning path
+/x1-academic/?desk=academy&standard=dora&item=0,Learning,dora,Add learning path
+/x1-academic/?desk=academy&standard=dora&item=1,Learning,dora,Add learning path
+/x1-academic/?desk=academy&standard=dora&item=2,Learning,dora,Add learning path
+/x1-academic/?desk=academy&standard=dora&item=3,Learning,dora,Add learning path
+/x1-academic/?desk=academy&standard=gdpr&item=0,Learning,gdpr,Add learning path
+/x1-academic/?desk=academy&standard=gdpr&item=1,Learning,gdpr,Add learning path
+/x1-academic/?desk=academy&standard=gdpr&item=2,Learning,gdpr,Add learning path
+/x1-academic/?desk=academy&standard=gdpr&item=3,Learning,gdpr,Add learning path
+/x1-academic/?desk=academy&standard=eu-ai-act&item=0,Learning,eu-ai-act,Add learning path
+/x1-academic/?desk=academy&standard=eu-ai-act&item=1,Learning,eu-ai-act,Add learning path
+/x1-academic/?desk=academy&standard=eu-ai-act&item=2,Learning,eu-ai-act,Add learning path
+/x1-academic/?desk=academy&standard=eu-ai-act&item=3,Learning,eu-ai-act,Add learning path
+/x1-academic/?desk=academy&standard=nist-ai-rmf&item=0,Learning,nist-ai-rmf,Add learning path
+/x1-academic/?desk=academy&standard=nist-ai-rmf&item=1,Learning,nist-ai-rmf,Add learning path
+/x1-academic/?desk=academy&standard=nist-ai-rmf&item=2,Learning,nist-ai-rmf,Add learning path
+/x1-academic/?desk=academy&standard=nist-ai-rmf&item=3,Learning,nist-ai-rmf,Add learning path
+/x1-academic/?desk=academy&standard=iso-22301&item=0,Learning,iso-22301,Add learning path
+/x1-academic/?desk=academy&standard=iso-22301&item=1,Learning,iso-22301,Add learning path
+/x1-academic/?desk=academy&standard=iso-22301&item=2,Learning,iso-22301,Add learning path
+/x1-academic/?desk=academy&standard=iso-22301&item=3,Learning,iso-22301,Add learning path
+/x1-academic/?desk=academy&standard=itgc&item=0,Learning,itgc,Add learning path
+/x1-academic/?desk=academy&standard=itgc&item=1,Learning,itgc,Add learning path
+/x1-academic/?desk=academy&standard=itgc&item=2,Learning,itgc,Add learning path
+/x1-academic/?desk=academy&standard=itgc&item=3,Learning,itgc,Add learning path
+/x1-academic/?desk=academy&standard=soc-2&item=0,Learning,soc-2,Add learning path
+/x1-academic/?desk=academy&standard=soc-2&item=1,Learning,soc-2,Add learning path
+/x1-academic/?desk=academy&standard=soc-2&item=2,Learning,soc-2,Add learning path
+/x1-academic/?desk=academy&standard=soc-2&item=3,Learning,soc-2,Add learning path
+/world-tour/?mission=guardian,Cyber Worlds,src/experiences/Tour,Keep old challenge and progress
+/world-tour/?mission=architect,Cyber Worlds,src/experiences/Tour,Keep old challenge and progress
+/world-tour/?mission=courier,Cyber Worlds,src/experiences/Tour,Keep old challenge and progress
+/world-tour/?mission=logic,Cyber Worlds,src/experiences/Tour,Keep old challenge and progress
+/world-tour/?mission=rescue,Cyber Worlds,src/experiences/Tour,Keep old challenge and progress
+/world-tour/?mission=memory,Cyber Worlds,src/experiences/Tour,Keep old challenge and progress
+/world-tour/?legacy=1,Legacy map,src/experiences/Tour,Keep map accessible via explicit link
+/insights-innovation/?category=history,Filter,Insights,Add History
+/insights-innovation/?category=Ideas,Filter,Insights,Keep Ideas without promo

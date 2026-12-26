@@ -86,9 +86,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
     const revocation = session && supabaseRest<boolean>(
       "rpc/x1_revoke_privileged_session", { method: "POST", body: "{}" }, session.access_token,
     ).catch(() => false);
-    const result = await identity?.auth.signOut({ scope: "local" });
-    await revocation;
-    if (result?.error) {
+    const result = await identity?.auth.signOut({ scope: "local" }).catch(() => ({ error: true }));
+    const revoked = await revocation;
+    if (result?.error || revoked === false) {
       safeStorage.remove(authKey, "session");
       if (message) setNotice(message + " The service could not confirm sign-out.");
     }
@@ -118,7 +118,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
           await signOut("Your session ended. Sign in again to continue.", session);
           return;
         }
-        show({ session, administrator: check.publishing });
+        show({ session, administrator: check.role === "administrator" && check.publishing });
       } catch {
         if (mounted && observed === revision.current) await signOut("Your session could not be restored. Sign in again.", session ?? undefined);
       } finally {
@@ -188,16 +188,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }
 
   async function requestEmailCode(session: Session) {
+    const started = Date.now();
     const proof = await supabaseRest<string | null>(
       "rpc/x1_begin_publishing_email", { method: "POST", body: "{}" }, session.access_token,
     );
-    if (!proof || !session.user.email) throw flowError("x1_password_invalid");
+    if (!proof || !session.user.email) throw flowError("x1_proof_unavailable");
     const email = session.user.email;
     const { error } = await identity!.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     if (error) throw error.status === 429 || error.status === 0 ? error : flowError("x1_code_delivery");
     const now = Date.now();
     passwordSession.current = session;
-    const next = { email, proof, resendAt: now + otpResendDelay, expiresAt: now + otpEntryWindow };
+    const next = { email, proof, resendAt: now + otpResendDelay, expiresAt: started + otpEntryWindow };
     safeStorage.set(challengeKey, JSON.stringify(next), "session");
     setChallenge(next);
   }
@@ -229,7 +230,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         await requestEmailCode(passwordSession.current);
       } catch (error) {
         // A send can fail after the database has already replaced the proof.
-        const restart = (error as {code?: string}).code === "x1_password_invalid";
+        const restart = (error as {code?: string}).code === "x1_proof_unavailable";
         clear(restart ? "Enter your password again to request a fresh code." : "");
         await releasePasswordSession().catch(() => undefined);
         if (!restart) throw error;
@@ -251,7 +252,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
           { method: "POST", body: JSON.stringify({ password_proof: passwordProof }) },
           data.session.access_token,
         );
-        if (!verified || !(await access(data.session)).publishing) throw denied();
+        if (!verified) throw denied();
+        const grant = await access(data.session);
+        if (grant.role !== "administrator" || !grant.publishing) throw denied();
       } catch (error) {
         await signOut("", data.session);
         throw error;

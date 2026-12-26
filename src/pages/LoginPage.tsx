@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff, Mail } from "lucide-react";
 import { X1Mark } from "@/components/branding/X1Mark";
 import { useAuth } from "@/hooks/useAuth";
@@ -31,7 +31,7 @@ export default function LoginPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (loading || !identity) return;
+    if (loading || !identity || expired) return;
     setError("");
     try {
       if (challenge) await auth.verifyCode(code);
@@ -87,13 +87,15 @@ export default function LoginPage() {
               </button>
             </div>
           </>}
-        {challenge && <p className="owner-code-address" id="owner-code-address"><Mail size={15} aria-hidden="true" />{challenge.email}</p>}
+        {challenge && <p className="owner-code-address" id="owner-code-address"><Mail size={15} aria-hidden="true" />{challenge.email.slice(0,1)}•••@{challenge.email.split("@").pop()}</p>}
+        {challenge && !expired && <p className="owner-login-message">Time remaining {Math.max(0,Math.ceil((challenge.expiresAt-now)/1000))}s. Use the latest code in this tab. Check spam before resending.</p>}
         {expired && <p role="status" className="owner-login-message">Request a new code to continue.</p>}
         <button className="owner-submit" disabled={challenge ? expired || !isEmailCode(code) : !email.trim() || !password}>
           {loading ? "Please wait…" : challenge ? "Verify and sign in" : "Continue"}
           {!loading && <ArrowRight size={17} aria-hidden="true" />}
         </button>
       </fieldset>
+      {!challenge && !loading && <div className="owner-login-actions"><Link to="/account/recovery/">Forgot your password?</Link></div>}
       {challenge && <div className="owner-login-actions">
         <button type="button" disabled={loading || resendIn > 0} onClick={() => void resend()}>
           {resendIn ? `Resend in ${resendIn}s` : "Resend code"}

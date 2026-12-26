@@ -27,7 +27,7 @@ export default function Scene(p: Props) {
       const context = canvas.getContext("webgl2", {
         alpha: true,
         antialias: !p.low,
-      });
+      }) ?? canvas.getContext("webgl2",{alpha:true,antialias:false,powerPreference:"low-power"});
       if (!context) throw Error();
       renderer = new T.WebGLRenderer({ canvas, context, alpha: true });
     } catch {
@@ -545,6 +545,7 @@ export default function Scene(p: Props) {
       }
     }
     function resize() {
+      if(!el.clientWidth||!el.clientHeight)return;
       renderer.setPixelRatio(Math.min(devicePixelRatio, p.low ? 1 : 1.65));
       renderer.setSize(el.clientWidth, el.clientHeight, false);
       update();

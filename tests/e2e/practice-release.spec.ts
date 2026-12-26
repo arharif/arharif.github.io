@@ -35,14 +35,14 @@ test("lab entries, filters and direct loads preserve their destination", async (
   test.setTimeout(100000);
   await page.goto(desk + "labs");
   const links = page.locator(".practice-card a");
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(11);
   await page.getByLabel("Search labs").fill("Network access");
   await expect(links).toHaveCount(1);
   await page.getByRole("button", { name: "Clear filters" }).click();
   const destinations = await links.evaluateAll((ns) =>
     ns.map((n) => (n as HTMLAnchorElement).href),
   );
-  expect(new Set(destinations).size).toEqual(9);
+  expect(new Set(destinations).size).toEqual(11);
   for (const dest of destinations) {
     const r = await page.goto(dest);
     expect(r?.status()).toEqual(200);

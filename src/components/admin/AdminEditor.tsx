@@ -1,3 +1,4 @@
+import { editorialTopics } from "@/lib/editorialTopics";
 import { ShieldCheck, FileText, CloudUpload, PenLine, Monitor, Send } from 'lucide-react';
 import { EditorialImage } from '../EditorialImage';
 import { MediaLibrary } from './MediaLibrary';
@@ -158,6 +159,10 @@ export function AdminEditor({
         <label>Topic<select className="rounded-xl bg-white/10 p-2" aria-label="Topic" value={form.topicId} onChange={(e) => update('topicId', e.target.value)}>
           {topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}
         </select></label>
+        <fieldset><legend>Insights filters</legend><div className="flex flex-wrap gap-4">{editorialTopics.map(topic=>{
+          const tags=form.tags??[], match=(s:string)=>s.trim().toLowerCase()===topic.toLowerCase();
+          return <label key={topic}><input type="checkbox" checked={tags.some(match)} onChange={e=>update("tags",e.target.checked?[...tags,topic.toLowerCase()]:tags.filter(s=>!match(s)))}/> {topic}</label>
+        })}</div></fieldset>
         <label>Tags<input className="mt-3 w-full rounded-xl bg-white/10 p-2" placeholder="Quick tags (optional, text only)" value={(form.tags || []).join(',')} onChange={e => update('tags', e.target.value.split(','))} /></label>
         <label className="studio-excerpt">Excerpt<textarea className="mt-3 w-full rounded-xl bg-white/10 p-2" rows={2} placeholder="Excerpt" value={form.excerpt} onChange={(e) => update('excerpt', e.target.value)} /></label>
       </div>

@@ -1,0 +1,165 @@
+.universe-shell[data-page="/world-tour"] > main {
+  max-width: 1540px;
+  width: 100%;
+}
+.guardian {
+  --gold: #e6b968;
+  --sea: #69f2db;
+  font:
+    15px/1.55 Inter,
+    sans-serif;
+  background: linear-gradient(132deg, #102541, #080e24);
+  border: 1px solid #31516d;
+  border-radius: 18px;
+  color: #f5fcff;
+  padding: clamp(10px, 2.4vw, 38px);
+  overflow-wrap: anywhere;
+}
+.guardian h1 {
+  font:
+    750 clamp(26px, 3vw, 48px)/1.15 Inter,
+    sans-serif;
+  letter-spacing: -0.04em;
+  margin: 24px 0;
+  color: white;
+}
+.guardian h2 {
+  font:
+    700 23px/1.2 Inter,
+    sans-serif;
+  color: white;
+  margin: 8px 0;
+}
+.guardian :is(h3, strong, small) {
+  color: var(--gold);
+  font-weight: 700;
+}
+.guardian p {
+  margin: 14px 0;
+  color: #d2e4f7;
+}
+.guardian :is(header, .tour-badges) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.guardian :is(a, summary) {
+  color: var(--sea);
+  cursor: pointer;
+}
+.guardian button:not(.pin),
+.guardian select {
+  cursor: pointer;
+  border: 1px solid #4b6e8b;
+  color: #f6faff;
+  padding: 9px 13px;
+  min-height: 44px;
+  text-align: left;
+  border-radius: 9px;
+  background: #142d48;
+  white-space: normal;
+}
+.guardian :is(button, a, summary):focus-visible {
+  outline: 3px solid var(--gold);
+}
+.guardian .tour-badges {
+  margin: 20px 0 0;
+  color: var(--gold);
+}
+.guardian .tour-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2.1fr) minmax(280px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.guardian .tour-columns > * {
+  min-width: 0;
+}
+.guardian aside {
+  background: #102339;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #324c66;
+}
+.guardian aside button:not(.pin) {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.guardian button:disabled {
+  opacity: 0.64;
+  cursor: default;
+}
+.guardian progress {
+  width: 100%;
+  accent-color: var(--sea);
+}
+.guardian button.tour-action:not(.pin) {
+  background: var(--sea);
+  color: #0b2134;
+  font-weight: 750;
+  text-align: center;
+}
+.guardian .scene-map {
+  background:
+    linear-gradient(#02112c3d, #061027c9),
+    var(--landscape) center/cover;
+}
+.guardian [data-world="5"] {
+  --landscape: url("/art/cyber/tour.webp");
+}
+.guardian [data-world="0"] {
+  --landscape: url("/art/cyber/game-0.webp");
+}
+.guardian [data-world="1"] {
+  --landscape: url("/art/cyber/game-1.webp");
+}
+.guardian [data-world="2"] {
+  --landscape: url("/art/cyber/game-2.webp");
+}
+.guardian [data-world="3"] {
+  --landscape: url("/art/cyber/game-3.webp");
+}
+.guardian [data-world="4"] {
+  --landscape: url("/art/cyber/game-4.webp");
+}
+.guardian .scene-map .vectors g {
+  opacity: 0.22;
+}
+.guardian .tour-film {
+  position: fixed;
+  inset: 10% 6%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  z-index: 120;
+  background:
+    linear-gradient(#07112299, #041531),
+    url("/art/cyber/tour.webp") center/cover;
+  padding: 30px;
+  border-radius: 15px;
+  font-size: clamp(18px, 3vw, 40px);
+}
+@media (max-width: 900px) {
+  .guardian .tour-columns {
+    grid-template-columns: 1fr;
+  }
+  .guardian .scene-map {
+    height: 355px;
+  }
+  .guardian .pin {
+    padding: 4px;
+  }
+  .guardian .tour-badges {
+    justify-content: start;
+  }
+}
+.guardian .relay {margin:16px 0;border-block:1px solid #395374;padding:12px 0}
+.guardian .relay summary {font-weight:700;min-height:36px}
+.guardian .relay-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:410px;gap:5px}
+.guardian .relay-grid button:not(.pin){min-width:0;text-align:center;min-height:54px;padding:2px;font-size:14px}
+.guardian .relay-grid button[data-hint=true]{border-color:var(--sea)}
+.guardian .relay-grid button[aria-pressed=true]{color:#041829;background:#69f2db}
+.guardian .relay-grid button[aria-current=step]{color:#041829;background:var(--gold);box-shadow:inset 0 0 0 3px #173451}
