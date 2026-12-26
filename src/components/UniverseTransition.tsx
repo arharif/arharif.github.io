@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Compone
 import { useLocation, useNavigationType } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
 import { syncArcadeTheme } from "@/lib/theme";
-import { arcadePalette } from "@/lib/palettes";
+
 import type { Journey } from "./JourneyScene";
 
 export function prepareJourney() {
@@ -134,7 +134,7 @@ export function UniverseTransition() {
     if (from === destination || from === "site" || destination === "site" ||
         navigation === "POP" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const journey = from === "home" && point ? homeEntries[location.pathname.replace(/\/$/, "")] : undefined;
-    setTravel({ from, to: destination, journey, accent: destination === "arcade" ? arcadePalette[4] : undefined, x: point?.x ?? innerWidth / 2, y: point?.y ?? innerHeight / 2 });
+    setTravel({ from, to: destination, journey, accent: getComputedStyle(document.documentElement).getPropertyValue("--x1-accent"), x: point?.x ?? innerWidth / 2, y: point?.y ?? innerHeight / 2 });
   }, [destination, location.pathname, location.key, navigation]);
 
   useEffect(() => {

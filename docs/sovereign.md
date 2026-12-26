@@ -1,0 +1,20 @@
+# X1 Academic · Sovereign Edition
+
+The professional catalogue lives at `/x1-academic/?desk=frameworks`. Use Learn to inspect the framework structure, open the yellow fictional case or enter a personal workspace. Use Workspaces for separate engagements per service, processing activity or AI system. Use sanitised metadata only. Local storage and JSON backups are unencrypted. Export a backup before moving devices.
+
+## How findings work
+
+The optional version 1 findings ledger belongs to the existing project. A project without it has no findings. Reading a legacy file never generates findings from ratings. Existing projects, planning ratings, workpapers, risks, tasks, decision exercises and snapshots remain in their original fields. Only newly opened or explicitly reset fictional cases receive worked examples. A scope edit returns findings to draft. Use Project tools to export or import matching project data. Keep the original backup until the restored data has been checked.
+
+The board uses distinct active references after baseline and category filters. PCI group summaries and withdrawn controls are excluded from the index. Coverage uses recorded assessed items over confirmed applicable items. Unresolved applicability, validated exclusions and tested N/A are separate. Not Tested counts as missing testing. A dash indicates an unavailable percentage when the denominator is zero. Evidence review requires a reviewer, date, reference, procedure and result. Second review counts require a distinct recorded reviewer and retest. X1 cannot authenticate those people or inspect the underlying documents. Coverage never establishes compliance.
+
+Findings, evidence metadata, owner, risk, dependencies, effort, retesting and dated actions are editable in Assess. The board and Excel and PowerPoint exports use the same workspace calculation. Interactive filters narrow the views. Exports cover the whole engagement. The planning tools remain available separately. Financial scenarios are estimates. The board's decision challenges are simulations. Consult the registered sources in Learn and Assess before relying on a determination.
+
+## Method references reviewed 26 December 2026
+
+- [CSF 2.0](https://doi.org/10.6028/NIST.CSWP.29) uses paired outcomes for Current and Target Profiles. The three achievement labels are internal. Tiers are separate.
+- [ISO/IEC 27001](https://www.iso.org/standard/27001) and [ISO 22301](https://www.iso.org/standard/22301) require the licensed editions for a full audit. Conformity and observations are internal review labels. Annex A selection requires documented justification. Recovery objectives are tested separately from clause findings.
+- [PCI SSC](https://www.pcisecuritystandards.org/document_library/) publishes the reporting templates and [eligibility guidance](https://www.pcisecuritystandards.org/faqs/1331/). Review the applicable v4.0.1 template and accepting entity instructions. A customised approach cannot be reported by SAQ. Confirm compensating controls and testing with the assessor.
+- [SP 800-53A Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/a/r5/final) findings address only the recorded assessment objectives. Document baseline tailoring separately. [AI RMF](https://doi.org/10.6028/NIST.AI.100-1) thresholds are use-specific.
+- [DORA](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj) and the [amended AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng) use selected exercises. The legal maps include chapters without exercises. Assess scope, exceptions, dates and duties with qualified counsel. Counts by supplier, role or basis count duty records, not unique entities.
+- [PCAOB AS 2201](https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201) informs the ITGC exercises. [AICPA criteria](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022) inform SOC 2 readiness. The sample and review rules are conservative internal checks. Only an independent qualified practitioner can provide an examination opinion.

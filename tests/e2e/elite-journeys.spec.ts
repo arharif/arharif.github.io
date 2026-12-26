@@ -122,7 +122,7 @@ for (const [link, name, world] of [[".dest-games", "X1 Arcade", "arcade"], [".de
   });
 }
 
-for (const [id, label] of [["onyx-black", "Onyx Black"], ["mature-white", "Mature White"]]) {
+for (const [id, label] of [["obsidian-graphite", "Obsidian Graphite"], ["diplomatic-ivory", "Diplomatic Ivory"]]) {
   test(label + " search overlay meets automated accessibility rules", async ({ page }) => {
     await page.addInitScript((theme) => localStorage.setItem("theme", theme), id);
     await page.goto("/");

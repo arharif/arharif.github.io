@@ -1,3 +1,4 @@
+import {ledgerSchema} from "../pro/methods";
 import {professional} from "../pro/engine";
 import { z } from "../studio/schema";
 import {
@@ -129,6 +130,7 @@ const generatedEstimate = z.object({
 });
 const projectSchema = z.object({
   professional:professional.optional(),
+  findings:ledgerSchema.optional(),
   governance:z.object({
     industry:short,objective:z.string().max(2000),rubric:z.string().max(2000),
     decisions:z.array(z.strictObject({challenge:short,option:short,owner:short,reason:z.string().max(2000),date:isoDate,score:z.number().int().min(0).max(100),risk:short})).max(250),
@@ -186,6 +188,7 @@ export function parseProject(raw: string) {
     return !tool || row.values.length > tool.fields.length || !row.values[0]?.trim();
   })) throw Error("Invalid practitioner workpapers.");
   const allowed = new Set(catalogue(p.framework).items.map((c) => c.id));
+  if(p.findings && (p.findings.framework!==p.framework || Object.keys(p.findings.entries).some(id=>!allowed.has(id)))) throw Error("Mismatched assessment ledger.");
   if ([...(p.professional?.proofs??[]),...(p.professional?.training??[])].some(e=>!allowed.has(e.control))) throw Error("Unknown workpaper control.");
   const seen = new Set<string>();
   for (const m of p.mappings ?? []) {

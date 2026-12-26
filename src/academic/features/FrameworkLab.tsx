@@ -245,7 +245,6 @@ export default function FrameworkLab() {
               return (
                 <button
                   className="xa-function-card"
-                  aria-label={`Explore ${name}`}
                   key={name}
                   aria-pressed={group === name}
                   onClick={() => {
@@ -270,10 +269,10 @@ export default function FrameworkLab() {
                   }}
                 >
                   <div>
-                    <span className={`xa-function-icon color-${index % 6}`}>
+                    <span aria-hidden="true" className={`xa-function-icon color-${index % 6}`}>
                       {fn?.id || name.slice(0, 2)}
                     </span>
-                    <strong>{name}</strong>
+                    <strong><span className="sr-only">Explore </span>{name}</strong>
                     <small>
                       {done}/{items.length}
                     </small>

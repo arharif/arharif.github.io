@@ -629,7 +629,6 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
   a:is(:focus-visible,:hover) .universe-mark { transform: none; }
 }
 
-:root[data-palette="onyx-black"]:not([data-arcade="true"]) { --art-filter: saturate(.89) brightness(.92); --art-tint: color-mix(in srgb, var(--accent) 15%, transparent); }
 .site-search {
   position: fixed;
   margin: auto;
@@ -682,15 +681,6 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 .executive-contact { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-top: 14px; }
 .executive-contact a { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent); font-size: .9rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 
-:root[data-palette][data-arcade="true"] {
-  --x1-spectrum: radial-gradient(ellipse at 64% 19%, #462071 0%, transparent 66%), var(--bg);
-  --accent-2: #ff8ee8;
-  --art-filter: none;
-  --art-tint: #8b43ad42;
-}
-:root[data-palette][data-arcade="true"] .universe-shell {
-  background: var(--x1-spectrum);
-}
 .standards-replay { margin-top: 1rem; }
 @media (prefers-reduced-motion: no-preference) {
   .assistant-panel .guide-portrait { animation: guide-float 4.6s ease-in-out infinite; }

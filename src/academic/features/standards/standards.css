@@ -362,41 +362,6 @@
   background: var(--xa-panel);
   opacity: 0.4;
 }
-.xa[data-theme="purple"] {
-  --xa-bg: #171422;
-  --xa-panel: #211d30;
-  --xa-soft: #302942;
-  --xa-accent: #c5b3ef;
-  --xa-line: #50445e;
-}
-.xa[data-theme="elite-green"] {
-  --xa-bg: #0d1916;
-  --xa-panel: #152620;
-  --xa-soft: #20362e;
-  --xa-accent: #9bdab7;
-  --xa-line: #375448;
-}
-.xa[data-theme="egyptian"] {
-  --xa-bg: #181914;
-  --xa-panel: #25271f;
-  --xa-soft: #33382d;
-  --xa-accent: #ddc28b;
-  --xa-line: #5a5846;
-}
-.xa[data-theme="horror"] {
-  --xa-bg: #1b131a;
-  --xa-panel: #291b26;
-  --xa-soft: #382a35;
-  --xa-accent: #e6a9c6;
-  --xa-line: #604450;
-}
-.xa[data-theme="rainbow"] {
-  --xa-bg: #151827;
-  --xa-panel: #20253a;
-  --xa-soft: #2a334c;
-  --xa-accent: #b5d9ec;
-  --xa-line: #475873;
-}
 @keyframes xe-reveal {
   from {
     opacity: 0.5;

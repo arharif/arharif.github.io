@@ -1,3 +1,20 @@
+import { exercise, intelligence } from "./intelligence";
+const photos: Record<string, string> = {
+  "nist-csf-2":
+    "Cybersecurity analyst at an enterprise security operations workstation.",
+  "iso-27001":
+    "Information security audit team reviewing documentation in a boardroom.",
+  "pci-dss": "Hand presenting an unbranded payment card near a card terminal.",
+  "nist-800-53": "A data centre aisle with network and server racks.",
+  dora: "Modern glass financial district office buildings by a river.",
+  gdpr: "Privacy professional reviewing documentation at a desk.",
+  "eu-ai-act":
+    "European Union flags outside modern institutional architecture.",
+  "nist-ai-rmf": "AI researcher reviewing model evaluation charts on monitors.",
+  "iso-22301": "Crisis-management team collaborating in an operations room.",
+  itgc: "Technology auditor reviewing printed control workpapers at a desk.",
+  "soc-2": "Assurance professionals discussing evidence around a laptop.",
+};
 import { Engagements } from "./Portfolio";
 import { Preview } from "./Preview";
 import { useState } from "react";
@@ -34,12 +51,7 @@ import {
   savedPersonalProjects,
   consoleProjectKey,
 } from "../console/savedProjects";
-import {
-  parseProject,
-  demoProject,
-  stats,
-  type Project,
-} from "../console/project";
+import { parseProject, demoProject, type Project } from "../console/project";
 import { filterResources, resources } from "../data/resources";
 import {
   useDesk,
@@ -68,11 +80,16 @@ export function Diagram({
   const groups = catalogue(f).groups;
   const node = (id: string, name: string) =>
     select ? (
-      <button key={id} aria-pressed={active === id} onClick={() => select(id)}>
+      <button
+        key={name}
+        title={groups.find((g) => g.id === id)?.title}
+        aria-pressed={active === id}
+        onClick={() => select(id)}
+      >
         {name}
       </button>
     ) : (
-      <span key={id}>{name}</span>
+      <span key={name}>{name}</span>
     );
   if (f === "nist-csf-2")
     return (
@@ -80,55 +97,169 @@ export function Diagram({
         {groups.map((g) => node(g.id, label(g.title.toLowerCase())))}
       </div>
     );
-  const gov = f === "nist-ai-rmf";
-  const cycle = f === "iso-27001" || f === "iso-22301";
-  if (gov)
-    return (
-      <div className="structure">
-        {node(groups[0].id, "Govern")}
-        <div className="branches">
-          {groups.slice(1).map((g) => node(g.id, label(g.title.toLowerCase())))}
-        </div>
-      </div>
-    );
-  if (cycle)
-    return (
-      <div className="cycle">
-        {[0, 4, 5, 6].map((n, i) =>
-          node(
-            groups[n].id,
-            ["Plan · 4–7", "Do · 8", "Check · 9", "Act · 10"][i],
-          ),
-        )}
-        <b>{f === "iso-27001" ? "ISMS" : "BCMS"}</b>
-      </div>
-    );
-  if (f === "pci-dss")
-    return (
-      <div className="chain">
-        {node(groups[0].id, "Network")}→{node(groups[2].id, "Stored data")}→
-        {node(groups[3].id, "Transmission")}
-      </div>
-    );
-  if (f === "nist-800-53" || f === "soc-2")
-    return <div className="tiles">{groups.map((g) => node(g.id, g.id))}</div>;
-  const topics = {
-    dora: ["ICT risk", "Incidents", "Testing", "Third parties"],
-    gdpr: ["Principles", "Rights", "Controller", "Transfers"],
-    "eu-ai-act": ["Prohibited", "High risk", "Disclosure", "GPAI"],
-    itgc: groups
-      .slice(0, 4)
-      .map((g) => g.title.split(" ").slice(0, 2).join(" ")),
-  };
-  const tags = topics[f as keyof typeof topics];
-  return (
-    <div className="columns">
-      {tags.map((name, i) => {
-        const g = groups[i + (f === "itgc" ? 0 : 1)];
-        return node(g.id, g.id + " · " + name);
-      })}
+  const box = (title: string, children: React.ReactNode) => (
+    <div className={"mapbox " + f}>
+      <strong>{title}</strong>
+      {children}
     </div>
   );
+  const flow = (...pairs: [string, string][]) => (
+    <div className="mapflow">{pairs.map(([id, name]) => node(id, name))}</div>
+  );
+  const matrix = (
+    <div className="matrix">{groups.map((g) => node(g.id, g.id))}</div>
+  );
+  switch (f) {
+    case "nist-ai-rmf":
+      return box(
+        "Continuous risk management",
+        <>
+          {node("GOVERN", "Govern · across all activities")}
+          <div className="junction">
+            {node("MAP", "Map context")}
+            {node("MEASURE", "Measure harm")}
+            {node("MANAGE", "Manage risk")}
+          </div>
+          <small>Monitoring feeds back into context and decisions</small>
+        </>,
+      );
+    case "iso-27001":
+      return box(
+        "ISMS · continual improvement",
+        <>
+          {flow(
+            ["CL-4", "4 Context"],
+            ["CL-5", "5 Leadership"],
+            ["CL-6", "6 Risk planning"],
+            ["CL-7", "7 Support"],
+          )}
+          {flow(
+            ["CL-8", "8 Treatment"],
+            ["CL-9", "9 Assurance"],
+            ["CL-10", "10 Improve ↻"],
+          )}
+          <small>Statement of Applicability</small>
+          <div className="junction">
+            {groups.slice(7).map((g) => node(g.id, g.title))}
+          </div>
+        </>,
+      );
+    case "iso-22301":
+      return box(
+        "Continuity lifecycle",
+        <>
+          {flow(
+            ["4", "Context"],
+            ["5", "Mandate"],
+            ["6", "Strategy"],
+            ["7", "Resources"],
+          )}
+          {node("8", "BIA → dependencies → response → recovery")}
+          {flow(["9", "Exercise and evaluate"], ["10", "Correct and repeat"])}
+        </>,
+      );
+    case "pci-dss":
+      return box(
+        "Payment flow · illustrative scope",
+        <>
+          <div className="boundary">
+            {flow(
+              ["pci-1", "Merchant"],
+              ["pci-3", "CDE · processing"],
+              ["pci-4", "Payment provider"],
+            )}
+            {node("pci-12", "Connected and security-impacting systems")}
+          </div>
+          <small>Review all 12 requirement groups</small>
+          <div className="matrix">
+            {groups.map((g, i) => node(g.id, String(i + 1)))}
+          </div>
+        </>,
+      );
+    case "nist-800-53":
+      return box(
+        "System boundary → tailored baseline",
+        <>
+          {flow(
+            ["RA", "Assess impact"],
+            ["PL", "Select baseline"],
+            ["CA", "Assess controls"],
+          )}
+          {matrix}
+          <small>Check inherited controls and shared dependencies</small>
+        </>,
+      );
+    case "dora":
+      return box(
+        "Critical financial function",
+        <>
+          {node("II", "ICT risk management")}
+          <div className="junction">
+            {node("III", "Incidents")}
+            {node("IV", "Resilience testing")}
+            {node("V", "Third parties")}
+          </div>
+          {node("VI", "Information sharing")}
+        </>,
+      );
+    case "gdpr":
+      return box(
+        "Personal data lifecycle",
+        <>
+          {flow(
+            ["II", "Collection"],
+            ["IV", "Processing"],
+            ["V", "Transfers"],
+            ["II", "Retention and erasure"],
+          )}
+          <div className="junction">
+            {node("III", "Individual rights")}
+            {node("IV", "Accountability")}
+          </div>
+        </>,
+      );
+    case "eu-ai-act":
+      return box(
+        "Scope, actor and intended use",
+        <>
+          {node("I", "System or model? Check scope and exceptions")}
+          <div className="junction">
+            {node("II", "Prohibited? Stop")}
+            {node("III", "High-risk? Check Article 6")}
+            {node("V", "GPAI provider?")}
+          </div>
+          {node("IV", "Check transparency separately")}
+          <small>Map applicable operator duties and transition dates</small>
+        </>,
+      );
+    case "itgc":
+      return box(
+        "Financial reporting dependencies",
+        <>
+          {node("GV", "Account → assertion → application")}
+          <div className="junction">
+            {node("LA", "Logical access")}
+            {node("CM", "Changes")}
+            {node("OP", "Operations")}
+          </div>
+          {node("AV", "Validate supporting evidence")}
+        </>,
+      );
+    case "soc-2":
+      return box(
+        "Service system boundary",
+        <>
+          <div className="boundary">
+            {node("CC1", "Common Criteria + selected categories")}
+            {matrix}
+          </div>
+          {flow(
+            ["CC5", "Control mapping"],
+            ["CC4", "Evidence by date or period"],
+          )}
+        </>,
+      );
+  }
 }
 export function NetworkArt({ labels }: { labels: string[] }) {
   return (
@@ -156,10 +287,8 @@ function getSaved() {
   });
 }
 function Portfolio({ p }: { p: Project }) {
-  const s = stats(p),
-    pct = s.applicable.length
-      ? Math.round((s.scored.length / s.applicable.length) * 100)
-      : null;
+  const s = intelligence(p).metrics,
+    pct = s.applicable ? Math.round((s.assessed / s.applicable) * 100) : null;
   const risks = p.risks.filter((r) => r.status !== "Closed").map(residualScore);
   return (
     <div className="portfolio">
@@ -172,7 +301,7 @@ function Portfolio({ p }: { p: Project }) {
       >
         <b>
           {pct === null ? "—" : pct + "%"}
-          <small>Rated</small>
+          <small>Assessed</small>
         </b>
       </div>
       <div>
@@ -200,27 +329,28 @@ export function Home() {
             safeStorage.get(consoleProjectKey("nist-csf-2") + "-demo") || "",
           );
         } catch {
-          return demoProject("nist-csf-2");
+          const demo = demoProject("nist-csf-2");
+          return { ...demo, findings: exercise(demo) };
         }
       })(),
-    s = stats(p);
+    s = intelligence(p).metrics;
   return (
     <>
       <Title
         title="Build cybersecurity expertise, in practice."
         sub="Learn standards, assess risk and build operational resilience."
       >
-        <a className="btn primary" href={url("assess", p.framework, p.demo)}>
-          {p.demo ? "Try guided demo" : "Resume workspace"} <ArrowRight />
+        <a className="btn demo" href={url("assess", p.framework, true)}>
+          Try guided demo <ArrowRight />
         </a>
       </Title>
       <section className="practice-banner">
         <img
-          src="/art/practice/02.webp"
+          src="/academic/guided-demo.webp"
           fetchPriority="high"
-          width="960"
-          height="720"
-          alt=""
+          width="762"
+          height="508"
+          alt="Team reviewing a guided assessment"
         />
         <div>
           <h2>Start with a guided practice</h2>
@@ -266,7 +396,7 @@ export function Home() {
             <Portfolio p={p} />
           </div>
           <b>
-            {s.scored.length} of {s.applicable.length} applicable items rated
+            {s.assessed} of {s.applicable} applicable items assessed
           </b>
         </a>
       </div>
@@ -274,7 +404,7 @@ export function Home() {
         <a className="external" href="/decision-lab/">
           Test recovery in Decision Lab <ArrowRight />
         </a>
-        <a className="external" href={url("executive", p.framework, p.demo)}>
+        <a className="external" href={url("board", p.framework, p.demo)}>
           Brief leadership on {names[p.framework]} <ArrowRight />
         </a>
       </div>
@@ -311,7 +441,7 @@ export function Home() {
       <div className="grid split">
         <div>
           <h2>{p.demo ? "Explore a case" : "Continue your work"}</h2>
-          <a className="panel line" href={url("maturity", p.framework, p.demo)}>
+          <a className="panel line" href={url("board", p.framework, p.demo)}>
             <Folder />
             <div>
               <b>{p.name}</b>
@@ -499,22 +629,38 @@ export function Catalogue() {
           return (
             <article key={f} className="framework-wrap">
               <a className="panel framework" href={url("learn", f)}>
-                {!list && (
-                  <div className="illustration">
-                    <Diagram f={f} />
-                  </div>
-                )}
+                <img
+                  loading="lazy"
+                  src={"/frameworks/" + f + ".webp"}
+                  width="762"
+                  height="508"
+                  alt={photos[f]}
+                />
                 <div>
                   <h2>{names[f]}</h2>
-                  <small>{e.edition}</small>
+                  <small>
+                    {e.category} · {e.edition}
+                  </small>
                   <p>{e.description}</p>
-                  {p && <Chip value={stats(p).scored.length + " rated"} />}
+                  {p && (
+                    <Chip
+                      value={intelligence(p).metrics.assessed + " assessed"}
+                    />
+                  )}
                 </div>
-                <span className="btn primary">
-                  Explore framework <ArrowRight />
+                <span className="external">
+                  Learn <ArrowRight />
                 </span>
               </a>
-              <Preview f={f} />
+              <div className="card-actions">
+                <a className="btn demo" href={url("assess", f, true)}>
+                  Try guided demo
+                </a>
+                <a className="btn" href={url("scope", f)}>
+                  {p ? "Open workspace" : "Create workspace"}
+                </a>
+                <Preview f={f} />
+              </div>
             </article>
           );
         })}
@@ -544,14 +690,16 @@ export function Learn() {
   return (
     <>
       <Title title={names[f]} sub={e.description}>
-        <a className="btn primary" href={link("academy")}>Executive learning</a>
+        <a className="btn" href={link("academy")}>
+          Executive learning
+        </a>
         <a className="btn" href={link("executive")}>
           Executive overview
         </a>
-        <a className="btn" href={url("assess", f, true)}>
+        <a className="btn demo" href={url("assess", f, true)}>
           Try guided demo
         </a>
-        <a className="btn primary" href={link("scope")}>
+        <a className="btn primary" href={url("scope", f)}>
           {getSaved().some((p) => p.framework === f)
             ? "Open workspace"
             : "Create workspace"}
@@ -629,6 +777,7 @@ export function Learn() {
           </section>
           <section className="panel">
             <h3>Official sources</h3>
+            <p>Edition review · 26 December 2026</p>
             {e.sources.map(([name, href]) => (
               <External key={href} href={href}>
                 {name}
@@ -653,20 +802,20 @@ export function Workspaces() {
           Choose framework
         </a>
       </Title>
-      <Engagements/>
+      <Engagements />
       {saved.length === 0 && (
         <div className="note">
-          No original projects in this browser. Define a scope to begin, or try a fictional
-          case.
+          No original projects in this browser. Define a scope to begin, or try
+          a fictional case.
         </div>
       )}
       {saved.map((p) => (
         <div className="panel line spread" key={p.framework}>
           <div>
             <h2>{p.name}</h2>
-            {names[p.framework]} · {stats(p).scored.length} rated
+            {names[p.framework]} · {intelligence(p).metrics.assessed} assessed
           </div>
-          <a className="btn" href={url("monitor", p.framework)}>
+          <a className="btn" href={url("board", p.framework)}>
             Open workspace
           </a>
         </div>
@@ -683,7 +832,7 @@ export function Workspaces() {
                   ? "Resume"
                   : "Start project"}
               </a>
-              <a className="btn" href={url("assess", f, true)}>
+              <a className="btn demo" href={url("assess", f, true)}>
                 Try case
               </a>
             </div>
@@ -750,7 +899,7 @@ export function Reading() {
                 <a
                   className="btn"
                   key={p.framework}
-                  href={url("monitor", p.framework)}
+                  href={url("board", p.framework)}
                 >
                   {p.name}
                 </a>

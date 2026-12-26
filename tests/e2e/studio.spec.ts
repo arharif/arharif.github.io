@@ -537,7 +537,7 @@ for (const route of [
       await expect(page.getByRole("heading", { name: /AC-2/ })).toBeVisible();
     for (const theme of ["dark", "light"]) {
       await page.getByRole("button", { name: "Open theme selector" }).click();
-      await page.getByRole("menuitemradio", { name: theme === "light" ? "Activate Mature White" : "Activate Onyx Black" }).click();
+      await page.getByRole("menuitemradio", { name: theme === "light" ? "Activate Diplomatic Ivory" : "Activate Obsidian Graphite" }).click();
       const result = await new AxeBuilder({ page })
         .include(".xa")
         .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

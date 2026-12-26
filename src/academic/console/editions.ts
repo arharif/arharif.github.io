@@ -151,7 +151,7 @@ export const editions = {
     sources: [
       ["PCI SSC document library", "https://www.pcisecuritystandards.org/document_library/"],
       ["PCI SSC v4.0.1 release notes", "https://blog.pcisecuritystandards.org/just-published-pci-dss-v4-0-1"],
-      ["PCI SSC current version consultation", "https://blog.pcisecuritystandards.org/request-for-comments-pci-data-security-standard-pci-dss-v4-0-1"],
+      ["PCI SSC · partial assessments and untested requirements", "https://www.pcisecuritystandards.org/faqs/1382/"],
     ],
   },
 } satisfies Record<string, {name:string; edition:string; description:string; category:string; application:string; scenario:string; sources:[string,string][]}>;

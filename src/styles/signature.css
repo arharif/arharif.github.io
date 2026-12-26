@@ -1,30 +1,13 @@
-:root[data-palette]:not([data-arcade]){
+:root[data-palette]{
  --x1-ambient:none!important;
  --signature-tone:var(--x1-accent);
 }
-:root[data-tone=light]:not([data-arcade]):is([data-palette="onyx-black"],[data-palette=champagne-gold],[data-palette=deep-space],[data-palette=imperial-forest],[data-palette=starry-night],[data-palette=vintage-retro],[data-palette=crystal-amethyst],[data-palette=midnight-blue],[data-palette=aurora],[data-palette=chromatic-chaos]){
- color-scheme:light;--x1-text:#102637;--x1-text-muted:#526575;--x1-bg:color-mix(in srgb,var(--x1-secondary) 10%,white);--x1-surface:white;--x1-accent:color-mix(in srgb,var(--x1-secondary) 38%,#102637);
-}
-:root[data-palette=crystal-amethyst][data-tone=light]:not([data-arcade]){--x1-bg:#efecfb;--x1-accent:#7354a5}
-:root[data-palette="onyx-black"][data-tone=light] .gateway em{color:var(--x1-accent)}
-:root[data-tone=dark]:not([data-arcade]):is([data-palette=mature-white],[data-palette=rainbow],[data-palette=nordic-pastel],[data-palette=ocean-breeze],[data-palette=crystal-frost],[data-palette=candy-universe]){
- color-scheme:dark;--x1-bg:#101a25;--x1-surface:#192733;--x1-text:#edf3f6;--x1-text-muted:#bac9d1;--x1-accent:color-mix(in srgb,var(--x1-secondary) 40%,white)
-}
-:root:not([data-arcade]) :is(.universe-shell,.universe-shell>main,.universe-shell>footer,.universe-shell>main>[data-route],.gateway){background:transparent!important}
+:root :is(.universe-shell,.universe-shell>main,.universe-shell>footer,.universe-shell>main>[data-route],.gateway){background:transparent!important}
 [data-page="/"]>main::before,[data-page="/"]>main::after,.gateway .destination-symbol,.gateway .destination::after{display:none!important}
 .gateway .destination{border-radius:10px;box-shadow:0 8px 22px #08192920}
 .gateway .destination h2,.gateway .destination p{color:white}
 .gateway .destination p{min-height:0}
 .gateway .destination-action{color:#fff}
-:root:not([data-arcade]) .universe-shell .uni-nav {background:#102637;color:white;--text:white;--muted:#dae6ee;--x1-text:white;--x1-text-muted:#dae6ee;--x1-accent:#81e2dc;color-scheme:dark}
-:root:not([data-arcade]) .uni-nav :is(a,button){color:white}
-:root:not([data-arcade]) .palette-menu{background:#102637;color:white;z-index:101;max-height:75dvh;overflow:auto}
-.palette-menu .appearance{grid-column:1/-1;display:flex;justify-content:space-between;gap:3px}
-.palette-menu .appearance button[role]{width:auto;flex:auto;font:500 12px Inter;padding:6px 3px;color:white}
-.palette-menu .appearance button:is([aria-checked=true],:hover){background:#12666e}
-:root[data-palette]:not([data-arcade]) .xpro:not(.command){
- --bg:var(--x1-bg);--ink:var(--x1-text);--paper:var(--x1-surface);--accent:var(--x1-accent);--muted:var(--x1-text-muted);--line:color-mix(in srgb,var(--ink) 17%,var(--bg));--wash:color-mix(in srgb,var(--accent) 10%,var(--paper));background:transparent
-}
 :root .signature{position:absolute;inset:0;isolation:isolate;background:radial-gradient(ellipse at 65% 25%,#1b3455,#071021 78%);display:grid;place-items:center;overflow:hidden;color:white;text-align:center}
 .signature img,.signature svg{z-index:-1;position:absolute;bottom:0;width:100%;height:100%;object-fit:cover;opacity:.35;animation:approach var(--duration) ease-out both}
 .signature svg{height:60%;opacity:.82;color:#adbcff;filter:drop-shadow(0 0 6px #9ac2ff)}
@@ -43,10 +26,28 @@
  [data-page="/insights-innovation"] #gateway-nav{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:42px 0 auto}
  [data-page="/insights-innovation"] .palette-menu{position:fixed;inset:auto auto 85px 12px}
 }
-.palette-menu .appearance{grid-row:1}
-:root:not([data-arcade]) .uni-nav #gateway-nav a:is(.active,:hover,:focus-visible){background:#28495d!important;color:white!important}
-@media(max-width:830px){:root:not([data-arcade]) #gateway-nav[data-open=true]{background:#102637!important}}
-/* Darker teal for small foregrounds on tinted controls. Keep the brand primary on solid actions. */
-:root[data-tone=light][data-palette]:not([data-arcade]) .xpro:not(.command){--accent:color-mix(in srgb,var(--x1-accent) 80%,#102637)}
-:root[data-tone=light][data-palette=mature-white] .xpro:not(.command){--accent:#05686c;--wash:#e3f2f2}
-:root[data-palette]:not([data-arcade]) .uni-nav .x1-mark.universe-mark{background:#f5f7f8;color:#102637;box-shadow:none}
+:root[data-palette]{
+ --paper:light-dark(#fffdf9,color-mix(in srgb,var(--x1-surface) 58%,var(--x1-bg)));
+ --positive:light-dark(#176850,#8dd9bb);--negative:light-dark(#9d352c,#ffac9c);
+ --warning:light-dark(#885909,#edc173);--unknown:var(--x1-text-muted);
+ --selection:color-mix(in srgb,var(--x1-accent) 11%,var(--x1-bg));
+ --demo:#f4c64e;--demo-ink:#211b0b;
+}
+:root[data-palette] .universe-shell .uni-nav,
+:root[data-palette] #gateway-nav[data-open=true]{
+ background:var(--x1-surface)!important;color:var(--x1-text);border-color:var(--x1-border)
+}
+:root[data-palette] .uni-nav :is(button,a){color:var(--x1-text)}
+:root[data-palette] .uni-nav #gateway-nav a:is(.active,:hover,:focus-visible),
+:root[data-palette] .uni-nav .universe-mark{background:var(--x1-accent)!important;color:var(--x1-bg)!important;box-shadow:none}
+:root[data-palette] .palette-picker .palette-menu{
+ z-index:101;background:var(--paper);color:var(--x1-text);width:min(245px,90vw);padding:7px;grid-template-columns:1fr;max-height:75dvh;overflow:auto;
+ border:1px solid var(--x1-border);box-shadow:var(--x1-shadow);border-radius:12px;gap:3px
+}
+:root[data-palette] .palette-menu button[role]{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;height:auto;min-height:42px;font:550 14px Inter;background:transparent;color:var(--x1-text);border:0;border-radius:6px;padding:8px}
+:root[data-palette] .palette-menu button[role]:is([aria-checked=true],:hover,:focus-visible){background:var(--selection);color:var(--x1-accent)}
+:root .palette-menu .swatch-check{position:static;margin-left:auto;color:currentColor;filter:none}
+:root .palette-menu .theme-swatch{width:22px;height:22px;border-radius:5px}
+:root[data-palette] :focus-visible{outline:3px solid var(--x1-accent);outline-offset:3px}
+@media(max-width:620px){:root[data-palette] .palette-picker .palette-menu{position:fixed;inset:65px 10px auto auto}}
+@media(prefers-reduced-motion:reduce){:root[data-palette] *{scroll-behavior:auto!important;transition-duration:0s!important}}

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { palettes, legacyThemes, chaosKey } from "../../src/lib/palettes";
+import { palettes, legacyThemes } from "../../src/lib/palettes";
 
 async function palette(page: Page, name: string) {
   await page.getByRole("button", { name: "Open theme selector" }).click();
@@ -19,7 +19,7 @@ for (const [id, [name, bg, surface, ink, accent, , muted]] of Object.entries(pal
     await page.emulateMedia({ reducedMotion: "reduce" });
     await palette(page, name);
     const expected = await coreTokens(page);
-    if (id !== "chromatic-chaos") expect(expected).toEqual([bg, surface, ink, accent, muted]);
+    expect(expected).toEqual([bg, surface, ink, accent, muted]);
     await page.reload();
     test.setTimeout(90000);
     for (const path of [
@@ -63,8 +63,8 @@ test("legacy and invalid values migrate before the app mounts", async ({
   await page.goto("/");
   for (const [old, id] of Object.entries({
     ...legacyThemes,
-    constructor: "mature-white",
-    unknown: "mature-white",
+    constructor: "diplomatic-ivory",
+    unknown: "diplomatic-ivory",
   })) {
     await page.evaluate((key) => localStorage.setItem("theme", key), old);
     await page.reload();
@@ -73,7 +73,7 @@ test("legacy and invalid values migrate before the app mounts", async ({
   }
 });
 for (const width of [1440, 768, 390]) {
-  test(`all 16 swatches fit and activate at ${width}px`, async ({ page }) => {
+  test(`all six swatches fit and activate at ${width}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -82,8 +82,8 @@ for (const width of [1440, 768, 390]) {
     const menu = page.getByRole("menu", { name: "Theme options" });
     for (const [id, [name]] of Object.entries(palettes)) {
       await trigger.click();
-      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(16);
-      await expect(menu.locator(".appearance").getByRole("menuitemradio")).toHaveText(["System","Light","Dark","Native"]);
+      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(6);
+      await expect(menu.locator(".appearance")).toHaveCount(0);
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
@@ -91,7 +91,8 @@ for (const width of [1440, 768, 390]) {
       await expect(page.locator("html")).toHaveAttribute("data-palette", id);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate Chromatic Chaos");
+    await trigger.click();
+    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate Obsidian Graphite");
     const audit = await new AxeBuilder({ page }).include(".palette-picker").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(audit.violations.map(item => item.id)).toEqual([]);
     await page.keyboard.press("Escape");
@@ -99,53 +100,6 @@ for (const width of [1440, 768, 390]) {
   });
 }
 
-test("Chromatic Chaos regenerates on demand, persists, and keeps all hues readable", async ({ page }) => {
-  await page.goto("/");
-  await palette(page, "Chromatic Chaos");
-  const initial = await page.evaluate(key => localStorage.getItem(key), chaosKey);
-  await page.getByRole("menuitemradio", { name: "Activate Chromatic Chaos" }).click();
-  const changed = await page.evaluate(key => localStorage.getItem(key), chaosKey);
-  expect(changed).not.toBe(initial);
-  const styled = await coreTokens(page);
-  await page.reload();
-  expect(await coreTokens(page)).toEqual(styled);
-  await palette(page, "Ocean Breeze");
-  await palette(page, "Chromatic Chaos");
-  expect(await coreTokens(page)).toEqual(styled);
-  const contrast = await page.evaluate(() => {
-    const root = document.documentElement;
-    const probe = document.createElement("span");
-    root.append(probe);
-    function luminance(token: string) {
-      probe.style.color = `var(${token})`;
-      const channels = getComputedStyle(probe).color.match(/\d+(?:\.\d+)?/g)!.slice(0, 3)
-        .map(value => Number(value) / 255)
-        .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
-      return .2126 * channels[0] + .7152 * channels[1] + .0722 * channels[2];
-    }
-    let minimum = Infinity;
-    for (let hue = 0; hue < 360; hue++) {
-      root.style.setProperty("--x1-chaos-hue", String(hue));
-      const background = Math.max(luminance("--x1-bg"), luminance("--x1-surface"));
-      const text = Math.min(...["--x1-text", "--x1-text-muted", "--x1-accent", "--x1-comparison"].map(luminance));
-      minimum = Math.min(minimum, (text + .05) / (background + .05));
-    }
-    probe.remove();
-    return minimum;
-  });
-  expect(contrast).toBeGreaterThanOrEqual(4.5);
-  await page.keyboard.press("Escape");
-  await page.goto("/games");
-  const fixedArcade = await coreTokens(page);
-  const other = await page.context().newPage();
-  await other.goto("/");
-  await palette(other, "Imperial Forest");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "imperial-forest");
-  expect(await coreTokens(page)).toEqual(fixedArcade);
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-palette", "imperial-forest");
-  expect(await coreTokens(page)).not.toEqual(fixedArcade);
-});
 for (const [name] of Object.values(palettes)) {
   test(name + " cinematic round trip and browser history", async ({ page }) => {
     await page.goto("/");
@@ -162,21 +116,21 @@ for (const [name] of Object.values(palettes)) {
     await expect(
       page.getByRole("heading", { name: "All games" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Open theme selector")).toHaveCount(0);
+    await expect(page.getByLabel("Open theme selector")).toHaveCount(1);
     expect(
       await page.evaluate(() =>
         getComputedStyle(document.documentElement)
           .getPropertyValue("--x1-bg")
           .trim(),
       ),
-    ).toBe("#0c0922");
+    ).toBe(Object.values(palettes).find(p=>p[0]===name)![1]);
     const colours = () => page.evaluate(() => {
       const root = getComputedStyle(document.documentElement);
       const arcade = getComputedStyle(document.querySelector(".x1-arcade")!);
       return [root.colorScheme, arcade.color, arcade.getPropertyValue("--arcade-accent").trim()];
     });
     const initialNeon = await colours();
-    expect(initialNeon).toEqual(["dark", "rgb(246, 247, 251)", "#ffc16c"]);
+    expect(initialNeon[0]).toEqual(Object.values(palettes).find(p=>p[0]===name)![5]);
     await page.reload();
     await expect(page.locator(".x1-arcade")).toBeVisible();
     expect(await colours()).toEqual(initialNeon);
@@ -221,7 +175,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Open theme selector")).toHaveAttribute(
     "title",
-    "Chromatic Chaos",
+    "Obsidian Graphite",
   );
   await page.keyboard.press("Escape");
   for (const [card, path] of [
@@ -421,7 +375,7 @@ test("each world opens its compact guide and the game guide follows the active r
   await expect(room.getByLabel('Game statistics').or(room.getByRole('alert').filter({hasText:'WebGL could not start'}))).toBeVisible();
 });
 
-test("Arcade appearance stays independent when the selected theme changes", async ({ page, context }) => {
+test("Arcade palette syncs when the selected theme changes", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/games");
   await expect(page.getByRole("heading", { name: "Find your next adventure." })).toBeVisible();
@@ -440,11 +394,11 @@ test("Arcade appearance stays independent when the selected theme changes", asyn
     await other.getByRole("button", { name: "Open theme selector" }).click();
     await other.getByRole("menuitemradio", { name: "Activate " + name, exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-palette", id);
-    expect(await appearance()).toEqual(original);
+    expect((await appearance()).slice(0,2)).toEqual([palettes[id as keyof typeof palettes][1],palettes[id as keyof typeof palettes][4]]);
   }
-  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(1);
   await page.getByRole("link", { name: "X1 home", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Chromatic Chaos");
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Obsidian Graphite");
   await expect(page.locator("html")).not.toHaveAttribute("data-arcade", "true");
   const activeBackground = await page.locator("html").evaluate(element => getComputedStyle(element).backgroundColor);
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", activeBackground);

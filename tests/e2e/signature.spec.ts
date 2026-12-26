@@ -52,15 +52,13 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     },
   );
 }
-test("All palettes under System follow both OS changes, retain manual override and a single canvas", async ({
+test("All palettes retain their native tone across OS changes and a single canvas", async ({
   page,
 }) => {
   test.setTimeout(180000);
   await page.goto("/");
   const open = () => page.getByLabel("Open theme selector").click();
-  await open();
-  await page.locator(".appearance").getByText("System").click();
-  await page.keyboard.press("Escape");
+
   for (const [id, [name]] of Object.entries(palettes)) {
     await open();
     await page
@@ -73,7 +71,7 @@ test("All palettes under System follow both OS changes, retain manual override a
       await page.emulateMedia({ colorScheme });
       await expect(page.locator("html")).toHaveAttribute(
         "data-tone",
-        colorScheme,
+        palettes[id as keyof typeof palettes][5],
       );
       for (const selector of [
         ".universe-shell",
@@ -98,8 +96,7 @@ test("All palettes under System follow both OS changes, retain manual override a
         });
     }
   }
-  await open();
-  await page.locator(".appearance").getByText("Dark").click();
+
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-tone", "dark");
   await page.goto("/games");

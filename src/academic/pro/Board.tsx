@@ -1,7 +1,9 @@
+import { Intelligence } from "./ExecutiveDashboard";
+import { intelligence } from "./intelligence";
 import { allocation } from "./investment";
 import { useState } from "react";
-import { stats, resources } from "../console/project";
-import { editions } from "../console/editions";
+import { resources } from "../console/project";
+
 import { residualScore } from "../workspace/risk";
 import { today } from "../studio/model";
 import { Title, useDesk, Field } from "./shared";
@@ -39,8 +41,7 @@ const challenges = [
   ],
 ];
 export default function Board() {
-  const { p, f, pro, link, status, update } = useDesk(),
-    s = stats(p);
+  const { p, f, pro, link, update } = useDesk();
   const g = p.governance ?? {
     industry: "",
     objective: "",
@@ -51,27 +52,7 @@ export default function Board() {
   const risks = p.risks
     .filter((r) => r.status !== "Closed")
     .sort((a, b) => residualScore(b) - residualScore(a));
-  const supported = s.scored.filter((x) => status(x.id) === "Supported").length;
-  const current = s.scored.length ? +s.current.toFixed(2) : null,
-    target = s.scored.length
-      ? +(s.scored.reduce((n, v) => n + v.target, 0) / s.scored.length).toFixed(
-          2,
-        )
-      : null;
-  const snapshot = {
-    date: today(),
-    rated: s.scored.length,
-    total: s.applicable.length,
-    mean: current,
-    supported,
-  };
-  const conclusion = risks.some((r) => residualScore(r) >= pro.threshold)
-    ? "Escalate risks at or above tolerance"
-    : supported < s.scored.length
-      ? "Resolve evidence gaps before relying on ratings"
-      : s.scored.length < s.applicable.length
-        ? "Complete the assessment before prioritising investment"
-        : "Review residual risk and confirm next actions";
+  const report = intelligence(p);
   const [i, pick] = useState(0),
     [owner, O] = useState(pro.owner),
     [reason, R] = useState(""),
@@ -85,18 +66,11 @@ export default function Board() {
     cost = tasks.reduce((n, t) => n + t.effort * t.rate, 0);
   const data = {
     name: p.name,
-    framework: editions[f].edition,
-    conclusion,
-    current,
-    target,
-    snapshot,
+    framework: report.heading,
+    report,
     risks,
     governance: g,
-    controls: s.rows.map((r) => ({ ...r, confidence: status(r.id) })),
     tasks,
-    proofs: pro.proofs,
-    cost,
-    budget: pro.settings.budget,
   };
   async function output(type: "xlsx" | "pptx") {
     try {
@@ -136,7 +110,7 @@ export default function Board() {
   const position = choices.indexOf(option);
   const points = position !== 0 ? 0 : i === 1 ? plan.score : 100;
   const impact = position < 0 ? "" : consequences[i][position];
-  const last = g.snapshots[g.snapshots.length - 1];
+
   const [band, selectBand] = useState<number | null>(null);
   const matrix = [5, 4, 3, 2, 1].map((impact) =>
     [1, 2, 3, 4, 5].map((likelihood) =>
@@ -147,10 +121,10 @@ export default function Board() {
     ),
   );
   return (
-    <div className="academy">
+    <div className="academy board">
       <Title
-        title="Executive Boardroom"
-        sub={p.name + " · " + editions[f].edition}
+        title="Executive Intelligence"
+        sub={report.heading + " · " + report.m.title}
       >
         <button className="btn" onClick={() => output("xlsx")}>
           Excel workpapers
@@ -159,62 +133,7 @@ export default function Board() {
           PowerPoint brief
         </button>
       </Title>
-      <section className="panel">
-        <h2>{conclusion}</h2>
-        <p>
-          {snapshot.rated} / {snapshot.total} applicable items rated ·{" "}
-          {supported} supported by current evidence · {risks.length} open risks
-        </p>
-        {(
-          [
-            ["Current", current],
-            ["Target", target],
-          ] as const
-        ).map(([title, v]) => (
-          <label key={title}>
-            {title} · {v ?? "Unrated"}{" "}
-            {v !== null && <meter min="0" max="4" value={v} />}
-          </label>
-        ))}
-        <small>
-          Simple means on the same rated items, 0–4. Exclusions and unrated
-          items are omitted from both means. These are internal ratings.
-        </small>
-        <p>
-          Evidence coverage · {supported} of {s.scored.length} rated items
-          supported
-          {s.scored.length
-            ? " (" + Math.round((100 * supported) / s.scored.length) + "%)"
-            : " · no rated sample"}
-          . {s.applicable.length - s.scored.length} applicable items await a
-          rating.
-        </p>
-        {last && (
-          <p>
-            Since {last.date} · {snapshot.rated - last.rated} change in rated
-            count · {snapshot.supported - last.supported} change in supported
-            count.{" "}
-            {current !== null &&
-            last.mean !== null &&
-            last.total === snapshot.total &&
-            last.rated === snapshot.rated
-              ? "Mean change " +
-                (current - last.mean).toFixed(2) +
-                ". Check that scope and samples match before interpreting this change."
-              : "Mean comparison withheld because coverage changed or a rating is missing."}
-          </p>
-        )}
-        <details>
-          <summary>Review domain gaps</summary>
-          {s.profiles.map((h) => (
-            <p key={h.id}>
-              {h.title} · {h.assessed}/{h.total} rated · current{" "}
-              {h.assessed ? h.current.toFixed(2) : "—"} · all applicable targets{" "}
-              {h.total ? h.target.toFixed(2) : "—"}
-            </p>
-          ))}
-        </details>
-      </section>
+      <Intelligence data={report} />
       <div className="grid wide">
         <section className="panel">
           <h2>Priority risks</h2>
@@ -354,17 +273,7 @@ export default function Board() {
               set={(v) => update({ governance: { ...g, [k]: v } })}
             />
           ))}
-          <button
-            className="btn"
-            disabled={g.snapshots.length >= 120}
-            onClick={() =>
-              update({
-                governance: { ...g, snapshots: [...g.snapshots, snapshot] },
-              })
-            }
-          >
-            Capture snapshot
-          </button>
+          <h3>Legacy planning snapshots</h3>
           {g.snapshots.map((v, j) => (
             <p key={j}>
               {v.date} · {v.rated}/{v.total} rated · {v.mean ?? "Unrated"} ·{" "}

@@ -191,7 +191,7 @@ test("all CSF Functions drill into outcomes, evidence validation, gap filters an
     "RECOVER",
   ]) {
     await page
-      .getByRole("button", { name: `Explore ${f}`, exact: true })
+      .getByRole("button", { name: new RegExp(`^Explore ${f}\\s+`) })
       .click();
     await closeGuide(page);
     await expect(page.getByLabel("Function or family")).toHaveValue(f);

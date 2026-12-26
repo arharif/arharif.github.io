@@ -1,3 +1,4 @@
+import {exercise,invalidate} from "../pro/intelligence";
 import {
   createContext,
   useContext,
@@ -58,6 +59,7 @@ export function ProjectProvider({
       : mode === "demo"
         ? demoProject(framework)
         : blank(framework);
+    if(!raw&&p.demo)p.findings=exercise(p);
     if (p.framework !== framework || p.demo !== (mode === "demo"))
       throw Error("The saved project does not match this workspace.");
     last.current[mode] = raw;
@@ -220,6 +222,10 @@ export function ProjectProvider({
         change: (update) => {
           const before = current.current;
           const next = update(before);
+          if(before.findings && before.findings===next.findings &&
+            (next.name!==before.name || next.scope!==before.scope || next.trustCategories!==before.trustCategories ||
+            (["service","assets","dependencies"] as const).some(k=>before.professional?.[k]!==next.professional?.[k])))
+            next.findings=invalidate(before.findings);
           const result = next.assessments === before.assessments && next.risks === before.risks && next.scope === before.scope && next.trustCategories===before.trustCategories
             ? next
             : syncPlan(next, before);

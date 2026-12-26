@@ -18,12 +18,19 @@ function luminance(hex: string) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 test("approved palettes provide readable text and cover every historic preference", () => {
-  assert.equal(defaultTheme, "mature-white");
-  assert.deepEqual(palettes["mature-white"].slice(1), ["#F5F7F8", "#FFFFFF", "#102637", "#087C80", "light", "#526575"]);
+  assert.equal(defaultTheme, "diplomatic-ivory");
+  assert.deepEqual(palettes["diplomatic-ivory"].slice(1), [
+  "#F7F5F0",
+  "#E8E4DC",
+  "#202D36",
+  "#155E63",
+  "light",
+  "#485660"
+]);
   const themes = Object.keys(palettes) as ThemeMode[];
-  assert.equal(new Set(themes.map(themeSwatch)).size, 16);
+  assert.equal(new Set(themes.map(themeSwatch)).size, 6);
   for (const id of themes) {
-    if (id === "chromatic-chaos") continue; // Validated over all 360 hues in the browser.
+
     const [label, bg, surface, ink, accent, , muted] = palettes[id];
     const [secondary, , , comparison] = paletteFinishes[id];
     for (const [text, minimum] of [[ink, 4.5], [accent, 4.5], [muted, 4.5], [secondary, 3], [comparison, 3]] as const) {
@@ -33,9 +40,14 @@ test("approved palettes provide readable text and cover every historic preferenc
       }
     }
   }
-  assert.deepEqual(themes, ["onyx-black", "mature-white", "rainbow", "champagne-gold", "deep-space",
-    "imperial-forest", "starry-night", "nordic-pastel", "vintage-retro", "ocean-breeze", "crystal-frost",
-    "crystal-amethyst", "candy-universe", "midnight-blue", "aurora", "chromatic-chaos"]);
+  assert.deepEqual(themes, [
+  "diplomatic-ivory",
+  "sovereign-navy",
+  "imperial-gold",
+  "emerald-accord",
+  "royal-amethyst",
+  "obsidian-graphite"
+]);
   for (const id of Object.values(legacyThemes)) assert.ok(id in palettes);
 });
 test("all maze levels connect the player, crystal and exit", () => {

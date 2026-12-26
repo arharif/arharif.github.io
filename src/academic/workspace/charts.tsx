@@ -119,10 +119,9 @@ export function Donut({
           <button
             key={s.label}
             onClick={() => onSelect(s.label)}
-            aria-label={`${s.label}: ${s.value}`}
           >
             <i style={{ background: s.color }} />
-            <span>{s.label}</span>
+            <span>{s.label}:</span>{" "}
             <strong>{s.value}</strong>
           </button>
         ))}

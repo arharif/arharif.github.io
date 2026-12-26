@@ -1,5 +1,6 @@
+import {intelligence} from "./intelligence"
 import { useState } from "react";
-import { blank, parseProject, stats, type Project } from "../console/project";
+import { blank, parseProject, type Project } from "../console/project";
 import { frameworkIds, names, type Framework } from "../console/editions";
 import { consoleProjectKey } from "../console/savedProjects";
 import { downloadProject } from "../console/context";
@@ -166,7 +167,7 @@ export function Engagements() {
             : b.time.localeCompare(a.time),
         )
         .map(({ key, id, p, raw, time }) => {
-          const s = stats(p),
+          const s = intelligence(p).metrics,
             next = p.tasks
               .filter((t) => t.status !== "Validated")
               .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
@@ -177,8 +178,8 @@ export function Engagements() {
               </h3>
               <p>
                 {p.professional?.owner} · {p.governance?.industry} ·{" "}
-                {s.scored.length}/{s.applicable.length} rated ·{" "}
-                {s.outstanding.length} awaiting evidence ·{" "}
+                {s.assessed}/{s.applicable} assessed ·{" "}
+                {s.applicable-s.reviewed} awaiting evidence ·{" "}
                 {p.risks.filter((r) => r.status !== "Closed").length} open risks
                 · {time.slice(0, 10)}
               </p>
