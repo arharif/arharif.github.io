@@ -24,6 +24,7 @@ export default function Experience({ route }: { route: Destination }) {
     route.area === "field"
       ? routes.filter((r) => ["idea-museum", "crisis-room", "arcade-trials"].includes(r.id))
       : routes.filter((r) => r.area === route.area || r.area === "field");
+  if(route.id==="world-tour")return <Suspense fallback={<p role="status">Opening World Tour…</p>}><Page/></Suspense>
   if (route.area === "academic" || route.area === "field") {
     const Icon =
       (

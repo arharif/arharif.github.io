@@ -1,7 +1,7 @@
 // Menu label, canvas, surface, readable ink, accent, control scheme and muted text.
 export const palettes = {
   "onyx-black": ["Onyx Black", "#080A0D", "#141B23", "#F5F6F8", "#B3CEE0", "dark", "#B1B8C2"],
-  "mature-white": ["Mature White", "#FFFFFF", "#F3F6FA", "#172536", "#24558A", "light", "#526477"],
+  "mature-white": ["Mature White", "#F5F7F8", "#FFFFFF", "#102637", "#087C80", "light", "#526575"],
   rainbow: ["Rainbow", "#FFFFFF", "#F7F6FC", "#242039", "#673AB7", "light", "#5B4E6F"],
   "champagne-gold": ["Champagne Gold", "#100D0C", "#1E1814", "#F7EFE4", "#ECD1A9", "dark", "#C7B6A4"],
   "deep-space": ["Deep Space", "#070E24", "#121E3B", "#EDF3FF", "#9EC9FF", "dark", "#ADBCDB"],
@@ -43,7 +43,7 @@ export const paletteFinishes = {
 export const arcadePalette = ["X1 Arcade", "#0c0922", "#181133", "#f6f2ff", "#7cecf7", "dark", "#c5b9df"] as const;
 export const arcadeFinish = ["#FF8EE8", "#462071", "#35177154", "#CAB5FF"] as const;
 
-export const defaultTheme: ThemeMode = "onyx-black";
+export const defaultTheme: ThemeMode = "mature-white";
 export const legacyThemes: Record<string, ThemeMode> = {
   dark: "onyx-black",
   light: "mature-white",

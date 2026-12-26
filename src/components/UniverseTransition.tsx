@@ -34,7 +34,7 @@ const homeEntries: Record<string, Journey | undefined> = {
 };
 
 function world(path: string) {
-  if (/^\/games\/?$/.test(path)) return "arcade";
+  if (/^\/(games|world-tour)\/?$/.test(path)) return "arcade";
   if (/^\/x1-academic(\/|$)/.test(path)) return "academic";
   if (/^\/(insights-innovation|personal|professional)(\/|$)/.test(path)) return "insights";
   return path === "/" ? "home" : "site";
@@ -86,7 +86,7 @@ export function UniverseTransition() {
       if (trigger?.isConnected) {
         trigger.focus({ preventScroll: true });
       } else if (document.activeElement === document.body) {
-        const main = document.querySelector<HTMLElement>("#main-content, #xc-main");
+        const main = document.querySelector<HTMLElement>("#main-content, #xc-main, #main");
         if (main) {
           if (!main.hasAttribute("tabindex")) main.tabIndex = -1;
           main.focus({ preventScroll: true });
@@ -154,7 +154,7 @@ export function UniverseTransition() {
     if (node && !node.open) node.showModal();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const close = () => closeTravel(travel.replayTrigger);
-    const timer = window.setTimeout(close, travel.journey ? journeyMs[travel.journey] : briefMs);
+    const timer = window.setTimeout(close, travel.journey ? travel.replayTrigger ? journeyMs[travel.journey] : 1100 : briefMs);
     motion.addEventListener("change", close);
     return () => {
       node?.close();
@@ -168,7 +168,7 @@ export function UniverseTransition() {
     {travel && <div className={travel.journey ? "uni-transit cinema" : "uni-transit"}
       style={{
         "--journey-accent": travel.accent,
-        "--duration": (travel.journey ? journeyMs[travel.journey] : briefMs) + "ms",
+        "--duration": (travel.journey ? travel.replayTrigger ? journeyMs[travel.journey] : 1100 : briefMs) + "ms",
         "--entry-x": travel.x + "px",
         "--entry-y": travel.y + "px",
       } as CSSProperties}

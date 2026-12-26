@@ -8,7 +8,7 @@ import {
   BookOpen,
   Brain,
   Cpu,
-  Globe,
+  Globe, History,
 
   Lightbulb,
   Monitor,
@@ -28,16 +28,9 @@ function Philosopher({size}: {size: number}) {
     <path d="M6 8c0-4 3-6 7-5 3 0 5 3 4 6l2 3-2 1c0 3-1 5-4 5h-1l1 2 4 1H5l4-3v-3c-2-1-3-4-3-7Z"/><path d="m7 9 3-2 1-2 4 1m-3 6 2 2 3-1m-5 2 2 2m-1-7h2"/>
   </svg>;
 }
-const topics = [
-  ["Technology", Monitor, /technology|professional|security|cyber|computing/i],
-  ["Ideas", Lightbulb, /ideas?|reflection|creative|thinking/i],
-  ["Philosophy", Philosopher, /philosoph|existential/i],
-  ["Human Behaviour", Brain, /behavio[u]?r|psycholog|human factor/i],
-  ["Emerging Trends", TrendingUp, /emerging|trends?|quantum/i],
-  ["AI", Cpu, /\bai\b|artificial intelligence|machine learning/i],
-  ["Books", BookOpen, /books?|literar/i],
-  ["Anime", Globe, /anime|manga/i],
-] as const;
+import { filters, editorialTopics } from "@/lib/editorialTopics";
+const icons=[Monitor,Lightbulb,Philosopher,Brain,TrendingUp,Cpu,BookOpen,Globe,History];
+const topics=editorialTopics.map((name,i)=>[name,icons[i],filters[name]] as const);
 function taxonomy(item: ContentRecord) {
   return [
     item.topic?.title,
@@ -75,6 +68,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
         alt=""
         width={760}
         height={420}
+        fetchPriority={lead ? "high" : "auto"}
         loading={lead ? "eager" : "lazy"}
         decoding="async"
         onError={event => {
@@ -101,7 +95,7 @@ export default function Insights() {
   const [items, setItems] = useState<ContentRecord[]>([]);
   const [params, setParams] = useSearchParams();
   const query = (params.get("q") ?? "").slice(0, 160);
-  const category = params.get("category") ?? "";
+  const category = topics.find(([name])=>name.toLowerCase()===(params.get("category")||"").toLowerCase().replace(/-/g," "))?.[0] ?? "";
   const savedOnly = params.get("view") === "bookmarks";
   function setFilter(name: string, value: string) {
     const next = new URLSearchParams(window.location.search);
@@ -190,7 +184,7 @@ export default function Insights() {
             <button
               key={name}
               aria-pressed={category === name}
-              onClick={() => setFilter("category", category === name ? "" : name)}
+              onClick={() => setFilter("category", category === name ? "" : name === "History" ? "history" : name)}
             >
               <Icon size={16} />
               {name}
@@ -208,15 +202,7 @@ export default function Insights() {
         </div>
         {unfiltered && <div className="editorial-featured">
           {lead && <EditorialCard row={lead} index={items.indexOf(lead)} lead />}
-          <nav className="idea-tools" aria-label="Explore ideas">
-            <h2>Explore ideas</h2>
-            {[
-              ["idea-museum","Idea Museum","Browse the collections",0],
-              ["observatory","Research Observatory","Follow the evidence",4],
-              ["counterargument","Counterargument","Challenge a position",7],
-              ["field-missions","Field Missions","Practise in context",5]
-            ].map(([path,title,subtitle,n])=><Link key={path} to={"/"+path}><img alt="" width="360" height="360" src={"/art/practice/lab-"+n+".webp"}/><span><b>{title}</b><small>{subtitle}</small></span></Link>)}
-          </nav>
+
         </div>}
         {remaining.length > 0 && <section className="editorial-recent" aria-labelledby="recent-articles">
           <h2 id="recent-articles">{unfiltered ? "Recent articles" : savedOnly ? "Bookmarked articles" : "Matching articles"}</h2>

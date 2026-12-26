@@ -18,8 +18,8 @@ function luminance(hex: string) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 test("approved palettes provide readable text and cover every historic preference", () => {
-  assert.equal(defaultTheme, "onyx-black");
-  assert.deepEqual(palettes["mature-white"].slice(1), ["#FFFFFF", "#F3F6FA", "#172536", "#24558A", "light", "#526477"]);
+  assert.equal(defaultTheme, "mature-white");
+  assert.deepEqual(palettes["mature-white"].slice(1), ["#F5F7F8", "#FFFFFF", "#102637", "#087C80", "light", "#526575"]);
   const themes = Object.keys(palettes) as ThemeMode[];
   assert.equal(new Set(themes.map(themeSwatch)).size, 16);
   for (const id of themes) {
@@ -105,4 +105,12 @@ test("XP uses completed rounds, high scores never decrease, UTC challenge awards
   assert.equal(next.best["phantom-dash"], 100);
   for (const n of [NaN, Infinity, -1, 0.5, 1e14])
     assert.throws(() => addRound(next, "rocket-boom", n));
+});
+import { editionYear } from "../src/lib/edition.ts";
+import { editorialTopics,filters } from "../src/lib/editorialTopics.ts";
+test("edition floor rolls forward and History stays independent of Ideas",()=>{
+ assert.deepEqual([2026,2027,2030].map(editionYear),[2027,2027,2030]);
+ assert.equal(editorialTopics.length,9);
+ assert.ok(filters.History.test("history"));
+ assert.ok(!filters.History.test("ideas"));
 });
