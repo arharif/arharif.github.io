@@ -370,12 +370,13 @@ export function RiskDashboard({
     select({ kind: "control", title, ids: rows.map((c) => c.id) });
   const dist = bands.map((b) => a.distribution[b]),
     top = [...a.active].sort((x, y) => residualScore(y) - residualScore(x));
-  const history = [
-    ...project.history.filter((h) => h.date < today()),
-    { date: today(), counts: dist },
-  ]
+  const baseline = project.findings?.baseline ?? 0;
+  const history = project.history
+    .filter(h => h.captured && h.baseline === baseline && h.date <= today())
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(-8);
+  const capturedToday = history.some(h => h.date === today());
+  const legacyCount = project.history.filter(h => !h.captured).length;
   const legend = (
     <div className="xc-legend">
       {bands.map((b, i) => (
@@ -396,11 +397,18 @@ export function RiskDashboard({
   );
   const trend = (
     <>
-      <Trend
+      {history.length >= 2 ? <Trend
         series={bands.map((_, i) => history.map((h) => h.counts[i]))}
         labels={history.map((h) => fmtDate(h.date))}
         onPick={setPoint}
-      />
+      /> : <p>Capture observations on two different days in this baseline to compare risk counts.</p>}
+      {legacyCount > 0 && <p>{legacyCount} legacy observations retained in the backup. Their origin is unconfirmed.</p>}
+      <button className="xc-primary" disabled={capturedToday || project.history.length >= 120}
+        onClick={() => change(p => ({ ...p, history: [
+          ...p.history, { date: today(), counts: dist, captured: true as const, baseline }
+        ] }))}>
+        {capturedToday ? "Observation saved today" : project.history.length >= 120 ? "Observation register full" : "Save today's observation"}
+      </button>
       {legend}
     </>
   );
@@ -981,7 +989,7 @@ export function RiskDashboard({
           close={() => select(null)}
         />
       )}
-      {point !== null && (
+      {point !== null && history[point] && (
         <Dialog
           title={"Observation · " + fmtDate(history[point].date)}
           close={() => setPoint(null)}
@@ -992,21 +1000,6 @@ export function RiskDashboard({
               {bands[i]} <b>{n}</b>
             </p>
           ))}
-          <button
-            className="xc-primary"
-            onClick={() => {
-              change((p) => ({
-                ...p,
-                history: [
-                  ...p.history.filter((h) => h.date !== today()),
-                  { date: today(), counts: dist },
-                ].slice(-120),
-              }));
-              setPoint(null);
-            }}
-          >
-            Save today's observation
-          </button>
         </Dialog>
       )}
       {simulation && (

@@ -1,3 +1,4 @@
+import { caseExposure } from "./caseExposure";
 import {ledgerSchema} from "../pro/methods";
 import {professional} from "../pro/engine";
 import { z } from "../studio/schema";
@@ -158,6 +159,8 @@ const projectSchema = z.object({
     .array(
       z.object({
         date: isoDate,
+        captured: z.literal(true).optional(),
+        baseline: z.number().int().nonnegative().optional(),
         counts: z.array(z.number().int().min(0).max(2000)).length(4),
       }),
     )
@@ -369,8 +372,8 @@ export function demoProject(framework: Framework): Project {
   });
   const existingRiskLinks = {
     "nist-csf-2": ["PR.AA-05", "PR.AA-03", "PR.DS-11", "DE.CM-09", "ID.RA-01", "DE.AE-02", "PR.AT-01", "PR.AA-01"],
-    "iso-27001": ["A.8.2", "A.8.5", "A.8.13", "A.8.15", "A.8.8", "", "A.6.3", "A.5.18"],
-    "pci-dss": ["7.2.2", "8.4.2", "", "10.5.1", "6.3.3", "", "5.4.1", "7.2.2"],
+    "iso-27001": ["A.8.2", "A.8.5", "A.8.13", "A.8.15", "A.8.8", "A.5.9", "A.6.3", "A.5.18"],
+    "pci-dss": ["7.2.2", "8.4.2", "3.2.1", "10.5.1", "6.3.3", "11.6.1", "5.4.1", "7.2.2"],
   } as const;
   const anchors = {
     "nist-ai-rmf": [["MEASURE 2.11", "Uneven false positives by merchant cohort"], ["MEASURE 2.10", "Triage logs retain excessive merchant details"], ["MANAGE 4.1", "Model drift escalates too late"], ["GOVERN 6.1", "Supplier changes model behaviour without notice"]],
@@ -380,11 +383,15 @@ export function demoProject(framework: Framework): Project {
     "eu-ai-act": [["Arts. 2–3, 6", "Incorrect recruitment classification"], ["Arts. 9–10", "Biased candidate ranking"], ["Arts. 26–27", "Ineffective human oversight"]],
   };
   const risks = framework in existingRiskLinks
-    ? scenarioRisks(scenario.caseId).map((risk, i) => ({
-        ...risk,
-        controls: existingRiskLinks[framework as keyof typeof existingRiskLinks][i],
-        evidence: risk.evidence ? "SAMPLE DATA · " + risk.evidence : "",
-      }))
+    ? scenarioRisks(scenario.caseId).map((risk, i) => {
+        const key = framework as keyof typeof existingRiskLinks;
+        const [asset, threat, vulnerability, businessImpact, treatment] = caseExposure[key][risk.id];
+        return {
+          ...risk, asset, threat, vulnerability, businessImpact, treatment,
+          controls: existingRiskLinks[key][i],
+          evidence: risk.evidence ? "SAMPLE DATA · " + risk.evidence : "",
+        };
+      })
     : enterprise ? enterpriseFindings[enterprise].map((finding, i) => ({
         ...blankRisk(),
         id: `R-${enterprise}-${i+1}`,
@@ -425,14 +432,8 @@ export function demoProject(framework: Framework): Project {
     openedDate: addDays(scenarioDate, -[98, 42, 18, 76, 8, 31][i % 6]),
     reviewDate: addDays(scenarioDate, i * 8 - 5),
   }));
-  // Separate dated observations from today's register. Fictional histories are seeded only in demo mode.
-  p.history = enterprise ? [] : [
-    [4, 5, 3, 1],
-    [3, 6, 4, 2],
-    [3, 5, 4, 2],
-    [2, 4, 5, 3],
-    [2, 3, 4, 3],
-  ].map((counts, i) => ({ date: addDays(scenarioDate, -7 * (5 - i)), counts }));
+  // A new exercise has no captured observations.
+  p.history = [];
   const scheduled = syncPlan({ ...p, tasks: makePlan(framework, true, p.start) });
   const sources: Record<Framework, [string, string, string]> = {
     "nist-ai-rmf": ["Transaction feed", "Vendor model", "Human triage queue"],

@@ -135,3 +135,29 @@ test("Arcade cards and controls reflow at double magnification", async ({ page }
     )).toBe(true);
   }
 });
+
+test("only dated captures within one assessment boundary form a trend", async ({page}) => {
+  const base = "/x1-academic/?standard=pci-dss&mode=demo&desk=";
+  await page.goto(base + "board");
+  const capture = page.getByRole("button", {name:"Capture snapshot",exact:true});
+  await expect(page.locator(".brief-priorities")).toContainText("Checkout administrator account takeover");
+  await capture.click();
+  await page.reload();
+  await expect(capture).toBeVisible();
+  await expect(page.getByText(/Change in assessed count/)).toHaveCount(0);
+  const read = () => page.evaluate(() => JSON.parse(localStorage.getItem("x1-academic-console-v1-pci-dss-demo")!));
+  const saved = await read();
+  expect(saved.history).toEqual([]);
+  expect(saved.findings.history).toHaveLength(1);
+  await capture.click();
+  await expect(page.getByText(/Change in assessed count 0/)).toBeVisible();
+  await page.goto(base + "scope");
+  await page.locator(".method-scope input").first().fill("Revised processor boundary");
+  await page.goto(base + "board");
+  await capture.click();
+  await expect(page.getByText(/Baseline changed or unavailable/)).toBeVisible();
+  const after = await read();
+  expect(after.findings.history[0]).toEqual(saved.findings.history[0]);
+  expect(after.findings.history[2].assessed).toBe(0);
+  expect(after.findings.revisions).toHaveLength(12);
+});
