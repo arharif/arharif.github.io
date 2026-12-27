@@ -189,7 +189,6 @@ function Shell() {
           <span className="footer-brand">arharif © {editionYear()}</span>
           <Link to="/trust/">Trust Centre</Link>
           <Link to="/submitting">Contribute</Link>
-          <span className="footer-separator" aria-hidden="true">|</span>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">
               <Linkedin size={12} strokeWidth={2.15} />

@@ -26,10 +26,12 @@ export function DecisionLog({ report }: { report: Report }) {
             event.preventDefault();
             const fields = new FormData(event.currentTarget);
             const value = (k: string) => String(fields.get(k) ?? "").trim();
+            const response = (["Requested","Approved","Deferred","Declined"] as const).find(x => x===value("response"));
+            if (!response) return;
             const record = {
               at: new Date().toISOString(),
               ask: decisions[p.framework][0],
-              response: value("response"),
+              response,
               authority: value("authority"),
               alternative: value("alternative"),
               rationale: value("rationale"),

@@ -152,7 +152,7 @@ for (const [name] of Object.values(palettes)) {
     await expect(page.locator(".xpro")).toBeVisible();
     await page.getByRole("link", { name: "X1 Arcade", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "World — AI Guardian Adventure", exact: true }),
+      page.getByRole("heading", { level: 1, name: "World — AI Guardian Adventure", exact: true }),
     ).toBeVisible();
     await page.goBack();
     await expect(page.locator(".xpro")).toBeVisible();
@@ -378,7 +378,7 @@ test("each world opens its compact guide and the game guide follows the active r
 test("Arcade palette syncs when the selected theme changes", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/games");
-  await expect(page.getByRole("heading", { name: "World — AI Guardian Adventure" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "World — AI Guardian Adventure" })).toBeVisible();
   const appearance = () => page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const look = ["--x1-bg", "--x1-accent", "--accent-2", "--art-filter", "--chart-target"]

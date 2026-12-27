@@ -6,7 +6,7 @@ test("the catalogue loads original covers, filters and persisted favorites", asy
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/games");
-  await expect(page.getByRole("heading", { name: "World — AI Guardian Adventure" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "World — AI Guardian Adventure" })).toBeVisible();
   await expect(page.locator(".arcade-game-card")).toHaveCount(42);
   await page.getByRole("button",{name:"Cyber",exact:true}).click()
   await expect(page.locator(".pv-card")).toHaveCount(6)
