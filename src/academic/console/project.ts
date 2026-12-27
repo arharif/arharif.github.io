@@ -146,7 +146,7 @@ const projectSchema = z.object({
   assessments: z.record(short, assessment),
   practice: z.record(short,z.string().max(1500)).optional(),
   briefing: z.string().max(4000).optional(),
-  mappings: z.array(z.object({evidence:z.string().max(1500).optional(),boundary:short.optional(),confidence:z.enum(["Low","Moderate","High"]).optional(),limitations:short.optional(),origin:short,target:z.enum(frameworkIds),destination:short,sourceEdition:short,targetEdition:short,relation:z.enum(["Related","Supports","Partial"]),reason:z.string().trim().min(1).max(1200),reviewer:short.min(1),date:isoDate})).max(250).optional(),
+  mappings: z.array(z.object({sourceRevision:z.number().int().nonnegative().optional(),sourceBaseline:z.number().int().nonnegative().optional(),evidence:z.string().max(1500).optional(),boundary:short.optional(),confidence:z.enum(["Low","Moderate","High"]).optional(),limitations:short.optional(),origin:short,target:z.enum(frameworkIds),destination:short,sourceEdition:short,targetEdition:short,relation:z.enum(["Related","Supports","Partial"]),reason:z.string().trim().min(1).max(1200),reviewer:short.min(1),date:isoDate})).max(250).optional(),
   workpapers: z.array(z.object({id: z.uuid(), tool: short, values: z.array(z.string().max(2500)).max(20), updated: isoDate})).max(500).default([]),
   trustCategories: z.array(z.enum(["A","PI","C","P"])).max(4).default([]),
   risks: z.array(riskSchema).max(2000),

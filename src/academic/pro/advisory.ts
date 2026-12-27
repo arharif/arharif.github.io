@@ -5,14 +5,14 @@ export const sectors: Array<[string, string, string, string, Framework[]]> = [
     "banking-payments",
     "Two advisers reviewing payment operations",
     "Keep checkout and settlement available when a processor fails.",
-    ["pci-dss", "dora", "itgc"],
+    ["pci-dss", "dora", "itgc", "iso-22301"],
   ],
   [
     "Industrial infrastructure",
     "industrial-infrastructure",
     "Engineers monitoring a manufacturing process",
     "Protect production telemetry and rehearse recovery of time-critical operations.",
-    ["nist-csf-2", "iso-22301"],
+    ["nist-csf-2", "iso-27001"],
   ],
   [
     "AI technology",
@@ -26,7 +26,7 @@ export const sectors: Array<[string, string, string, string, Framework[]]> = [
     "cloud-digital-services",
     "Engineer in a data centre",
     "Separate supplier assurances from controls the service team must test.",
-    ["iso-27001", "nist-800-53", "gdpr", "soc-2"],
+    ["nist-800-53", "gdpr", "soc-2"],
   ],
 ];
 export const decisions: Record<Framework, [string, string, string]> = {

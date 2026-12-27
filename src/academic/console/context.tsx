@@ -107,8 +107,10 @@ export function ProjectProvider({
           "The saved copy changed in another tab or could not be read. Export this copy before leaving.",
         );
       const raw = JSON.stringify(p);
-      if (raw.length > 3000000)
+      if (new Blob([raw]).size > 3000000)
         throw Error("Project exceeds the 3 MB storage limit.");
+      // Never replace a readable backup with a project that cannot be reopened.
+      parseProject(raw);
       localStorage.setItem(key + "-" + mode, raw);
       last.current[mode] = raw;
       localStorage.setItem(key, mode);
@@ -192,8 +194,8 @@ export function ProjectProvider({
   }
   async function importFile(file: File, sameSlot = false) {
     try {
-      if (file.size > 12000000)
-        throw Error("Choose a project backup smaller than 12 MB.");
+      if (file.size > 3000000)
+        throw Error("Choose a project backup up to 3 MB.");
       const raw=await file.text();
       const p = parseProject(raw);
       if (named && (p.demo || (p.identity && current.current.identity && p.identity.id!==current.current.identity.id)))

@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { parseProject } from "../console/project";
+import { consoleProjectKey } from "../console/savedProjects";
 import { catalogue } from "../console/catalogue";
 import {
   editions,
@@ -9,6 +11,128 @@ import {
 import { today } from "../studio/model";
 import { intelligence } from "./intelligence";
 import { useDesk } from "./shared";
+
+// Read only mappings explicitly addressed to this edition. Never import conclusions
+// or modify a target ledger, even when reference labels happen to match.
+function lookup(id: string, target: Framework, demo: boolean) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return [];
+  try {
+    const matches = [];
+    for (const key of Object.keys(localStorage)) {
+      const source = frameworkIds.find(
+        (f) =>
+          f !== target &&
+          (key === consoleProjectKey(f) + (demo ? "-demo" : "-work") ||
+            (!demo &&
+              key.startsWith(consoleProjectKey(f) + ":engagement:") &&
+              key.endsWith("-work"))),
+      );
+      if (!source || localStorage.getItem(key + ":archive")) continue;
+      const raw = localStorage.getItem(key);
+      if (!raw || !raw.includes(id)) continue;
+      const p = parseProject(raw);
+      if (p.framework !== source || p.demo !== demo || p.identity?.id !== id)
+        continue;
+      const r = intelligence(p);
+      matches.push(
+        r.mappings
+          .filter((m) => m.target === target)
+          .map((m) => ({
+            source,
+            m,
+            name: p.name,
+            evidence: r.staleMapping(m)
+              ? undefined
+              : r.evidence.find((e) => e.id === m.origin)?.v,
+          })),
+      );
+    }
+    // A duplicate project identity is ambiguous, including after backup restoration.
+    return matches.length === 1 ? matches[0] : [];
+  } catch {
+    return [];
+  }
+}
+
+function SharedReferences() {
+  const { p, f, link } = useDesk();
+  const [input, setInput] = useState("");
+  const [links, setLinks] = useState<ReturnType<typeof lookup> | null>(null);
+  useEffect(() => {
+    const clear = () => setLinks(null);
+    window.addEventListener("storage", clear);
+    window.addEventListener("focus", clear);
+    return () => {
+      window.removeEventListener("storage", clear);
+      window.removeEventListener("focus", clear);
+    };
+  }, []);
+  return (
+    <details>
+      <summary>Review shared evidence from another engagement</summary>
+      <p>
+        Enter a source engagement ID saved in this browser. Only links addressed
+        to this framework and workspace mode appear. Check that the service and
+        dates match before using a reference in your own test.
+      </p>
+      <div className="formgrid">
+        <label>
+          Source engagement ID
+          <input
+            maxLength={36}
+            value={input}
+            onChange={(e) => {
+              setInput(e.target.value);
+              setLinks(null);
+            }}
+          />
+        </label>
+        <button
+          className="btn"
+          disabled={!input.trim()}
+          onClick={() => setLinks(lookup(input.trim(), f, p.demo))}
+        >
+          Find shared references
+        </button>
+      </div>
+      {links?.length === 0 && (
+        <p role="status">
+          No unambiguous active source with a link to this framework was found.
+        </p>
+      )}
+      {links?.map(({ source, m, name, evidence: v }) => (
+        <article key={m.origin + "|" + m.destination}>
+          <h4>
+            {name} · {names[source]} {m.origin} → {m.destination}
+          </h4>
+          <p>
+            {m.boundary} · {m.relation} · {m.reason} · {m.limitations}
+          </p>
+          {v ? (
+            <>
+              <p>
+                {v.reference} · {v.source} · {v.custodian} · {v.observation} ·
+                Expires {v.expires}
+              </p>
+              <p>
+                {v.procedure} · {v.basisSample} · {v.limitations}
+              </p>
+              <p>
+                Mapping reviewed by {m.reviewer} on {m.date} · {m.confidence}{" "}
+                confidence
+              </p>
+              <a className="external" href={link("assess", m.destination)}>
+                Test target independently →
+              </a>
+            </>
+          ) : (
+            <p>Review needed at source before reuse.</p>
+          )}
+        </article>
+      ))}
+    </details>
+  );
+}
 
 export function ConnectedAssurance() {
   const { p, f, link, update, item } = useDesk();
@@ -28,26 +152,33 @@ export function ConnectedAssurance() {
   );
   const row =
     report.evidence.find((r) => r.id === origin) ?? report.evidence[0];
-  const duplicate = report.mappings.some(
+  const previous = report.mappings.find(
     (m) =>
       m.origin === row?.id &&
       m.target === target &&
       m.destination === destination,
   );
-  const choices = catalogue(target).items.filter((r) => !r.withdrawn);
+  const duplicate = previous && !report.staleMapping(previous);
+  const choices = catalogue(target).items.filter(
+    (r) => !r.withdrawn && !(target === "pci-dss" && r.id.startsWith("PCI-")),
+  );
   const ready =
-    row?.tested &&
+    row?.support === "Recorded evidence support" &&
     !duplicate &&
     choices.some((r) => r.id === destination) &&
     [reason, limitations, reviewer, boundary].every((s) => s.trim()) &&
-    report.mappings.length < 250;
+    (previous || report.mappings.length < 250);
   function record() {
     if (!ready) return;
     update({
       mappings: [
-        ...report.mappings,
+        ...report.mappings.filter((m) => m !== previous),
         {
           origin: row.id,
+          sourceBaseline: report.l.baseline ?? 0,
+          sourceRevision: (report.l.revisions ?? []).filter(
+            (r) => r.id === row.id,
+          ).length,
           sourceEdition: editions[f].edition,
           target,
           targetEdition: editions[target].edition,
@@ -136,14 +267,14 @@ export function ConnectedAssurance() {
         engagement. Every target needs its own applicability decision, test and
         retest. Links never change another project's findings.
       </p>
+      <SharedReferences key={f + String(p.demo) + p.identity?.id} />
+      {report.mappings.length > 0 && (
+        <p>
+          Source engagement ID · <code>{p.identity?.id}</code>
+        </p>
+      )}
       {report.mappings.map((m) => {
-        const source = report.evidence.find((r) => r.id === m.origin);
-        const stale =
-          !source?.tested ||
-          m.evidence !== source.v.reference ||
-          m.sourceEdition !== editions[f].edition ||
-          m.targetEdition !== editions[m.target].edition ||
-          m.date < source.v.reviewed;
+        const stale = report.staleMapping(m);
         return (
           <details key={[m.origin, m.target, m.destination].join("|")}>
             <summary>
@@ -267,10 +398,18 @@ export function ConnectedAssurance() {
               />
             </label>
           </div>
-          {!row.tested && <p>Choose a completed test to link evidence.</p>}
+          {row.support !== "Recorded evidence support" && (
+            <p>Choose a reviewed test with current evidence metadata.</p>
+          )}
+          {previous && !duplicate && (
+            <p>
+              Recording this review replaces the previous mapping. The source
+              finding history is retained.
+            </p>
+          )}
           {duplicate && <p>This relationship is already recorded.</p>}
           <button className="btn" disabled={!ready} onClick={record}>
-            Record link
+            {previous && !duplicate ? "Renew link" : "Record link"}
           </button>
         </details>
       ) : (

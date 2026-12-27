@@ -102,6 +102,21 @@ test("PCI denominator reconciliation, document values and no cross-framework res
   await reg.getByRole("button", { name: "Record link" }).click();
   await page.reload();
   await expect(reg.getByText(/→ NIST CSF 2.0/)).toBeVisible();
+  const source = await reg.locator("code").innerText();
+  for (const mode of ["demo", "work"]) {
+    await page.goto(
+      "/x1-academic/?standard=nist-csf-2&mode=" + mode + "&desk=evidence",
+    );
+    await reg
+      .getByText("Review shared evidence from another engagement")
+      .click();
+    await reg.getByLabel("Source engagement ID").fill(source);
+    await reg.getByRole("button", { name: "Find shared references" }).click();
+    if (mode === "demo")
+      await expect(reg.getByText("Test target independently →")).toBeVisible();
+    else
+      await expect(reg.getByText(/No unambiguous active source/)).toBeVisible();
+  }
   await page.goto("/x1-academic/?standard=nist-csf-2&mode=work&desk=board");
   await expect(page.locator(".kpis strong").nth(1)).toHaveText("Unavailable");
 });

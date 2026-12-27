@@ -8,7 +8,7 @@ for (const width of [390, 1440]) {
     await page.goto("/");
     const home = page.locator(".gateway");
     await expect(home.locator("h1")).toHaveText("Clear Thinking for a connected world.");
-    await expect(home.locator("header")).toHaveText("Clear Thinking for a connected world.");
+    await expect(home.locator("header p")).toHaveText("Explore knowledge, develop cybersecurity expertise and turn evidence into better decisions.");
     await expect(home.locator(":scope > *")).toHaveCount(2);
     await expect(home.getByRole("link")).toHaveCount(3);
     await expect(home.locator(".destination h2")).toHaveText(["X1 Academic","X1 Insights & Innovation","X1 Arcade"]);

@@ -384,7 +384,7 @@ test("Arcade palette syncs when the selected theme changes", async ({ page, cont
     const look = ["--x1-bg", "--x1-accent", "--accent-2", "--art-filter", "--chart-target"]
       .map(property => root.getPropertyValue(property).trim());
     const surface = getComputedStyle(document.querySelector(".universe-shell")!);
-    const banner = getComputedStyle(document.querySelector(".arcade-hero")!);
+    const banner = getComputedStyle(document.querySelector(".world-feature")!);
     return [...look, root.colorScheme, surface.backgroundImage, banner.borderColor];
   });
   const original = await appearance();

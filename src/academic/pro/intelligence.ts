@@ -304,6 +304,21 @@ export function intelligence(p: Project) {
     supported: rows.filter((r) => r.support === "Recorded evidence support")
       .length,
     mappings: p.mappings ?? [],
+    staleMapping: (m: NonNullable<Project["mappings"]>[number]) => {
+      const source = rows.find((r) => r.id === m.origin);
+      return (
+        !source?.tested ||
+        source.support !== "Recorded evidence support" ||
+        m.evidence !== source.v.reference ||
+        m.sourceEdition !== editions[f].edition ||
+        m.targetEdition !== editions[m.target].edition ||
+        m.date < source.v.reviewed ||
+        m.date > now ||
+        m.sourceBaseline !== (l.baseline ?? 0) ||
+        m.sourceRevision !==
+          (l.revisions ?? []).filter((r) => r.id === m.origin).length
+      );
+    },
     identity: p.identity,
     recommendation,
     scope,

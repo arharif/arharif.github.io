@@ -175,6 +175,9 @@ export async function xlsx(d: Data) {
       "Limitations",
       "Review",
       "Date",
+      "Review status",
+      "Source revision",
+      "Source baseline",
     ],
     r.mappings.map((m) => [
       m.origin,
@@ -189,6 +192,9 @@ export async function xlsx(d: Data) {
       m.limitations || "",
       m.reviewer,
       m.date,
+      r.staleMapping(m) ? "Review needed" : "Self-recorded",
+      m.sourceRevision ?? "Unknown",
+      m.sourceBaseline ?? "Unknown",
     ]),
   );
   sheet(

@@ -12,6 +12,8 @@ const proof = "00100000-0000-4000-8000-000000000000";
 async function install(page: Page, isolated = false) {
   let refreshDenied = false;
   let deliveryDenied = false;
+  let limited = false;
+  let latestCode = token;
   let suspended = false;
   let verified = false;
   let passwordVerified = "";
@@ -46,15 +48,17 @@ async function install(page: Page, isolated = false) {
     if (path.startsWith("/auth/v1/")) authRequests.push(path.slice("/auth/v1/".length));
     if (path === "/auth/v1/otp") {
       expect(body.create_user).toBe(false);
+      latestCode = requested === body.email ? "815621" : token;
       requested = body.email;
       sent++;
       verified = publishing = false;
+      if (limited) return send({code:"over_email_send_rate_limit",message:"Synthetic limit"},429);
       if (deliveryDenied) return send({code:"unexpected_failure",message:"Synthetic mail service failure"},500);
       return send({});
     }
     if (path === "/auth/v1/verify") {
       expect(body.type).toBe("email");
-      if (verified || deliveryDenied || body.email !== requested || body.token !== token)
+      if (verified || deliveryDenied || body.email !== requested || body.token !== latestCode)
         return send({code:"otp_expired",message:"Invalid code"},403);
       verified = true;
       return send(session(body.email));
@@ -102,6 +106,7 @@ async function install(page: Page, isolated = false) {
   });
   return {
     scope: () => logoutScope, sends: () => sent, verified: () => publishing, requests: () => authRequests,
+    limitDelivery: () => { limited = true; },
     stopDelivery: () => { deliveryDenied = true; },
     suspend: () => { suspended = true; },
     expire: () => { refreshDenied = true; }, refreshes: () => refreshes,
@@ -453,4 +458,54 @@ test("Studio removes access on server revocation at the next check", async ({pag
   await expect.poll(auth.verified).toBe(false);
   await page.reload();
   await expect(page.getByLabel("Password",{exact:true})).toBeVisible();
+});
+
+test("delayed mail allows a single resend after cooldown and accepts only the newest code", async ({page}) => {
+  await page.clock.install();
+  await page.setViewportSize({width:360,height:800});
+  const auth = await install(page);
+  await page.goto("/login");
+  await signIn(page, administrator);
+  await expect(page.getByLabel("Verification code")).toBeFocused();
+  await page.getByText("Didn't receive a code?").click();
+  await expect(page.getByText(/Delivery is unconfirmed/)).toContainText("UTC");
+  await expect(page.getByRole("button",{name:/Resend in/})).toBeDisabled();
+  expect(auth.sends()).toBe(1);
+  await page.clock.fastForward(61_000);
+  await page.getByRole("button",{name:"Resend code",exact:true}).click();
+  await expect.poll(auth.sends).toBe(2);
+  await verify(page,token);
+  await expect(page.getByRole("alert")).toContainText("incorrect or has expired");
+  expect(auth.verified()).toBe(false);
+  await verify(page,"815621");
+  await expect(page).toHaveURL(/\/admin$/);
+});
+
+test("a rate-limited code request returns to password sign-in without claiming delivery",async ({page})=>{
+  const auth=await install(page);
+  auth.limitDelivery();
+  await page.goto("/login");
+  await signIn(page, administrator);
+  await expect(page.getByRole("alert")).toContainText("Too many attempts");
+  await expect(page.getByLabel("Verification code")).toHaveCount(0);
+  expect(auth.verified()).toBe(false);
+});
+
+test("offline password request offers retry and cannot open Studio",async ({page})=>{
+  const auth=await install(page);
+  await page.goto("/login");
+  await page.route(origin+"/auth/v1/token**",route=>route.abort("internetdisconnected"));
+  await signIn(page,administrator);
+  await expect(page.getByRole("alert")).toContainText("connection",{timeout:18000});
+  const field=page.getByLabel("Password",{exact:true});
+  await expect(field).toHaveValue("");
+  await expect(field).toBeEnabled();
+  expect(auth.sends()).toBe(0);
+  expect(auth.verified()).toBe(false);
+  await page.unroute(origin+"/auth/v1/token**");
+  await field.fill(password);
+  await page.getByRole("button",{name:"Continue",exact:true}).click();
+  await expect(page.getByLabel("Verification code")).toBeVisible();
+  expect(auth.sends()).toBe(1);
+  expect(auth.verified()).toBe(false);
 });

@@ -46,6 +46,7 @@ const routes = [
   "/knowledge-atlas",
   "/decision-lab",
   "/games",
+  "/trust",
   "/insights-innovation",
   "/insights-innovation/read",
   "/about-x1",
@@ -120,6 +121,19 @@ for (let i = 0; i < 6; i++) {
   assert.ok((await image.arrayBuffer()).byteLength > 512, "Missing exhibition art " + i);
 }
 console.log("Verified all six museum illustrations.");
+for (const asset of [
+  "arcade/playverse/world-campaign",
+  "advisory/ai-technology",
+  "advisory/banking-payments",
+  "advisory/industrial-infrastructure",
+  "advisory/cloud-digital-services",
+]) {
+  const image = await request("/art/" + asset + ".webp");
+  assert.match(image.headers.get("content-type") || "", /^image\/webp/);
+  const bytes = Buffer.from(await image.arrayBuffer());
+  assert.ok(bytes.length > 40_000 && bytes.toString("ascii", 8, 12) === "WEBP", "Invalid artwork " + asset);
+}
+console.log("Verified campaign artwork and four advisory photographs.");
 const portrait = await request("/profile/anass-rharif.webp");
 assert.match(portrait.headers.get("content-type") || "", /^image\/webp/);
 const cv = await request("/profile/anass-rharif-cv.pdf");
