@@ -120,3 +120,18 @@ test("PCI denominator reconciliation, document values and no cross-framework res
   await page.goto("/x1-academic/?standard=nist-csf-2&mode=work&desk=board");
   await expect(page.locator(".kpis strong").nth(1)).toHaveText("Unavailable");
 });
+
+test("Arcade cards and controls reflow at double magnification", async ({ page }) => {
+  await page.goto("/games/");
+  await expect(page.locator(".pv-grid .pv-card").first()).toBeVisible();
+  await page.evaluate(() => { document.documentElement.style.zoom = "2"; });
+  for (const width of [640, 768, 1280]) {
+    await page.setViewportSize({ width, height: 880 });
+    await expect.poll(() => page.evaluate(() =>
+      document.documentElement.scrollWidth <= innerWidth + 1 &&
+      Array.from(document.querySelectorAll(".pv-nav button,.pv-card")).every(
+        el => el.getBoundingClientRect().right <= innerWidth + 1,
+      ),
+    )).toBe(true);
+  }
+});

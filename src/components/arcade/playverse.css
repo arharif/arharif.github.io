@@ -34,6 +34,9 @@
   align-items: center;
   gap: 10px;
 }
+.pv .pv-nav, .pv .pv-nav nav {
+  flex-wrap: wrap;
+}
 .pv .pv-nav {
   padding: 6px var(--pad);
   background: var(--x1-bg);
@@ -88,6 +91,7 @@
   border-color:var(--x1-accent);
 }
 .pv-list {
+  container-type: inline-size;
   padding: 20px var(--pad);
 }
 .pv-heading {
@@ -142,10 +146,12 @@
 }
 .pv-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(270px, calc(25% - 12px))), 1fr));
   gap: 16px;
 }
 .pv-grid .pv-card {
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 16/9;
   position: relative;
   display: flex;
@@ -292,15 +298,13 @@
       border-color 0.16s;
   }
 }
-@media (max-width: 1199px) {
-  .pv-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+@container (max-width: 510px) {
+  .pv .pv-heading label {
+    flex-basis: 100%;
+    min-width: 0;
   }
 }
 @media (max-width: 899px) {
-  .pv-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .pv-nav a span {
     display: none;
   }
@@ -364,9 +368,6 @@
   }
 }
 @media (max-width: 599px) {
-  .pv-grid {
-    grid-template-columns: 1fr;
-  }
   .pv-grid .pv-card h3 {
     font-size: 22px;
   }
