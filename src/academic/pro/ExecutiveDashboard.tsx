@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 type Rows = Report["rows"];
 const ratio = (a: number, b: number) =>
-  b ? Math.round((100 * a) / b) + "%" : "—";
+  b ? ((100 * a) / b).toFixed(1) + "%" : "Unavailable";
 const series = [
   "var(--positive)",
   "var(--negative)",
@@ -345,23 +345,24 @@ function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
   if (f === "nist-800-53") {
     return (
       <>
-        <h3>POA&amp;M · open actions over time</h3>
+        <h3>POA&amp;M · recorded actions</h3>
         <small>Entire workspace · snapshots use the scope at capture.</small>
         {!l.history.length && (
           <p>No history recorded. Capture a snapshot below.</p>
         )}
-        {l.history.map((h, i) => (
-          <div className="breakdown" key={i}>
-            <span>{new Date(h.at).toLocaleDateString()}</span>
-            <meter
-              aria-label="Open actions"
-              min={0}
-              max={Math.max(1, ...l.history.map((s) => s.open))}
-              value={h.open}
-            />
-            <b>{h.open} open</b>
-          </div>
-        ))}
+        {l.history.length > 1 &&
+          l.history.map((h, i) => (
+            <div className="breakdown" key={i}>
+              <span>{new Date(h.at).toLocaleDateString()}</span>
+              <meter
+                aria-label="Open actions"
+                min={0}
+                max={Math.max(1, ...l.history.map((s) => s.open))}
+                value={h.open}
+              />
+              <b>{h.open} open</b>
+            </div>
+          ))}
         <details>
           <summary>Determination statements and objects</summary>
           {tests.map(({ id, v }) =>
@@ -592,9 +593,9 @@ function Detail({ data, rows }: { data: Report; rows: Rows }) {
       )}
       {f === "pci-dss" && (
         <p className="note">
-          Not Tested is unresolved. Any open failure requires remediation and
-          retesting. Coverage cannot establish compliance or issue a ROC, SAQ or
-          AOC.
+          Not Tested means applicable with testing outstanding. Any open failure
+          requires remediation and retesting. Coverage cannot establish
+          compliance or issue a ROC, SAQ or AOC.
         </p>
       )}
       <DecisionView data={data} rows={rows} />
@@ -624,7 +625,14 @@ export function Intelligence({ data }: { data: Report }) {
         ? "var(--blue)"
         : s === "Not Tested" || s === "Draft"
           ? "var(--warning)"
-          : series[keys.indexOf(s) % series.length];
+          : s === "Unknown"
+            ? "var(--muted)"
+            : s === m.states[0]
+              ? "var(--positive)"
+              : s === m.states[1] &&
+                  !["Partly achieved", "Partially addressed"].includes(s)
+                ? "var(--negative)"
+                : "var(--warning)";
   let offset = 0;
   const ring = keys
     .map((s) => {
@@ -642,9 +650,18 @@ export function Intelligence({ data }: { data: Report }) {
     .join(",");
   const cells = [
     ["Scope", t.total + " / " + data.indexed],
-    ["Assessed", t.assessed + " / " + t.applicable],
-    ["Evidence reviewed", t.reviewed + " / " + t.applicable],
-    ["Second reviews", t.verified],
+    [
+      "Assessed",
+      t.applicable ? t.assessed + " / " + t.applicable : "Unavailable",
+    ],
+    [
+      "Evidence support",
+      t.assessed ? data.supported + " / " + t.assessed : "Unavailable",
+    ],
+    [
+      "Recorded second reviews",
+      t.assessed ? t.verified + " / " + t.assessed : "Unavailable",
+    ],
     ["Open actions", data.open],
   ];
   return (
@@ -682,11 +699,18 @@ export function Intelligence({ data }: { data: Report }) {
         <b>{data.recommendation}</b>
         <br />
         <small>
-          Scope / indexed · Assessed and evidence-reviewed / confirmed
-          applicable · {t.unknown} unresolved scope · {t.untouched} unassessed ·{" "}
-          {t.draft} drafts · {t.na} N/A · {t.excluded} excluded · {t.untested}{" "}
-          not tested. A second review is a recorded re-test by a different
-          reviewer.
+          Whole workspace · Assessed / confirmed applicable · Evidence support
+          and second reviews / assessed · {t.unknown} unresolved scope ·{" "}
+          {t.untouched} unassessed · {t.draft} drafts · {t.na} N/A ·{" "}
+          {t.excluded} excluded · {t.untested} not tested.{" "}
+          {t.assessed
+            ? rows.filter((r) => r.gap).length +
+              " gaps among " +
+              t.assessed +
+              " tests."
+            : "Gaps unknown."}{" "}
+          Reviews are {p.demo ? "simulated" : "self-reported"}. Independent
+          verification is unavailable.
         </small>
       </div>
       <div className="filters intelligence-filters">
@@ -884,6 +908,9 @@ export function Intelligence({ data }: { data: Report }) {
                   ...l.history,
                   {
                     at: new Date().toISOString(),
+                    baseline: l.baseline ?? 0,
+                    applicable: t.applicable,
+                    unknown: t.unknown,
                     total: t.total,
                     assessed: t.assessed,
                     open: data.open,
@@ -912,6 +939,22 @@ export function Intelligence({ data }: { data: Report }) {
         {!l.history.length && <p>No history recorded.</p>}
         {l.history.map((h, i) => (
           <p key={i}>
+            {i > 0 &&
+              (h.baseline === undefined ||
+                h.baseline !== l.history[i - 1].baseline) && (
+                <strong>Baseline changed or unavailable · </strong>
+              )}
+            {i > 0 &&
+              h.baseline !== undefined &&
+              h.baseline === l.history[i - 1].baseline &&
+              h.applicable === l.history[i - 1].applicable &&
+              h.total === l.history[i - 1].total &&
+              h.unknown === l.history[i - 1].unknown && (
+                <span>
+                  Change in assessed count{" "}
+                  {h.assessed - l.history[i - 1].assessed} ·{" "}
+                </span>
+              )}
             {new Date(h.at).toLocaleString()} · {h.assessed} / {h.total}{" "}
             assessed · {h.open} open actions {h.observations.join(" · ")}
           </p>

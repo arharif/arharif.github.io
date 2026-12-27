@@ -367,17 +367,59 @@ const values = z.record(
 export const ledgerSchema = z.strictObject({
   version: z.literal(1),
   framework: z.enum(frameworkIds),
+  decisions: z
+    .array(
+      z
+        .strictObject({
+          at: z.iso.datetime(),
+          ask: z.string().min(1).max(240),
+          response: z.enum(["Requested", "Approved", "Deferred", "Declined"]),
+          authority: z.string().trim().min(1).max(200),
+          alternative: z.string().trim().min(1).max(600),
+          rationale: z.string().trim().min(1).max(600),
+          conditions: z.string().trim().min(1).max(600),
+          due: z.iso.date(),
+          review: z.iso.date(),
+          control: z.string().max(120),
+          risk: z.string().max(240),
+        })
+        .refine((r) => r.review >= r.due),
+    )
+    .max(250)
+    .optional(),
+  baseline: z.number().int().nonnegative().optional(),
+  revisions: z
+    .array(
+      z.strictObject({
+        at: z.iso.datetime(),
+        id: z.string().min(1).max(120),
+        scope: values,
+        record: values,
+      }),
+    )
+    .max(2000)
+    .optional(),
   scope: values,
   entries: z.record(z.string().max(120), values),
   history: z
     .array(
-      z.strictObject({
-        at: z.iso.datetime(),
-        assessed: z.number().int().nonnegative(),
-        total: z.number().int().nonnegative(),
-        open: z.number().int().nonnegative(),
-        observations: z.array(z.string().max(400)),
-      }),
+      z
+        .strictObject({
+          at: z.iso.datetime(),
+          baseline: z.number().int().nonnegative().optional(),
+          applicable: z.number().int().nonnegative().optional(),
+          unknown: z.number().int().nonnegative().optional(),
+          assessed: z.number().int().nonnegative(),
+          total: z.number().int().nonnegative(),
+          open: z.number().int().nonnegative(),
+          observations: z.array(z.string().max(400)).max(2000),
+        })
+        .refine(
+          (h) =>
+            h.assessed <= (h.applicable ?? h.total) &&
+            (h.applicable ?? 0) + (h.unknown ?? 0) <= h.total &&
+            h.open <= h.total,
+        ),
     )
     .max(120),
 });
@@ -446,6 +488,13 @@ export function issues(
       );
     if ((f === "iso-27001" && id.startsWith("ISO-")) || f === "iso-22301")
       errors.push("Management system clauses cannot be excluded");
+    if (
+      !filled(v.reviewer) ||
+      v.review !== "Reviewed" ||
+      !validDate(v.reviewed) ||
+      v.reviewed > now
+    )
+      errors.push("Record an exclusion review and date");
     return errors;
   }
   if (!m.states.includes(result)) errors.push("Finding");
@@ -455,6 +504,16 @@ export function issues(
   need("reviewer", "Reviewer");
   if (!validDate(v.reviewed) || v.reviewed > now)
     errors.push("Review date must be valid and not in the future");
+  if (
+    filled(v.expires) &&
+    (!validDate(v.expires) || v.expires < now || v.expires < v.reviewed)
+  )
+    errors.push("Renew expired or invalid evidence");
+  if (
+    filled(v.observation) &&
+    (!validDate(v.observation) || v.observation > v.reviewed)
+  )
+    errors.push("Observation must precede review");
   if (v.review !== "Reviewed") errors.push("Confirm evidence review");
   if (f === "pci-dss" && result === "Not Applicable") {
     need("validation", "Test of non-applicability");
@@ -576,6 +635,42 @@ export const inactive = [
   "Excluded",
   "Not Applicable",
 ];
+export function evidenceLevel(v: Values, tested: boolean) {
+  if (!tested) return v.finding ? "Claim only" : "Unassessed";
+  const documented = [
+    "reference",
+    "source",
+    "custodian",
+    "observation",
+    "expires",
+    "retention",
+    "limitations",
+    "basisSample",
+    "procedure",
+    "assessor",
+    "test",
+    "reviewer",
+    "reviewed",
+  ].every((k) => filled(v[k]));
+  return documented && v.review === "Reviewed"
+    ? "Recorded evidence support"
+    : "Assessed · metadata incomplete";
+}
+export function closureReady(v: Values, now: string) {
+  return (
+    secondReview(v) &&
+    [v.action, v.owner, v.criteria, v.closure, v.approver].every(filled) &&
+    v.approver.trim().toLowerCase() !== v.owner.trim().toLowerCase() &&
+    v.verifier.trim().toLowerCase() !== v.owner.trim().toLowerCase() &&
+    v.result === "Passed" &&
+    validDate(v.retested) &&
+    v.retested >= v.reviewed &&
+    v.retested <= now &&
+    (!v.expires || v.expires >= now) &&
+    v.review === "Reviewed" &&
+    v.committed === "Yes"
+  );
+}
 export function secondReview(v: Values) {
   return (
     v.verification === "Verified" &&
@@ -588,7 +683,8 @@ export function totals(rows: { state: string; v: Values }[]) {
   const applicable = rows.filter(
     (r) =>
       r.v.scope === "Applicable" &&
-      !["Excluded", "Not Applicable"].includes(r.state),
+      !["Excluded", "Not Applicable"].includes(r.state) &&
+      !(r.v.finding === "Not Applicable" && r.state === "Draft"),
   );
   const assessed = applicable.filter((r) => !inactive.includes(r.state));
   return {

@@ -62,6 +62,8 @@ export function ProjectProvider({
     if(!raw&&p.demo)p.findings=exercise(p);
     if (p.framework !== framework || p.demo !== (mode === "demo"))
       throw Error("The saved project does not match this workspace.");
+    // Allocate identity on first use. Older backups remain readable and are written only on save.
+    p.identity ??= {id:crypto.randomUUID(),created:new Date().toISOString(),framework:p.framework,demo:p.demo};
     last.current[mode] = raw;
     return (cache.current[mode] = p);
   }
@@ -92,6 +94,7 @@ export function ProjectProvider({
   },[persistence]);
   const [pending, setPending] = useState<Context["pending"]>(null);
   function commit(p: Project, notice = "") {
+    p.identity ??= {id:crypto.randomUUID(),created:new Date().toISOString(),framework:p.framework,demo:p.demo};
     const mode = p.demo ? "demo" : "work";
     cache.current[mode] = p;
     current.current = p;
@@ -192,7 +195,9 @@ export function ProjectProvider({
       if (file.size > 12000000)
         throw Error("Choose a project backup smaller than 12 MB.");
       const raw=await file.text();
-      const p = parseProject(JSON.stringify(JSON.parse(raw)));
+      const p = parseProject(raw);
+      if (named && (p.demo || (p.identity && current.current.identity && p.identity.id!==current.current.identity.id)))
+        throw Error("Restore a different engagement as a separate workspace.");
       if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
       if (p.framework !== framework)
         throw Error(
@@ -238,7 +243,7 @@ export function ProjectProvider({
         startBlank,
         resetDemo: () =>
           confirm("Reset the fictional scenario and replace its edits?", () =>
-            commit(demoProject(framework), "Demo reset."),
+            { const demo=demoProject(framework); demo.findings=exercise(demo); commit(demo,"Demo reset."); },
           ),
         pending,
         cancel: () => setPending(null),

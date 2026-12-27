@@ -129,6 +129,7 @@ const generatedEstimate = z.object({
   priority: z.enum(["Low", "Medium", "High"]),
 });
 const projectSchema = z.object({
+  identity:z.strictObject({id:z.uuid(),created:z.iso.datetime(),framework:z.enum(frameworkIds),demo:z.boolean()}).optional(),
   professional:professional.optional(),
   findings:ledgerSchema.optional(),
   governance:z.object({
@@ -145,7 +146,7 @@ const projectSchema = z.object({
   assessments: z.record(short, assessment),
   practice: z.record(short,z.string().max(1500)).optional(),
   briefing: z.string().max(4000).optional(),
-  mappings: z.array(z.object({origin:short,target:z.enum(frameworkIds),destination:short,sourceEdition:short,targetEdition:short,relation:z.enum(["Related","Supports","Partial"]),reason:z.string().trim().min(1).max(1200),reviewer:short.min(1),date:isoDate})).max(250).optional(),
+  mappings: z.array(z.object({evidence:z.string().max(1500).optional(),boundary:short.optional(),confidence:z.enum(["Low","Moderate","High"]).optional(),limitations:short.optional(),origin:short,target:z.enum(frameworkIds),destination:short,sourceEdition:short,targetEdition:short,relation:z.enum(["Related","Supports","Partial"]),reason:z.string().trim().min(1).max(1200),reviewer:short.min(1),date:isoDate})).max(250).optional(),
   workpapers: z.array(z.object({id: z.uuid(), tool: short, values: z.array(z.string().max(2500)).max(20), updated: isoDate})).max(500).default([]),
   trustCategories: z.array(z.enum(["A","PI","C","P"])).max(4).default([]),
   risks: z.array(riskSchema).max(2000),
@@ -181,13 +182,28 @@ export const plan = (tasks: Task[], start: string) =>
 export function parseProject(raw: string) {
   if (raw.length > 3000000)
     throw Error("Projects can contain up to 3 MB of data.");
-  const p = projectSchema.parse(JSON.parse(raw));
+  const data=JSON.parse(raw);
+  function guard(value:unknown, depth:number) {
+    if(depth>24) throw Error("Project nesting exceeds the limit.");
+    if(!value || typeof value!=="object") return;
+    if(Array.isArray(value) && value.length>5000) throw Error("Too many entries.");
+    for(const [key,child] of Object.entries(value)) {
+      if(["__proto__","constructor","prototype"].includes(key)) throw Error("Invalid project key.");
+      guard(child,depth+1);
+    }
+  }
+  guard(data,0);
+  const p = projectSchema.parse(data);
+  if(p.identity && (p.identity.framework!==p.framework || p.identity.demo!==p.demo)) throw Error("Engagement identity mismatch.");
   if (new Set(p.workpapers.map(row => row.id)).size !== p.workpapers.length || p.workpapers.some(row => {
     if (!isEnterpriseFramework(p.framework)) return true;
     const tool = practiceFields(p.framework,row.tool);
     return !tool || row.values.length > tool.fields.length || !row.values[0]?.trim();
   })) throw Error("Invalid practitioner workpapers.");
   const allowed = new Set(catalogue(p.framework).items.map((c) => c.id));
+  if(p.findings?.decisions?.some(r=>r.control && !allowed.has(r.control))) throw Error("Unknown decision reference.");
+  if(p.findings?.revisions?.some(r=>!allowed.has(r.id))) throw Error("Unknown historical reference.");
+  if(p.findings?.history.some((h,i,a)=>Date.parse(h.at)>Date.now()+60000 || (i>0 && h.at<=a[i-1].at))) throw Error("Invalid snapshot chronology.");
   if(p.findings && (p.findings.framework!==p.framework || Object.keys(p.findings.entries).some(id=>!allowed.has(id)))) throw Error("Mismatched assessment ledger.");
   if ([...(p.professional?.proofs??[]),...(p.professional?.training??[])].some(e=>!allowed.has(e.control))) throw Error("Unknown workpaper control.");
   const seen = new Set<string>();

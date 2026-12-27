@@ -149,3 +149,86 @@ test("A second review requires independent names and a recorded retest", () => {
   row.v.retest = "";
   assert.equal(totals([row]).verified, 0);
 });
+
+import { closureReady, evidenceLevel } from "../src/academic/pro/methods.ts";
+import { decisions, sectors, fraction } from "../src/academic/pro/advisory.ts";
+
+test("Harbour Payments fixture separates indexed, applicable and assessed populations", () => {
+  const rows = Array.from({ length: 250 }, (_, i) => ({
+    state:
+      ["In Place", "Not in Place", "Not Tested", "Not Applicable"][
+        Math.floor(i / 3)
+      ] ?? "Unassessed",
+    v: i < 12 ? v : {},
+  }));
+  const t = totals(rows);
+  assert.equal(t.applicable + t.na + t.unknown + t.excluded, t.total);
+  assert.deepEqual(
+    [
+      t.total,
+      t.applicable,
+      t.assessed,
+      t.untested,
+      t.na,
+      t.reviewed,
+      t.verified,
+    ],
+    [250, 9, 6, 3, 3, 6, 0],
+  );
+  assert.equal(fraction(t.assessed, t.applicable), "6 / 9 (66.7%)");
+  assert.equal(fraction(t.unknown, t.total), "238 / 250 (95.2%)");
+  assert.equal(fraction(t.assessed, t.total), "6 / 250 (2.4%)");
+  assert.equal(fraction(0, 0), "Unavailable");
+  assert.equal(
+    totals([{ state: "Draft", v: { ...v, finding: "Not Applicable" } }])
+      .unknown,
+    1,
+  );
+});
+test("Every framework gets one advisory route and a distinct decision", () => {
+  const ids = sectors.flatMap((s) => s[4]);
+  assert.deepEqual(ids.sort(), [...frameworkIds].sort());
+  assert.equal(new Set(Object.values(decisions).map((d) => d[0])).size, 11);
+});
+test("Expired records revert to draft and closure requires current approval and retest", () => {
+  const r = {
+    ...v,
+    action: "Review configuration",
+    criteria: "Reconcile settings",
+    owner: "A",
+    verifier: "B",
+    verification: "Verified",
+    approver: "C",
+    closure: "EV-05",
+    retest: "Reperformed",
+    result: "Passed",
+    retested: "2026-12-24",
+    expires: "2026-12-27",
+  };
+  assert.equal(closureReady(r, now), true);
+  for (const change of [
+    { expires: "2026-12-20" },
+    { result: "Failed" },
+    { approver: " A " },
+    { closure: "" },
+    { retested: "2026-12-09" },
+    { verifier: "One" },
+    { committed: "No" },
+  ])
+    assert.equal(closureReady({ ...r, ...change }, now), false);
+  assert.equal(classify("pci-dss", scope, "1.1.1", r, "2026-12-28"), "Draft");
+  assert.equal(evidenceLevel(r, true), "Assessed · metadata incomplete");
+  assert.equal(evidenceLevel(r, false), "Claim only");
+});
+test("Reject impossible snapshot counts", () => {
+  const l = emptyLedger("pci-dss");
+  l.history.push({
+    at: "2026-12-20T10:00:00.000Z",
+    total: 5,
+    applicable: 2,
+    assessed: 3,
+    open: 0,
+    observations: [],
+  });
+  assert.equal(ledgerSchema.safeParse(l).success, false);
+});

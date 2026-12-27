@@ -9,23 +9,42 @@ import {
   emptyLedger,
   totals,
   filled,
-  secondReview,
+  closureReady,
+  evidenceLevel,
   inactive,
   type Values,
   type Ledger,
 } from "./methods";
 export const limitNotice =
-  "Internal review of indexed references only. Evidence metadata is self-reported. No compliance determination, certification, validation document or audit opinion.";
+  "Internal review of indexed references only. Evidence metadata and second reviews are self-reported or simulated. Independent verification is unavailable. No compliance determination, certification, validation document or audit opinion.";
 export function ledger(p: Project) {
   return p.findings ?? emptyLedger(p.framework);
 }
 export function invalidate(l: Ledger): Ledger {
   return {
     ...l,
+    baseline: (l.baseline ?? 0) + 1,
+    revisions: [
+      ...(l.revisions ?? []),
+      ...Object.entries(l.entries)
+        .filter(([, v]) => v.committed === "Yes")
+        .map(([id, record]) => ({
+          id,
+          record,
+          scope: l.scope,
+          at: new Date().toISOString(),
+        })),
+    ],
     entries: Object.fromEntries(
       Object.entries(l.entries).map(([id, v]) => [
         id,
-        { ...v, committed: "No", verification: "Pending", review: "Pending" },
+        {
+          ...v,
+          ...(v.progress === "Closed" ? { progress: "Retest" } : {}),
+          committed: "No",
+          verification: "Pending",
+          review: "Pending",
+        },
       ]),
     ),
   };
@@ -59,7 +78,16 @@ export function exercise(p: Project) {
       scope: "Applicable",
       finding,
       rationale: cases[f].scope + " · " + title,
-      reference: "Fictional file S-" + (i + 1),
+      reference: "EV-" + f.toUpperCase() + "-" + String(i + 1).padStart(3, "0"),
+      source: "Simulated register · " + title,
+      custodian: cases[f].owner,
+      assessor: "Exercise analyst",
+      observation: "2026-09-19",
+      expires: "2027-09-19",
+      retention: "Delete at the end of the exercise",
+      limitations: "Fictional sample only. No original documents inspected.",
+      procedure: "Walkthrough and inspection of " + evidence,
+      basisSample: "Eight entries selected from 60 simulated records",
       reviewer: "Case reviewer",
       reviewed: "2026-09-21",
       review: "Reviewed",
@@ -130,7 +158,21 @@ export function exercise(p: Project) {
     }
     if (finding === "Not Tested") {
       v.test = "";
-      v.reference = "";
+      for (const key of [
+        "reference",
+        "source",
+        "custodian",
+        "assessor",
+        "observation",
+        "expires",
+        "retention",
+        "limitations",
+        "procedure",
+        "basisSample",
+        "reviewer",
+        "reviewed",
+      ])
+        delete v[key];
       v.review = "Pending";
     }
     if (i % m.states.length && finding !== "Not Applicable") {
@@ -150,11 +192,7 @@ export function scoped(p: Project) {
   );
 }
 export function completed(v: Values) {
-  return (
-    v.progress === "Closed" &&
-    [v.action, v.owner, v.criteria, v.retest, v.verifier].every(filled) &&
-    secondReview(v)
-  );
+  return v.progress === "Closed" && closureReady(v, today());
 }
 export function intelligence(p: Project) {
   const f = p.framework,
@@ -187,7 +225,8 @@ export function intelligence(p: Project) {
       gap ||
       state === "Not Tested" ||
       (filled(v.action) && (!tested || !completed(v)));
-    return { id, group, title, v, state, tested, open, gap };
+    const support = evidenceLevel(v, tested);
+    return { id, group, title, v, state, tested, open, gap, support };
   });
   const indexed = catalogue(f).items.filter(
     (r) => !r.withdrawn && (f !== "pci-dss" || !r.id.startsWith("PCI-")),
@@ -234,12 +273,14 @@ export function intelligence(p: Project) {
   const summary = [
     heading,
     m.title,
-    metrics.assessed +
-      " assessed / " +
-      metrics.applicable +
-      " applicable of " +
-      metrics.total +
-      " in scope",
+    !metrics.applicable
+      ? "Testing coverage unavailable · " + metrics.total + " in scope"
+      : metrics.assessed +
+        " assessed / " +
+        metrics.applicable +
+        " applicable of " +
+        metrics.total +
+        " in scope",
     metrics.reviewed +
       " reviewed · " +
       metrics.verified +
@@ -259,6 +300,11 @@ export function intelligence(p: Project) {
     actions,
     distribution,
     indexed,
+    evidence: rows.filter((r) => filled(r.v.reference)),
+    supported: rows.filter((r) => r.support === "Recorded evidence support")
+      .length,
+    mappings: p.mappings ?? [],
+    identity: p.identity,
     recommendation,
     scope,
     heading,

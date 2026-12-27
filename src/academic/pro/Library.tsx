@@ -1,3 +1,4 @@
+import { Advisory } from "./Advisory";
 import { exercise, intelligence } from "./intelligence";
 const photos: Record<string, string> = {
   "nist-csf-2":
@@ -344,6 +345,7 @@ export function Home() {
           Try guided demo <ArrowRight />
         </a>
       </Title>
+      <Advisory framework={p.framework} demo={p.demo}/>
       <section className="practice-banner">
         <img
           src="/academic/guided-demo.webp"
@@ -401,6 +403,7 @@ export function Home() {
         </a>
       </div>
       <div className="line">
+        <a className="external" href="/world-tour/">World — AI Guardian Adventure <ArrowRight /></a>
         <a className="external" href="/decision-lab/">
           Test recovery in Decision Lab <ArrowRight />
         </a>

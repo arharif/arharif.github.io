@@ -1,7 +1,10 @@
+import { editions } from "../console/editions";
+import { fraction } from "./advisory";
 import { secondReview } from "./methods";
 import type { Project } from "../console/project";
 import { limitNotice, type Report } from "./intelligence";
 type Data = {
+  priorities: string[];
   name: string;
   framework: string;
   report: Report;
@@ -9,6 +12,18 @@ type Data = {
   governance: NonNullable<Project["governance"]>;
   tasks: Array<Project["tasks"][number] & { rate: number }>;
 };
+const evidenceId = (r: Report, id: string) =>
+  [r.identity?.id ?? "Legacy", r.f, id].join("/");
+const coverage = (r: Report): string[][] => [
+  ["Unresolved / scope", fraction(r.metrics.unknown, r.metrics.total)],
+  ["Tested / applicable", fraction(r.metrics.assessed, r.metrics.applicable)],
+  ["Tested / indexed", fraction(r.metrics.assessed, r.indexed)],
+  ["Evidence-supported / assessed", fraction(r.supported, r.metrics.assessed)],
+  [
+    "Recorded second reviews / assessed",
+    fraction(r.metrics.verified, r.metrics.assessed),
+  ],
+];
 const summary = (d: Data) => d.report.summary;
 export async function xlsx(d: Data) {
   const Excel = (await import("exceljs")).default,
@@ -49,9 +64,194 @@ export async function xlsx(d: Data) {
   );
   const r = d.report;
   sheet(
+    "Decision brief",
+    ["Current priorities"],
+    d.priorities.map((x) => [x]),
+  );
+  sheet("Coverage", ["Population", "Coverage"], coverage(r));
+  sheet(
+    "Evidence register",
+    [
+      "Control",
+      "Evidence ID",
+      "Reference",
+      "Support",
+      "Source",
+      "Custodian",
+      "Observation",
+      "Method",
+      "Assessor",
+      "Sample",
+      "Result",
+      "Review",
+      "Reviewer",
+      "Reviewed",
+      "Expiry",
+      "Retention",
+      "Dependencies",
+      "Limitations",
+    ],
+    r.evidence.map(({ id, v, support }) => [
+      id,
+      evidenceId(r, id),
+      v.reference,
+      support,
+      v.source,
+      v.custodian,
+      v.observation,
+      v.procedure,
+      v.assessor,
+      v.basisSample,
+      v.test,
+      v.review,
+      v.reviewer,
+      v.reviewed,
+      v.expires,
+      v.retention,
+      v.dependency,
+      v.limitations,
+    ]),
+  );
+  sheet(
+    "Responsibility",
+    [
+      "Control",
+      "Risk",
+      "Action",
+      "Owner",
+      "Evidence owner",
+      "Reviewer",
+      "Approver",
+      "Due",
+    ],
+    r.actions.map(({ id, v }) => [
+      id,
+      v.risk,
+      v.action,
+      v.owner,
+      v.custodian,
+      v.reviewer,
+      v.approver,
+      v.due,
+    ]),
+  );
+  sheet(
+    "Validation",
+    [
+      "Control",
+      "Status",
+      "Criteria",
+      "Retest",
+      "Date",
+      "Outcome",
+      "Evidence",
+      "Reviewer",
+      "Recorded approval",
+    ],
+    r.actions.map(({ id, v, open }) => [
+      id,
+      open ? "Open" : "Closed",
+      v.criteria,
+      v.retest,
+      v.retested,
+      v.result,
+      v.closure,
+      v.verifier,
+      v.approver,
+    ]),
+  );
+  sheet(
+    "Connected assurance",
+    [
+      "Origin",
+      "Edition",
+      "Evidence",
+      "Target",
+      "Target edition",
+      "Relation",
+      "Scope",
+      "Rationale",
+      "Confidence",
+      "Limitations",
+      "Review",
+      "Date",
+    ],
+    r.mappings.map((m) => [
+      m.origin,
+      m.sourceEdition,
+      m.evidence || "",
+      m.destination,
+      m.targetEdition,
+      m.relation,
+      m.boundary || "",
+      m.reason,
+      m.confidence || "",
+      m.limitations || "",
+      m.reviewer,
+      m.date,
+    ]),
+  );
+  sheet(
+    "Decisions",
+    [
+      "Recorded",
+      "Request",
+      "Response",
+      "Accountable role",
+      "Control",
+      "Risk",
+      "Reason",
+      "Alternative",
+      "Conditions",
+      "Due",
+      "Review",
+    ],
+    (r.l.decisions ?? []).map((v) => [
+      v.at,
+      v.ask,
+      v.response,
+      v.authority,
+      v.control,
+      v.risk,
+      v.rationale,
+      v.alternative,
+      v.conditions,
+      v.due,
+      v.review,
+    ]),
+  );
+  sheet(
+    "Snapshots",
+    [
+      "Captured",
+      "Baseline",
+      "Scope",
+      "Applicable",
+      "Unresolved",
+      "Assessed",
+      "Open",
+    ],
+    r.l.history.map((h) => [
+      h.at,
+      h.baseline ?? null,
+      h.total,
+      h.applicable ?? null,
+      h.unknown ?? null,
+      h.assessed,
+      h.open,
+    ]),
+  );
+  sheet("Sources", ["Publisher reference", "URL"], editions[r.f].sources);
+  sheet(
     "Scope",
     ["Basis"],
-    [r.at, ...r.scope, r.m.instruction, limitNotice].map((x) => [x]),
+    [
+      "Entire engagement · visual filters excluded",
+      r.at,
+      ...r.scope,
+      r.m.instruction,
+      limitNotice,
+    ].map((x) => [x]),
   );
   sheet(
     "Counts",
@@ -98,7 +298,7 @@ export async function xlsx(d: Data) {
       v.risk,
       v.dependency,
       v.effort,
-      tested && secondReview(v) ? "Verified" : "Unconfirmed",
+      tested && secondReview(v) ? "Recorded · self-reported" : "Unconfirmed",
       open
         ? v.progress === "Closed"
           ? "Closure pending"
@@ -154,7 +354,7 @@ export async function xlsx(d: Data) {
     ]),
   );
   sheet(
-    "Decisions",
+    "Training decisions",
     ["Date", "Risk", "Decision", "Owner", "Rationale"],
     d.governance.decisions.map((v) => [
       v.date,
@@ -177,6 +377,7 @@ export async function pptx(d: Data) {
   deck.author = "X1 Academic";
   function slide(title: string, lines: string[]) {
     const page = deck.addSlide();
+    if (lines.length > 5) title += " · first 5 of " + lines.length;
     page.addText(title.slice(0, 100), {
       x: 0.6,
       y: 0.4,
@@ -206,10 +407,37 @@ export async function pptx(d: Data) {
     );
   }
   slide(d.name, summary(d));
+  slide("Decision required", d.priorities);
+  slide(
+    "Whole engagement · coverage",
+    coverage(d.report).map((x) => x.join("   ")),
+  );
+  if (d.report.l.decisions?.length)
+    slide(
+      "Management responses · self-reported",
+      [...d.report.l.decisions]
+        .reverse()
+        .map((v) =>
+          [
+            v.response,
+            v.authority,
+            v.control,
+            v.risk,
+            v.rationale,
+            "Review " + v.review,
+          ].join(" · "),
+        ),
+    );
+  slide("Assessment basis", [
+    "Full workspace · screen filters excluded",
+    d.report.at,
+    editions[d.report.f].sources[0].join(" · "),
+    limitNotice,
+  ]);
   slide("Scope and method", [
     d.report.at,
     d.report.m.instruction,
-    ...d.report.scope.slice(0, 2),
+    ...d.report.scope,
     limitNotice,
   ]);
   slide(

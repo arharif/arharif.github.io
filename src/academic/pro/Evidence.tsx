@@ -1,3 +1,4 @@
+import { ConnectedAssurance } from "./ConnectedAssurance";
 import { catalogue } from "../console/catalogue";
 import { useState } from "react";
 import { useDesk, Title, Field, Chip, save } from "./shared";
@@ -91,6 +92,7 @@ export function Evidence() {
           <Plus /> Add evidence
         </button>
       </Title>
+      <ConnectedAssurance/>
       <label>
         Applicable reference
         <select
@@ -175,29 +177,6 @@ export function Evidence() {
             included in backups. A new review supersedes the same source and
             claim. Names are self-declared.
           </p>
-          <label>
-            Attach plain text excerpt · up to 3 KB
-            <input
-              type="file"
-              accept=".txt"
-              onChange={async (ev) => {
-                const f = ev.target.files?.[0];
-                if (!f) return;
-                try {
-                  if (f.size > 3000 || !f.name.toLowerCase().endsWith(".txt"))
-                    throw Error();
-                  const extract = new TextDecoder("utf-8", {
-                    fatal: true,
-                  }).decode(await f.arrayBuffer());
-                  if (extract.includes("\0")) throw Error();
-                  D((prev) => prev && { ...prev, source: f.name, extract });
-                  E("");
-                } catch {
-                  E("Choose a UTF-8 .txt file under 3 KB.");
-                }
-              }}
-            />
-          </label>
           <div className="formgrid">
             {Object.entries({
               claim: "Scoped claim",
