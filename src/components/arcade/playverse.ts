@@ -66,6 +66,7 @@ const info = [
   ["logic-chamber", "Logic Chamber", "Cyber", 3],
   ["resilience-rescue", "Resilience Rescue", "Cyber", 4],
   ["memory-matrix", "Memory Matrix", "Cyber", 5],
+  ["world-campaign", "World — AI Guardian Adventure", "Adventure", -1],
 ] as const;
 export const genres = [
   "All",
@@ -105,7 +106,7 @@ export const turns = new Set([
 export const catalog = info.map(([key, name, category, index]) => {
   const game = arcadeGame(key),
     mission = index < 0 ? undefined : missions[Number(index)];
-  const title = name.split(" — ")[0];
+  const title = key === "world-campaign" ? name : name.split(" — ")[0];
   return {
     key,
     name,

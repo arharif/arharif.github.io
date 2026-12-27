@@ -38,6 +38,7 @@ interface AuthContext {
   challenge: Challenge | null;
   notice: string;
   beginLogin: (email: string, password: string) => Promise<void>;
+  canResend: boolean;
   resendCode: () => Promise<void>;
   verifyCode: (code: string) => Promise<void>;
   resetChallenge: () => void;
@@ -247,14 +248,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const { data, error } = await identity!.auth.verifyOtp({ email: challenge.email, token: code, type: "email" });
       if (error || !data.session) throw error ?? denied();
       try {
+        if (data.session.user.email?.toLowerCase() !== challenge.email.toLowerCase() ||
+          (passwordSession.current && passwordSession.current.user.id !== data.session.user.id)) throw denied();
         const verified = await supabaseRest<boolean>(
           "rpc/x1_finish_publishing_email",
           { method: "POST", body: JSON.stringify({ password_proof: passwordProof }) },
           data.session.access_token,
         );
-        if (!verified) throw denied();
+        if (verified !== true) throw denied();
         const grant = await access(data.session);
-        if (grant.role !== "administrator" || !grant.publishing) throw denied();
+        if (grant.role !== "administrator" || grant.publishing !== true) throw denied();
       } catch (error) {
         await signOut("", data.session);
         throw error;
@@ -269,7 +272,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   return <Context.Provider value={{
     session: view?.session ?? null, isAdmin: view?.administrator ?? false, loading, challenge, notice,
-    beginLogin, resendCode, verifyCode, resetChallenge: () => {
+    canResend: Boolean(passwordSession.current), beginLogin, resendCode, verifyCode, resetChallenge: () => {
       void transaction(async () => {
         setChallenge(null);
         await releasePasswordSession().catch(() => undefined);

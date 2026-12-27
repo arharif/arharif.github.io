@@ -128,7 +128,7 @@ export function ThemeSwitcher({
                   aria-hidden="true"
                   style={{ background: themeSwatch(id) }}
                 />
-                <span>{label}</span>
+                
                 {id === mode && (
                   <Check
                     className="swatch-check"

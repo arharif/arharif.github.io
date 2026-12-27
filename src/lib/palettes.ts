@@ -1,7 +1,7 @@
 // Label, canvas, navigation, ink, accent, native tone, secondary text.
 export const palettes = {
   "diplomatic-ivory": [
-    "Diplomatic Ivory",
+    "theme 1 of 6",
     "#F7F5F0",
     "#E8E4DC",
     "#202D36",
@@ -10,7 +10,7 @@ export const palettes = {
     "#485660",
   ],
   "sovereign-navy": [
-    "Sovereign Navy",
+    "theme 2 of 6",
     "#101B2B",
     "#172C43",
     "#E7EDF5",
@@ -19,7 +19,7 @@ export const palettes = {
     "#B9CADC",
   ],
   "imperial-gold": [
-    "Imperial Gold",
+    "theme 3 of 6",
     "#181511",
     "#30271D",
     "#F1E7D5",
@@ -28,7 +28,7 @@ export const palettes = {
     "#D0C4B2",
   ],
   "emerald-accord": [
-    "Emerald Accord",
+    "theme 4 of 6",
     "#101E19",
     "#19352A",
     "#E8F1EB",
@@ -37,7 +37,7 @@ export const palettes = {
     "#BAD3C5",
   ],
   "royal-amethyst": [
-    "Royal Amethyst",
+    "theme 5 of 6",
     "#191625",
     "#2B2340",
     "#F0EBF9",
@@ -46,7 +46,7 @@ export const palettes = {
     "#CDC1E0",
   ],
   "obsidian-graphite": [
-    "Obsidian Graphite",
+    "theme 6 of 6",
     "#141619",
     "#22262B",
     "#F0F2F4",

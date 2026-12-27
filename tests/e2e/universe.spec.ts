@@ -92,7 +92,7 @@ for (const width of [1440, 768, 390]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
     await trigger.click();
-    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate Obsidian Graphite");
+    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate theme 6 of 6");
     const audit = await new AxeBuilder({ page }).include(".palette-picker").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(audit.violations.map(item => item.id)).toEqual([]);
     await page.keyboard.press("Escape");
@@ -152,7 +152,7 @@ for (const [name] of Object.values(palettes)) {
     await expect(page.locator(".xpro")).toBeVisible();
     await page.getByRole("link", { name: "X1 Arcade", exact: true }).click();
     await expect(
-      page.getByRole("heading", { name: "Find your next adventure.", exact: true }),
+      page.getByRole("heading", { name: "World — AI Guardian Adventure", exact: true }),
     ).toBeVisible();
     await page.goBack();
     await expect(page.locator(".xpro")).toBeVisible();
@@ -165,7 +165,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".footer-brand")).toHaveText("arharif © " + Math.max(2027,new Date().getFullYear()));
+  await expect(page.locator(".footer-brand")).toHaveText("arharif © " + new Date().getFullYear());
   await expect(page.getByText("Created by Anass Rharif.", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Practical tools for cybersecurity and governance, essays from X1 Insights, and original games.", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "X1 universes" }).getByRole("link")).toHaveCount(3);
@@ -175,7 +175,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Open theme selector")).toHaveAttribute(
     "title",
-    "Obsidian Graphite",
+    "theme 6 of 6",
   );
   await page.keyboard.press("Escape");
   for (const [card, path] of [
@@ -378,7 +378,7 @@ test("each world opens its compact guide and the game guide follows the active r
 test("Arcade palette syncs when the selected theme changes", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/games");
-  await expect(page.getByRole("heading", { name: "Find your next adventure." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "World — AI Guardian Adventure" })).toBeVisible();
   const appearance = () => page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const look = ["--x1-bg", "--x1-accent", "--accent-2", "--art-filter", "--chart-target"]
@@ -398,7 +398,7 @@ test("Arcade palette syncs when the selected theme changes", async ({ page, cont
   }
   await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(1);
   await page.getByRole("link", { name: "X1 home", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Obsidian Graphite");
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "theme 6 of 6");
   await expect(page.locator("html")).not.toHaveAttribute("data-arcade", "true");
   const activeBackground = await page.locator("html").evaluate(element => getComputedStyle(element).backgroundColor);
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", activeBackground);

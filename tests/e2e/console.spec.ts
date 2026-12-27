@@ -283,7 +283,7 @@ test("main-site navigation, resource links, themes, keyboard and responsive layo
   await expect(
     page.getByRole("navigation", { name: "Academic navigation" }).getByRole("link"),
   ).toHaveCount(3);
-  for (const theme of ["Diplomatic Ivory", "Obsidian Graphite"]) {
+  for (const theme of ["theme 1 of 6", "theme 6 of 6"]) {
     await page.getByRole("button", { name: "Open theme selector" }).click();
     await page
       .getByRole("menuitemradio", { name: "Activate " + theme })
@@ -347,7 +347,7 @@ test("bookmarked dashboards open their rebuilt views and historic project links 
     page.getByRole("button", { name: "Generate seven-stage project" }),
   ).toBeVisible();
 });
-for (const theme of ["Obsidian Graphite", "Diplomatic Ivory", "Sovereign Navy"]) {
+for (const theme of ["theme 6 of 6", "theme 1 of 6", "theme 2 of 6"]) {
   test(`dashboard accessibility in ${theme}`, async ({ page }) => {
     test.setTimeout(90000);
     await page.emulateMedia({ reducedMotion: "reduce" });

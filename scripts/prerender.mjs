@@ -219,6 +219,7 @@ const publicPages = [
   ["/insights-innovation", "X1 Insights & Innovation", "Articles on technology, philosophy, human behaviour and emerging trends.", "insights"],
   ["/insights-innovation/read", "Read an article · X1 Insights", "Read a published article from X1 Insights & Innovation.", "insights"],
   ["/about-x1", "Cybersecurity Advisory · Anass Rharif", "Anass Rharif’s approach to cybersecurity governance, enterprise risk and advisory.", "academic"],
+  ["/trust", "Trust Centre", "Assessment methods, sources, privacy and release assurance.", "academic"],
   ["/games", "X1 Arcade", "Play original racing, sports, exploration, action and puzzle games.", "games"],
   ["/submitting", "Contribute to X1", "Email your completed article to X1 for editorial review.", "insights"],
 ];
@@ -262,8 +263,7 @@ const publicRouteAssets = {
   "/games": {
     entry: "src/components/GamesHub.tsx",
     links: [
-      '<link rel="preload" as="image" href="/art/arcade/playverse/horizon-mobile.webp" media="(max-width: 720px)" fetchpriority="high">',
-      '<link rel="preload" as="image" href="/art/arcade/playverse/horizon.webp" media="(min-width: 721px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/arcade/playverse/world-campaign.webp" fetchpriority="high">',
     ],
   },
   "/about-x1": { entry: "src/pages/AboutX1Page.tsx", links: [headlineFont] },

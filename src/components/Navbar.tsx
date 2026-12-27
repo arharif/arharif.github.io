@@ -7,11 +7,10 @@ import { ThemeSwitcher } from "./ThemeSwitcher";
 import { X1Mark } from "./branding/X1Mark";
 
 const links = [
-  ["/about-x1", "About Me"],
   ["/x1-academic", "X1 Academic"],
   ["/insights-innovation", "X1 Insights"],
   ["/games", "X1 Arcade"],
-  ["/submitting", "Contribute"],
+  ["/about-x1", "About Me"],
 ];
 export function Navbar() {
   const [mode, setMode] = useTheme();

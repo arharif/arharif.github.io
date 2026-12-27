@@ -49,7 +49,7 @@ for (const width of [1440, 390]) {
     if (capture) await page.screenshot({ path: `${capture}/${width}-selector.jpg`, quality: 84 });
     await page.keyboard.press("Home");
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("menuitemradio", { name: "Activate Sovereign Navy" })).toBeFocused();
+    await expect(page.getByRole("menuitemradio", { name: "Activate theme 2 of 6" })).toBeFocused();
     await page.keyboard.press("Enter");
     for (const [path, identity] of [["/x1-academic?classic=1","face"],["/insights-innovation","astronaut"],["/games","phantom"]]) {
       await page.goto(path);

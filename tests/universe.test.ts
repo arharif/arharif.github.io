@@ -120,8 +120,8 @@ test("XP uses completed rounds, high scores never decrease, UTC challenge awards
 });
 import { editionYear } from "../src/lib/edition.ts";
 import { editorialTopics,filters } from "../src/lib/editorialTopics.ts";
-test("edition floor rolls forward and History stays independent of Ideas",()=>{
- assert.deepEqual([2026,2027,2030].map(editionYear),[2027,2027,2030]);
+test("copyright year rolls forward and History stays independent of Ideas",()=>{
+ assert.deepEqual([2026,2027,2030].map(editionYear),[2026,2027,2030]);
  assert.equal(editorialTopics.length,9);
  assert.ok(filters.History.test("history"));
  assert.ok(!filters.History.test("ideas"));

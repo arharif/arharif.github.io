@@ -12,6 +12,7 @@ const MotionConfig = lazy(() => import('framer-motion').then(m => ({default: m.M
 const AuthProvider = lazy(() => import('@/hooks/useAuth').then((m) => ({ default: m.AuthProvider })));
 const ProtectedRoute = lazy(() => import('@/routes/ProtectedRoute').then((m) => ({ default: m.ProtectedRoute })));
 const AdminPage = lazy(() => import("@/pages/PublishingStudio"));
+const Trust = lazy(() => import("@/pages/Trust"));
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
 const PublishingPasswordPage = lazy(() => import('@/pages/PublishingPasswordPage'));
 const AccountPage = lazy(() => import('@/pages/AccountPage'));
@@ -95,6 +96,7 @@ function Shell() {
       '/games': { title: 'X1 Arcade', description: 'Play original racing, sports, exploration, action and puzzle games.' },
       '/submitting': { title: 'Connect / Contribute', description: 'Connect with X1 or submit an article for editorial review.' },
       '/admin': { title: 'X1 Publishing Studio', description: 'X1 content administration.' },
+      '/trust': {title:'Trust Centre', description:'Assessment methods, sources, privacy and release assurance.'},
       '/login': { title: 'Sign in', description: 'Sign in to your X1 account.' },
       '/account': { title: 'Account', description: 'Manage access to your X1 account.' },
     };
@@ -170,6 +172,7 @@ function Shell() {
               <Route path="/about-x1" element={<Suspense fallback={<RouteLoading label="the advisory portfolio" />}><AboutX1Page /></Suspense>} />
               <Route path="/academic-library" element={<Suspense fallback={<div className="glass rounded-2xl p-6">Loading academic library…</div>}><AcademicLibraryPage /></Suspense>} />
               <Route path="/submitting" element={<SubmittingPage />} />
+              <Route path="/trust" element={<Suspense fallback={<RouteLoading label="Trust Centre" />}><Trust /></Suspense>} />
               <Route path="/games" element={<Suspense fallback={<RouteLoading label="games" />}><GamesHub /></Suspense>} />
               <Route path="/Security_Mindmap" element={<Suspense fallback={<RouteLoading label="security map" />}><SecurityMindmapPage /></Suspense>} />
               <Route path="/security-mindmap" element={<Suspense fallback={<RouteLoading label="security map" />}><SecurityMindmapPage /></Suspense>} />
@@ -184,6 +187,8 @@ function Shell() {
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
           <span className="footer-brand">arharif © {editionYear()}</span>
+          <Link to="/trust/">Trust Centre</Link>
+          <Link to="/submitting">Contribute</Link>
           <span className="footer-separator" aria-hidden="true">|</span>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">

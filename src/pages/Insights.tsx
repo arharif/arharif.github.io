@@ -142,14 +142,16 @@ export default function Insights() {
     };
   }, [attempt]);
   const filter = topics.find(([name]) => name === category);
+  const collection = ["research","culture"].find(v => params.get("collection") === v);
   const words = searchTerms(query);
   const filtered = items.filter(
     (row) =>
+      (!collection || collection === (row.topic?.universe === "professional" || /research|security|technology|engineering|\bAI\b/i.test([row.topic?.category, row.contentType, ...(row.tags ?? [])].join(" ")) ? "research" : "culture")) &&
       (!savedOnly || saved.has(row.id)) &&
       (!filter || filter[2].test(taxonomy(row))) &&
       matchesTerms(taxonomy(row) + " " + row.body, words),
   );
-  const unfiltered = !query.trim() && !category && !savedOnly;
+  const unfiltered = !collection && !query.trim() && !category && !savedOnly;
   const lead = unfiltered ? filtered.find(item => item.featured) ?? filtered[0] : undefined;
   const remaining = lead ? filtered.filter(item => item.id !== lead.id) : filtered;
   return (
@@ -179,6 +181,12 @@ export default function Insights() {
         </div>
       </header>
       <div className="insights-discovery" id="published-insights">
+        <div className="editorial-shelves" role="group" aria-label="Editorial collections">
+          {["Professional & Research","Ideas & Culture"].map((label,i)=>{
+            const value = i ? "culture":"research";
+            return <button key={value} aria-pressed={collection===value} onClick={()=>setFilter("collection",collection===value?"":value)}>{label}</button>
+          })}
+        </div>
         <div className="cosmic-filters" role="group" aria-label="Article categories">
           {topics.map(([name, Icon]) => (
             <button

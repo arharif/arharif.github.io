@@ -74,7 +74,7 @@ test("new gateway responds to pointing, respects reduced motion and passes autom
   await expect.poll(() => card.evaluate((e) => e.style.getPropertyValue("--light-x"))).not.toBe("");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(card).toHaveCSS("transform", "none");
-  for (const theme of ["Obsidian Graphite", "Diplomatic Ivory", "Sovereign Navy", "Emerald Accord"]) {
+  for (const theme of ["theme 6 of 6", "theme 1 of 6", "theme 2 of 6", "theme 4 of 6"]) {
     await page.getByLabel("Open theme selector").click();
     await page.getByLabel("Activate " + theme, { exact: true }).click();
     const audit = await new AxeBuilder({ page })
