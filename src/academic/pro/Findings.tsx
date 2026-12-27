@@ -4,6 +4,7 @@ import { editions } from "../console/editions";
 import { catalogue, cases } from "../console/catalogue";
 import { today } from "../studio/model";
 import {
+  closureReady,
   fieldsFor,
   issues,
   methods,
@@ -72,7 +73,7 @@ export function MethodScope() {
         data={l.scope}
         onEdit={(k, x) =>
           update({
-            findings: invalidate({ ...l, scope: { ...l.scope, [k]: x } }),
+            findings: { ...invalidate(l), scope: { ...l.scope, [k]: x } },
           })
         }
       />
@@ -116,7 +117,22 @@ export default function Findings() {
         .includes(term.toLowerCase())
     )
       search("");
-    update({ findings: { ...l, entries: { ...l.entries, [id]: values } } });
+    if (
+      values.progress === "Closed" &&
+      (!closureReady(values, today()) || !current.tested || current.gap)
+    )
+      values.progress = "Retest";
+    const revisions =
+      v.committed === "Yes" &&
+      (values.committed !== "Yes" || v.progress !== values.progress)
+        ? [
+            ...(l.revisions ?? []),
+            { id, record: v, scope: l.scope, at: new Date().toISOString() },
+          ]
+        : l.revisions;
+    update({
+      findings: { ...l, revisions, entries: { ...l.entries, [id]: values } },
+    });
   }
   function edit(k: string, x: string) {
     const action = [
@@ -127,6 +143,10 @@ export default function Findings() {
       "progress",
       "dependency",
       "effort",
+      "closure",
+      "result",
+      "approver",
+      "retested",
       "verifier",
       "verification",
       "retest",
@@ -134,7 +154,17 @@ export default function Findings() {
       "comments",
     ].includes(k);
     const clear: Values = action
-      ? ["action", "owner", "criteria", "retest", "verifier"].includes(k)
+      ? [
+          "action",
+          "owner",
+          "criteria",
+          "retest",
+          "verifier",
+          "closure",
+          "result",
+          "approver",
+          "retested",
+        ].includes(k)
         ? { verification: "Pending" }
         : {}
       : {
@@ -248,6 +278,31 @@ export default function Findings() {
                         data={v}
                         onEdit={edit}
                       />
+                      <details>
+                        <summary>
+                          Evidence provenance · {current.support}
+                        </summary>
+                        <p>
+                          Use sanitised metadata only. A test remains assessed
+                          without complete provenance. It cannot count as
+                          evidence-supported.
+                        </p>
+                        <Inputs
+                          fields={[
+                            ["source", "Source register"],
+                            ["custodian", "Record owner"],
+                            ["assessor", "Test performed by"],
+                            ["observation", "Observation date", "date"],
+                            ["procedure", "Test method"],
+                            ["basisSample", "Population and sample basis"],
+                            ["expires", "Evidence expiry", "date"],
+                            ["retention", "Retention rule"],
+                            ["limitations", "Limitations"],
+                          ]}
+                          data={v}
+                          onEdit={edit}
+                        />
+                      </details>
                       <a className="external" href={link("evidence", id)}>
                         Inspect supporting workpapers
                       </a>
@@ -279,6 +334,17 @@ export default function Findings() {
                   Next reference
                 </button>
               </div>
+              {v.scope === "Excluded" && (
+                <Inputs
+                  fields={[
+                    ["reviewer", "Exclusion reviewer"],
+                    ["reviewed", "Exclusion review date", "date"],
+                    ["review", "Scope review", ["Pending", "Reviewed"]],
+                  ]}
+                  data={v}
+                  onEdit={edit}
+                />
+              )}
               <h3>Corrective action</h3>
               <p>{m.correction}</p>
               <Inputs
@@ -302,16 +368,38 @@ export default function Findings() {
                   ["effort", "Estimated hours", "number"],
                   ["criteria", "Closure criteria"],
                   ["retest", "Retest results"],
+                  [
+                    "result",
+                    "Retest outcome",
+                    ["Passed", "Failed", "Inconclusive"],
+                  ],
+                  ["retested", "Retest date", "date"],
+                  ["closure", "Closure evidence ID"],
+                  ["approver", "Closure approval recorded by"],
                   ["verifier", "Second reviewer"],
                   ["verification", "Re-verification", ["Pending", "Verified"]],
                   [
                     "progress",
                     "Action status",
-                    ["Open", "In progress", "Retest", "Closed"],
+                    [
+                      "Open",
+                      "In progress",
+                      "Retest",
+                      ...(closureReady(v, today()) &&
+                      current.tested &&
+                      !current.gap
+                        ? ["Closed"]
+                        : []),
+                    ],
                   ],
                   ["comments", "Review comments"],
                 ]}
               />
+              <small>
+                Simulated approval only. Closure requires a resolved finding,
+                passing dated retest, evidence ID, approval and a second review
+                distinct from the owner and initial reviewer.
+              </small>
               {v.progress === "Closed" && (!completed(v) || current.open) && (
                 <p role="alert">
                   Closure pending. Resolve the finding and record an action,

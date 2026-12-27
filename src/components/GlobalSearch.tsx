@@ -97,7 +97,7 @@ export default function GlobalSearch({ close }: { close: (restoreFocus?: boolean
               <h3>Universe · Sovereign Edition</h3>
               <p>Use Ctrl or ⌘ + K to find tools, save resources or return to recent work on this device.</p>
               <p>
-                Choose from six themes, including Diplomatic Ivory and Sovereign Navy. The sound button starts a quiet ambient chord
+                Choose one of six colour swatches. The sound button starts a quiet ambient chord
                 until you turn it off, leave the tab or open a game.
               </p>
               <p>

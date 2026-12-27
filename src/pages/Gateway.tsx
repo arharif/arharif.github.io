@@ -47,6 +47,7 @@ export function Gateway() {
     <section className="gateway">
       <header className="gateway-hero">
         <h1>Clear Thinking <span>for a <em>connected world.</em></span></h1>
+        <p className="gateway-purpose">Explore knowledge, develop cybersecurity expertise and turn evidence into better decisions.</p>
       </header>
       <nav className="destinations" aria-label="X1 universes">
         {worlds.map((world) => (

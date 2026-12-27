@@ -13,7 +13,7 @@ import {
   Search,
   X,
   Users,
-  Map,
+
   SlidersHorizontal,
   Trophy,
   Star,
@@ -30,6 +30,7 @@ import {
   toggleGameFavorite,
   favoriteChanged,
 } from "./arcade/library";
+import { checkpoint, worlds, stories } from "@/astra/campaign";
 import { safeStorage } from "@/lib/storage";
 import { validCheckpoint, timeGoals, type Checkpoint } from "./arcade/odyssey";
 import {
@@ -557,6 +558,11 @@ export function GamesHub() {
     return p;
   }
   function open(c: Entry, button: HTMLElement) {
+    if (c.key === "world-campaign") {
+      write("x1-arcade-started:" + c.key, String(Date.now()));
+      navigate("/world-tour/");
+      return;
+    }
     trigger.current = button;
     const p = params();
     p.set("game", c.key);
@@ -599,6 +605,14 @@ export function GamesHub() {
       heading.current?.scrollIntoView({ block: "start" });
     });
   }
+  const campaign = item("world-campaign")!;
+  const savedWorld = safeStorage.get("x1:guardian:v1");
+  const progressWorld = (() => {
+    try {
+      if (savedWorld && savedWorld.length <= 1_000_000) return checkpoint.parse(JSON.parse(savedWorld));
+    } catch { /* Guardian protects incompatible saves on launch. */ }
+  })();
+  const completed = progressWorld?.wins.filter(Boolean).length;
   const visible = catalog.filter(
     (c) =>
       (!duo || c.local) &&
@@ -650,9 +664,6 @@ export function GamesHub() {
             My Library
           </button>
         </nav>
-        <Link to="/world-tour/" aria-label="World map">
-          <Map size={19} /> <span>World map</span>
-        </Link>
         <button
           aria-label="Arcade settings"
           aria-expanded={options}
@@ -679,36 +690,15 @@ export function GamesHub() {
           </Suspense>
         </div>
       )}
-      <header className="arcade-hero pv-hero">
-        <picture>
-          <source
-            media="(max-width: 720px)"
-            srcSet="/art/arcade/playverse/horizon-mobile.webp"
-          />
-          <img
-            alt=""
-            fetchPriority="high"
-            width="1920"
-            height="640"
-            src="/art/arcade/playverse/horizon.webp"
-          />
-        </picture>
+      <header className="world-feature">
+        <img src={campaign.cover} fetchPriority="high" alt="An explorer looks out over five connected worlds." />
         <div>
-          <h1>
-            Find your next
-            <br />
-            adventure<span>.</span>
-          </h1>
-          <div className="pv-cta">
-            <button onClick={() => explore()}>
-              <Play size={16} fill="currentColor" />
-              Explore games
-            </button>
-            <button onClick={() => explore(true)}>
-              <Users size={18} />
-              Play together
-            </button>
-          </div>
+          <h1>{campaign.name}</h1>
+          <p>{worlds.length} worlds · {stories.length} missions</p>
+          <p>{completed !== undefined ? completed + " missions complete" : savedWorld ? "Open the campaign to check your save." : "Trace the signals. Compare the evidence. Protect each community."}</p>
+          <Link to="/world-tour/" onClick={()=>write("x1-arcade-started:" + campaign.key, String(Date.now()))}>
+            <Play size={17} />{completed === stories.length ? "Replay" : progressWorld ? "Continue" : "Play"}
+          </Link>
         </div>
       </header>
       <section className="pv-list" aria-labelledby="arcade-catalogue">

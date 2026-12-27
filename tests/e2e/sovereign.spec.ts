@@ -63,7 +63,7 @@ for (const [i, f] of frameworkIds.entries()) {
         ).toBe("PK");
       }
       await page.goto(url + "board&mode=work");
-      await expect(page.locator(".kpis strong").nth(1)).toHaveText("0 / 0");
+      await expect(page.locator(".kpis strong").nth(1)).toHaveText("Unavailable");
       await expect(page.getByText("Team Delta", { exact: true })).toHaveCount(
         0,
       );
@@ -79,7 +79,7 @@ test("Personal PCI testing and legacy planning restore without conversion", asyn
   await page.getByRole("button", { name: "current 4 Consistent" }).click();
   await page.goto(base + "board");
   await expect(page.locator(".kpis strong").first()).toHaveText("250 / 250");
-  await expect(page.locator(".kpis strong").nth(1)).toHaveText("0 / 0");
+  await expect(page.locator(".kpis strong").nth(1)).toHaveText("Unavailable");
   await page.goto(base + "assess");
   const fill = (name: string, value: string) =>
     page.getByLabel(name, { exact: true }).fill(value);

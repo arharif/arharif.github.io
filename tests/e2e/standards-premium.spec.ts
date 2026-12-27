@@ -24,7 +24,7 @@ test("frameworks lead to three workspaces and retain the selected theme", async 
   await page.goto(base+"?classic=1");
   await expect(page.locator(".x1-mark")).toBeVisible();
   await page.getByRole("button", { name: "Open theme selector" }).click();
-  await page.getByRole("menuitemradio", { name: "Activate Sovereign Navy" }).click();
+  await page.getByRole("menuitemradio", { name: "Activate theme 2 of 6" }).click();
   await expect(page.locator(".xc")).toHaveAttribute("data-theme", "sovereign-navy");
 });
 test("standards architecture differs by source and CSF category drill-down reaches official outcomes", async ({
@@ -163,7 +163,7 @@ for (const theme of ["dark", "light"])
     await page.goto(`${base}/standards?previous=1`);
     await expect(page.locator(".xe-standard-tree").first()).toBeVisible();
     await page.getByRole("button", { name: "Open theme selector" }).click();
-      await page.getByRole("menuitemradio", { name: theme === "light" ? "Activate Diplomatic Ivory" : "Activate Obsidian Graphite" }).click();
+      await page.getByRole("menuitemradio", { name: theme === "light" ? "Activate theme 1 of 6" : "Activate theme 6 of 6" }).click();
     const result = await new AxeBuilder({ page })
       .include(".xa")
       .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])

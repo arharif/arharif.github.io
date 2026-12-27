@@ -3,7 +3,6 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { hasRecentPasswordRequest } from './lib/storage';
-import { safeStorage } from './lib/storage';
 import './styles/index.css';
 import './styles/universe.css';
 import './styles/premiumThemes.css';
@@ -16,6 +15,7 @@ const restoreGithubPagesRoute = () => {
   if (!redirectPath) return;
 
   const restoredPath = `/${redirectPath[1]}`;
+  if (/^\/[/\\]/.test(restoredPath)) return;
   const query = window.location.search
     .slice(redirectPath[0].length)
     .replace(/^&/, '?');
@@ -27,12 +27,6 @@ restoreGithubPagesRoute();
 if (location.pathname === "/" && new URLSearchParams(location.search).has("code") && hasRecentPasswordRequest()) {
   history.replaceState(history.state, "", "/account/recovery" + location.search);
 }
-// Hosted Auth can return to the Site URL when a callback path is unavailable.
-if (location.pathname === "/" && new URLSearchParams(location.search).has("code")
-  && Date.now() - Number(safeStorage.get("x1-publishing-password-requested")) < 15 * 60_000) {
-  history.replaceState(history.state, "", "/account/recovery" + location.search);
-}
-
 const root = document.getElementById('root');
 if (!root) {
   document.body.innerHTML = '<div style="padding:24px;font-family:Inter,system-ui,sans-serif;color:#fff;background:#0a0b13">Application mount node <code>#root</code> was not found.</div>';

@@ -16,6 +16,7 @@ export default function PublishingPasswordPage() {
   const [email, setEmail] = useState<string>(typeof state?.email === "string" ? state.email : "");
   const [password, setPassword] = useState("");
   const [session, setSession] = useState<Session | null>(null);
+  const [visible, show] = useState(false);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +26,9 @@ export default function PublishingPasswordPage() {
     if (processedLink.current || !recoveryIdentity) return;
     const params = new URLSearchParams(location.search);
     const callback = params.get("code");
-    const returningFromEmail = Boolean(callback || params.has("error"));
+    const fragment = new URLSearchParams(location.hash.slice(1));
+    const returningFromEmail = params.has("code") || params.has("error") ||
+      fragment.has("error") || fragment.has("access_token");
     processedLink.current = true;
     if (returningFromEmail) window.history.replaceState(window.history.state, "", location.pathname);
     setBusy(true);
@@ -59,7 +62,12 @@ export default function PublishingPasswordPage() {
     setError("");
     try {
       if (!session) {
-        safeStorage.set(recoveryRequestKey, String(Date.now()));
+        const requested = String(Date.now());
+        safeStorage.set(recoveryRequestKey, requested);
+        if (safeStorage.get(recoveryRequestKey) !== requested) {
+          setError("Allow site storage in this browser to request a recovery link.");
+          return;
+        }
         const { error } = await recoveryIdentity.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
           redirectTo: window.location.origin + "/account/recovery/",
         });
@@ -88,6 +96,7 @@ export default function PublishingPasswordPage() {
         : session ? "The password could not be saved. Try a different password with at least 12 characters."
         : "The email could not be sent. Try again shortly.");
     } finally {
+      show(false);
       setPassword("");
       setBusy(false);
     }
@@ -103,8 +112,9 @@ export default function PublishingPasswordPage() {
           : "Enter your publishing email to receive a secure setup link."}</p>
       </header>
       {!sent || session ? <fieldset disabled={busy || !recoveryIdentity}>
-        {session ? <label>New password<input type="password" autoComplete="new-password" required minLength={12}
+        {session ? <><label>New password<input name="password" type={visible?"text":"password"} autoComplete="new-password" required minLength={12}
           value={password} onChange={event => setPassword(event.target.value)} /></label>
+          <button type="button" aria-pressed={visible} onClick={()=>show(!visible)}>{visible?"Hide password":"Show password"}</button></>
           : <label>Email address<input type="email" autoComplete="username" required maxLength={254}
             value={email} onChange={event => setEmail(event.target.value)} /></label>}
         <button className="owner-submit">{busy ? "Please wait…" : session ? "Save password" : "Send setup email"}</button>
@@ -113,6 +123,7 @@ export default function PublishingPasswordPage() {
         <Link to="/login">Back to sign-in</Link>
         {sent && !session && <button type="button" onClick={() => setSent(false)}>Request a new link</button>}
       </div>
+      {!recoveryIdentity && <p role="status">Password recovery is temporarily unavailable.</p>}
       {error && <p role="alert" className="owner-login-message">{error}</p>}
     </form>
   </section>;

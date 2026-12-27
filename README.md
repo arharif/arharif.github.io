@@ -10,7 +10,8 @@ Run `npm run lint`, `npm test` and `npm run build`. The build includes static ac
 
 The X1 Academic console has eleven framework and practice areas. Each offers Learn, Assess & Simulate and Plan & Implement, plus a one-click fictional demo. Assessment and demo projects use separate browser-local records and can be exported. Remediation estimates update from assessed gaps. The Academic Library links to advanced tools, including the full NIST catalogues, spreadsheet risk analytics, privacy assessment and the existing learning curriculum.
 
-The gateway offers Diplomatic Ivory, Sovereign Navy, Imperial Gold, Emerald Accord, Royal Amethyst and Obsidian Graphite. Theme preferences carry across the site. See the [Sovereign assessment guide](docs/sovereign.md) for scope, reporting and evidence rules. Arcade retains 35 titles and adds three Sunken Gardens stages within X1 Super Adventure. See the [X1 Elite release review](docs/x1-elite-release/README.md) for publisher sources, build validation, benchmarks and screenshots.
+The six colour swatches preserve existing theme preferences. The [Trust Centre](https://arharif.github.io/trust/) describes coverage and limitations. [Assessment guide](docs/sovereign.md) · [Publishing access](docs/publishing-sign-in.md). Arcade uses the active Playverse registry for its title count, including the existing World campaign. Earlier release reviews describe their own revisions.
+
 
 - [Architecture, data contracts and route inventory](docs/x1-academic/ARCHITECTURE.md)
 - [Design and accessibility](docs/x1-academic/DESIGN_SYSTEM.md)

@@ -1,3 +1,5 @@
+import { DecisionLog } from "./DecisionLog";
+import { decisions, fraction } from "./advisory";
 import { Intelligence } from "./ExecutiveDashboard";
 import { intelligence } from "./intelligence";
 import { allocation } from "./investment";
@@ -64,7 +66,44 @@ export default function Board() {
       rate: resources.find((x) => x.id === t.resourceId)?.rate ?? 0,
     })),
     cost = tasks.reduce((n, t) => n + t.effort * t.rate, 0);
+  const lead = report.actions.find((r) => r.open);
+  const escalation = risks.filter((r) => residualScore(r) >= pro.threshold);
+  const t = report.metrics;
+  const capacity =
+    tasks.length && tasks.every((t) => t.rate > 0)
+      ? cost.toLocaleString("en-GB") + " modelled units · effort × role rates"
+      : "Resource estimate unavailable";
+  const reviewDate = risks
+    .map((r) => r.reviewDate)
+    .filter(Boolean)
+    .sort()[0];
+  const priorities = [
+    decisions[f][0],
+    risks.length
+      ? escalation.length +
+        " / " +
+        risks.length +
+        " open risks at or above " +
+        pro.threshold +
+        "/25 · " +
+        risks[0].threat
+      : "Exposure unknown · no open risks recorded",
+    lead
+      ? [
+          lead.id,
+          lead.v.owner || "Assign an owner",
+          lead.v.due || "Set a due date",
+        ].join(" · ")
+      : report.recommendation,
+    capacity,
+    reviewDate
+      ? (reviewDate < today()
+          ? "Review overdue since "
+          : "Next risk review · ") + reviewDate
+      : "Review unscheduled",
+  ];
   const data = {
+    priorities,
     name: p.name,
     framework: report.heading,
     report,
@@ -133,6 +172,42 @@ export default function Board() {
           PowerPoint brief
         </button>
       </Title>
+      <section className="brief-priorities" aria-label="Decision required">
+        <div>
+          <small>
+            {p.name} · {p.demo ? "Fictional scenario" : "Internal review"}
+          </small>
+          <h2>{priorities[0]}</h2>
+          <p>
+            {p.demo
+              ? decisions[f][1]
+              : report.l.scope.boundary || "Define the business boundary."}
+          </p>
+          <a href={link("risks")}>{priorities[1]}</a>
+        </div>
+        <div>
+          <strong>
+            {t.unknown
+              ? "Confirm scope before relying on results"
+              : t.assessed < t.applicable
+                ? "Complete outstanding testing"
+                : t.applicable
+                  ? "Review residual exposure"
+                  : "No applicable population established"}
+          </strong>
+          <p>
+            Unresolved scope {fraction(t.unknown, t.total)} · Tested among
+            applicable {fraction(t.assessed, t.applicable)} · Tested across
+            index {fraction(t.assessed, report.indexed)}
+          </p>
+          <a href={lead ? link("assess", lead.id) : link("scope")}>
+            {priorities[2]}
+          </a>
+          <p>
+            {capacity} · {priorities[4]}
+          </p>
+        </div>
+      </section>
       <Intelligence data={report} />
       <div className="grid wide">
         <section className="panel">
@@ -241,11 +316,12 @@ export default function Board() {
           </a>
           <h3>Investment scenario</h3>
           <p>
-            {cost.toLocaleString()} of {pro.settings.budget.toLocaleString()}{" "}
-            budget units · effort hours × role rates.{" "}
-            {cost > pro.settings.budget
-              ? "Reprioritise over-budget actions."
-              : "Within the modelled cap."}
+            {capacity} · {pro.settings.budget.toLocaleString()} assumed cap.{" "}
+            {!tasks.length
+              ? "Add work packages to estimate costs."
+              : cost > pro.settings.budget
+                ? "Reprioritise over-budget actions."
+                : "Within the modelled cap."}
           </p>
           {tasks.slice(0, 5).map((t) => (
             <p key={t.id}>
@@ -282,6 +358,7 @@ export default function Board() {
           ))}
         </section>
       </div>
+      <DecisionLog report={report} />
       <section className="panel">
         <h2>Management decisions</h2>
         <p>
