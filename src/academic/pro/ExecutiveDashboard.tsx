@@ -1,7 +1,7 @@
-import { downloadTable } from "./Plan"
+import { downloadTable } from "./Plan";
 import { exposureSnapshot } from "../workspace/risk.ts";
-import {Programme} from "./Programme";
-import {pairedProfiles} from "./intelligence";
+import { Programme } from "./Programme";
+import { pairedProfiles } from "./intelligence";
 import { useState } from "react";
 import { Field, Title, useDesk } from "./shared";
 import { intelligence, limitNotice, type Report } from "./intelligence";
@@ -42,7 +42,8 @@ function Profile({
   data: Report;
   select: (id: string) => void;
 }) {
-  const {groups,m,rows}=data,axes=pairedProfiles(data);
+  const { groups, m, rows } = data,
+    axes = pairedProfiles(data);
   function point(i: number, n: number) {
     const a = (Math.PI * i) / 3;
     return [160 + Math.sin(a) * n, 136 - Math.cos(a) * n].join(",");
@@ -116,7 +117,16 @@ function Profile({
             ))}
           </span>
           <b>
-            {g.n ? g.current+" / "+g.target+" of "+g.n+" · "+g.gaps+" gaps" : "Gaps unknown · no paired outcomes"}
+            {g.n
+              ? g.current +
+                " / " +
+                g.target +
+                " of " +
+                g.n +
+                " · " +
+                g.gaps +
+                " gaps"
+              : "Gaps unknown · no paired outcomes"}
           </b>
         </button>
       ))}
@@ -138,7 +148,8 @@ export function Roadmap() {
           Implementation
         </a>
       </Title>
-      <Programme/><Actions rows={intelligence(p).actions} />
+      <Programme />
+      <Actions rows={intelligence(p).actions} />
     </>
   );
 }
@@ -152,7 +163,7 @@ function Actions({ rows }: { rows: Rows }) {
       ? "Closed"
       : !row.v.due
         ? "Undated"
-        : row.v.due < (p.caseDate||today())
+        : row.v.due < (p.caseDate || today())
           ? "Overdue"
           : "Scheduled";
   const key = (r: Rows[number]) =>
@@ -233,8 +244,11 @@ function Actions({ rows }: { rows: Rows }) {
         <details className="milestone" key={id}>
           <summary>
             {v.due || "Undated"}{" "}
-            {open && v.due && v.due < (p.caseDate||today()) ? "· Overdue" : ""} · {id} ·{" "}
-            {v.priority || "Unprioritised"} · {v.owner || "Unassigned"} ·{" "}
+            {open && v.due && v.due < (p.caseDate || today())
+              ? "· Overdue"
+              : ""}{" "}
+            · {id} · {v.priority || "Unprioritised"} · {v.owner || "Unassigned"}{" "}
+            ·{" "}
             {open
               ? v.progress === "Closed"
                 ? "Closure pending"
@@ -373,7 +387,15 @@ function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
   if (f === "dora")
     return (
       <>
-        <h3>Critical function dependencies</h3>{tests.filter(r=>r.v.rto&&r.v.restore).map(r=>record(r.id,comparison("Exercise RTO",r.v.restore,r.v.rto,"min")))}
+        <h3>Critical function dependencies</h3>
+        {tests
+          .filter((r) => r.v.rto && r.v.restore)
+          .map((r) =>
+            record(
+              r.id,
+              comparison("Exercise RTO", r.v.restore, r.v.rto, "min"),
+            ),
+          )}
         {counts(tests, "service").map(([service, n]) => {
           const dependencies = tests.filter((r) => r.v.service === service);
           return (
@@ -666,8 +688,9 @@ export function Intelligence({ data }: { data: Report }) {
         <p>{m.instruction}</p>
         <p>{data.scope.join(" · ")}</p>
         <small>
-          {limitNotice} Exports cover all selected references, regardless of filters, and include owner and
-          action metadata. Review before sharing.
+          {limitNotice} Excel and PowerPoint cover the whole workspace. The
+          selection CSV follows the domain, finding and owner filters. Files
+          include owner and action metadata. Review before sharing.
         </small>
       </details>
       <div className="kpis">
@@ -680,7 +703,13 @@ export function Intelligence({ data }: { data: Report }) {
             Flag,
           ][i];
           return (
-            <a className="panel" href={link(["scope","assess","evidence","evidence","roadmap"][i])} key={label}>
+            <a
+              className="panel"
+              href={link(
+                ["scope", "assess", "evidence", "evidence", "roadmap"][i],
+              )}
+              key={label}
+            >
               <Icon />
               <small>{label}</small>
               <strong>{value}</strong>
@@ -692,10 +721,10 @@ export function Intelligence({ data }: { data: Report }) {
         <b>{data.recommendation}</b>
         <br />
         <small>
-          Whole workspace · Educational sample · Assessed / confirmed applicable · Evidence support
-          and second reviews / assessed · {t.unknown} unresolved scope ·{" "}
-          {t.untouched} unassessed · {t.draft} drafts · {t.na} N/A ·{" "}
-          {t.excluded} excluded · {t.untested} not tested.{" "}
+          Whole workspace · Educational sample · Assessed / confirmed applicable
+          · Evidence support and second reviews / assessed · {t.unknown}{" "}
+          unresolved scope · {t.untouched} unassessed · {t.draft} drafts ·{" "}
+          {t.na} N/A · {t.excluded} excluded · {t.untested} not tested.{" "}
           {t.assessed
             ? rows.filter((r) => r.gap).length +
               " gaps among " +
@@ -739,12 +768,69 @@ export function Intelligence({ data }: { data: Report }) {
         >
           Clear filters
         </button>
-        <button onClick={()=>downloadTable(f+"-selection",[
-          [data.heading,data.at,limitNotice],["Domain",domain||"All","Status",status||"All","Owner",person||"All"],
-          ["Rows",x.total,"Applicable",x.applicable,"Assessed",x.assessed,"Unresolved",x.unknown,"Excluded",x.excluded+x.na],
-          ["Reference","Domain","Title","Status","Evidence","Support","Owner","Action","Effort (h)","Due","Programme","Initiative","Investment (entered units)"],
-          ...selected.map(({id,group,title,state,v,support})=>[id,group,title,state,v.reference,support,v.owner,v.action,v.effort,v.due,v.programme,v.initiative,v.investment].map(x=>x||""))
-        ])}>Export selection CSV</button>
+        <button
+          onClick={() =>
+            downloadTable(f + "-selection", [
+              [data.heading, data.at, limitNotice],
+              [
+                "Domain",
+                domain || "All",
+                "Status",
+                status || "All",
+                "Owner",
+                person || "All",
+              ],
+              [
+                "Rows",
+                x.total,
+                "Applicable",
+                x.applicable,
+                "Assessed",
+                x.assessed,
+                "Unresolved",
+                x.unknown,
+                "Excluded",
+                x.excluded + x.na,
+              ],
+              [
+                "Reference",
+                "Domain",
+                "Title",
+                "Status",
+                "Evidence",
+                "Support",
+                "Owner",
+                "Action",
+                "Effort (h)",
+                "Due",
+                "Programme",
+                "Initiative",
+                "Delivery project",
+                "Investment (entered units)",
+              ],
+              ...selected.map(({ id, group, title, state, v, support }) =>
+                [
+                  id,
+                  group,
+                  title,
+                  state,
+                  v.reference,
+                  support,
+                  v.owner,
+                  v.action,
+                  v.effort,
+                  v.due,
+                  v.programme,
+                  v.initiative,
+                  v.deliveryProject,
+                  v.investment,
+                ].map((x) => x || ""),
+              ),
+            ])
+          }
+        >
+          Export selection CSV
+        </button>
       </div>
       <div className="insight-grid">
         <div>
@@ -898,7 +984,7 @@ export function Intelligence({ data }: { data: Report }) {
       <section className="panel">
         <h2>Review history</h2>
         <button
-          disabled={!!p.caseDate||l.history.length >= 120}
+          disabled={!!p.caseDate || l.history.length >= 120}
           onClick={() =>
             update({
               findings: {

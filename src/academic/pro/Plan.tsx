@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDesk, Title, Field, Metrics, num } from "./shared";
+import { useDesk, Title, Field, num } from "./shared";
 import { today } from "../studio/model";
 import { editions } from "../console/editions";
 import {
@@ -40,7 +40,8 @@ export default function Plan() {
     scale: number;
   }>();
   const [query, search] = useState(""),
-    [phase, filter] = useState("");
+    [phase, filter] = useState(""),
+    [flag, show] = useState("");
   const commit = (m: Engagement) => {
     if (model) {
       const changes: NonNullable<Engagement["changes"]> = [
@@ -89,6 +90,8 @@ export default function Plan() {
       return false;
     }
     E("");
+    if (phase && !m.tasks.some((t) => t.id === phase && !t.packageId))
+      filter("");
     U(model);
     update({ engagement: m });
     return true;
@@ -116,6 +119,23 @@ export default function Plan() {
     left: (100 * (day(t.start) - from)) / span + "%",
     width: (100 * (day(t.end) - day(t.start) + 1)) / span + "%",
   });
+  const parents = rows.filter((t) => !t.packageId);
+  const overdue = (t: Package) => t.end < now && !t.finished;
+  const selectFlag = (s: string) => {
+    filter("");
+    search("");
+    show(s);
+    document.getElementById("engagement-tickets")?.focus();
+  };
+  const displayed = rows.filter(
+    (t) =>
+      (!phase || (t.packageId || t.id) === phase) &&
+      (!flag || (flag === "Blocked" ? t.blocked : overdue(t))) &&
+      [t.title, t.id, t.owner, t.reference, t.priority, t.deliverable]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+  );
   function exportPlan() {
     const fields = [
       "id",
@@ -133,6 +153,7 @@ export default function Plan() {
       "finished",
       "priority",
       "reference",
+      "packageId",
       "acceptance",
       "category",
     ] as const;
@@ -187,20 +208,21 @@ export default function Plan() {
         </section>
       ) : (
         <>
-          <Metrics
-            data={[
-              [rows.length, "Work packages"],
-              [
-                num(total("actual")) + " / " + num(total("estimate")),
-                "Actual / planned hours",
-              ],
-              [
-                rows.filter((t) => t.end < now && !t.finished).length,
-                "Overdue",
-              ],
-              [rows.filter((t) => t.blocked).length, "Blocked"],
-            ]}
-          />
+          <div className="panel metrics">
+            <button onClick={() => selectFlag("")}>
+              {parents.length} Work packages · {rows.length} tickets
+            </button>
+            <a className="external" href="#plan-workload">
+              {num(total("actual"))} / {num(total("estimate"))} Actual / planned
+              hours
+            </a>
+            <button onClick={() => selectFlag("Overdue")}>
+              {rows.filter(overdue).length} Overdue
+            </button>
+            <button onClick={() => selectFlag("Blocked")}>
+              {rows.filter((t) => t.blocked).length} Blocked
+            </button>
+          </div>
           <details className="panel" open={!model.objective}>
             <summary>
               Project charter ·{" "}
@@ -225,7 +247,9 @@ export default function Plan() {
           </details>
           <section className="panel">
             <div className="line spread">
-              <h2>Engagement tickets</h2>
+              <h2 id="engagement-tickets" tabIndex={-1}>
+                Engagement tickets
+              </h2>
               <label>
                 Search tickets
                 <input
@@ -236,30 +260,38 @@ export default function Plan() {
               </label>
               <button
                 onClick={() => {
-                  filter("");
-                  search("");
+                  selectFlag("");
                 }}
               >
                 All tickets
               </button>
             </div>
             <nav className="phase-strip" aria-label="Work packages">
-              {rows.map((t) => (
+              {parents.map((t) => (
                 <button
                   key={t.id}
                   aria-pressed={phase === t.id}
                   onClick={() => filter(phase === t.id ? "" : t.id)}
                 >
-                  {t.title} · {t.percent}%
+                  {t.title} · {t.percent}%<br />
+                  <small>
+                    {t.owner || "Unassigned"} · {t.start} → {t.end} ·{" "}
+                    {rows.filter((c) => c.packageId === t.id).length} linked
+                  </small>
                 </button>
               ))}
             </nav>
+            <p role="status">
+              {displayed.length} of {rows.length} tickets {flag && " · " + flag}{" "}
+              {phase && " · " + phase}. The timeline and workload include all
+              active tickets.
+            </p>
             <div className="ticket-board">
               {["Backlog", "In progress", "Blocked", "Delivered"].map(
                 (label, j) => (
                   <div key={label}>
                     <h3>{label}</h3>
-                    {rows
+                    {displayed
                       .filter(
                         (t) =>
                           (t.blocked
@@ -268,12 +300,7 @@ export default function Plan() {
                               ? 3
                               : t.percent
                                 ? 1
-                                : 0) === j &&
-                          (!phase || t.id === phase) &&
-                          [t.title, t.id, t.owner, t.reference, t.priority]
-                            .join(" ")
-                            .toLowerCase()
-                            .includes(query.toLowerCase()),
+                                : 0) === j,
                       )
                       .map((t) => (
                         <button key={t.id} onClick={() => D(t)}>
@@ -353,12 +380,11 @@ export default function Plan() {
               >
                 Add work package
               </button>
-              <button
-                disabled={!previous}
-                onClick={() => previous && commit(previous)}
-              >
-                Undo schedule edit
-              </button>
+              {previous && (
+                <button onClick={() => previous && commit(previous)}>
+                  Undo schedule edit
+                </button>
+              )}
             </div>
             <p>
               As of {now} · Baseline {model.revision} in grey · Drag the bar to
@@ -503,12 +529,28 @@ export default function Plan() {
                     {t.after &&
                       "After " + rows.find((x) => x.id === t.after)?.title}{" "}
                     · {t.deliverable}
+                    {t.packageId &&
+                      " · Part of " +
+                        rows.find((x) => x.id === t.packageId)?.title}
+                    {t.reference && p.findings?.entries[t.reference] && (
+                      <a
+                        className="external"
+                        href={link("assess", t.reference)}
+                      >
+                        Review {t.reference}
+                      </a>
+                    )}
                   </small>
                   <div className="line">
                     {[-1, 1].map((n) => (
                       <button
                         key={n}
                         disabled={!!p.caseDate || !rows[i + n]}
+                        title={
+                          !rows[i + n]
+                            ? "Already at the end of the list in this direction"
+                            : "Change display order"
+                        }
                         aria-label={
                           (n < 0 ? "Move up " : "Move down ") + t.title
                         }
@@ -569,6 +611,24 @@ export default function Plan() {
               <h2>{p.caseDate ? "Work package" : "Edit work package"}</h2>
               <p>Ticket · {draft.id}</p>
               <fieldset disabled={!!p.caseDate} className="formgrid">
+                <label>
+                  Parent work package
+                  <select
+                    value={draft.packageId || ""}
+                    onChange={(e) =>
+                      D({ ...draft, packageId: e.target.value || undefined })
+                    }
+                  >
+                    <option value="">Top-level work package</option>
+                    {parents
+                      .filter((t) => t.id !== draft.id)
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.title}
+                        </option>
+                      ))}
+                  </select>
+                </label>
                 <label>
                   Priority
                   <select
@@ -703,7 +763,7 @@ export default function Plan() {
               </div>
             </dialog>
           )}
-          <section className="panel">
+          <section className="panel" id="plan-workload">
             <div className="line spread">
               <h2>
                 Weekly workload · {num(sum("planned"))} / {sum("hours")} h
@@ -723,6 +783,9 @@ export default function Plan() {
               <div className="line" key={w.owner}>
                 <b>{w.owner || "Unassigned"}</b>
                 <progress
+                  aria-label={
+                    "Planned hours for " + (w.owner || "unassigned tickets")
+                  }
                   value={w.planned}
                   max={Math.max(w.hours, w.planned, 1)}
                 />

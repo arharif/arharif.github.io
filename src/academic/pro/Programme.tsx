@@ -9,13 +9,15 @@ export function Programme() {
     { actions, l, m } = intelligence(p),
     [error, E] = useState(""),
     [horizon, H] = useState(0),
+    [owner, selectOwner] = useState(""),
     [anchor, A] = useState(p.demo ? p.start : p.caseDate || today());
   const visible = actions.filter(
     (a) =>
-      !horizon ||
-      (validDate(a.v.due) &&
-        day(a.v.due) >= day(anchor) &&
-        day(a.v.due) < day(anchor) + horizon),
+      (!owner || a.v.owner === owner) &&
+      (!horizon ||
+        (validDate(a.v.due) &&
+          day(a.v.due) >= day(anchor) &&
+          day(a.v.due) < day(anchor) + horizon)),
   );
   const grouping = (a: (typeof actions)[number]) => [
     a.v.programme || "No programme",
@@ -36,17 +38,26 @@ export function Programme() {
   const status = (a: (typeof actions)[number]) =>
     !a.open
       ? "Closure recorded"
-      : a.v.progress === "In progress"
-        ? "In progress"
-        : ["Retest", "Closed"].includes(a.v.progress)
-          ? "Retest pending"
-          : "Planned";
+      : ["Cancelled", "Suspended"].includes(a.v.progress) &&
+          a.v.decisionReason?.trim()
+        ? a.v.progress
+        : a.v.progress === "In progress"
+          ? "In progress"
+          : ["Retest", "Closed"].includes(a.v.progress)
+            ? "Retest pending"
+            : "Planned";
   const categories = [
     "Planned",
     "In progress",
     "Retest pending",
     "Closure recorded",
-  ];
+    "Suspended",
+    "Cancelled",
+  ].filter(
+    (c) =>
+      !["Suspended", "Cancelled"].includes(c) ||
+      actions.some((a) => status(a) === c),
+  );
   const bucket = (s: string) =>
     s && Number.isFinite(+s) && +s >= 0
       ? +s <= 8
@@ -68,6 +79,17 @@ export function Programme() {
             onChange={(e) => validDate(e.target.value) && A(e.target.value)}
           />
         </label>
+        <label>
+          Delivery owner
+          <select value={owner} onChange={(e) => selectOwner(e.target.value)}>
+            <option value="">All owners</option>
+            {[...new Set(actions.map((a) => a.v.owner).filter(Boolean))].map(
+              (o) => (
+                <option key={o}>{o}</option>
+              ),
+            )}
+          </select>
+        </label>
         {[0, 30, 60, 90, 84].map((n) => (
           <button key={n} aria-pressed={n === horizon} onClick={() => H(n)}>
             {n === 84 ? "12 weeks" : n ? n + " days" : "All dates"}
@@ -76,7 +98,8 @@ export function Programme() {
       </div>
       <p>
         {visible.length} of {actions.length} tickets due in this view. The
-        schedule below includes all actions. Delivery counts closures only.
+        schedule and totals below include all actions. Progress counts recorded
+        closures only. Suspended and cancelled work remains unresolved.
       </p>
       {[...groups].map(([i, tickets]) => {
         return (
@@ -85,6 +108,24 @@ export function Programme() {
               {grouping(tickets[0]).join(" → ")} ·{" "}
               {tickets.filter((t) => !t.open).length} / {tickets.length} closed
             </summary>
+            <progress
+              aria-label={
+                "Recorded closures for " + grouping(tickets[0]).join(" · ")
+              }
+              max={tickets.length}
+              value={tickets.filter((t) => !t.open).length}
+            />
+            <p>
+              {tickets.reduce(
+                (sum, a) =>
+                  sum +
+                  (bucket(a.v.effort) === "Unknown" ? 0 : Number(a.v.effort)),
+                0,
+              )}{" "}
+              h estimated across{" "}
+              {tickets.filter((a) => bucket(a.v.effort) !== "Unknown").length}{" "}
+              of {tickets.length} tickets. Missing estimates remain unknown.
+            </p>
             <div className="ticket-board">
               {categories.map((c) => (
                 <div key={c}>
@@ -100,6 +141,13 @@ export function Programme() {
                         {a.id} · {a.v.action || "Define action"} ·{" "}
                         {a.v.owner || "Unassigned"} · {a.v.effort || "?"} h ·{" "}
                         {a.v.investment || "Cost unknown"}
+                        <br />
+                        {a.v.benefit || m.correction} ·{" "}
+                        {a.v.milestone || "Milestone pending"}
+                        {a.v.dependency && " · " + a.v.dependency}
+                        {["Cancelled", "Suspended"].includes(c) &&
+                          " · " + a.v.decisionReason}
+                        {a.v.riskDecision && " · " + a.v.riskDecision}
                       </a>
                     ))}
                 </div>

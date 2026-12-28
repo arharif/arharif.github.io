@@ -198,13 +198,11 @@ test("Isolated practice import, bad input protection, failed save retry and rest
   await expect(asset).toHaveValue("Training site B");
   await page.getByText("Project tools", { exact: true }).click();
   const upload = (buffer: Buffer) =>
-    page
-      .getByLabel("Import matching project")
-      .setInputFiles({
-        name: "backup.json",
-        mimeType: "application/json",
-        buffer,
-      });
+    page.getByLabel("Import matching project").setInputFiles({
+      name: "backup.json",
+      mimeType: "application/json",
+      buffer,
+    });
   for (const [bad, reason] of [
     ["{", "Invalid project"],
     ['{"__proto__":{}}', "Invalid project key"],
@@ -262,4 +260,34 @@ test("Offline copy restores the workspace without caching private URLs", async (
     await expect(page.locator(".assessment-register")).toBeVisible();
     await context.setOffline(false);
   }
+});
+
+test("A child ticket remains in its work package after reload and exports its parent", async ({
+  page,
+}) => {
+  await page.goto(
+    "/x1-academic/?desk=plan&standard=dora&mode=demo&case=practice-v4",
+  );
+  await page.getByText("Add work package", { exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Parent work package").selectOption("P1");
+  await dialog
+    .getByLabel("title", { exact: true })
+    .fill("Inspect fallback agreement");
+  await dialog.getByLabel("blocked", { exact: true }).check();
+  await dialog.getByText("Save package", { exact: true }).click();
+  await page.reload();
+  await page.locator(".phase-strip button").first().click();
+  await expect(page.locator(".ticket-board button")).toHaveCount(2);
+  await page.locator(".metrics button").filter({ hasText: "Blocked" }).click();
+  await expect(page.locator(".ticket-board button")).toHaveCount(1);
+  await expect(page.locator(".ticket-board")).toContainText(
+    "Inspect fallback agreement",
+  );
+  const file = page.waitForEvent("download");
+  await page.getByText("Export schedule & resources").click();
+  const csv = await readFile(await (await file).path(), "utf8");
+  expect(
+    csv.split("\n").find((line) => line.includes("Inspect fallback agreement")),
+  ).toContain('"P1"');
 });

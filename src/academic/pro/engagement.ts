@@ -5,6 +5,7 @@ const dates = { start: z.iso.date(), end: z.iso.date() };
 const task = z.strictObject({
   id: text.min(1),
   title: text.min(1),
+  packageId: text.min(1).optional(),
   priority: z.enum(["Routine", "High", "Critical"]).optional(),
   acceptance: text.optional(),
   reference: text.optional(),
@@ -46,6 +47,11 @@ export function scheduleError(rows: Package[]) {
       (t.finished && (t.blocked || t.finished < t.start))
     )
       return "Completion requires an actual finish and no blocker.";
+    if (t.packageId) {
+      const parent = byId.get(t.packageId);
+      if (!parent || parent.packageId || parent.id === t.id)
+        return "Reassign child tickets to an active, top-level work package first.";
+    }
     const seen = new Set([t.id]);
     let cursor = t;
     while (cursor.after) {

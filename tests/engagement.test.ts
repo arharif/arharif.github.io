@@ -32,16 +32,14 @@ test("Eleven distinct, ordered assessment templates with reproducible baselines"
 });
 test("Weekly capacity uses hours per role and apportions across periods", () => {
   const p = template("itgc", "2026-09-01");
-  p.tasks = p.tasks
-    .slice(0, 4)
-    .map((t, i) => ({
-      ...t,
-      start: p.tasks[0].start,
-      end: "2026-09-07",
-      owner: p.capacity[i].owner,
-      estimate: [24, 32, 20, 12][i],
-      after: "",
-    }));
+  p.tasks = p.tasks.slice(0, 4).map((t, i) => ({
+    ...t,
+    start: p.tasks[0].start,
+    end: "2026-09-07",
+    owner: p.capacity[i].owner,
+    estimate: [24, 32, 20, 12][i],
+    after: "",
+  }));
   const w = workload(p, "2026-09-01");
   assert.equal(
     w.reduce((n, r) => n + r.planned, 0),
@@ -61,11 +59,43 @@ test("Quoted CSV treats all spreadsheet formula prefixes as text", () => {
 
 import { blankRisk, exposureSnapshot } from "../src/academic/workspace/risk.ts";
 test("Snapshots preserve residual thresholds and exclude accepted and closed items from open exposure", () => {
-  const rows = ["Accepted", "Closed", "Open", "In progress"].map(status => ({
-    ...blankRisk(), status, residualLikelihood: 3, residualImpact: 4,
+  const rows = ["Accepted", "Closed", "Open", "In progress"].map((status) => ({
+    ...blankRisk(),
+    status,
+    residualLikelihood: 3,
+    residualImpact: 4,
   }));
   const before = exposureSnapshot(rows, 12);
   rows[2].status = "Closed";
-  assert.deepEqual(before, { open: 2, escalated: 2, accepted: 1, closed: 1, threshold: 12 });
-  assert.deepEqual(exposureSnapshot(rows, 13), { open: 1, escalated: 0, accepted: 1, closed: 2, threshold: 13 });
+  assert.deepEqual(before, {
+    open: 2,
+    escalated: 2,
+    accepted: 1,
+    closed: 1,
+    threshold: 12,
+  });
+  assert.deepEqual(exposureSnapshot(rows, 13), {
+    open: 1,
+    escalated: 0,
+    accepted: 1,
+    closed: 2,
+    threshold: 13,
+  });
+});
+
+test("Package membership cannot dangle, form cycles, or double-count hours", () => {
+  const plan = template("dora", "2026-08-24");
+  const [parent, child] = plan.tasks;
+  child.packageId = parent.id;
+  assert.ok(engagement.safeParse(plan).success);
+  const sum = () =>
+    workload(plan, "2026-08-31").reduce((n, w) => n + w.planned, 0);
+  assert.equal(sum(), child.estimate);
+  parent.packageId = child.id;
+  assert.equal(engagement.safeParse(plan).success, false);
+  delete parent.packageId;
+  child.packageId = child.id;
+  assert.equal(engagement.safeParse(plan).success, false);
+  child.packageId = "missing";
+  assert.equal(engagement.safeParse(plan).success, false);
 });

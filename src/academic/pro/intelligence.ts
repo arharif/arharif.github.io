@@ -332,6 +332,8 @@ export function exercise(p: Project, full = false) {
         v.initiative = programmes[1 + (i % 2)];
         v.deliveryProject = title + " · corrective work";
         Object.assign(v, {
+          benefit: m.correction,
+          milestone: programmes[1 + (i % 2)] + " · owner retest",
           action: title + " · " + m.correction,
           criteria: "Repeat the sample and resolve each missing trace.",
           priority: v.priority || "High",

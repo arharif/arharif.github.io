@@ -246,6 +246,10 @@ export default function Findings() {
       "programme",
       "initiative",
       "deliveryProject",
+      "decisionReason",
+      "benefit",
+      "milestone",
+      "riskDecision",
       "investment",
       "effort",
       "closure",
@@ -258,6 +262,14 @@ export default function Findings() {
       "risk",
       "comments",
     ].includes(k);
+    if (
+      k === "decisionReason" &&
+      !x.trim() &&
+      ["Suspended", "Cancelled"].includes(v.progress)
+    ) {
+      write({ ...v, progress: "Open", decisionReason: x });
+      return;
+    }
     const clear: Values = action
       ? [
           "action",
@@ -614,6 +626,10 @@ export default function Findings() {
                   ["programme", "Programme"],
                   ["initiative", "Initiative"],
                   ["deliveryProject", "Delivery project"],
+                  ["benefit", "Expected business outcome"],
+                  ["milestone", "Delivery milestone"],
+                  ["riskDecision", "Residual risk disposition"],
+                  ["decisionReason", "Reason for suspension or cancellation"],
                   ["investment", "Investment estimate and currency"],
                   ["effort", "Estimated hours", "number"],
                   ["criteria", "Closure criteria"],
@@ -635,6 +651,9 @@ export default function Findings() {
                       "Open",
                       "In progress",
                       "Retest",
+                      ...(v.decisionReason?.trim()
+                        ? ["Suspended", "Cancelled"]
+                        : []),
                       ...(closureReady(v, asOf) &&
                       current.tested &&
                       !current.gap
@@ -646,9 +665,11 @@ export default function Findings() {
                 ]}
               />
               <small>
-                Simulated approval only. Closure requires a resolved finding,
-                passing dated retest, evidence ID, approval and a second review
-                distinct from the owner and initial reviewer.
+                Record a reason to suspend or cancel delivery. Either choice
+                leaves the underlying finding open. Approval is self-reported or
+                simulated. Closure requires a resolved finding, passing dated
+                retest, evidence ID, approval and a second review distinct from
+                the owner and initial reviewer.
               </small>
               {v.progress === "Closed" &&
                 (!completed(v, asOf) || current.open) && (
