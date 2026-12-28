@@ -383,9 +383,9 @@ function Frame({children}:{children?:React.ReactNode}) {
                 <div>
                   <b>{names[f]}</b>
                   <span className="chip">
-                    {snapshot?"Completed fictional demo · "+p.caseDate:p.demo ? "Fictional demo · Guided practice" : "Personal workspace"}
+                    {snapshot?"Completed fictional demo · "+p.caseDate:p.demo ? "Fictional demo" : "Personal workspace"}
                   </span>
-                  　<small role="status">{snapshot?"Read only · Simulated reviews and history":persistence}</small>
+                  {" "}{p.demo && !snapshot && <small>{new URLSearchParams(location.search).get("case") === "practice-v4" ? "Editable practice copy" : "Guided practice"} · </small>}<small role="status">{snapshot?"Read only · Simulated reviews and history":persistence}</small>
                 </div>
                 <div className="line">
                   {snapshot?<><button className="primary" onClick={copyCase}>Copy to practice</button>{copyError&&<span role="alert">{copyError}</span>}</>:<details>

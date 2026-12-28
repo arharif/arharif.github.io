@@ -135,7 +135,7 @@ function Layout() {
       .querySelector('meta[name="robots"]')
       ?.setAttribute(
         "content",
-        relative === "/progress" ? "noindex,follow" : "index,follow",
+        location.search || relative === "/progress" ? "noindex,nofollow" : "index,follow",
       );
     for (const key of ["og:title", "twitter:title"])
       document
@@ -151,7 +151,7 @@ function Layout() {
     setMenuOpen(false);
     window.scrollTo(0, 0);
     mainRef.current?.focus({ preventScroll: true });
-  }, [location.pathname, relative, title]);
+  }, [location.pathname, location.search, relative, title]);
   return (
     <div
       className="xa xs-academy"

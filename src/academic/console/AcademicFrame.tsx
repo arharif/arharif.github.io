@@ -36,7 +36,7 @@ export function AcademicFrame({ children, focus = false, title = "X1 Academic", 
       ?.setAttribute("content", description);
     document
       .querySelector('meta[name="robots"]')
-      ?.setAttribute("content", "index,follow");
+      ?.setAttribute("content", loc.search ? "noindex,nofollow" : "index,follow");
     for (const name of ["og:title", "twitter:title"])
       document
         .querySelector('meta[property="' + name + '"]')
@@ -48,7 +48,7 @@ export function AcademicFrame({ children, focus = false, title = "X1 Academic", 
     document
       .querySelector('meta[property="og:url"]')
       ?.setAttribute("content", url);
-  }, [description, loc.pathname, title]);
+  }, [description, loc.pathname, loc.search, title]);
   return (
     <div className="xc" data-theme={theme} data-scheme={palettes[theme][5]}>
       <a className="xc-skip" href="#xc-main">

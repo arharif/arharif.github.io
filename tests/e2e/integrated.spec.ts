@@ -187,3 +187,11 @@ test("New project template, keyboard editor, capacity export and refresh",async(
  expect(data).toContain("'=Budget")
  expect(data).toContain("Capacity hours")
 })
+
+test("Academic filters, historic queries and invalid workspace routes stay out of the index", async ({page}) => {
+  for(const path of ["?desk=plan&standard=unknown", "?classic=1", "explore/?standard=itgc&view=profile", "?desk=scope&standard=itgc&engagement=invalid"]){
+    await page.goto("/x1-academic/" + path)
+    await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/)
+    await expect(page.locator("link[rel=canonical]")).not.toHaveAttribute("href", /[?#]/)
+  }
+})

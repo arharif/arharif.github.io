@@ -213,6 +213,10 @@ function Shell() {
 export default function App() {
   const location = useLocation();
   const academic = location.pathname === '/x1-academic' || location.pathname.startsWith('/x1-academic/');
+  useEffect(() => {
+    if (academic && location.search)
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex,nofollow');
+  }, [academic, location.pathname, location.search]);
   const usesMotion = /^\/(professional|personal|compliance-frameworks|Security_Mindmap|security-mindmap)(\/|$)/.test(location.pathname);
   const shell = usesMotion ? <MotionConfig reducedMotion="user"><Shell/></MotionConfig> : <Shell/>;
   const publishingRoute = /^\/(admin|login|account(?:\/recovery)?)\/?$/.test(location.pathname);

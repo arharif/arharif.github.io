@@ -44,6 +44,22 @@ for (const f of files) {
     }
   }
 }
+const sitemap = readFileSync(join(root, "sitemap.xml"), "utf8");
+const locations = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => m[1]);
+assert.ok(locations.length > 0, "Missing sitemap entries");
+assert.equal(new Set(locations).size, locations.length, "Duplicate sitemap URL");
+for (const address of locations) {
+  const url = new URL(address);
+  assert.equal(url.origin, origin);
+  assert.ok(!url.search && !url.hash, "Noncanonical URL in sitemap");
+  assert.doesNotMatch(url.pathname, /^\/(login|admin|account|x1-academic\/progress)(\/|$)/);
+  const page = readFileSync(join(root, url.pathname, "index.html"), "utf8");
+  assert.ok(page.includes('rel="canonical" href="' + address + '"'), "Mismatched canonical " + address);
+  assert.doesNotMatch(page, /name="robots" content="noindex/);
+}
+for (const route of ["login", "account", "account/recovery", "admin", "x1-academic/progress"]) {
+  assert.match(readFileSync(join(root, route, "index.html"), "utf8"), /name="robots" content="noindex/);
+}
 const entryBytes = files
   .filter(
     (f) =>
@@ -58,6 +74,7 @@ const maxPhoto = Math.max(...photos.map((f) => statSync(join(root, f)).size));
 console.log(
   JSON.stringify({
     pages: pages.length,
+    canonicalPages: locations.length,
     files: files.length,
     localReferences: refs.size,
     missing: [...missing],
