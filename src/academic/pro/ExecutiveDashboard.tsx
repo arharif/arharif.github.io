@@ -129,8 +129,8 @@ export function Roadmap() {
         title="Strategic remediation"
         sub="Priorities, owners and re-verification"
       >
-        <a className="btn" href={link("plan")}>
-          Plan resources
+        <a className="btn" href={link("delivery")}>
+          Delivery schedule
         </a>
         <a className="btn" href={link("implement")}>
           Implementation
@@ -640,7 +640,7 @@ export function Intelligence({ data }: { data: Report }) {
     })
     .join(",");
   const cells = [
-    ["Scope", t.total + " / " + data.indexed],
+    ["Selected / indexed", t.total + " / " + data.indexed],
     [
       "Assessed",
       t.applicable ? t.assessed + " / " + t.applicable : "Unavailable",
@@ -664,7 +664,7 @@ export function Intelligence({ data }: { data: Report }) {
         <p>{m.instruction}</p>
         <p>{data.scope.join(" · ")}</p>
         <small>
-          {limitNotice} Exports cover all references and include owner and
+          {limitNotice} Exports cover all selected references, regardless of filters, and include owner and
           action metadata. Review before sharing.
         </small>
       </details>
@@ -678,11 +678,11 @@ export function Intelligence({ data }: { data: Report }) {
             Flag,
           ][i];
           return (
-            <div className="panel" key={label}>
+            <a className="panel" href={link(["scope","assess","evidence","evidence","roadmap"][i])} key={label}>
               <Icon />
               <small>{label}</small>
               <strong>{value}</strong>
-            </div>
+            </a>
           );
         })}
       </div>
@@ -690,7 +690,7 @@ export function Intelligence({ data }: { data: Report }) {
         <b>{data.recommendation}</b>
         <br />
         <small>
-          Whole workspace · Assessed / confirmed applicable · Evidence support
+          Whole workspace · Educational sample · Assessed / confirmed applicable · Evidence support
           and second reviews / assessed · {t.unknown} unresolved scope ·{" "}
           {t.untouched} unassessed · {t.draft} drafts · {t.na} N/A ·{" "}
           {t.excluded} excluded · {t.untested} not tested.{" "}

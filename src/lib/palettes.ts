@@ -9,10 +9,10 @@ export const palettes = {
     "light",
     "#485660",
   ],
-  "sovereign-navy": ["theme 2 of 6", "#F4F8FC", "#E9F1F9", "#172B42", "#184F85", "light", "#4D6279"],
+  "sovereign-navy": ["theme 2 of 6", "#F5F8FB", "#E7EEF6", "#152B40", "#184B7A", "light", "#52687C"],
   "imperial-gold": ["theme 3 of 6", "#FAF8F3", "#F3EDE0", "#30291E", "#805B12", "light", "#695E4D"],
-  "emerald-accord": ["theme 4 of 6", "#F3F8F5", "#E8F3EC", "#20392F", "#1B6B50", "light", "#4C655B"],
-  "royal-amethyst": ["theme 5 of 6", "#F8F5FC", "#F0EAF8", "#30243E", "#61418C", "light", "#655774"],
+  "emerald-accord": ["theme 4 of 6", "#F7FAF8", "#E3EDE7", "#17352B", "#14573F", "light", "#526B60"],
+  "royal-amethyst": ["theme 5 of 6", "#FAF9FC", "#ECE8F4", "#30243F", "#513B79", "light", "#6A6079"],
   "obsidian-graphite": ["theme 6 of 6", "#111418", "#161B21", "#F2F5F7", "#C3D1E2", "dark", "#B5C1CE"],
 } as const;
 export type ThemeMode = keyof typeof palettes;
@@ -20,10 +20,10 @@ export const themeModes = Object.keys(palettes) as ThemeMode[];
 export const defaultTheme: ThemeMode = "diplomatic-ivory";
 export const paletteFinishes = {
   "diplomatic-ivory": ["#485F89", "#155E6310", "#485F890D", "#485F89"],
-  "sovereign-navy": ["#1A436A", "#184F8510", "#135CA30D", "#135CA3"],
+  "sovereign-navy": ["#1A436A", "#184B7A10", "#135CA30D", "#135CA3"],
   "imperial-gold": ["#654807", "#805B1210", "#9464150D", "#946415"],
-  "emerald-accord": ["#18543D", "#1B6B5010", "#176B490D", "#176B49"],
-  "royal-amethyst": ["#513278", "#61418C10", "#6845A00D", "#6845A0"],
+  "emerald-accord": ["#18543D", "#14573F10", "#176B490D", "#176B49"],
+  "royal-amethyst": ["#513278", "#513B7910", "#6845A00D", "#6845A0"],
   "obsidian-graphite": ["#F3F5F8", "#C3D1E210", "#F0C86D0D", "#F0C86D"],
 } as const;
 export const legacyThemes: Record<string, ThemeMode> = {

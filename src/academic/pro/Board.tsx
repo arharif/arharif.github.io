@@ -70,7 +70,7 @@ export default function Board() {
   const lead = report.actions.find((r) => r.open);
   const escalation = risks.filter((r) => residualScore(r) >= pro.threshold);
   const t = report.metrics;
-  const capacity =
+  const capacity = p.engagement ? p.engagement.tasks.reduce((n,t)=>n+t.actual,0)+" / "+p.engagement.tasks.reduce((n,t)=>n+t.estimate,0)+" engagement hours" :
     tasks.length && tasks.every((t) => t.rate > 0)
       ? cost.toLocaleString("en-GB") + " modelled units · effort × role rates"
       : "Resource estimate unavailable";
@@ -108,7 +108,7 @@ export default function Board() {
     name: p.name,
     framework: report.heading,
     report,
-    risks, accepted:p.risks.filter(r=>r.status==="Accepted"),
+    engagement:p.engagement,assets:p.assets,risks, accepted:p.risks.filter(r=>r.status==="Accepted"),
     governance: g,
     tasks,
   };
@@ -185,7 +185,7 @@ export default function Board() {
               ? decisions[f][1]
               : report.l.scope.boundary || "Define the business boundary."}
           </p>
-          <a href={link("risks")}>{priorities[1]}</a>
+          <a href={link("risks")}>{priorities[1]} · {data.accepted.length} accepted exposures</a>
         </div>
         <div>
           <strong>
@@ -210,14 +210,6 @@ export default function Board() {
           </p>
         </div>
       </section>
-      <div className="line panel">
-      <a href={link("scope")}>{t.total} selected / {report.indexed} indexed · {t.na+t.excluded} exclusions</a>
-      <a href={link("assess")}>{t.assessed} tested / {t.applicable} applicable</a>
-      <a href={link("evidence")}>{report.supported} with metadata / {t.assessed} tested</a>
-      <a href={link("risks")}>{p.risks.filter(r=>r.status==="Accepted").length} accepted exposures</a>
-      <a href={link("roadmap")}>{report.open} open actions</a>
-      </div>
-      <p>Educational selection only. Reviews are {p.demo?"simulated":"self-reported"}. Exports cover the full selection. Filters below apply to the analysis only.</p>
       <Intelligence data={report} />
       <div className="grid wide">
         <section className="panel">
@@ -324,9 +316,10 @@ export default function Board() {
           <a className="external" href={link("risks")}>
             Manage risks & findings
           </a>
-          <h3>Investment scenario</h3>
+          {p.engagement&&<><h3>Engagement effort</h3><a className="external" href={link("plan")}>{capacity}</a></>}
+          {!p.caseDate&&<><h3>Investment scenario</h3>
           <p>
-            {capacity} · {pro.settings.budget.toLocaleString()} assumed cap.{" "}
+            {tasks.length?cost.toLocaleString()+" modelled units":"No implementation estimate"} · {pro.settings.budget.toLocaleString()} assumed cap.{" "}
             {!tasks.length
               ? "Add work packages to estimate costs."
               : cost > pro.settings.budget
@@ -339,11 +332,11 @@ export default function Board() {
               · {t.effort}h × {t.rate}
             </p>
           ))}
-          <a className="external" href={link("plan")}>
+          <a className="external" href={link("delivery")}>
             Compare plans
-          </a>
+          </a></>}
         </section>
-        <section className="panel">
+        {p.caseDate?<section className="panel"><h2>Engagement terms</h2><p>{p.engagement?.objective}</p><p>{p.engagement?.constraints}</p><p>Lead · {p.engagement?.lead} · Sponsor · {p.engagement?.sponsor}</p></section>:<section className="panel">
           <h2>Engagement terms</h2>
           {(["industry", "objective", "rubric"] as const).map((k) => (
             <Field
@@ -366,10 +359,10 @@ export default function Board() {
               {v.supported} supported
             </p>
           ))}
-        </section>
+        </section>}
       </div>
       <DecisionLog report={report} />
-      <section className="panel">
+      {!p.caseDate&&<section className="panel">
         <h2>Management decisions</h2>
         <p>
           Simulated governance challenge. Record the decision maker and
@@ -506,7 +499,7 @@ export default function Board() {
             {v.risk} {v.option} · {v.owner} · {v.reason}
           </details>
         ))}
-      </section>
+      </section>}
       <p role="status">{message}</p>
     </div>
   );

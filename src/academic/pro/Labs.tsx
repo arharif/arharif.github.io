@@ -1,3 +1,4 @@
+import {Exercises} from "./Exercises"
 import { useState } from "react";
 import { Layers, ShieldCheck, Route, Radio, ArrowRight } from "lucide-react";
 import { useDesk, Title, Field, Chip, save, url } from "./shared";
@@ -124,9 +125,10 @@ export function Labs() {
         title="Cyber Labs"
         sub="Choose a role, test a decision and inspect the consequences. Practice uses fictional data."
       />
+      <Exercises/>
       <div className="lab-intro">
         <section>
-          <img src="/art/practice/lab-0.webp" width="360" height="360" alt="" />
+          <ShieldCheck size={42} aria-hidden="true"/>
           <div>
             <small>Start here · 15 minutes</small>
             <h2>Control fundamentals</h2>
@@ -215,13 +217,7 @@ export function Labs() {
       <div className="lab-grid">
         {list.map((l) => (
           <article className="practice-card" key={l.name}>
-            <img
-              src={"/art/practice/lab-" + (labs.indexOf(l)%9) + ".webp"}
-              width="360"
-              height="360"
-              loading="lazy"
-              alt=""
-            />
+            {l.path==="network"?<Route/>:l.path==="crisis"?<Radio/>:l.level==="Advanced"?<Layers/>:<ShieldCheck/>}
             <div>
               <h2>{l.name}</h2>
               <small>

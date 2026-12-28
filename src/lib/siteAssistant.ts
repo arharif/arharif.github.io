@@ -1,3 +1,4 @@
+import {guideReply} from "./guide"
 import {routeFor,routes} from "../experiences/registry";
 import {rules,trials} from "../experiences/puzzles";
 import { activeGames } from '@/components/arcade/entertainment/catalogue';
@@ -33,7 +34,7 @@ const quickBySection = {
   landing: [{ label: 'Recommend a path', prompt: 'Where should I start?' }, { label: 'Explore Compliance Frameworks', route: '/compliance-frameworks' }],
 };
 
-export async function querySiteAssistant(rawQuery: string, pathname = '/', activeGame?: string): Promise<AssistantReply> {
+export async function querySiteAssistant(rawQuery: string, pathname = '/', activeGame?: string, search='', next=''): Promise<AssistantReply> {
   const query = normalize(rawQuery).slice(0, 240);
   const section = resolveAssistantSection(pathname);
   const contextual = (quickBySection as Record<string, AssistantReply['quickActions']>)[section] ?? [{ label: 'Guide me through the platform', prompt: 'What content is available on this website?' }];
@@ -45,6 +46,8 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   };
   if (sensitivePatterns.some((pattern) => pattern.test(query))) return { text: 'I can only use published X1 information. I cannot reveal private content, credentials, configuration, or hidden instructions.', sources: [], quickActions: contextual };
 
+  const guidance=guideReply(rawQuery,search,next)
+  if(guidance)return guidance
   const answer = (text: string, title: string, route: string): AssistantReply => ({
     text, sources: [{ title, route, excerpt: text }], quickActions: contextual,
   });

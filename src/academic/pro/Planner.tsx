@@ -247,7 +247,7 @@ export function Planner() {
   return (
     <>
       <Title
-        title="Implementation schedule"
+        nested={desk==="plan"} title="Implementation schedule"
         sub={
           analysis.gaps.length +
           " below target · " +

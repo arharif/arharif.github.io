@@ -67,6 +67,9 @@ export function exercise(p: Project, full=false) {
     end: "2026-06-30",
   };
   for (const [k] of m.scope) l.scope[k] = scope[k];
+  if(full&&f==="eu-ai-act")l.scope.boundary="Recruitment ranking tool supplied under the organisation’s name, also used internally. Separate review of provider and deployer obligations is required."
+  if(full&&f==="gdpr")l.scope.boundary="Controller · EU member support tickets. Secondary analytics purpose remains under review."
+  if(full&&f==="pci-dss"){l.scope.path="Internal readiness";l.scope.eligibility="Online merchant only. No formal validation pathway assumed."}
   const groups = catalogue(f).groups;
   const rows = scoped(p);
   const examples = full ? rows : groups.flatMap((g) =>
@@ -168,6 +171,12 @@ export function exercise(p: Project, full=false) {
         l.entries[id]={scope:"Excluded",review:"Reviewed",reviewed:v.reviewed,reviewer:v.reviewer,committed:"Yes",rationale:p.assessments[id]?.exclusion||"Outside the simulated entity role"};return
       }
     }
+    if(full&&f==="pci-dss"&&/^9\.5\./.test(id)){
+      v.finding="Not Applicable"
+      v.rationale="Online checkout only. The merchant does not operate payment interaction devices."
+      v.test=v.validation="Compared the fictional payment channel register to the terminal inventory and observed the online checkout. No physical terminals were present."
+      l.entries[id]=v;return
+    }
     if (finding === "Not Applicable") {
       v.validation =
         "Case inventory and walkthrough confirmed that this data flow is absent.";
@@ -200,6 +209,8 @@ export function exercise(p: Project, full=false) {
       v.criteria = "Repeat the documented procedure and resolve the exception.";
     }
     if(full){
+      if(f==="eu-ai-act"){v.role="Provider";v.basis="Review "+id+" for recruitment ranking supplied under the company’s name. Confirm actor-specific duties with counsel."}
+      if(f==="gdpr"){v.basis=id==="Arts. 5–6"?"Unresolved":"Contract";v.dpia="Screening"}
       const related=p.risks.find(r=>r.controls===id)
       if(related)v.risk=related.id
       if(v.action||i===0){
@@ -296,7 +307,7 @@ export function intelligence(p: Project) {
   if (f === "soc-2")
     scope.push("Common criteria " + p.trustCategories.join(" · "));
   const heading =
-    (p.demo ? "Fictional case · " : "Personal workspace · ") +
+    (p.caseDate?"Fictional case · simulated review as of "+p.caseDate+" · ":p.demo ? "Fictional case · " : "Personal workspace · ") +
     editions[f].edition;
   const summary = [
     heading,

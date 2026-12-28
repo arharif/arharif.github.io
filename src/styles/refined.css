@@ -1,10 +1,11 @@
 :root[data-palette="sovereign-navy"] {
-  --v3-canvas: #f4f8fc;
-  --v3-nav: #e9f1f9;
-  --v3-text: #172b42;
-  --v3-accent: #184f85;
+  --diagram-fill: #4785B4;
+  --v3-canvas: #f5f8fb;
+  --v3-nav: #e7eef6;
+  --v3-text: #152b40;
+  --v3-accent: #184b7a;
   --v3-mode: light;
-  --v3-muted: #4d6279;
+  --v3-muted: #52687c;
   --v3-surface: #ffffff;
   --v3-surfaceElevated: #f9fcff;
   --v3-navActive: #d7e8f8;
@@ -31,12 +32,13 @@
   --v3-onAccent: #ffffff;
 }
 :root[data-palette="emerald-accord"] {
-  --v3-canvas: #f3f8f5;
-  --v3-nav: #e8f3ec;
-  --v3-text: #20392f;
-  --v3-accent: #1b6b50;
+  --diagram-fill: #42866D;
+  --v3-canvas: #f7faf8;
+  --v3-nav: #e3ede7;
+  --v3-text: #17352b;
+  --v3-accent: #14573f;
   --v3-mode: light;
-  --v3-muted: #4c655b;
+  --v3-muted: #526b60;
   --v3-surface: #ffffff;
   --v3-surfaceElevated: #f9fcfa;
   --v3-navActive: #d8eddf;
@@ -47,12 +49,13 @@
   --v3-onAccent: #ffffff;
 }
 :root[data-palette="royal-amethyst"] {
-  --v3-canvas: #f8f5fc;
-  --v3-nav: #f0eaf8;
-  --v3-text: #30243e;
-  --v3-accent: #61418c;
+  --diagram-fill: #8974B3;
+  --v3-canvas: #faf9fc;
+  --v3-nav: #ece8f4;
+  --v3-text: #30243f;
+  --v3-accent: #513b79;
   --v3-mode: light;
-  --v3-muted: #655774;
+  --v3-muted: #6A6079;
   --v3-surface: #ffffff;
   --v3-surfaceElevated: #fcfaff;
   --v3-navActive: #e7ddf3;
@@ -352,23 +355,23 @@
 }
 :root .x1-arcade.pv {
   color-scheme: dark;
-  --x1-bg: #101816;
-  --x1-surface: #172a23;
+  --x1-bg: #0a1018;
+  --x1-surface: #121d28;
   --x1-text: #fbf3de;
-  --x1-accent: #c4a165;
+  --x1-accent: #e2be70;
   --x1-text-muted: #d0c9bc;
   --x1-secondary: #d0c9bc;
   --x1-border: #557065;
-  --surface: #172a23;
-  --surface-strong: #123d30;
-  --selection: #123d30;
-  --accent: #c4a165;
-  --accent-2: #c4a165;
+  --surface: #121d28;
+  --surface-strong: #095a4d;
+  --selection: #095a4d;
+  --accent: #e2be70;
+  --accent-2: #e2be70;
   --ink: #fbf3de;
   --muted: #d0c9bc;
-  --paper: #172a23;
-  --x1-primary-ink: #101816;
-  --arcade-burgundy: #652937;
+  --paper: #121d28;
+  --x1-primary-ink: #0a1018;
+  --arcade-burgundy: #702c45;
   --arcade-violet: #514163;
 }
 @media (max-width: 740px) {

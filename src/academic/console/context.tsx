@@ -203,6 +203,7 @@ export function ProjectProvider({
         throw Error("Choose a project backup up to 3 MB.");
       const raw=await file.text();
       const p = parseProject(raw);
+      if(p.caseDate)throw Error("Use Copy to practice on a completed case. A dated snapshot cannot replace an editable project.")
       if (named && (p.demo || (p.identity && current.current.identity && p.identity.id!==current.current.identity.id)))
         throw Error("Restore a different engagement as a separate workspace.");
       if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
@@ -239,7 +240,9 @@ export function ProjectProvider({
             (next.assets!==before.assets || next.name!==before.name || next.scope!==before.scope || next.trustCategories!==before.trustCategories ||
             (["service","assets","dependencies"] as const).some(k=>before.professional?.[k]!==next.professional?.[k])))
             {next.findings=invalidate(before.findings);next.scopeReview=undefined;}
-          if(next.findings?.baseline!==before.findings?.baseline)next.scopeReview=undefined;
+          if(next.findings?.baseline!==before.findings?.baseline||before.scopeReview&&before.findings!==next.findings&&Object.entries(next.findings?.entries??{}).some(([id,v])=>{
+            const old=before.findings?.entries[id];return old?.scope!==v.scope||old?.rationale!==v.rationale||old?.validation!==v.validation||(old?.finding==="Not Applicable")!==(v.finding==="Not Applicable")
+          }))next.scopeReview=undefined;
           const result = next.assessments === before.assessments && next.risks === before.risks && next.scope === before.scope && next.trustCategories===before.trustCategories
             ? next
             : syncPlan(next, before);
@@ -270,7 +273,7 @@ export function useProject() {
 }
 export function downloadProject(project: Project) {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(project, null, 2)], { type: "application/json" }),
+    new Blob([JSON.stringify(project)], { type: "application/json" }),
   );
   const a = document.createElement("a");
   a.href = url;

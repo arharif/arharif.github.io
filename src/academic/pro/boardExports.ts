@@ -11,6 +11,7 @@ type Data = {
   report: Report;
   risks: Project["risks"];
   accepted: Project["risks"];
+  engagement: Project["engagement"]; assets:Project["assets"];
   governance: NonNullable<Project["governance"]>;
   tasks: Array<Project["tasks"][number] & { rate: number }>;
 };
@@ -71,6 +72,9 @@ export async function xlsx(d: Data) {
     d.priorities.map((x) => [x]),
   );
   if(r.f==="nist-csf-2") sheet("Function profiles",["Function","Paired outcomes","Current achieved","Target achieved","Gaps"],pairedProfiles(r).map(g=>[g.title,g.n,g.n?g.current:"Unknown",g.n?g.target:"Unknown",g.gaps??"Unknown"]))
+  if(d.engagement)sheet("Engagement",["Task","Owner","Start","End","Estimated hours","Actual hours","Percent","Predecessor","Finished"],d.engagement.tasks.map(t=>[t.title,t.owner,t.start,t.end,t.estimate,t.actual,t.percent,t.after,t.finished]))
+  if(d.assets)sheet("Business scope",["Service","Asset","Owner","Scope","Dependency","Rationale","Reference"],d.assets.map(a=>[a.service,a.name,a.owner,a.scope,a.dependency,a.reason,a.evidence]))
+  sheet("Corrective delivery",["Reference","Owner","Start","Due","Effort (hours)","Status","Blocked","Evidence","Retest","Approval"],r.actions.map(a=>[a.id,a.v.owner,a.v.start,a.v.due,a.v.effort,!a.open?"Closure recorded":a.v.progress==="In progress"?"In progress":["Retest","Closed"].includes(a.v.progress)?"Retest pending":"Planned",a.open&&a.v.blocked==="Yes"?"Yes":"No",a.v.closure,a.v.result,a.v.approver]))
   sheet("Coverage", ["Population", "Coverage"], coverage(r));
   sheet(
     "Evidence register",

@@ -127,18 +127,20 @@ export function useDesk() {
 }
 export type Row = ReturnType<typeof stats>["rows"][number];
 export function Title({
+  nested=false,
   title,
   sub,
   children,
 }: {
   title: string;
+  nested?:boolean;
   sub?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <div className="heading">
       <div>
-        <h1>{title}</h1>
+        {nested?<h2>{title}</h2>:<h1>{title}</h1>}
         {sub && <p>{sub}</p>}
       </div>
       <div className="line">{children}</div>

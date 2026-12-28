@@ -376,7 +376,7 @@ function Frame({children}:{children?:React.ReactNode}) {
           </form>
           <ThemeSwitcher mode={palette} onChange={changePalette} />
         </header>
-        <main id="main" tabIndex={-1}>
+        <main data-next={!p.engagement?"plan":!p.assets?.length?"scope":!Object.values(p.findings?.entries||{}).some(x=>x.committed==="Yes")?"assess":!p.risks.length?"risks":undefined} id="main" tabIndex={-1}>
           {workspace && (
             <>
               <div className="line spread context">

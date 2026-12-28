@@ -40,6 +40,7 @@ export default function Plan() {
     scale: number;
   }>();
   const commit = (m: Engagement) => {
+    if(p.caseDate){E("Copy to practice before editing this schedule.");return false}
     const issue = scheduleError(m.tasks);
     if (
       issue ||
@@ -189,7 +190,7 @@ export default function Plan() {
                 value={zoom}
                 set={Z}
               />
-              <button
+              <button disabled={!!p.caseDate}
                 onClick={() =>
                   D({
                     id: crypto.randomUUID(),
@@ -355,7 +356,7 @@ export default function Plan() {
                     {[-1, 1].map((n) => (
                       <button
                         key={n}
-                        disabled={!rows[i + n]}
+                        disabled={!!p.caseDate||!rows[i + n]}
                         aria-label={
                           (n < 0 ? "Move up " : "Move down ") + t.title
                         }
@@ -369,7 +370,7 @@ export default function Plan() {
                         {n < 0 ? "↑" : "↓"}
                       </button>
                     ))}
-                    <button
+                    <button disabled={!!p.caseDate}
                       onClick={() =>
                         window.confirm("Remove this package?") &&
                         commit({ ...model, tasks: rows.filter((x) => x !== t) })
@@ -381,7 +382,7 @@ export default function Plan() {
                 </article>
               ))}
             </div>
-            <button
+            <button disabled={!!p.caseDate}
               onClick={() =>
                 window.confirm(
                   "Replace the comparison baseline with this schedule?",
@@ -405,8 +406,8 @@ export default function Plan() {
               }}
               onCancel={() => D(undefined)}
             >
-              <h2>Edit work package</h2>
-              <div className="formgrid">
+              <h2>{p.caseDate?"Work package":"Edit work package"}</h2>
+              <fieldset disabled={!!p.caseDate} className="formgrid">
                 {(
                   [
                     "title",
@@ -467,10 +468,10 @@ export default function Plan() {
                     {k}
                   </label>
                 ))}
-              </div>
+              </fieldset>
               {error && <p role="alert">{error}</p>}
               <div className="line">
-                <button
+                <button disabled={!!p.caseDate}
                   className="primary"
                   onClick={() => {
                     if (
@@ -486,7 +487,7 @@ export default function Plan() {
                 >
                   Save package
                 </button>
-                <button onClick={() => D(undefined)}>Cancel</button>
+                <button onClick={() => D(undefined)}>{p.caseDate?"Close":"Cancel"}</button>
               </div>
             </dialog>
           )}
@@ -534,7 +535,7 @@ export default function Plan() {
           </section>
         </>
       )}
-      {!p.caseDate && (
+      {!model && !p.caseDate && (
         <section className="panel">
           <h2>Related implementation tools</h2>
           <p>

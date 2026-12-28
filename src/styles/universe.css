@@ -740,3 +740,13 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
   .command-modes button { padding-inline: .28rem; font-size: .78rem; }
 }
 .command-wide p a { display: inline; padding: 0; color: var(--accent); font: inherit; text-decoration: underline; text-underline-offset: .16em; }
+.site-guide .compass-mark {display:block;width:44px;height:44px;animation:none}
+.site-guide .assistant-welcome-visual .compass-mark{width:36px;height:36px}
+.site-guide .assistant-launcher{padding:0;background:none;border:0;box-shadow:none}
+.site-guide .assistant-launcher:focus-visible{outline:3px solid var(--x1-accent);outline-offset:3px}
+.site-guide .assistant-panel{width:min(400px,calc(100vw - 24px));max-height:calc(100dvh - 92px);background:var(--paper);color:var(--x1-text);border:1px solid var(--x1-border);box-shadow:0 12px 44px #061b3226}
+.site-guide .assistant-head p{font:500 1.4rem Georgia,serif}
+.site-guide .assistant-welcome-card{background:var(--x1-surface);border-radius:6px}
+.site-guide .assistant-source{color:var(--x1-accent);background:var(--paper);border:1px solid var(--x1-border);padding:8px;border-radius:5px;min-height:36px}
+.site-guide .assistant-body{min-height:64px;overflow:auto}
+@media(max-width:560px){.site-guide .assistant-panel{position:fixed;inset:auto 12px 12px;max-height:calc(100dvh - 24px);z-index:110}}
