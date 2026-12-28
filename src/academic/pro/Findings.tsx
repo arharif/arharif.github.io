@@ -92,6 +92,23 @@ export default function Findings() {
     [term, search] = useState(""),
     [filter, status] = useState(""),
     [selected, choose] = useState(item);
+  const asOf = p.caseDate ?? today();
+  const [undo,U]=useState<typeof l>()
+  const canUndo = undo && undo.baseline === l.baseline && JSON.stringify(undo.scope) === JSON.stringify(l.scope)
+  const [bulk,B]=useState("")
+  function inline(row:typeof rows[number],key:string,value:string){
+    const resets=!["owner","due","priority","workflow"].includes(key)||key==="priority"&&f==="nist-csf-2"
+    const record=l.entries[row.id]||{}
+    const next:Values={...record,[key]:value,...(resets?{committed:"No",review:"Pending",verification:"Pending"}:key==="owner"?{verification:"Pending"}:{})}
+    if(next.progress==="Closed"&&(resets||key==="owner"))next.progress="Retest"
+    U(l)
+    const revisions=record.committed==="Yes"&&resets?[...(l.revisions||[]),{id:row.id,scope:l.scope,at:new Date().toISOString(),record}]:l.revisions
+    update({findings:{...l,revisions,entries:{...l.entries,[row.id]:next}}})
+  }
+  function cell(x:typeof rows[number],k:string,options?:string[]){
+    const props={value:x.v[k]||"",disabled:!!p.caseDate,"aria-label":x.id+" "+k,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>)=>inline(x,k,e.target.value)}
+    return options?<select {...props} className={k==="finding"?(x.v[k]===m.states[0]?"f-good":x.v[k]?"f-watch":""):""}><option value="">Select…</option>{options.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={k==="due"?"date":"text"} maxLength={240}/>
+  }
   const drawer=useRef<HTMLDialogElement>(null)
   const [order,sort]=useState("Framework order")
   const review=(id:string)=>{choose(id);drawer.current?.showModal()}
@@ -113,10 +130,10 @@ export default function Findings() {
   const id = current?.id,
     v: Values = current?.v ?? {},
     c = catalogue(f).items.find((x) => x.id === id);
-  const errors = issues(f, l.scope, id || "", v, today());
+  const errors = issues(f, l.scope, id || "", v, asOf);
   function write(values: Values) {
     // A status transition or owner edit must never move the editor to a different record.
-    choose(id);
+    U(l);choose(id);
     if (filter) status("");
     if (
       term &&
@@ -128,7 +145,7 @@ export default function Findings() {
       search("");
     if (
       values.progress === "Closed" &&
-      (!closureReady(values, today()) || !current.tested || current.gap)
+      (!closureReady(values, asOf) || !current.tested || current.gap)
     )
       values.progress = "Retest";
     const revisions =
@@ -150,7 +167,7 @@ export default function Findings() {
       "due",
       "criteria",
       "progress",
-      "dependency",
+      "start","blocked","dependency",
       "effort",
       "closure",
       "result",
@@ -205,6 +222,7 @@ export default function Findings() {
           actions need an owner.
         </div>
       )}
+      {f==="nist-csf-2"&&<section className="panel"><h2>Organisational risk governance</h2><div className="line">{(["tier","targetTier"] as const).map(k=><label key={k}>{k==="tier"?"Current Tier":"Target Tier"}<select disabled={!!p.caseDate} value={p.scope[k]} onChange={e=>update({scope:{...p.scope,[k]:e.target.value}})}><option value="">Unspecified</option>{["Partial","Risk Informed","Repeatable","Adaptive"].map((x,i)=><option key={x} value={i+1}>{i+1} · {x}</option>)}</select></label>)}</div><p>{p.scope.decision||"Document the organisational rationale in Scope."} Tiers are separate from individual outcomes.</p></section>}
       <div className="assessment-register">
         <dialog className="finding-drawer" ref={drawer} aria-label="Finding details">
         <button className="close-finding" onClick={()=>drawer.current?.close()}>Save draft &amp; close</button>
@@ -376,6 +394,7 @@ export default function Findings() {
                         ] as FieldSpec,
                       ]),
                   ["risk", "Risk reference"],
+                  ["start","Action start","date"],["blocked","Delivery blocked",["Yes","No"]],
                   ["dependency", "Dependencies"],
                   ["effort", "Estimated hours", "number"],
                   ["criteria", "Closure criteria"],
@@ -397,7 +416,7 @@ export default function Findings() {
                       "Open",
                       "In progress",
                       "Retest",
-                      ...(closureReady(v, today()) &&
+                      ...(closureReady(v, asOf) &&
                       current.tested &&
                       !current.gap
                         ? ["Closed"]
@@ -412,7 +431,7 @@ export default function Findings() {
                 passing dated retest, evidence ID, approval and a second review
                 distinct from the owner and initial reviewer.
               </small>
-              {v.progress === "Closed" && (!completed(v) || current.open) && (
+              {v.progress === "Closed" && (!completed(v, asOf) || current.open) && (
                 <p role="alert">
                   Closure pending. Resolve the finding and record an action,
                   owner, closure criteria, retest and distinct second reviewer.
@@ -466,10 +485,18 @@ export default function Findings() {
               {matches.length ? `Showing ${start + 1}–${start + page.length} of ${matches.length} matching references` : "No matching references"}
               {" · "}{rows.length} indexed · {d.metrics.unknown} unresolved
             </p>
-            <div className="register-scroll" tabIndex={0} role="region" aria-label="Assessment references">
-            <table><thead><tr>{["Reference","Outcome","Scope","Finding","Evidence","Owner","Priority","Next action"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
+            {!p.caseDate&&<div className="line"><button disabled={!canUndo} onClick={()=>{if(canUndo){update({findings:undo});U(undefined)}}}>Undo last edit</button><label>Assign visible page<input maxLength={120} placeholder="Owner" value={bulk} onChange={e=>B(e.target.value)}/></label><button disabled={!page.length||!bulk.trim()} onClick={()=>{
+              if(!window.confirm("Assign "+page.length+" visible records? Second approvals will need review."))return
+              U(l);const entries={...l.entries};for(const x of page)entries[x.id]={...entries[x.id],owner:bulk,verification:"Pending",...(x.v.progress==="Closed"?{progress:"Retest"}:{})};update({findings:{...l,entries}})
+            }}>Apply owner</button></div>}
+            <p>Inline changes save as drafts. Select the reference for tests, validation and review. Use Tab to move between cells.</p>
+            <div className="register-scroll editable" tabIndex={0} role="region" aria-label="Assessment references">
+            <table><thead><tr>{["Reference","Domain / outcome","Applicability",f==="nist-csf-2"?"Current Profile":"Finding",...(f==="nist-csf-2"?["Target Profile"]:[]),"Recorded status","Evidence","Owner","Priority","Due","Workflow"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
             <tbody>{page.map(x=><tr key={x.id}>
-            <th scope="row"><button onClick={()=>review(x.id)}>{x.id}</button></th><td>{x.title}</td><td>{x.v.scope||"Unresolved"}</td><td>{x.state}</td><td>{x.support}</td><td>{x.v.owner||"Unassigned"}</td><td>{x.v.priority||"Unset"}</td><td>{x.v.action || (x.v.scope === "Applicable" ? "No action recorded" : "Review applicability")}</td></tr>)}</tbody></table></div>
+            <th scope="row"><button onClick={()=>review(x.id)}>{x.id}</button></th><td>{x.group} · {x.title}</td>
+            <td>{cell(x,"scope",f==="pci-dss"||f==="iso-22301"||f==="iso-27001"&&!x.id.startsWith("A.")?["Applicable"]:["Applicable","Excluded"])}</td>
+            <td>{cell(x,"finding",m.states)}</td>{f==="nist-csf-2"&&<td>{cell(x,"target",m.states)}</td>}
+            <td>{x.state}</td><td>{cell(x,"reference")}<small>{x.support}</small></td><td>{cell(x,"owner")}</td><td>{cell(x,"priority",["Critical","High","Routine"])}</td><td>{cell(x,"due")}</td><td>{cell(x,"workflow",["Draft","Testing","Awaiting review"])}</td></tr>)}</tbody></table></div>
             <div className="line">
               <button
                 disabled={start === 0}

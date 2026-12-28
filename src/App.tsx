@@ -118,9 +118,9 @@ function Shell() {
       document.querySelector(`meta[property="${name}"]`)?.setAttribute('content', `https://arharif.github.io/art/${art}.webp`);
     }
     document.querySelector('meta[property="og:image:alt"]')?.setAttribute('content', 'X1 ' + art + ' artwork');
-    const privatePage = pathname === '/admin' || pathname === '/login' || pathname.startsWith('/account') || !pages[pathname] && !(pathname === '/professional/topic' || pathname.startsWith('/professional/topic/')) && !pathname.startsWith('/personal/post/');
+    const privatePage = Boolean(location.search) || pathname === '/admin' || pathname === '/login' || pathname.startsWith('/account') || !pages[pathname] && !(pathname === '/professional/topic' || pathname.startsWith('/professional/topic/')) && !pathname.startsWith('/personal/post/');
     document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.setAttribute('content', privatePage ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
-  }, [location.pathname]);
+  }, [location.pathname,location.search]);
 
   useEffect(() => {
     if (!location.hash && navigation !== 'POP') window.scrollTo({ top: 0, behavior: 'auto' });
@@ -213,6 +213,10 @@ function Shell() {
 export default function App() {
   const location = useLocation();
   const academic = location.pathname === '/x1-academic' || location.pathname.startsWith('/x1-academic/');
+  useEffect(() => {
+    if (academic && location.search)
+      document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex,nofollow');
+  }, [academic, location.pathname, location.search]);
   const usesMotion = /^\/(professional|personal|compliance-frameworks|Security_Mindmap|security-mindmap)(\/|$)/.test(location.pathname);
   const shell = usesMotion ? <MotionConfig reducedMotion="user"><Shell/></MotionConfig> : <Shell/>;
   const publishingRoute = /^\/(admin|login|account(?:\/recovery)?)\/?$/.test(location.pathname);
@@ -231,7 +235,7 @@ export default function App() {
   const practice = activity?.area === 'academic' || activity?.area === 'field' || /^\/(knowledge-atlas|decision-lab)\/?$/.test(location.pathname);
   const query = new URLSearchParams(location.search);
   const professional = !query.has("classic") && ((/^\/x1-academic\/?$/.test(location.pathname) && (query.has("desk") || (!query.has("view") && !query.has("area") && !query.has("goal") && !query.has("coverage") && (!location.hash || location.hash==="#main")))) || !query.has("id") && /^\/crisis-room\/?$/.test(location.pathname));
-  if(professional) return <ErrorBoundary><UniverseTransition/><CommandCentre/><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense>{(location.pathname.startsWith("/crisis-room") || query.get("guide")==="1") && <Suspense fallback={null}><SiteAssistantLauncher/></Suspense>}</ErrorBoundary>;
+  if(professional) return <ErrorBoundary><UniverseTransition/><CommandCentre/><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense><Suspense fallback={null}><SiteAssistantLauncher/></Suspense></ErrorBoundary>;
   const page = practice ? <AcademicActivity/> : academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
   return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>

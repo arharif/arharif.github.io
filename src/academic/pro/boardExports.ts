@@ -10,6 +10,8 @@ type Data = {
   framework: string;
   report: Report;
   risks: Project["risks"];
+  accepted: Project["risks"];
+  engagement: Project["engagement"]; assets:Project["assets"];
   governance: NonNullable<Project["governance"]>;
   tasks: Array<Project["tasks"][number] & { rate: number }>;
 };
@@ -25,7 +27,7 @@ const coverage = (r: Report): string[][] => [
     fraction(r.metrics.verified, r.metrics.assessed),
   ],
 ];
-const summary = (d: Data) => d.report.summary;
+const summary = (d: Data) => [...d.report.summary,d.accepted.length+" accepted exposures · review separately"];
 export async function xlsx(d: Data) {
   const Excel = (await import("exceljs")).default,
     book = new Excel.Workbook();
@@ -70,6 +72,9 @@ export async function xlsx(d: Data) {
     d.priorities.map((x) => [x]),
   );
   if(r.f==="nist-csf-2") sheet("Function profiles",["Function","Paired outcomes","Current achieved","Target achieved","Gaps"],pairedProfiles(r).map(g=>[g.title,g.n,g.n?g.current:"Unknown",g.n?g.target:"Unknown",g.gaps??"Unknown"]))
+  if(d.engagement)sheet("Engagement",["Task","Owner","Start","End","Estimated hours","Actual hours","Percent","Predecessor","Finished"],d.engagement.tasks.map(t=>[t.title,t.owner,t.start,t.end,t.estimate,t.actual,t.percent,t.after,t.finished]))
+  if(d.assets)sheet("Business scope",["Service","Asset","Owner","Scope","Dependency","Rationale","Reference"],d.assets.map(a=>[a.service,a.name,a.owner,a.scope,a.dependency,a.reason,a.evidence]))
+  sheet("Corrective delivery",["Reference","Owner","Start","Due","Effort (hours)","Status","Blocked","Evidence","Retest","Approval"],r.actions.map(a=>[a.id,a.v.owner,a.v.start,a.v.due,a.v.effort,!a.open?"Closure recorded":a.v.progress==="In progress"?"In progress":["Retest","Closed"].includes(a.v.progress)?"Retest pending":"Planned",a.open&&a.v.blocked==="Yes"?"Yes":"No",a.v.closure,a.v.result,a.v.approver]))
   sheet("Coverage", ["Population", "Coverage"], coverage(r));
   sheet(
     "Evidence register",
@@ -315,6 +320,13 @@ export async function xlsx(d: Data) {
       ...r.m.fields.map(([k]) => (tested ? v[k] || "" : "")),
     ]),
   );
+  sheet("Exposure history",
+    ["As of", "Scope revision", "Open", "Residual threshold", "At or above threshold", "Accepted", "Closed"],
+    r.l.history.flatMap(({at, baseline, exposure: e}) => e
+      ? [[at, baseline ?? "Unknown", e.open, e.threshold, e.escalated, e.accepted, e.closed]]
+      : []),
+  );
+  sheet("Accepted exposure",["ID","Asset","Owner","Residual index /25","Review"],d.accepted.map(r=>[r.id,r.asset,r.owner,r.residualImpact*r.residualLikelihood,r.reviewDate]));
   sheet(
     "Open risks",
     [
@@ -384,6 +396,11 @@ export async function pptx(d: Data) {
   deck.layout = "LAYOUT_WIDE";
   deck.author = "X1 Academic";
   function slide(title: string, lines: string[]) {
+    if (lines.length > 5 && title === "Six-function Profiles") {
+      for (let i = 0; i < lines.length; i += 5)
+        slide(title + " · " + (1 + i / 5), lines.slice(i, i + 5));
+      return;
+    }
     const page = deck.addSlide();
     if (lines.length > 5) title += " · first 5 of " + lines.length;
     page.addText(title.slice(0, 100), {
@@ -414,13 +431,15 @@ export async function pptx(d: Data) {
       { x: 0.6, y: 6.9, w: 12, h: 0.35, fontSize: 12, color: "526575" },
     );
   }
-  slide(d.name, summary(d));
-  if(d.report.f==="nist-csf-2") slide("Six-function Profiles",pairedProfiles(d.report).map(g=>g.title+" · "+(g.n?g.current+" current / "+g.target+" target among "+g.n+" paired · "+g.gaps+" gaps":"Gaps unknown · no paired outcomes")))
+  const overview = [...d.report.summary];
+  overview[3] += " · " + d.accepted.length + " accepted exposures to review";
+  slide(d.name, overview);
   slide("Decision required", d.priorities);
   slide(
     "Whole engagement · coverage",
     coverage(d.report).map((x) => x.join("   ")),
   );
+  if(d.report.f==="nist-csf-2") slide("Six-function Profiles",pairedProfiles(d.report).map(g=>g.title+" · "+(g.n?g.current+" current / "+g.target+" target among "+g.n+" paired · "+g.gaps+" gaps":"Gaps unknown · no paired outcomes")))
   if (d.report.l.decisions?.length)
     slide(
       "Management responses · self-reported",

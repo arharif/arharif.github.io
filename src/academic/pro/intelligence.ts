@@ -49,7 +49,7 @@ export function invalidate(l: Ledger): Ledger {
     ),
   };
 }
-export function exercise(p: Project) {
+export function exercise(p: Project, full=false) {
   const f = p.framework,
     l = emptyLedger(f),
     m = methods[f];
@@ -67,13 +67,17 @@ export function exercise(p: Project) {
     end: "2026-06-30",
   };
   for (const [k] of m.scope) l.scope[k] = scope[k];
+  if(full&&f==="eu-ai-act")l.scope.boundary="Recruitment ranking tool supplied under the organisation’s name, also used internally. Separate review of provider and deployer obligations is required."
+  if(full&&f==="gdpr")l.scope.boundary="Controller · EU member support tickets. Secondary analytics purpose remains under review."
+  if(full&&f==="pci-dss"){l.scope.path="Internal readiness";l.scope.eligibility="Online merchant only. No formal validation pathway assumed."}
   const groups = catalogue(f).groups;
   const rows = scoped(p);
-  const examples = groups.flatMap((g) =>
+  const examples = full ? rows : groups.flatMap((g) =>
     rows.filter((x) => x.group === g.id).slice(0, f === "nist-csf-2" ? 3 : 1),
   );
   examples.forEach(({ id, title, evidence }, i) => {
-    const finding = m.states[i % m.states.length];
+    const finding = !full?m.states[i % m.states.length]:
+      m.states[i%5===1?1: i%5===3 && !["pci-dss","itgc","soc-2"].includes(f)?Math.min(2,m.states.length-1):0];
     const v: Values = {
       scope: "Applicable",
       finding,
@@ -151,6 +155,28 @@ export function exercise(p: Project) {
         "Recruitment screening by an employer, review the specific article";
       v.deadline = id.includes("26") ? "2027-12-02" : "";
     }
+    if(full){
+      const gap=finding!==m.states[0]
+      v.test=gap?"Sample exception · missing trace for "+title:"Eight sampled records matched the documented test for "+title
+      v.rationale="Included for "+cases[f].scope+" · "+title
+      if(v.implementation)v.implementation=gap?"Partial":"Implemented"
+      if(v.observed)v.observed=gap?"6":"2"
+      if(v.restore)v.restore=gap?"73":"47"
+      if(v.operation){v.operation=gap?"Exception":"Effective";v.exceptions=gap?"1":"0"}
+      if(f==="eu-ai-act" || f==="gdpr") delete v.deadline
+      if(f==="dora"){v.exercise=gap?"Failed":"Passed";v.restore=gap?"92":"52";v.rto="60";v.deadline="2026-10-12";v.incident="No incident"}
+      if(f==="nist-ai-rmf")v.treatment="Escalate flagged transactions to human triage. Recheck merchant cohorts weekly."
+      if(f==="iso-22301")v.deadline="2026-09-16"
+      if(f==="eu-ai-act"&&rows[i].group==="V"||f==="dora"&&id==="Art. 26"){
+        l.entries[id]={scope:"Excluded",review:"Reviewed",reviewed:v.reviewed,reviewer:v.reviewer,committed:"Yes",rationale:p.assessments[id]?.exclusion||"Outside the simulated entity role"};return
+      }
+    }
+    if(full&&f==="pci-dss"&&/^9\.5\./.test(id)){
+      v.finding="Not Applicable"
+      v.rationale="Online checkout only. The merchant does not operate payment interaction devices."
+      v.test=v.validation="Compared the fictional payment channel register to the terminal inventory and observed the online checkout. No physical terminals were present."
+      l.entries[id]=v;return
+    }
     if (finding === "Not Applicable") {
       v.validation =
         "Case inventory and walkthrough confirmed that this data flow is absent.";
@@ -175,12 +201,25 @@ export function exercise(p: Project) {
         delete v[key];
       v.review = "Pending";
     }
-    if (i % m.states.length && finding !== "Not Applicable") {
+    if (finding!==m.states[0] && finding !== "Not Applicable") {
       v.action = m.correction;
       v.progress = "Open";
       v.priority = i % 2 ? "High" : "Critical";
       v.due = "2027-0" + ((i % 3) + 1) + "-15";
       v.criteria = "Repeat the documented procedure and resolve the exception.";
+    }
+    if(full){
+      if(f==="eu-ai-act"){v.role="Provider";v.basis="Review "+id+" for recruitment ranking supplied under the company’s name. Confirm actor-specific duties with counsel."}
+      if(f==="gdpr"){v.basis=id==="Arts. 5–6"?"Unresolved":"Contract";v.dpia="Screening"}
+      const related=p.risks.find(r=>r.controls===id)
+      if(related)v.risk=related.id
+      if(v.action||i===0){
+        Object.assign(v,{action:title+" · "+m.correction,criteria:"Repeat the sample and resolve each missing trace.",priority:v.priority||"High",effort:String(8+4*(i%4)),start:"2026-09-22",due:"2026-11-"+(10+i%18),blocked:i===1?"Yes":"No",dependency:i===1?"Waiting for supplier attestation":"",progress:i%3?"In progress":"Open"})
+        if(i===0){
+          l.revisions=[{id,at:"2026-09-22T12:00:00.000Z",scope:l.scope,record:{...v,committed:"No",review:"Pending",finding:m.states[1],test:"Initial sample lacked an owner trace",progress:"Open"}}]
+          Object.assign(v,{progress:"Closed",verification:"Verified",verifier:"Quality reviewer",retest:"All eight records traced to an owner.",result:"Passed",retested:"2026-09-24",closure:v.reference+"-R",approver:"Review chair",due:"2026-09-25"})
+        }
+      }
     }
     l.entries[id] = v;
   });
@@ -191,14 +230,14 @@ export function scoped(p: Project) {
     (r) => p.framework !== "pci-dss" || !r.id.startsWith("PCI-"),
   );
 }
-export function completed(v: Values) {
-  return v.progress === "Closed" && closureReady(v, today());
+export function completed(v: Values, now=today()) {
+  return v.progress === "Closed" && closureReady(v, now);
 }
 export function intelligence(p: Project) {
   const f = p.framework,
     m = methods[f],
     l = ledger(p),
-    now = today();
+    now = p.caseDate ?? today();
   const groups = catalogue(f).groups;
   const rows = scoped(p).map(({ id, group, title }) => {
     const v: Values = { ...l.entries[id] };
@@ -224,7 +263,7 @@ export function intelligence(p: Project) {
     const open =
       gap ||
       state === "Not Tested" ||
-      (filled(v.action) && (!tested || !completed(v)));
+      (filled(v.action) && (!tested || !completed(v,now)));
     const support = evidenceLevel(v, tested);
     return { id, group, title, v, state, tested, open, gap, support };
   });
@@ -268,7 +307,7 @@ export function intelligence(p: Project) {
   if (f === "soc-2")
     scope.push("Common criteria " + p.trustCategories.join(" · "));
   const heading =
-    (p.demo ? "Fictional case · " : "Personal workspace · ") +
+    (p.caseDate?"Fictional case · simulated review as of "+p.caseDate+" · ":p.demo ? "Fictional case · " : "Personal workspace · ") +
     editions[f].edition;
   const summary = [
     heading,
@@ -324,7 +363,7 @@ export function intelligence(p: Project) {
     scope,
     heading,
     summary,
-    at: new Date().toISOString(),
+    at: p.caseDate ? p.caseDate+"T16:00:00.000Z" : new Date().toISOString(),
   };
 }
 export type Report = ReturnType<typeof intelligence>;

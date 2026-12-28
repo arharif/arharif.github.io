@@ -1,3 +1,4 @@
+import {engagement,asset} from "../pro/engagement";
 import { caseExposure } from "./caseExposure";
 import {ledgerSchema} from "../pro/methods";
 import {professional} from "../pro/engine";
@@ -131,6 +132,7 @@ const generatedEstimate = z.object({
   priority: z.enum(["Low", "Medium", "High"]),
 });
 const projectSchema = z.object({
+  engagement:engagement.optional(), assets:z.array(asset).max(120).optional(), scopeReview:z.string().max(600).optional(), caseDate:z.iso.date().optional(),
   identity:z.strictObject({id:z.uuid(),created:z.iso.datetime(),framework:z.enum(frameworkIds),demo:z.boolean()}).optional(),
   professional:professional.optional(),
   findings:ledgerSchema.optional(),
@@ -198,6 +200,7 @@ export function parseProject(raw: string) {
   }
   guard(data,0);
   const p = projectSchema.parse(data);
+  if (p.caseDate && !p.demo) throw Error("Fictional dates cannot be applied to personal work.");
   if(p.identity && (p.identity.framework!==p.framework || p.identity.demo!==p.demo)) throw Error("Engagement identity mismatch.");
   if (new Set(p.workpapers.map(row => row.id)).size !== p.workpapers.length || p.workpapers.some(row => {
     if (!isEnterpriseFramework(p.framework)) return true;

@@ -143,6 +143,8 @@ export default function Course({ f }: { f: Framework }) {
       </aside>
       <div>
         <p>{plain}</p>
+        <small>About {Math.ceil(steps.flat().join(" ").split(/\s+/).length/180+steps.length*1.5)} minutes including checks</small>
+        <nav className="diagram-course" aria-label="Lesson sequence">{steps.map(([t],i)=><button key={t} aria-pressed={i===at} onClick={()=>go(i)}>{t}{i<steps.length-1?" →":""}</button>)}</nav>
         <h2>{title}</h2>
         <p>
           <b>Lesson goal</b> · {guidance}

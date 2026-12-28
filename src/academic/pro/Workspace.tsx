@@ -1,6 +1,7 @@
+import {Assets} from "./Assets";
 import {isOpenRisk} from "../workspace/risk.ts";
 import {MethodScope} from "./Findings";
-import {management} from "./intelligence";
+import {intelligence,management} from "./intelligence";
 import { useState } from "react";
 import { stats } from "../console/project";
 import { catalogue, cases } from "../console/catalogue";
@@ -41,6 +42,7 @@ export function Scope() {
           Assess controls <ArrowRight />
         </a>
       </Title>
+      <Assets/>
       <div className="grid wide">
         <div className="panel">
           <h2>Organisation & boundaries</h2>
@@ -732,9 +734,23 @@ export function Risks() {
           <Matrix />
           <section className="panel">
           <h2>Service dependencies</h2><div className="dep-chain">{[pro.service||"Service unknown",pro.assets||"Assets unknown",pro.dependencies||"Dependencies unknown"].map((v,i)=><span key={i}>{v}</span>)}</div>
+          <h2>Exposure and tolerance</h2>
+          <p>Scores are ordinal judgements. Use the slider above to set the escalation threshold.</p>
+          <p>{open.filter(r=>residualScore(r)>=pro.threshold).length} / {open.length} open at or above tolerance. Accepted exposure remains subject to review.</p>
+          {p.risks.filter(r=>r.status==="Accepted").map(r=><a className="entry" key={r.id} href={link("risks",r.id)}>Accepted · {r.asset} · {residualScore(r)}/25 · {r.owner} · {r.reviewDate||"Review unscheduled"}</a>)}
           <h2>Open exposure</h2><p>Inherent → residual · ordinal scores out of 25</p>
           {open.length?open.slice(0,5).map(r=><a key={r.id} className="entry" href={link("risks",r.id)}>{r.asset} · {r.threat}<progress aria-label={r.id+" residual"} value={residualScore(r)} max="25"/> {inherentScore(r)} → {residualScore(r)}</a>):<p>Exposure unknown. No open risks recorded.</p>}
-          <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p></section>
+          <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p>
+          <h3>Exposure history</h3>
+          <small>{p.caseDate ? "Illustrative case snapshots" : "Capture a snapshot in the Boardroom"} · Counts reflect the recorded scope and threshold on each date.</small>
+          {!p.findings?.history.some(h=>h.exposure) && <p>No exposure snapshots recorded.</p>}
+          {p.findings?.history.map(({at,exposure:e,baseline},index)=>e && (
+            <div className="entry" key={index}>
+              <strong>{at.slice(0,10)} · Scope revision {baseline ?? "unknown"}</strong>
+              <p>{e.open} open · {e.escalated} at or above {e.threshold} · {e.accepted} accepted · {e.closed} closed</p>
+            </div>
+          ))}
+        </section>
           <section className="panel">
             <h2>
               {rows.length} risks{" "}
@@ -824,6 +840,7 @@ export function Risks() {
           <button
             className="primary"
             onClick={() => {
+              if(p.caseDate)return E("Copy to practice to change this risk.")
               const { record, errors } = validateRisk(
                 { ...draft },
                 new Set(
@@ -834,6 +851,11 @@ export function Risks() {
               );
               if (errors.length) return E(errors.join(" · "));
               if(record.status==="Closed"&&(!record.owner||!record.evidence||!record.treatment||!record.reviewDate))return E("Record the treatment, accountable owner, review date and validation evidence before closure. Closure is self-reported.")
+              if(record.status==="Closed"){
+                const controls=record.controls.split(/[,;]/).map(id=>id.trim()).filter(Boolean)
+                const verified=intelligence(p).actions.filter(x=>!x.open&&x.v.progress==="Closed"&&x.support==="Recorded evidence support")
+                if(!controls.length||!controls.every(id=>verified.some(x=>x.id===id))||!verified.some(x=>controls.includes(x.id)&&x.v.closure===record.evidence))return E("Link each affected reference to a reviewed corrective action with a passing retest. Enter its closure evidence ID.")
+              }
               update({
                 risks: adding
                   ? [...p.risks, record]

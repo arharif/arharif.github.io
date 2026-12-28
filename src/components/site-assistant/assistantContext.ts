@@ -28,8 +28,8 @@ export function resolveAssistantSection(path: string): AssistantSectionKey {
 const welcomes: Record<AssistantSectionKey, AssistantWelcome> = {
   academic: {
     section: 'academic', title: 'Academic guide',
-    body: 'Find a framework, open a simulator or explore privacy assessments.',
-    hint: 'Try “Show me the NIST CSF simulator.”',
+    body: 'Choose a framework, open a completed case or get help with your next step.',
+    hint: 'Try “Open the PCI DSS completed demo.”',
   },
   insights: {
     section: 'insights', title: 'Explore Insights',

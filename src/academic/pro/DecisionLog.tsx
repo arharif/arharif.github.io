@@ -19,7 +19,7 @@ export function DecisionLog({ report }: { report: Report }) {
         Local decision notes only. Approval is self-reported and cannot close a
         finding.
       </p>
-      <details>
+      {!p.caseDate&&<details>
         <summary>Record a management response</summary>
         <form
           onSubmit={(event) => {
@@ -116,7 +116,7 @@ export function DecisionLog({ report }: { report: Report }) {
           </button>
           <p role="status">{saved}</p>
         </form>
-      </details>
+      </details>}
       {[...log].reverse().map((r) => (
         <details key={r.at}>
           <summary>

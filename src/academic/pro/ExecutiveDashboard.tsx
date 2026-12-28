@@ -1,3 +1,5 @@
+import { exposureSnapshot } from "../workspace/risk.ts";
+import {Programme} from "./Programme";
 import {pairedProfiles} from "./intelligence";
 import { useState } from "react";
 import { Field, Title, useDesk } from "./shared";
@@ -128,19 +130,19 @@ export function Roadmap() {
         title="Strategic remediation"
         sub="Priorities, owners and re-verification"
       >
-        <a className="btn" href={link("plan")}>
-          Plan resources
+        <a className="btn" href={link("delivery")}>
+          Delivery schedule
         </a>
         <a className="btn" href={link("implement")}>
           Implementation
         </a>
       </Title>
-      <Actions rows={intelligence(p).actions} />
+      <Programme/><Actions rows={intelligence(p).actions} />
     </>
   );
 }
 function Actions({ rows }: { rows: Rows }) {
-  const { link } = useDesk();
+  const { link, p } = useDesk();
   const [owner, set] = useState(""),
     [phase, stage] = useState(""),
     [cell, selectCell] = useState("");
@@ -149,7 +151,7 @@ function Actions({ rows }: { rows: Rows }) {
       ? "Closed"
       : !row.v.due
         ? "Undated"
-        : row.v.due < today()
+        : row.v.due < (p.caseDate||today())
           ? "Overdue"
           : "Scheduled";
   const key = (r: Rows[number]) =>
@@ -230,7 +232,7 @@ function Actions({ rows }: { rows: Rows }) {
         <details className="milestone" key={id}>
           <summary>
             {v.due || "Undated"}{" "}
-            {open && v.due && v.due < today() ? "· Overdue" : ""} · {id} ·{" "}
+            {open && v.due && v.due < (p.caseDate||today()) ? "· Overdue" : ""} · {id} ·{" "}
             {v.priority || "Unprioritised"} · {v.owner || "Unassigned"} ·{" "}
             {open
               ? v.progress === "Closed"
@@ -259,7 +261,7 @@ function Actions({ rows }: { rows: Rows }) {
   );
 }
 function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
-  const { link } = useDesk();
+  const { link, p } = useDesk();
   const { f, l } = data;
   const tests = rows.filter((r) => r.tested);
   if (!tests.length || f === "pci-dss") return null;
@@ -370,7 +372,7 @@ function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
   if (f === "dora")
     return (
       <>
-        <h3>Critical function dependencies</h3>
+        <h3>Critical function dependencies</h3>{tests.filter(r=>r.v.rto&&r.v.restore).map(r=>record(r.id,comparison("Exercise RTO",r.v.restore,r.v.rto,"min")))}
         {counts(tests, "service").map(([service, n]) => {
           const dependencies = tests.filter((r) => r.v.service === service);
           return (
@@ -593,7 +595,7 @@ function Detail({ data, rows }: { data: Report; rows: Rows }) {
   );
 }
 export function Intelligence({ data }: { data: Report }) {
-  const { link, p, update } = useDesk(),
+  const { link, p, pro, update } = useDesk(),
     { f, m, l, groups, rows, metrics: t } = data;
   const [domain, select] = useState(""),
     [status, filter] = useState(""),
@@ -639,7 +641,7 @@ export function Intelligence({ data }: { data: Report }) {
     })
     .join(",");
   const cells = [
-    ["Scope", t.total + " / " + data.indexed],
+    ["Selected / indexed", t.total + " / " + data.indexed],
     [
       "Assessed",
       t.applicable ? t.assessed + " / " + t.applicable : "Unavailable",
@@ -663,7 +665,7 @@ export function Intelligence({ data }: { data: Report }) {
         <p>{m.instruction}</p>
         <p>{data.scope.join(" · ")}</p>
         <small>
-          {limitNotice} Exports cover all references and include owner and
+          {limitNotice} Exports cover all selected references, regardless of filters, and include owner and
           action metadata. Review before sharing.
         </small>
       </details>
@@ -677,11 +679,11 @@ export function Intelligence({ data }: { data: Report }) {
             Flag,
           ][i];
           return (
-            <div className="panel" key={label}>
+            <a className="panel" href={link(["scope","assess","evidence","evidence","roadmap"][i])} key={label}>
               <Icon />
               <small>{label}</small>
               <strong>{value}</strong>
-            </div>
+            </a>
           );
         })}
       </div>
@@ -689,7 +691,7 @@ export function Intelligence({ data }: { data: Report }) {
         <b>{data.recommendation}</b>
         <br />
         <small>
-          Whole workspace · Assessed / confirmed applicable · Evidence support
+          Whole workspace · Educational sample · Assessed / confirmed applicable · Evidence support
           and second reviews / assessed · {t.unknown} unresolved scope ·{" "}
           {t.untouched} unassessed · {t.draft} drafts · {t.na} N/A ·{" "}
           {t.excluded} excluded · {t.untested} not tested.{" "}
@@ -889,7 +891,7 @@ export function Intelligence({ data }: { data: Report }) {
       <section className="panel">
         <h2>Review history</h2>
         <button
-          disabled={l.history.length >= 120}
+          disabled={!!p.caseDate||l.history.length >= 120}
           onClick={() =>
             update({
               findings: {
@@ -904,6 +906,7 @@ export function Intelligence({ data }: { data: Report }) {
                     total: t.total,
                     assessed: t.assessed,
                     open: data.open,
+                    exposure: exposureSnapshot(p.risks, pro.threshold),
                     observations:
                       f === "nist-ai-rmf"
                         ? rows

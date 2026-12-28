@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Link, useLocation } from 'react-router-dom';
+import { frameworkIds, names } from '../../academic/console/editions';
 import { activeGames } from '../arcade/entertainment/catalogue';
 import { AssistantPortrait, assistantIdentity } from './AssistantPortrait';
 import { getAssistantWelcome } from './assistantContext';
@@ -25,6 +26,9 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const selectedGame = welcome.section === 'games' ? activeGames.find(game => game.key === new URLSearchParams(location.search).get('game')) : undefined;
+  const standard = new URLSearchParams(location.search).get('standard');
+  const framework = frameworkIds.find(f => f === standard) ?? 'dora';
+  const assessmentEditor = /^\/x1-academic\/assess-simulate\/?$/.test(location.pathname);
   const guide = assistantIdentity(welcome.section);
   const lastMessage = messages[messages.length - 1];
   const settledExpression = lastMessage?.unavailable ? "reassuring" : "pleased";
@@ -49,6 +53,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onClose, open]);
 
+  useEffect(()=>{const body=panelRef.current?.querySelector(".assistant-body");if(body)body.scrollTop=messages.length?body.scrollHeight:0},[messages,loading])
   const ask = async () => {
     const q = input.trim();
     if (!q || loading) return;
@@ -58,7 +63,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
     setLoading(true);
     try {
       const { querySiteAssistant } = await import('@/lib/siteAssistant');
-      const reply = await querySiteAssistant(q, location.pathname, selectedGame?.key);
+      const reply = await querySiteAssistant(q, location.pathname, selectedGame?.key,location.search,document.querySelector<HTMLElement>(".xpro main")?.dataset.next);
       const replyMessage: Message = {
         id: mkId(),
         role: 'assistant',
@@ -94,7 +99,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
           aria-modal="true"
         >
           <div className="assistant-head">
-            <p className="text-sm font-semibold">{guide === 'phantom' ? 'Phantom · Arcade guide' : guide === 'astronaut' ? 'Grok · Insights guide' : 'X1 Assistant'}</p>
+            <p className="text-sm font-semibold">X1 Assistant</p>
             <button className="assistant-icon-btn" onClick={onClose} aria-label="Close X1 assistant">✕</button>
           </div>
 
@@ -107,12 +112,16 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
             </div>
           </div>
 
-          <div className="assistant-body">
+          <div className="assistant-body" aria-live="polite">
             {welcome.section === 'academic' && !messages.length && <nav aria-label="Academic guidance" className="flex flex-wrap gap-2 p-2">
-              <Link className="assistant-source" to="/x1-academic" onClick={onClose}>Browse standards</Link>
+              {["Open completed demo","Find my next step","Compare frameworks","Understand a finding","Help with backups"].map(s=><button type="button" className="assistant-source" key={s} onClick={()=>{setInput(s);inputRef.current?.focus()}}>{s}</button>)}
+              <Link className="assistant-source" to="/x1-academic/?desk=frameworks" onClick={onClose}>Browse standards</Link>
               {!location.pathname.startsWith("/knowledge-atlas") && <Link className="assistant-source" to="/knowledge-atlas" onClick={onClose}>Knowledge Atlas</Link>}
               {!location.pathname.startsWith("/decision-lab") && <Link className="assistant-source" to="/decision-lab" onClick={onClose}>Decision Lab</Link>}
-              <Link className="assistant-source" to="/x1-academic/assess-simulate?standard=dora&view=profile&demo=1" onClick={onClose}>Open the DORA demo</Link>
+              <Link className="assistant-source" to={`/x1-academic/?desk=board&standard=${framework}&mode=demo&case=completed-v4`} onClick={onClose}>View completed demo · {names[framework]}</Link>
+              {assessmentEditor && (
+                <Link className="assistant-source" to={`/x1-academic/assess-simulate?standard=${framework}&view=profile&demo=1`} onClick={onClose}>Open the {names[framework]} demo for guided practice</Link>
+              )}
             </nav>}
             {welcome.section === 'landing' && !messages.length && <nav aria-label="Explore X1" className="flex flex-wrap gap-2 p-2">
               <Link className="assistant-source" to="/games" onClick={onClose}>Games</Link>
@@ -160,7 +169,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
             />
             <button type="submit" className="assistant-send" disabled={loading || !input.trim()}>{loading ? '…' : 'Send'}</button>
           </form>
-          <p className="assistant-note">Guidance from the public X1 catalogue.</p>
+          <p className="assistant-note">X1 guide 4.0 · Read only. Keep private data and codes out of chat.</p>
         </section>
       )}
     </>
