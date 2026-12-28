@@ -104,7 +104,7 @@
   color: var(--v3-navActiveText);
 }
 :root[data-palette]:not([data-palette="diplomatic-ivory"])
-  :is(input, textarea, select) {
+  .xpro :is(input:not([type="range"]), textarea, select) {
   border-color: var(--v3-border);
   background: var(--v3-surface);
   color: var(--v3-text);

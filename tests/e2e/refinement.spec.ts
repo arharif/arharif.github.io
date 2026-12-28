@@ -88,14 +88,14 @@ for (const [i, f] of frameworkIds.entries()) {
     },
   );
 }
-test("Bookmarked course, unassessed NIST and five-by-five heatmap", async ({
+test("Bookmarked professional course, unassessed NIST and five-by-five heatmap", async ({
   page: p,
 }) => {
-  await p.goto("/x1-academic/explore/?view=learn&standard=dora&demo=1");
+  await p.goto("/x1-academic/?desk=learn&standard=dora&mode=demo");
   await expect(p.locator(".course")).toBeVisible();
   await expect(p).toHaveURL(/mode=demo/);
   await p.goto(
-    "/x1-academic/assess-simulate/?view=brief&standard=nist-csf-2&project=personal",
+    "/x1-academic/?desk=board&standard=nist-csf-2&mode=work",
   );
   await expect(p.getByText("Gaps unknown · no paired outcomes")).toHaveCount(6);
   await p.goBack();
@@ -103,7 +103,7 @@ test("Bookmarked course, unassessed NIST and five-by-five heatmap", async ({
   await p.goForward();
   await expect(p.locator(".brief-priorities")).toBeVisible();
   await p.goto(
-    "/x1-academic/assess-simulate/?view=risk&standard=nist-csf-2&demo=1",
+    "/x1-academic/?desk=risks&standard=nist-csf-2&mode=demo",
   );
   const cells = p.locator(".matrix a");
   await expect(cells).toHaveCount(25);
