@@ -1,3 +1,4 @@
+import {isOpenRisk} from "../workspace/risk.ts";
 import RiskEditor from "../components/editors/RiskEditor";
 import { useMemo, useState } from "react";
 import {
@@ -627,7 +628,7 @@ export default function RiskLab() {
                             ? r.status === "Closed"
                             : label === "In progress"
                               ? r.status === "In progress"
-                              : r.status !== "Closed" &&
+                              : isOpenRisk(r) &&
                                 (label === "Controls recorded"
                                   ? !!r.controls
                                   : !!r.evidence),

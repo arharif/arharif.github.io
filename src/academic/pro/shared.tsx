@@ -80,18 +80,11 @@ export function useDesk() {
   const suffix=slot&&/^[0-9a-f-]{36}$/.test(slot)&&!p.demo?"&engagement="+slot:"";
   const link = (d: string, id = "", filter = "") =>
     url(d, f, p.demo, id, filter)+([ ...work,"learn","academy","executive"].includes(d)?suffix:"");
-  const classic = (view: string) =>
-    base +
-    (["graph", "learn", "governance"].includes(view)
-      ? "explore"
-      : view === "planner"
-        ? "implement-plan"
-        : "assess-simulate") +
-    "/?standard=" +
-    f +
-    "&view=" +
-    view +
-    (p.demo ? "&demo=1" : "&project=personal"+suffix);
+  const classic = (view: string) => {
+    if (/^\/x1-academic\/?$/.test(pathname) && !new URLSearchParams(search).has("classic") && (new URLSearchParams(search).has("desk") || !["view","area","goal","coverage"].some(k => new URLSearchParams(search).has(k))))
+      return link("tool-" + (view === "learn" ? "guide" : view));
+    return base + (["graph", "learn", "governance"].includes(view) ? "explore" : view === "planner" ? "implement-plan" : "assess-simulate") + "/?standard=" + f + "&view=" + view + (p.demo ? "&demo=1" : "&project=personal" + suffix);
+  };
   const binding = (id: string) => {
     const a = p.assessments[id] ?? unassessed;
     return JSON.stringify([
@@ -226,6 +219,7 @@ export function External({
   );
 }
 export const work = [
+ ...["scope","bench","evidence","brief","cases","guide","profile","governance","graph","flow","experiment","planner","assurance","workpapers","matrix","risk","executive","atlas"].map(v=>"tool-"+v),
   "scope",
   "assess",
   "ratings","maturity","roadmap",

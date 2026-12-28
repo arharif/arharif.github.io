@@ -364,3 +364,17 @@ export function management(p: Project) {
     decisions: p.governance?.decisions ?? [],
   };
 }
+
+export function pairedProfiles(data:Report){
+  const { groups, m, rows } = data;
+  return groups.map((g) => {
+    const a = rows.filter((r) => r.group === g.id && r.tested);
+    return {
+      ...g,
+      n: a.length,
+      current: a.filter((x) => x.state === m.states[0]).length,
+      target: a.filter((x) => x.v.target === m.states[0]).length,
+      gaps: a.length ? a.filter((x) => x.gap).length : null,
+    };
+  });
+}

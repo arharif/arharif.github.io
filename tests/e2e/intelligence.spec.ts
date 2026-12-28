@@ -46,12 +46,12 @@ test("All methods have a gold guided demo in every persisted theme", async ({
     const demos = page.locator("main .card-actions .btn.demo");
     await expect(demos).toHaveCount(frameworkIds.length);
     expect(
-      await demos.evaluateAll((links) =>
+      await demos.evaluateAll((links, slot) =>
         links.every(
           (a) =>
-            getComputedStyle(a).backgroundColor === "rgb(244, 198, 78)" &&
-            getComputedStyle(a).color === "rgb(33, 27, 11)",
-        ),
+            getComputedStyle(a).backgroundColor === (slot ? "rgb(233, 189, 88)" : "rgb(244, 198, 78)") &&
+            getComputedStyle(a).color === (slot ? "rgb(44, 33, 11)" : "rgb(33, 27, 11)"),
+        ),i
       ),
     ).toBe(true);
   }

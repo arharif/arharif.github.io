@@ -1,3 +1,4 @@
+import {pairedProfiles} from "./intelligence";
 import { editions } from "../console/editions";
 import { fraction } from "./advisory";
 import { secondReview } from "./methods";
@@ -68,6 +69,7 @@ export async function xlsx(d: Data) {
     ["Current priorities"],
     d.priorities.map((x) => [x]),
   );
+  if(r.f==="nist-csf-2") sheet("Function profiles",["Function","Paired outcomes","Current achieved","Target achieved","Gaps"],pairedProfiles(r).map(g=>[g.title,g.n,g.n?g.current:"Unknown",g.n?g.target:"Unknown",g.gaps??"Unknown"]))
   sheet("Coverage", ["Population", "Coverage"], coverage(r));
   sheet(
     "Evidence register",
@@ -323,7 +325,7 @@ export async function xlsx(d: Data) {
       "Owner",
       "Controls",
       "Treatment",
-      "Review",
+      "Review","Service or asset","Inherent","Status","Evidence","Dependencies",
     ],
     d.risks.map((r) => [
       r.id,
@@ -333,7 +335,7 @@ export async function xlsx(d: Data) {
       r.owner,
       r.controls,
       r.treatment,
-      r.reviewDate,
+      r.reviewDate,r.asset,r.likelihood*r.impact,r.status,r.evidence,r.vulnerability,
     ]),
   );
   sheet(
@@ -413,6 +415,7 @@ export async function pptx(d: Data) {
     );
   }
   slide(d.name, summary(d));
+  if(d.report.f==="nist-csf-2") slide("Six-function Profiles",pairedProfiles(d.report).map(g=>g.title+" · "+(g.n?g.current+" current / "+g.target+" target among "+g.n+" paired · "+g.gaps+" gaps":"Gaps unknown · no paired outcomes")))
   slide("Decision required", d.priorities);
   slide(
     "Whole engagement · coverage",

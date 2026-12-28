@@ -32,14 +32,17 @@ for (const [i, f] of frameworkIds.entries()) {
         "",
       );
       await navigate("Assess");
+      await page.getByRole("button",{name:"Review finding"}).click();
       await page.getByLabel("Action owner", { exact: true }).fill("Team Delta");
       await page
         .getByLabel("Action", { exact: true })
         .fill("Validate new sample");
       await page.reload();
+      await page.getByRole("button",{name:"Review finding"}).click();
       await expect(
         page.getByLabel("Action owner", { exact: true }),
       ).toHaveValue("Team Delta");
+      await page.keyboard.press("Escape");
       for (const title of ["Evidence", "Risks", "Roadmap", "Boardroom"]) {
         await navigate(title);
         if (title === "Roadmap")
@@ -96,6 +99,7 @@ test("Personal PCI testing and legacy planning restore without conversion", asyn
     "Eligibility, SAQ variant or accepting entity instructions",
     "Assessment scope confirmed",
   );
+  await page.getByRole("button",{name:"Review finding"}).click();
   await pick("Applicability", "Applicable");
   await fill("Applicability rationale", "Test population");
   await pick("Finding", "In Place");

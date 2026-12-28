@@ -1,3 +1,4 @@
+import { useDesk } from "../pro/shared";
 import { Link, useSearchParams } from "react-router-dom";
 import { useState, type CSSProperties } from "react";
 import {
@@ -40,7 +41,7 @@ const money = (v: number) =>
     maximumFractionDigits: 0,
   }).format(v);
 export function Planner() {
-  const { project, change, notify } = useProject(),
+  const { project, change, notify, classic } = useDesk(),
     schedule = plan(project.tasks, project.start),
     { rows } = schedule;
   const [params] = useSearchParams();
@@ -237,8 +238,8 @@ export function Planner() {
       </div>}
       <p>{frameworkMetadata[project.framework].focus}. {stats(project).gaps.length} rated requirements are below their recorded targets.</p>
       <nav className="xc-profile-actions" aria-label="Remediation inputs">
-        <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=profile`}>Reassess requirements</Link>
-        <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=matrix`}>Review risk and treatment</Link>
+        <Link to={classic("profile")}>Reassess requirements</Link>
+        <Link to={classic("matrix")}>Review risk and treatment</Link>
       </nav>
       {!!rows.length && <p className="xc-planning-method">
         Generated work uses one working day per implementation gap point, up to 730 days per work package, and six effort hours per day. Linked residual risk and gap severity determine priority. The critical indicator marks zero slack in the dependency network. Scheduled dates also account for working days and resource capacity.

@@ -1,3 +1,4 @@
+import {isOpenRisk} from "../workspace/risk.ts";
 import {intelligence} from "./intelligence"
 import { useState } from "react";
 import { blank, parseProject, type Project } from "../console/project";
@@ -180,7 +181,7 @@ export function Engagements() {
                 {p.professional?.owner} · {p.governance?.industry} ·{" "}
                 {s.assessed}/{s.applicable} assessed ·{" "}
                 {s.applicable-s.reviewed} awaiting evidence ·{" "}
-                {p.risks.filter((r) => r.status !== "Closed").length} open risks
+                {p.risks.filter((r) => isOpenRisk(r)).length} open risks
                 · {time.slice(0, 10)}
               </p>
               <p>

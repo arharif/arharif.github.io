@@ -93,18 +93,18 @@ test("a published article renders its cover and a draft stays out of Insights", 
 });
 
 for (const width of [1440, 390]) {
-  test(`the original advisory radar and six-stage journey work at ${width}px`, async ({ page }) => {
+  test(`the connected capability model and six-stage journey work at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/about-x1");
     await expect(page.getByRole("heading", { level: 1, name: "Cybersecurity Advisory" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "My Key Advisory Focus" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Connected Cyber Capabilities" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /Research & publications|Professional profile|Practitioner case studies/i })).toHaveCount(0);
     const portrait = page.getByAltText("Professional portrait of Anass Rharif");
     await expect.poll(() => portrait.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(200);
     const risk = page.getByRole("button", { name: /Risk & Assurance/ });
     await risk.click();
     await expect(risk).toHaveAttribute("aria-pressed", "true");
-    await expect(page.locator("#radar-desc")).toContainText("Risk & Assurance");
+    await expect(page.locator("#capability-detail")).toContainText("Risk & Assurance");
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("button", { name: /Security Architecture & Controls/ })).toHaveAttribute("aria-pressed", "true");
     const journey = page.getByRole("tablist", { name: "Cybersecurity advisory journey" });

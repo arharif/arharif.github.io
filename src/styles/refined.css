@@ -1,0 +1,457 @@
+:root[data-palette="sovereign-navy"] {
+  --v3-canvas: #f4f8fc;
+  --v3-nav: #e9f1f9;
+  --v3-text: #172b42;
+  --v3-accent: #184f85;
+  --v3-mode: light;
+  --v3-muted: #4d6279;
+  --v3-surface: #ffffff;
+  --v3-surfaceElevated: #f9fcff;
+  --v3-navActive: #d7e8f8;
+  --v3-navActiveText: #1a436a;
+  --v3-focus: #135ca3;
+  --v3-border: #7089a3;
+  --v3-subtleBorder: #d4e1ed;
+  --v3-onAccent: #ffffff;
+}
+:root[data-palette="imperial-gold"] {
+  --v3-canvas: #faf8f3;
+  --v3-nav: #f3ede0;
+  --v3-text: #30291e;
+  --v3-accent: #805b12;
+  --v3-mode: light;
+  --v3-muted: #695e4d;
+  --v3-surface: #fffdf9;
+  --v3-surfaceElevated: #fffcf5;
+  --v3-navActive: #f0e2c2;
+  --v3-navActiveText: #654807;
+  --v3-focus: #946415;
+  --v3-border: #958365;
+  --v3-subtleBorder: #e5dccb;
+  --v3-onAccent: #ffffff;
+}
+:root[data-palette="emerald-accord"] {
+  --v3-canvas: #f3f8f5;
+  --v3-nav: #e8f3ec;
+  --v3-text: #20392f;
+  --v3-accent: #1b6b50;
+  --v3-mode: light;
+  --v3-muted: #4c655b;
+  --v3-surface: #ffffff;
+  --v3-surfaceElevated: #f9fcfa;
+  --v3-navActive: #d8eddf;
+  --v3-navActiveText: #18543d;
+  --v3-focus: #176b49;
+  --v3-border: #6c8f7e;
+  --v3-subtleBorder: #d5e4dc;
+  --v3-onAccent: #ffffff;
+}
+:root[data-palette="royal-amethyst"] {
+  --v3-canvas: #f8f5fc;
+  --v3-nav: #f0eaf8;
+  --v3-text: #30243e;
+  --v3-accent: #61418c;
+  --v3-mode: light;
+  --v3-muted: #655774;
+  --v3-surface: #ffffff;
+  --v3-surfaceElevated: #fcfaff;
+  --v3-navActive: #e7ddf3;
+  --v3-navActiveText: #513278;
+  --v3-focus: #6845a0;
+  --v3-border: #8a78a0;
+  --v3-subtleBorder: #e2d9ec;
+  --v3-onAccent: #ffffff;
+}
+:root[data-palette="obsidian-graphite"] {
+  --v3-canvas: #111418;
+  --v3-nav: #161b21;
+  --v3-text: #f2f5f7;
+  --v3-accent: #c3d1e2;
+  --v3-mode: dark;
+  --v3-muted: #b5c1ce;
+  --v3-surface: #1a2027;
+  --v3-surfaceElevated: #222b34;
+  --v3-navActive: #2d3844;
+  --v3-navActiveText: #f3f5f8;
+  --v3-focus: #f0c86d;
+  --v3-border: #647383;
+  --v3-subtleBorder: #394550;
+  --v3-onAccent: #19212b;
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"]) {
+  --surface: var(--v3-surface);
+  --surface-strong: var(--v3-surfaceElevated);
+  --selection: var(--v3-navActive);
+  --x1-focus-ring: var(--v3-focus);
+  --x1-primary-ink: var(--v3-onAccent);
+  --x1-border: var(--v3-subtleBorder);
+  --demo: #e9bd58;
+  --demo-ink: #2c210b;
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"]) .xpro {
+  --paper: var(--v3-surface);
+  --line: var(--v3-subtleBorder);
+  --wash: var(--v3-navActive);
+  --demo: #e9bd58;
+  --demo-ink: #2c210b;
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .rail
+  nav
+  a[aria-current] {
+  background: var(--v3-navActive);
+  color: var(--v3-navActiveText);
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"])
+  .xpro :is(input:not([type="range"]), textarea, select) {
+  border-color: var(--v3-border);
+  background: var(--v3-surface);
+  color: var(--v3-text);
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"]) .xpro .primary {
+  background: var(--v3-accent);
+  color: var(--v3-onAccent);
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"]) .xpro .btn.demo {
+  background: #e9bd58;
+  color: #2c210b;
+  border-color: #85611a;
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .btn.demo:hover {
+  background: #f0ce7a;
+}
+:root[data-palette]:not([data-palette="diplomatic-ivory"]) :focus-visible {
+  outline: 3px solid var(--v3-focus);
+  outline-offset: 3px;
+}
+.capability-map,
+.xpro .course {
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 1.8fr);
+  gap: clamp(18px, 4vw, 56px);
+  align-items: center;
+}
+.capability-branches,
+.xpro .course aside {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+.capability-map .capability-branches button {
+  position: relative;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--x1-border);
+  border-left: 5px solid var(--mark);
+  padding: 14px;
+  color: var(--x1-text);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.capability-map .capability-branches button[aria-pressed="true"] {
+  background: var(--selection);
+  font-weight: 700;
+  outline: 1px solid var(--accent);
+}
+.capability-map .capability-branches button:after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: clamp(18px, 4vw, 56px);
+  border-top: 1px solid var(--mark);
+}
+#capability-detail {
+  border: 1px solid var(--x1-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: clamp(20px, 4vw, 52px);
+  background: var(--surface);
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.6;
+}
+#capability-detail h3 {
+  font-size: clamp(21px, 2.4vw, 36px);
+  line-height: 1.15;
+  margin: 14px 0;
+}
+.cycle-return {
+  border: 1px solid var(--x1-border);
+  color: var(--accent);
+  background: var(--surface);
+  padding: 14px;
+  border-radius: 24px;
+  cursor: pointer;
+  margin: 0 auto 16px;
+  display: block;
+}
+.xpro .entry-journeys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.xpro .entry-journeys a {
+  display: grid;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--muted);
+}
+.xpro .entry-journeys b {
+  font:
+    600 23px Georgia,
+    serif;
+  color: var(--ink);
+}
+.xpro .entry-journeys svg,
+.xpro .course a {
+  color: var(--accent);
+}
+.xpro .course-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 24px;
+}
+.xpro .course-links a,
+.xpro .dep-chain span {
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.xpro .course-links a:hover,
+.xpro .entry-journeys a:hover {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.xpro .course {
+  align-items: start;
+  margin-bottom: 18px;
+}
+.xpro .course button {
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.xpro .course button[aria-current],
+.xpro .answer[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.xpro .course .answer {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+}
+.xpro .dep-chain {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.xpro .dep-chain span + span:before {
+  content: "→ ";
+  color: var(--accent);
+}
+:root .xpro .matrix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+}
+:root .xpro .matrix > div {
+  grid-template-columns: 18px repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+:root .xpro .matrix a {
+  height: clamp(36px, 3vw, 48px);
+  border-radius: 5px;
+  font-weight: 700;
+}
+.xpro .register-scroll {
+  width: 100%;
+  min-width: 0;
+  overflow: auto;
+  max-height: 58vh;
+  margin: 12px 0;
+}
+.xpro .register-scroll table {
+  min-width: 840px;
+  text-align: left;
+  width: 100%;
+  font-size: 14px;
+}
+.xpro .register-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--wash);
+  color: var(--ink);
+}
+.xpro .register-scroll :is(td, th) {
+  padding: 12px 9px;
+  border-bottom: 1px solid var(--line);
+  max-width: 250px;
+  white-space: normal;
+}
+.xpro .register-scroll tr:hover {
+  background: var(--wash);
+}
+.xpro .finding-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0 auto 0 0;
+  margin-left: auto;
+  margin-right: 0;
+  width: min(720px, 100%);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: auto;
+  padding: clamp(10px, 2vw, 24px);
+  background: var(--bg);
+  color: var(--ink);
+  border: 0;
+}
+.xpro .finding-drawer::backdrop {
+  background: rgb(7 19 28 / 0.46);
+}
+.xpro .close-finding {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin-bottom: 12px;
+}
+.xpro .embedded-tool {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  margin: 14px 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+.xpro .embedded-tool .xc-stage {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+}
+.xpro .learning-content {
+  width: 100%;
+  min-width: 0;
+}
+:root .x1-arcade.pv {
+  color-scheme: dark;
+  --x1-bg: #101816;
+  --x1-surface: #172a23;
+  --x1-text: #fbf3de;
+  --x1-accent: #c4a165;
+  --x1-text-muted: #d0c9bc;
+  --x1-secondary: #d0c9bc;
+  --x1-border: #557065;
+  --surface: #172a23;
+  --surface-strong: #123d30;
+  --selection: #123d30;
+  --accent: #c4a165;
+  --accent-2: #c4a165;
+  --ink: #fbf3de;
+  --muted: #d0c9bc;
+  --paper: #172a23;
+  --x1-primary-ink: #101816;
+  --arcade-burgundy: #652937;
+  --arcade-violet: #514163;
+}
+@media (max-width: 740px) {
+  .capability-map,
+  .xpro .entry-journeys,
+  .xpro .course {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .capability-map .capability-branches button:after {
+    display: none;
+  }
+  .xpro .entry-journeys .panel {
+    margin: 0;
+  }
+  .xpro .finding-drawer .formgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xpro .course-links a {
+    min-height: 44px;
+  }
+}
+:root[data-tone="light"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.Low {
+  background: #e1f3e8;
+  color: #145632;
+  border: 1px solid #1b7041;
+}
+:root[data-tone="light"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.Medium {
+  background: #fff1cd;
+  color: #735009;
+  border: 1px solid #8c610d;
+}
+:root[data-tone="light"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.High {
+  background: #fce6d4;
+  color: #873d11;
+  border: 1px solid #a34e16;
+}
+:root[data-tone="light"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.Critical {
+  background: #fbe2e2;
+  color: #8f252d;
+  border: 1px solid #ab3140;
+}
+:root[data-tone="dark"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.Low {
+  background: #183c2d;
+  color: #a8e4b8;
+  border: 1px solid #73cc95;
+}
+:root[data-tone="dark"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.Medium {
+  background: #42351b;
+  color: #ffe1a1;
+  border: 1px solid #e9bc5d;
+}
+:root[data-tone="dark"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.High {
+  background: #472c20;
+  color: #ffd0ab;
+  border: 1px solid #eea06f;
+}
+:root[data-tone="dark"]:not([data-palette="diplomatic-ivory"])
+  .xpro
+  .matrix
+  a.Critical {
+  background: #49262b;
+  color: #ffc1c6;
+  border: 1px solid #eb8f98;
+}

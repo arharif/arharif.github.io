@@ -11,6 +11,7 @@ import {
 } from "../studio/model";
 import { addDays, schedule } from "../studio/engines";
 import {
+  isOpenRisk,
   scenarioRisks,
   blankRisk,
   validateRisk,
@@ -531,7 +532,7 @@ export function riskControls(reference: string) {
 function residualByControl(source?: Project) {
   const map = new Map<string, number>();
   for (const risk of source?.risks ?? []) {
-    if (risk.status === "Closed") continue;
+    if (!isOpenRisk(risk)) continue;
     for (const id of riskControls(risk.controls)) {
       const key = id.toUpperCase();
       map.set(key, Math.max(map.get(key) ?? 0, residualScore(risk)));

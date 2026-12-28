@@ -39,3 +39,5 @@ if (!root) {
     </React.StrictMode>,
   );
 }
+
+import "./styles/refined.css";

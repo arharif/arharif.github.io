@@ -12,26 +12,26 @@ import {
 } from "../src/academic/workspace/risk.ts";
 import { parseCsv } from "../src/academic/workspace/spreadsheets.ts";
 import { csv, metrics, predictions } from "../src/academic/utils/engines.ts";
-test("risk analysis excludes closed exposure and counts dated overdue, evidence and owner records", () => {
+test("risk analysis excludes accepted and closed exposure and counts dated overdue, evidence and owner records", () => {
   const rows = scenarioRisks("paysecure");
   const a = analyseRisks(rows, "2026-11-20");
-  assert.equal(a.total, 7);
-  assert.equal(a.residual, 12 + 20 + 15 + 9 + 8 + 12 + 4);
-  assert.equal(a.inherent, 20 + 20 + 15 + 12 + 16 + 12 + 6);
+  assert.equal(a.total, 6);
+  assert.equal(a.residual, 12 + 20 + 15 + 9 + 8 + 12);
+  assert.equal(a.inherent, 20 + 20 + 15 + 12 + 16 + 12);
   assert.equal(a.overdue.length, 2);
-  assert.equal(a.withEvidence, 3);
+  assert.equal(a.withEvidence, 2);
   assert.equal(a.treated, 1);
   assert.equal(
     Object.values(a.distribution).reduce((a, b) => a + b, 0),
-    7,
+    6,
   );
   assert.equal(
     a.ageing.reduce((n, b) => n + b.ids.length, 0),
-    7,
+    6,
   );
   assert.equal(
     a.owners.reduce((n, b) => n + b.value, 0),
-    7,
+    6,
   );
 });
 test("validation checks bounds, duplicate IDs, dates, statuses and fallback residual ratings", () => {

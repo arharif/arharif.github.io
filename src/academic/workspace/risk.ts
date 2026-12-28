@@ -64,8 +64,11 @@ export const requiredRiskFields = [
   "impact",
 ] as const;
 export const riskStatuses = ["Open", "In progress", "Accepted", "Closed"];
+export function isOpenRisk(r: RiskRecord) {
+  return r.status === "Open" || r.status === "In progress";
+}
 export const riskMethod =
-  "Educational ordinal index: likelihood × impact, each integer 1–5. Low 1–4, Medium 5–9, High 10–16, Critical 17–25. Residual ratings are separate judgements, defaulting to inherent when omitted. Aggregate indices support prioritisation; they are not money, probabilities or expected loss. Closed risks are excluded from active exposure. No trend is inferred from review or opening dates.";
+  "Educational ordinal index: likelihood × impact, each integer 1–5. Low 1–4, Medium 5–9, High 10–16, Critical 17–25. Residual ratings are separate judgements, defaulting to inherent when omitted. Aggregate indices support prioritisation; they are not money, probabilities or expected loss. Accepted and closed risks are excluded from open counts. Continue to review accepted exposure. No trend is inferred from review or opening dates.";
 export const band = (n: number): "Critical" | "High" | "Medium" | "Low" =>
   n >= 17 ? "Critical" : n >= 10 ? "High" : n >= 5 ? "Medium" : "Low";
 export const inherentScore = (r: RiskRecord) => r.likelihood * r.impact;
@@ -175,7 +178,7 @@ export function validateRiskRows(
   return { records, errors };
 }
 export function analyseRisks(rows: RiskRecord[], asOf: string) {
-  const active = rows.filter((r) => r.status !== "Closed");
+  const active = rows.filter((r) => isOpenRisk(r));
   const total = active.length;
   const distribution = Object.fromEntries(
     ["Critical", "High", "Medium", "Low"].map((b) => [

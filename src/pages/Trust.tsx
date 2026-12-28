@@ -16,6 +16,7 @@ export default function Trust() {
         legal compliance, certification or an auditor’s opinion. Fictional cases
         are separate from your own projects.
       </p>
+      <p>Lesson progress and project records stay in this browser profile. Anyone sharing the profile may see them. Use sanitised examples and keep a backup before switching devices. Risk closure records a local decision. It does not establish an independent review.</p>
       <h2>How to read a result</h2>
       <p>
         Resolve scope before testing. Conditional coverage divides documented

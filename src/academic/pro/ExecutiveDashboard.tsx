@@ -1,3 +1,4 @@
+import {pairedProfiles} from "./intelligence";
 import { useState } from "react";
 import { Field, Title, useDesk } from "./shared";
 import { intelligence, limitNotice, type Report } from "./intelligence";
@@ -38,17 +39,7 @@ function Profile({
   data: Report;
   select: (id: string) => void;
 }) {
-  const { groups, m, rows } = data;
-  const axes = groups.map((g) => {
-    const a = rows.filter((r) => r.group === g.id && r.tested);
-    return {
-      ...g,
-      n: a.length,
-      current: a.filter((x) => x.state === m.states[0]).length,
-      target: a.filter((x) => x.v.target === m.states[0]).length,
-      gaps: a.filter((x) => x.gap).length,
-    };
-  });
+  const {groups,m,rows}=data,axes=pairedProfiles(data);
   function point(i: number, n: number) {
     const a = (Math.PI * i) / 3;
     return [160 + Math.sin(a) * n, 136 - Math.cos(a) * n].join(",");
@@ -122,8 +113,7 @@ function Profile({
             ))}
           </span>
           <b>
-            {g.n ? g.current + " / " + g.target + " of " + g.n : "—"} · {g.gaps}{" "}
-            gaps
+            {g.n ? g.current+" / "+g.target+" of "+g.n+" · "+g.gaps+" gaps" : "Gaps unknown · no paired outcomes"}
           </b>
         </button>
       ))}

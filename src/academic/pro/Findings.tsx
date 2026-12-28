@@ -1,4 +1,5 @@
-import { useState } from "react";
+import "./register.css";
+import { useState,useRef,useEffect } from "react";
 import { useDesk, Title, Field, External } from "./shared";
 import { editions } from "../console/editions";
 import { catalogue, cases } from "../console/catalogue";
@@ -91,6 +92,10 @@ export default function Findings() {
     [term, search] = useState(""),
     [filter, status] = useState(""),
     [selected, choose] = useState(item);
+  const drawer=useRef<HTMLDialogElement>(null)
+  const [order,sort]=useState("Framework order")
+  const review=(id:string)=>{choose(id);drawer.current?.showModal()}
+  useEffect(()=>{if(item&&rows.some(x=>x.id===item))drawer.current?.showModal()},[item])
   const matches = rows.filter(
     (r) =>
       (!domain || domain === r.group) &&
@@ -100,6 +105,10 @@ export default function Findings() {
         .toLowerCase()
         .includes(term.toLowerCase()),
   );
+  if(order!=="Framework order"){
+   const value=(x:typeof rows[number])=>order==="Reference"?x.id:order==="Finding"?x.state:x.v[order.toLowerCase()]||"~"
+   matches.sort((a,b)=>value(a).localeCompare(value(b),"en",{numeric:true}))
+  }
   const current = matches.find((r) => r.id === selected) ?? matches[0];
   const id = current?.id,
     v: Values = current?.v ?? {},
@@ -175,6 +184,8 @@ export default function Findings() {
     write({ ...v, ...clear, [k]: x });
   }
   const index = matches.indexOf(current);
+  const start = Math.floor(Math.max(0, index) / 10) * 10;
+  const page = matches.slice(start, start + 10);
   const old = p.assessments[id];
   return (
     <>
@@ -194,8 +205,9 @@ export default function Findings() {
           actions need an owner.
         </div>
       )}
-      <div className="grid wide register">
-        <div>
+      <div className="assessment-register">
+        <dialog className="finding-drawer" ref={drawer} aria-label="Finding details">
+        <button className="close-finding" onClick={()=>drawer.current?.close()}>Save draft &amp; close</button>
           {c && current ? (
             <section className="panel">
               <div className="line spread">
@@ -420,10 +432,12 @@ export default function Findings() {
               No matching references. Review the scope or clear the filters.
             </div>
           )}
-        </div>
-        <aside>
+        </dialog>
+        <div>
           <section className="panel">
-            <h2>Assessment register</h2>
+            <div className="line spread"><h2>Assessment register</h2><button className="primary" disabled={!current} onClick={()=>review(id)}>Review finding</button></div>
+            <div className="filters">
+            <Field name="Sort by" options={["Framework order","Reference","Owner","Finding","Priority"]} value={order} set={sort}/>
             <Field
               name="Search references"
               type="search"
@@ -447,35 +461,26 @@ export default function Findings() {
               value={filter}
               set={status}
             />
-            <p>
-              {matches.length} of {rows.length} in scope
-            </p>
-            <div className="refpick">
-              {matches
-                .slice(Math.max(0, index - 3), Math.max(0, index - 3) + 12)
-                .map((x) => (
-                  <button
-                    className="entry"
-                    key={x.id}
-                    aria-pressed={x === current}
-                    onClick={() => choose(x.id)}
-                  >
-                    {x.id} · {x.title}
-                    <small>{x.state}</small>
-                  </button>
-                ))}
             </div>
+            <p role="status">
+              {matches.length ? `Showing ${start + 1}–${start + page.length} of ${matches.length} matching references` : "No matching references"}
+              {" · "}{rows.length} indexed · {d.metrics.unknown} unresolved
+            </p>
+            <div className="register-scroll" tabIndex={0} role="region" aria-label="Assessment references">
+            <table><thead><tr>{["Reference","Outcome","Scope","Finding","Evidence","Owner","Priority","Next action"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
+            <tbody>{page.map(x=><tr key={x.id}>
+            <th scope="row"><button onClick={()=>review(x.id)}>{x.id}</button></th><td>{x.title}</td><td>{x.v.scope||"Unresolved"}</td><td>{x.state}</td><td>{x.support}</td><td>{x.v.owner||"Unassigned"}</td><td>{x.v.priority||"Unset"}</td><td>{x.v.action || (x.v.scope === "Applicable" ? "No action recorded" : "Review applicability")}</td></tr>)}</tbody></table></div>
             <div className="line">
               <button
-                disabled={index < 1}
-                onClick={() => choose(matches[Math.max(0, index - 10)].id)}
+                disabled={start === 0}
+                onClick={() => choose(matches[Math.max(0, start - 10)].id)}
               >
                 Previous 10
               </button>
               <button
-                disabled={index >= matches.length - 1}
+                disabled={start + 10 >= matches.length}
                 onClick={() =>
-                  choose(matches[Math.min(index + 10, matches.length - 1)].id)
+                  choose(matches[start + 10].id)
                 }
               >
                 Next 10
@@ -503,7 +508,7 @@ export default function Findings() {
               Open planning ratings
             </a>
           </section>
-        </aside>
+        </div>
       </div>
     </>
   );
