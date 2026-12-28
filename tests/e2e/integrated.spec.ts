@@ -18,13 +18,13 @@ for (const [i, f] of frameworkIds.entries())
       );
       await page.goto("/x1-academic/?desk=frameworks");
       const entry = page.getByRole("link", {
-        name: "View completed demo",
+        name: "Try demo",
         exact: true,
       });
       await expect(entry).toHaveCount(11);
       await entry.nth(i).click();
       await expect(page).toHaveURL(
-        new RegExp("desk=board&standard=" + f + "&mode=demo&case=completed-v4"),
+        new RegExp("desk=board&standard=" + f + "&mode=demo&case=practice-v4"),
       );
       await expect(page.locator(".brief-priorities")).toContainText(
         "Review residual exposure",
@@ -81,7 +81,7 @@ for (const [i, f] of frameworkIds.entries())
         await tabs.nth(j).click();
         await expect(page.locator(selector).first()).toBeVisible();
         await expect(page).toHaveURL(
-          new RegExp("standard=" + f + "&mode=demo&case=completed-v4"),
+          new RegExp("standard=" + f + "&mode=demo&case=practice-v4"),
         );
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
@@ -95,7 +95,8 @@ for (const [i, f] of frameworkIds.entries())
             k.startsWith("x1-academic-console"),
           ),
         ),
-      ).toEqual([]);
+      ).toEqual(expect.arrayContaining(["x1-academic-console-v1-"+f+":case-copy-v4-demo"]));
+      expect(await page.evaluate(()=>Object.keys(localStorage).filter(k=>k.endsWith("-work")||k.endsWith("-demo")))).toHaveLength(1);
     },
   );
 test("Practice copy, autosave, undo, draft invalidation and independent personal slot", async ({
@@ -105,7 +106,7 @@ test("Practice copy, autosave, undo, draft invalidation and independent personal
     "/x1-academic/?desk=board&standard=nist-csf-2&mode=demo&case=completed-v4",
   );
   page.on("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Copy to practice" }).click();
+  await page.locator(".tabs").getByText("Assess",{exact:true}).click();
   const cell = page
     .locator(".editable tbody tr")
     .first()
@@ -166,7 +167,7 @@ test("Guide stays local, opens a case and returns focus. Labs preserve decisions
  await ask("delete my project")
  await expect(panel).toContainText("read-only guidance")
  await ask("PCI DSS completed demo")
- const action=panel.getByRole("link",{name:"PCI DSS · Open completed demo"})
+ const action=panel.getByRole("link",{name:"PCI DSS · Try demo"})
  await expect(action).toBeVisible()
  if(browserName==="chromium"&&process.env.X1_CAPTURE)await page.screenshot({path:process.env.X1_CAPTURE+"/guide.png"})
  await action.click()

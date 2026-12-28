@@ -31,8 +31,8 @@ export function url(
     })
   );
 }
-export function completedUrl(f:Framework,desk="board"){
- return url(desk,f,true)+"&case=completed-v4"
+export function demoUrl(f:Framework,desk="board"){
+ return url(desk,f,true)+"&case=practice-v4"
 }
 export function route(search: string, path: string) {
   const params = new URLSearchParams(search),

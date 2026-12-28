@@ -1,3 +1,4 @@
+import {newPractice} from "../pro/completed";
 import {exercise,invalidate} from "../pro/intelligence";
 import {
   createContext,
@@ -60,9 +61,9 @@ export function ProjectProvider({
     const p = raw
       ? parseProject(raw)
       : mode === "demo"
-        ? demoProject(framework)
+        ? practiceCopy ? newPractice(framework) : demoProject(framework)
         : blank(framework);
-    if(!raw&&p.demo)p.findings=exercise(p);
+    if(!raw&&p.demo&&!practiceCopy)p.findings=exercise(p);
     if (p.framework !== framework || p.demo !== (mode === "demo"))
       throw Error("The saved project does not match this workspace.");
     // Allocate identity on first use. Older backups remain readable and are written only on save.
@@ -98,7 +99,7 @@ export function ProjectProvider({
   },[persistence]);
   const [pending, setPending] = useState<Context["pending"]>(null);
   function commit(p: Project, notice = "") {
-    if(snapshot){notify("Read-only case. Copy to practice to make changes.");return}
+    if(snapshot){notify("Read-only snapshot. Open Try demo for editable work.");return}
     p.identity ??= {id:crypto.randomUUID(),created:new Date().toISOString(),framework:p.framework,demo:p.demo};
     const mode = p.demo ? "demo" : "work";
     cache.current[mode] = p;
@@ -159,7 +160,7 @@ export function ProjectProvider({
     } else if (!consumedDemoRequest.current) {
       consumedDemoRequest.current = true;
       if (!current.current.demo) switchMode("demo");
-      else commit(current.current, "SAMPLE DATA · Fictional scenario ready.");
+      else if(!last.current.demo) commit(current.current, "SAMPLE DATA · Fictional scenario ready.");
     }
   }, [openDemo]);
 
@@ -203,7 +204,7 @@ export function ProjectProvider({
         throw Error("Choose a project backup up to 3 MB.");
       const raw=await file.text();
       const p = parseProject(raw);
-      if(p.caseDate)throw Error("Use Copy to practice on a completed case. A dated snapshot cannot replace an editable project.")
+      if(p.caseDate)throw Error("Open Try demo to start from the baseline. A dated snapshot cannot replace an editable project.")
       if (named && (p.demo || (p.identity && current.current.identity && p.identity.id!==current.current.identity.id)))
         throw Error("Restore a different engagement as a separate workspace.");
       if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
@@ -233,7 +234,7 @@ export function ProjectProvider({
       value={{
         project,persistence,retry:()=>commit(current.current),
         change: (update) => {
-          if(snapshot){notify("Read-only case. Copy to practice to make changes.");return}
+          if(snapshot){notify("Read-only snapshot. Open Try demo for editable work.");return}
           const before = current.current;
           const next = update(before);
           if(before.findings && before.findings===next.findings &&
@@ -255,7 +256,7 @@ export function ProjectProvider({
         startBlank,
         resetDemo: () =>
           confirm("Reset the fictional scenario and replace its edits?", () =>
-            { const demo=demoProject(framework); demo.findings=exercise(demo); commit(demo,"Demo reset."); },
+            { const demo=practiceCopy ? newPractice(framework) : demoProject(framework); if(!practiceCopy)demo.findings=exercise(demo); commit(demo,"Demo reset."); },
           ),
         pending,
         cancel: () => setPending(null),

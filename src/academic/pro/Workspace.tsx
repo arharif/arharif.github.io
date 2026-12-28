@@ -42,10 +42,9 @@ export function Scope() {
           Assess controls <ArrowRight />
         </a>
       </Title>
-      <Assets/>
       <div className="grid wide">
         <div className="panel">
-          <h2>Organisation & boundaries</h2>
+          <h2>Business context</h2>
           <div className="formgrid">
             <Field
               name="Project or organisation"
@@ -126,6 +125,7 @@ export function Scope() {
           )}
         </aside>
       </div>
+      <Assets/>
     </>
   );
 }
@@ -840,7 +840,7 @@ export function Risks() {
           <button
             className="primary"
             onClick={() => {
-              if(p.caseDate)return E("Copy to practice to change this risk.")
+              if(p.caseDate)return E("Open Try demo to change this risk.")
               const { record, errors } = validateRisk(
                 { ...draft },
                 new Set(

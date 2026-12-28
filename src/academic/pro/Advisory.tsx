@@ -2,11 +2,10 @@ import { useState } from "react";
 import { cases } from "../console/catalogue";
 import { names, type Framework } from "../console/editions";
 import { decisions, sectors } from "./advisory";
-import { url } from "./shared";
+import { demoUrl } from "./shared";
 
 export function Advisory({
   framework,
-  demo,
 }: {
   framework: Framework;
   demo: boolean;
@@ -23,18 +22,6 @@ export function Advisory({
   ];
   return (
     <>
-      <nav className="brief-steps" aria-label="Academic journeys">
-        {[
-          ["Learn", "learn", "Explore the standard"],
-          ["Assess", "assess", "Test a control"],
-          ["Decide", "board", "Review the evidence"],
-        ].map(([title, d, detail]) => (
-          <a href={url(d, framework, demo)} key={d}>
-            <strong>{title}</strong>
-            {detail}
-          </a>
-        ))}
-      </nav>
       <section className="advisory-cases">
         <h2>Advisory engagements</h2>
         <p>
@@ -76,14 +63,14 @@ export function Advisory({
           <div>
             <strong>{decisions[f][0]}</strong>
             <p>{decisions[f][1]}</p>
-            <a className="external" href={url("board", f, true)}>
+            <a className="external" href={demoUrl(f)}>
               Open decision brief →
             </a>
           </div>
         </div>
         <nav className="case-path" aria-label="Advisory lifecycle">
           {stages.map(([label, d], i) => (
-            <a key={d} href={url(d, f, true)}>
+            <a key={d} href={demoUrl(f,d)}>
               {i + 1}. {label}
             </a>
           ))}

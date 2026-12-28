@@ -1,3 +1,4 @@
+import { downloadTable } from "./Plan"
 import { exposureSnapshot } from "../workspace/risk.ts";
 import {Programme} from "./Programme";
 import {pairedProfiles} from "./intelligence";
@@ -738,6 +739,12 @@ export function Intelligence({ data }: { data: Report }) {
         >
           Clear filters
         </button>
+        <button onClick={()=>downloadTable(f+"-selection",[
+          [data.heading,data.at,limitNotice],["Domain",domain||"All","Status",status||"All","Owner",person||"All"],
+          ["Rows",x.total,"Applicable",x.applicable,"Assessed",x.assessed,"Unresolved",x.unknown,"Excluded",x.excluded+x.na],
+          ["Reference","Domain","Title","Status","Evidence","Support","Owner","Action","Effort (h)","Due","Programme","Initiative","Investment (entered units)"],
+          ...selected.map(({id,group,title,state,v,support})=>[id,group,title,state,v.reference,support,v.owner,v.action,v.effort,v.due,v.programme,v.initiative,v.investment].map(x=>x||""))
+        ])}>Export selection CSV</button>
       </div>
       <div className="insight-grid">
         <div>

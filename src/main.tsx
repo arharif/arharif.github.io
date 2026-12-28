@@ -41,3 +41,4 @@ if (!root) {
 }
 
 import "./styles/refined.css";
+import "./styles/scenes.css";

@@ -20,7 +20,8 @@ for (const [i, f] of frameworkIds.entries()) {
         themeModes[i % 6],
       );
       await page.goto(url + "learn");
-      await page.getByText("Try guided demo", { exact: true }).click();
+      await page.getByText("Try demo", { exact: true }).click();
+      await page.locator(".tabs").getByText("Assess",{exact:true}).click();
       await expect(page.locator("main h1")).toHaveText(methods[f].title);
       const tabs = page.getByRole("navigation", { name: "Project navigation" });
       const navigate = async (name: string) => {

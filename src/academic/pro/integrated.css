@@ -223,3 +223,20 @@
 .xpro .diagram-course button[aria-pressed=true]{border-bottom:4px solid var(--diagram-fill,var(--accent))}
 :root[data-palette] .xpro .editable select.f-good{background:#ddf1e6;color:#104a36}
 :root[data-palette] .xpro .editable select.f-watch{background:#fff0ce;color:#694116}
+.xpro .office{display:grid;grid-template-columns:minmax(200px,25%) 1fr;gap:1.25rem;margin-top:1rem}
+.xpro .office nav{display:grid;align-content:start;gap:4px}
+.xpro .office nav button{text-align:left;justify-content:start;white-space:normal}
+.xpro .office [aria-current=step]{background:var(--accent);color:var(--bg)}
+.xpro .net-path{display:flex;align-items:center;justify-content:space-evenly;padding:1rem 0;flex-wrap:wrap;gap:6px}
+.xpro .net-path b{border:1px solid var(--accent);border-radius:8px;background:var(--wash);padding:.7rem;text-align:center}
+.xpro .office details{margin:12px 0}
+@media(max-width:790px){.xpro .office{grid-template-columns:1fr}.xpro .office nav{grid-template-columns:1fr 1fr}.xpro .net-path{flex-direction:column}.xpro .net-path span{transform:rotate(90deg)}}
+.xpro .phase-strip,.xpro .ticket-board {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:8px;margin-block:16px}
+.xpro .phase-strip button{min-height:62px;border-top:5px solid #32766d;white-space:normal;text-align:start}
+.xpro .phase-strip button:nth-child(4n+2){border-top-color:#456ab4}
+.xpro .phase-strip button:nth-child(4n+3){border-top-color:#8854a2}
+.xpro .phase-strip button:nth-child(4n){border-top-color:#b17324}
+.xpro .phase-strip [aria-pressed=true]{background:var(--wash);outline:2px solid var(--accent)}
+.xpro .ticket-board>div{background:var(--bg);border-radius:10px;padding:10px;display:grid;gap:8px;align-content:start}
+.xpro .ticket-board button{display:grid;justify-content:stretch;text-align:left;gap:4px;white-space:normal;font-weight:400;overflow-wrap:anywhere;width:100%}
+.xpro .ticket-board small{color:var(--muted)}

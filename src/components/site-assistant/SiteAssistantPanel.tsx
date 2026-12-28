@@ -28,7 +28,6 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
   const selectedGame = welcome.section === 'games' ? activeGames.find(game => game.key === new URLSearchParams(location.search).get('game')) : undefined;
   const standard = new URLSearchParams(location.search).get('standard');
   const framework = frameworkIds.find(f => f === standard) ?? 'dora';
-  const assessmentEditor = /^\/x1-academic\/assess-simulate\/?$/.test(location.pathname);
   const guide = assistantIdentity(welcome.section);
   const lastMessage = messages[messages.length - 1];
   const settledExpression = lastMessage?.unavailable ? "reassuring" : "pleased";
@@ -114,14 +113,11 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
 
           <div className="assistant-body" aria-live="polite">
             {welcome.section === 'academic' && !messages.length && <nav aria-label="Academic guidance" className="flex flex-wrap gap-2 p-2">
-              {["Open completed demo","Find my next step","Compare frameworks","Understand a finding","Help with backups"].map(s=><button type="button" className="assistant-source" key={s} onClick={()=>{setInput(s);inputRef.current?.focus()}}>{s}</button>)}
+              {["Find my next step","Compare frameworks","Understand a finding","Help with backups"].map(s=><button type="button" className="assistant-source" key={s} onClick={()=>{setInput(s);inputRef.current?.focus()}}>{s}</button>)}
               <Link className="assistant-source" to="/x1-academic/?desk=frameworks" onClick={onClose}>Browse standards</Link>
               {!location.pathname.startsWith("/knowledge-atlas") && <Link className="assistant-source" to="/knowledge-atlas" onClick={onClose}>Knowledge Atlas</Link>}
               {!location.pathname.startsWith("/decision-lab") && <Link className="assistant-source" to="/decision-lab" onClick={onClose}>Decision Lab</Link>}
-              <Link className="assistant-source" to={`/x1-academic/?desk=board&standard=${framework}&mode=demo&case=completed-v4`} onClick={onClose}>View completed demo · {names[framework]}</Link>
-              {assessmentEditor && (
-                <Link className="assistant-source" to={`/x1-academic/assess-simulate?standard=${framework}&view=profile&demo=1`} onClick={onClose}>Open the {names[framework]} demo for guided practice</Link>
-              )}
+              <Link className="assistant-source" to={`/x1-academic/?desk=board&standard=${framework}&mode=demo&case=practice-v4`} onClick={onClose}>Try demo · {names[framework]}</Link>
             </nav>}
             {welcome.section === 'landing' && !messages.length && <nav aria-label="Explore X1" className="flex flex-wrap gap-2 p-2">
               <Link className="assistant-source" to="/games" onClick={onClose}>Games</Link>

@@ -1,0 +1,67 @@
+:root[data-palette="sovereign-navy"] {
+  --scene:url(/art/scenes/Theme_2_Cosmic.webp);
+  --scene-small:url(/art/scenes/Theme_2_Cosmic-small.webp);
+  --scene-line:linear-gradient(90deg,#FBB8EA,#F472B7,#BF3999,#A946BA,#6B6FF0,#1D58BA);
+}
+:root[data-palette="royal-amethyst"] {
+  --scene:url(/art/scenes/Theme_5_Plum_Velvet.webp);
+  --scene-small:url(/art/scenes/Theme_5_Plum_Velvet-small.webp);
+  --scene-line:linear-gradient(90deg,#40153B,#87588F,#C7ADD3,#F3DEEF,#140A12);
+}
+:root:is([data-palette="sovereign-navy"],[data-palette="royal-amethyst"]):not([data-arcade]){
+  background-image:var(--scene);
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+  & body, & .xpro, & .xpro .surface {background:transparent}
+  & .xpro .surface main {padding-inline:clamp(10px,2vw,36px)}
+  & .xpro .surface main > :is(.heading,.context,.tabs,.line,.course-links,.pro-steps,.entry-journeys),
+  & .gateway-hero, & .footer-inline, & .universe-shell:not([data-page="/"]) > main > * {
+    background:color-mix(in srgb,var(--x1-bg) 94%,transparent);
+    padding:clamp(12px,1.4vw,22px);border-radius:14px;
+  }
+  & .gateway-hero{max-width:850px;margin:0 auto 2rem}
+  & .uni-nav, & .xpro .surface>header{border-bottom:3px solid;border-image:var(--scene-line) 1}
+  & .xpro .rail{background:color-mix(in srgb,var(--x1-surface) 91%,transparent)}
+  & .xpro .surface main{background:color-mix(in srgb,var(--x1-bg) 82%,transparent);border-radius:16px;margin:clamp(7px,1.5vw,28px);width:auto}
+  & .xpro .surface main:has(.entry-journeys){background:transparent}
+  & .xpro .surface main:has(.entry-journeys) > :is(section,nav,div):not(.grid,.entry-journeys){background-color:color-mix(in srgb,var(--x1-bg) 94%,transparent)}
+  & .xpro .surface .entry-journeys {background:transparent;padding:0}
+  @media(max-width:700px){background-image:var(--scene-small)}
+}
+:root[data-arcade="true"] {
+  --yellow:#FEE736;--hot:#FE0156;--fuchsia:#F600C2;--purple:#4B0388;
+  --aqua:#04F0D9;--blue:#278DF1;--mint:#16FAA8;--plum:#44093D;
+  --raspberry:#B40B5D;--violet:#9E13CB;
+  --sunset:url(/art/scenes/Arcade_Retro_Sunset.webp);
+  background:var(--plum);
+  @media(max-width:700px){--sunset:url(/art/scenes/Arcade_Retro_Sunset-small.webp)}
+  & body, & .pv.x1-arcade {
+    color-scheme:dark; --x1-bg:var(--plum);--x1-surface:#2D092C;--x1-text:#FFF8FC;
+    --x1-accent:var(--yellow);--x1-text-muted:#F2D7F6;--x1-secondary:var(--aqua);
+    --x1-border:#BB75C2;--surface:#2D092C;--surface-strong:var(--purple);
+    --selection:var(--purple);--accent:var(--yellow);--accent-2:var(--aqua);
+    --ink:#FFF8FC;--muted:#F2D7F6;--paper:#2D092C;--x1-primary-ink:#140A12;
+    --arcade-burgundy:var(--raspberry);--arcade-violet:var(--violet);
+    --v3-focus:var(--aqua);--x1-focus-ring:var(--aqua);
+    background:var(--plum);color:var(--ink);
+  }
+  & .pv.x1-arcade{background:linear-gradient(180deg,#27012366,#44093D 800px),var(--sunset) center top/100% auto no-repeat,var(--plum)}
+  & .pv-nav, & .pv-list{background:#270524ed;border-radius:15px;padding:clamp(10px,2vw,26px);border:1px solid var(--raspberry)}
+  & .pv .pv-brand{color:var(--yellow);font-weight:950;font-style:italic}
+  & .pv .pv-brand b{color:#FF86D4}
+  & .pv .world-feature{position:relative;background:linear-gradient(90deg,#250321 0%,#320734d9 33%,transparent 76%),var(--sunset) center/cover;border-color:var(--fuchsia);box-shadow:0 6px 30px #44093Daa;grid-template-columns:1.2fr 1fr}
+  & .world-feature img{mask-image:linear-gradient(90deg,transparent,#000 66%);align-self:stretch}
+  & .world-feature h1{font:950 italic clamp(27px,3.7vw,68px)/1.02 Inter,system-ui,sans-serif;letter-spacing:-.045em;text-transform:uppercase;text-shadow:2px 3px var(--raspberry)}
+  & .world-feature p{color:white;text-shadow:0 1px 4px #140A12}
+  & .world-feature strong{color:var(--mint);font-size:.8rem;letter-spacing:.16em;text-transform:uppercase}
+  & .world-feature a{background:var(--yellow);color:#140A12;box-shadow:4px 4px var(--hot);font-weight:900;text-transform:uppercase}
+  & .pv-card{border:1px solid var(--violet);background:#2D092C}
+  & .pv-card:nth-child(3n+2){border-color:var(--blue)}
+  & .pv-card:hover, & .pv-card:focus-within{border-color:var(--aqua)}
+  & :focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+  @media(max-width:720px){
+    & .world-feature img{mask-image:linear-gradient(0deg,transparent,#000 55%)}
+    & .pv .world-feature{background:linear-gradient(0deg,#250321 12%,#320734ed 52%,transparent),var(--sunset) center/cover}
+  }
+}

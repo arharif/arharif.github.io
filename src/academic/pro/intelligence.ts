@@ -156,6 +156,7 @@ export function exercise(p: Project, full=false) {
       v.deadline = id.includes("26") ? "2027-12-02" : "";
     }
     if(full){
+      v.sourceVersion="2026.09"
       const gap=finding!==m.states[0]
       v.test=gap?"Sample exception · missing trace for "+title:"Eight sampled records matched the documented test for "+title
       v.rationale="Included for "+cases[f].scope+" · "+title
@@ -214,6 +215,20 @@ export function exercise(p: Project, full=false) {
       const related=p.risks.find(r=>r.controls===id)
       if(related)v.risk=related.id
       if(v.action||i===0){
+        const programmes={
+          "nist-csf-2":["Profile convergence","Identity governance","Monitoring coverage"],
+          "iso-27001":["ISMS improvement","Statement of Applicability","Corrective audit"],
+          "pci-dss":["Payment protection","Segmentation assurance","Access and logging"],
+          "nist-800-53":["Assurance plan","Baseline tailoring","Objective retest"],
+          dora:["Operational resilience","Settlement fallback","Provider exit exercise"],
+          gdpr:["Privacy accountability","Rights workflow","Impact assessment"],
+          "eu-ai-act":["AI governance","Human oversight","Technical documentation"],
+          "nist-ai-rmf":["Model reliability","Cohort evaluation","Drift monitoring"],
+          "iso-22301":["Continuity capability","Recovery capacity","Exercise programme"],
+          itgc:["Reporting integrity","Change control","Access recertification"],
+          "soc-2":["Service readiness","Evidence period","Exception follow-up"]
+        }[f]
+        v.programme=programmes[0];v.initiative=programmes[1+i%2]
         Object.assign(v,{action:title+" · "+m.correction,criteria:"Repeat the sample and resolve each missing trace.",priority:v.priority||"High",effort:String(8+4*(i%4)),start:"2026-09-22",due:"2026-11-"+(10+i%18),blocked:i===1?"Yes":"No",dependency:i===1?"Waiting for supplier attestation":"",progress:i%3?"In progress":"Open"})
         if(i===0){
           l.revisions=[{id,at:"2026-09-22T12:00:00.000Z",scope:l.scope,record:{...v,committed:"No",review:"Pending",finding:m.states[1],test:"Initial sample lacked an owner trace",progress:"Open"}}]

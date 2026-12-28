@@ -40,11 +40,16 @@ export function completedCase(f: Framework) {
   p.engagement = {
     ...template(f, p.start, true),
     objective: "Decide treatment priorities for " + scenario.scope,
-    lead: scenario.owner,
+    lead: "Reda RIFNS",
     sponsor: "Operations director",
     constraints:
       "One site, eight records per sampled test. Hours include preparation.",
   };
+  const fictionalLead = "Reda RIFNS";
+  for(const list of [p.engagement.tasks,p.engagement.baseline]){
+    for(const task of list) if(task.owner==="Engagement lead") task.owner=fictionalLead;
+  }
+  p.engagement.capacity[0].owner=fictionalLead;
   p.assets = p.flow
     .slice(0, 3)
     .map((a, i) => ({
@@ -159,4 +164,11 @@ export function completedCase(f: Framework) {
           .map((r) => r.id),
     );
   return parseProject(JSON.stringify(p));
+}
+
+// Build the baseline afresh. Neither a saved practice edit nor an imported
+// backup can change it. The editable project has a separate identity.
+export function newPractice(f:Framework){
+  const baseline=completedCase(f)
+  return {...baseline,caseDate:undefined,identity:{...baseline.identity!,id:crypto.randomUUID()}}
 }

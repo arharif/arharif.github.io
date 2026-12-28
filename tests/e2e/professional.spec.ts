@@ -28,7 +28,8 @@ test("catalogue, global search, all editions and native controls", async ({
     await visit(p, "learn&standard=" + f);
     await expect(p.locator("h1")).toHaveText(names[f]);
     await p.getByLabel("Explore all domains").selectOption({ index: 1 });
-    await p.getByText("Try guided demo").click();
+    await p.getByText("Try demo").click();
+      await p.locator(".tabs").getByText("Assess",{exact:true}).click();
     await expect(p.getByText("Assessment register")).toBeVisible();
     await expect(p.locator(".register-scroll tbody button").first()).toBeVisible();
   }

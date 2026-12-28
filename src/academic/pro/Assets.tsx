@@ -31,7 +31,7 @@ export function Assets() {
   return (
     <section className="panel">
       <div className="line spread">
-        <h2>Services & assets</h2>
+        <h2>Systems, services and assets</h2>
         <button
           disabled={rows.length >= 120}
           onClick={() =>
@@ -151,7 +151,7 @@ export function Assets() {
             <span>{a.dependency || "Unspecified"}</span>
           </div>
         ))}
-      <h3>Applicability</h3>
+      <h3>Applicability and exclusions</h3>
       <a className="external" href={link("assess")}>
         {indexed} indexed · {m.total} selected = {m.applicable} applicable +{" "}
         {m.excluded + m.na} excluded + {m.unknown} unresolved

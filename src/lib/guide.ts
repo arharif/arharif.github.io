@@ -4,11 +4,11 @@ import {
   editions,
   type Framework,
 } from "../academic/console/editions.ts";
-export const version = "X1 guide 4.0 · 28 Dec 2026";
+export const version = "X1 guide 5.0 · 28 Dec 2026";
 export const desks = {
   learn:
     "Read the lesson, check the worked case and answer the question. Progress stays on this device.",
-  plan: "Schedule the assessment. Choose an engagement template, set owners and dates, then check weekly capacity. Roadmap manages corrections.",
+  plan: "Select Add work package to create a ticket. Choose an engagement template, set owners and dates, then check weekly capacity. Roadmap manages corrections.",
   scope:
     "Record the business boundary and service dependencies. Document exclusions and review applicability before relying on coverage.",
   assess:
@@ -39,7 +39,7 @@ export const aliases: Record<Framework, RegExp> = {
 export const deskOrder = Object.keys(desks) as Desk[];
 const topics: Record<Desk, RegExp> = {
   learn: /learn|course|lesson/,
-  plan: /\bplan\b|gantt|capacity|pmo/,
+  plan: /\bplan\b|gantt|capacity|pmo|ticket|work package/,
   scope: /scope|applicab/,
   assess: /assess|finding|tier/,
   evidence: /evidence|provenance/,
@@ -86,6 +86,7 @@ export function guideReply(input: string, search = "", next = "") {
       "Trust Centre",
       "/trust/",
     );
+  if (/networking|subnet|dhcp/.test(q)) return answer("Open Networking in Cyber Labs. Configure each fictional path and validate the observed result.","Networking","/x1-academic/?desk=labs#networking");
   if (/cyber labs?|phishing/.test(q))
     return answer(
       "Choose an exercise, examine the fictional scenario and use the hint before retrying.",
@@ -106,7 +107,7 @@ export function guideReply(input: string, search = "", next = "") {
     );
   if (/compare frameworks|framework catalogue/.test(q))
     return answer(
-      "Compare purposes, editions and sources. Use a completed case to inspect results or guided practice to make edits.",
+      "Compare purposes, editions and sources. Try demo opens an editable fictional engagement.",
       "Frameworks",
       "/x1-academic/?desk=frameworks",
     );
@@ -126,7 +127,7 @@ export function guideReply(input: string, search = "", next = "") {
   if (/this page/.test(q) && current) d = current;
   if (!context && /next step/.test(q))
     return answer(
-      "Choose a framework to start a lesson or explore a completed case.",
+      "Choose a framework to start a lesson or edit a fictional case.",
       "Frameworks",
       "/x1-academic/?desk=frameworks",
     );
@@ -151,7 +152,7 @@ export function guideReply(input: string, search = "", next = "") {
   });
   const variant = params.get("case"),
     slot = params.get("engagement");
-  if (completed) query.set("case", "completed-v4");
+  if (completed || practice) query.set("case", "practice-v4");
   if (
     same &&
     query.get("mode") === "demo" &&
@@ -174,7 +175,7 @@ export function guideReply(input: string, search = "", next = "") {
   const text = personal
     ? "Create a separate engagement in Workspaces. Check the name before editing."
     : (completed
-        ? "This is a fictional Boardroom. Copy to practice to edit. "
+        ? "This fictional demo is editable. Reset demo replaces your edits only after confirmation. "
         : practice
           ? "Guided practice is separate from personal records. "
           : "") +
@@ -186,7 +187,7 @@ export function guideReply(input: string, search = "", next = "") {
     names[f] +
       " · " +
       (completed
-        ? "Open completed demo"
+        ? "Try demo"
         : personal
           ? "Workspaces"
           : chosen === "board"

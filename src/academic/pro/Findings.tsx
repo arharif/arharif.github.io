@@ -1,3 +1,4 @@
+import {Perspective} from "./Perspective"
 import "./register.css";
 import { useState,useRef,useEffect } from "react";
 import { useDesk, Title, Field, External } from "./shared";
@@ -107,7 +108,7 @@ export default function Findings() {
   }
   function cell(x:typeof rows[number],k:string,options?:string[]){
     const props={value:x.v[k]||"",disabled:!!p.caseDate,"aria-label":x.id+" "+k,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>)=>inline(x,k,e.target.value)}
-    return options?<select {...props} className={k==="finding"?(x.v[k]===m.states[0]?"f-good":x.v[k]?"f-watch":""):""}><option value="">Select…</option>{options.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={k==="due"?"date":"text"} maxLength={240}/>
+    return options?<select {...props} className={k==="finding"?(x.v[k]===m.states[0]?"f-good":x.v[k]?"f-watch":""):""}><option value="">{k==="scope"?"To confirm":k==="finding"||k==="target"?"Unknown":"Select…"}</option>{options.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={k==="due"?"date":"text"} maxLength={240}/>
   }
   const drawer=useRef<HTMLDialogElement>(null)
   const [order,sort]=useState("Framework order")
@@ -168,7 +169,7 @@ export default function Findings() {
       "criteria",
       "progress",
       "start","blocked","dependency",
-      "effort",
+      "programme","initiative","investment","effort",
       "closure",
       "result",
       "approver",
@@ -223,6 +224,7 @@ export default function Findings() {
         </div>
       )}
       {f==="nist-csf-2"&&<section className="panel"><h2>Organisational risk governance</h2><div className="line">{(["tier","targetTier"] as const).map(k=><label key={k}>{k==="tier"?"Current Tier":"Target Tier"}<select disabled={!!p.caseDate} value={p.scope[k]} onChange={e=>update({scope:{...p.scope,[k]:e.target.value}})}><option value="">Unspecified</option>{["Partial","Risk Informed","Repeatable","Adaptive"].map((x,i)=><option key={x} value={i+1}>{i+1} · {x}</option>)}</select></label>)}</div><p>{p.scope.decision||"Document the organisational rationale in Scope."} Tiers are separate from individual outcomes.</p></section>}
+      <Perspective data={d} domain={domain} select={x=>{group(x);choose("");status("");search("")}}/>
       <div className="assessment-register">
         <dialog className="finding-drawer" ref={drawer} aria-label="Finding details">
         <button className="close-finding" onClick={()=>drawer.current?.close()}>Save draft &amp; close</button>
@@ -236,6 +238,15 @@ export default function Findings() {
               </div>
               <h2>{c.title}</h2>
               <p>{c.explanation}</p>
+              <details><summary>Revision history · {(l.revisions||[]).filter(r=>r.id===id).length}</summary>
+              {(l.revisions||[]).filter(r=>r.id===id).slice().reverse().map(({record:r,at},i)=><p key={i}>{at.slice(0,10)} · {r.finding||"Unknown"} · {r.reference||"No reference"} · {r.test} · {r.review} {r.reviewed}</p>)}</details>
+              <button onClick={()=>{
+                if(!window.confirm("Preserve this revision and open a new draft? Enter fresh results, evidence and review details."))return
+                const next={...v,committed:"No",workflow:"Testing",review:"Pending",verification:"Pending",finding:"",test:"",reference:"",reviewer:"",reviewed:"",observation:"",source:"",sourceVersion:"",expires:"",validation:"",result:"",retested:"",retest:"",closure:"",approver:"",verifier:"",progress:v.action?"Retest":"",reassessed:asOf}
+                U(l);choose(id);status("")
+                update({findings:{...l,revisions:[...(l.revisions||[]),{id,scope:l.scope,record:v,at:new Date().toISOString()}],entries:{...l.entries,[id]:next}}})
+              }}>Reassess</button>
+              {v.reassessed&&<p className="note">Supplementary assessment · {v.reassessed} · Prior result {l.revisions?.filter(r=>r.id===id).at(-1)?.record.finding||"Unknown"}. Check the rationale and record a new test and evidence reference.</p>}
               <details>
                 <summary>Worked example and evidence requirements</summary>
                 <p>{c.example}</p>
@@ -246,7 +257,7 @@ export default function Findings() {
                   [
                     "scope",
                     "Applicability",
-                    f === "pci-dss"
+                    f === "pci-dss" || f==="iso-22301" || f==="iso-27001"&&!id.startsWith("A.")
                       ? ["Applicable"]
                       : ["Applicable", "Excluded"],
                   ],
@@ -319,7 +330,7 @@ export default function Findings() {
                         </p>
                         <Inputs
                           fields={[
-                            ["source", "Source register"],
+                            ["source", "Source register"],["sourceVersion","Source version"],
                             ["custodian", "Record owner"],
                             ["assessor", "Test performed by"],
                             ["observation", "Observation date", "date"],
@@ -396,6 +407,7 @@ export default function Findings() {
                   ["risk", "Risk reference"],
                   ["start","Action start","date"],["blocked","Delivery blocked",["Yes","No"]],
                   ["dependency", "Dependencies"],
+                  ["programme","Programme"],["initiative","Initiative"],["investment","Investment estimate and currency"],
                   ["effort", "Estimated hours", "number"],
                   ["criteria", "Closure criteria"],
                   ["retest", "Retest results"],

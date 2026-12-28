@@ -135,7 +135,7 @@ export function Exercises() {
               aria-pressed={i === j}
             >
               <Icon />
-              {title} {done.includes(String(j)) ? "✓" : ""}
+              {["Cyber defence","Networking","GRC and assurance","Operational resilience","AI security","Executive decisions"][j]} · {title} {done.includes(String(j)) ? "✓" : ""}
             </button>
           );
         })}
