@@ -320,6 +320,12 @@ export async function xlsx(d: Data) {
       ...r.m.fields.map(([k]) => (tested ? v[k] || "" : "")),
     ]),
   );
+  sheet("Exposure history",
+    ["As of", "Scope revision", "Open", "Residual threshold", "At or above threshold", "Accepted", "Closed"],
+    r.l.history.flatMap(({at, baseline, exposure: e}) => e
+      ? [[at, baseline ?? "Unknown", e.open, e.threshold, e.escalated, e.accepted, e.closed]]
+      : []),
+  );
   sheet("Accepted exposure",["ID","Asset","Owner","Residual index /25","Review"],d.accepted.map(r=>[r.id,r.asset,r.owner,r.residualImpact*r.residualLikelihood,r.reviewDate]));
   sheet(
     "Open risks",
@@ -390,7 +396,7 @@ export async function pptx(d: Data) {
   deck.layout = "LAYOUT_WIDE";
   deck.author = "X1 Academic";
   function slide(title: string, lines: string[]) {
-    if (lines.length > 5 && (title === d.name || title === "Six-function Profiles")) {
+    if (lines.length > 5 && title === "Six-function Profiles") {
       for (let i = 0; i < lines.length; i += 5)
         slide(title + " · " + (1 + i / 5), lines.slice(i, i + 5));
       return;
@@ -425,13 +431,15 @@ export async function pptx(d: Data) {
       { x: 0.6, y: 6.9, w: 12, h: 0.35, fontSize: 12, color: "526575" },
     );
   }
-  slide(d.name, summary(d));
-  if(d.report.f==="nist-csf-2") slide("Six-function Profiles",pairedProfiles(d.report).map(g=>g.title+" · "+(g.n?g.current+" current / "+g.target+" target among "+g.n+" paired · "+g.gaps+" gaps":"Gaps unknown · no paired outcomes")))
+  const overview = [...d.report.summary];
+  overview[3] += " · " + d.accepted.length + " accepted exposures to review";
+  slide(d.name, overview);
   slide("Decision required", d.priorities);
   slide(
     "Whole engagement · coverage",
     coverage(d.report).map((x) => x.join("   ")),
   );
+  if(d.report.f==="nist-csf-2") slide("Six-function Profiles",pairedProfiles(d.report).map(g=>g.title+" · "+(g.n?g.current+" current / "+g.target+" target among "+g.n+" paired · "+g.gaps+" gaps":"Gaps unknown · no paired outcomes")))
   if (d.report.l.decisions?.length)
     slide(
       "Management responses · self-reported",
