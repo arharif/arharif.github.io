@@ -1,3 +1,4 @@
+import {Programme} from "./Programme";
 import {pairedProfiles} from "./intelligence";
 import { useState } from "react";
 import { Field, Title, useDesk } from "./shared";
@@ -135,12 +136,12 @@ export function Roadmap() {
           Implementation
         </a>
       </Title>
-      <Actions rows={intelligence(p).actions} />
+      <Programme/><Actions rows={intelligence(p).actions} />
     </>
   );
 }
 function Actions({ rows }: { rows: Rows }) {
-  const { link } = useDesk();
+  const { link, p } = useDesk();
   const [owner, set] = useState(""),
     [phase, stage] = useState(""),
     [cell, selectCell] = useState("");
@@ -149,7 +150,7 @@ function Actions({ rows }: { rows: Rows }) {
       ? "Closed"
       : !row.v.due
         ? "Undated"
-        : row.v.due < today()
+        : row.v.due < (p.caseDate||today())
           ? "Overdue"
           : "Scheduled";
   const key = (r: Rows[number]) =>
@@ -230,7 +231,7 @@ function Actions({ rows }: { rows: Rows }) {
         <details className="milestone" key={id}>
           <summary>
             {v.due || "Undated"}{" "}
-            {open && v.due && v.due < today() ? "· Overdue" : ""} · {id} ·{" "}
+            {open && v.due && v.due < (p.caseDate||today()) ? "· Overdue" : ""} · {id} ·{" "}
             {v.priority || "Unprioritised"} · {v.owner || "Unassigned"} ·{" "}
             {open
               ? v.progress === "Closed"
@@ -259,7 +260,7 @@ function Actions({ rows }: { rows: Rows }) {
   );
 }
 function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
-  const { link } = useDesk();
+  const { link, p } = useDesk();
   const { f, l } = data;
   const tests = rows.filter((r) => r.tested);
   if (!tests.length || f === "pci-dss") return null;
@@ -370,7 +371,7 @@ function DecisionView({ data, rows }: { data: Report; rows: Rows }) {
   if (f === "dora")
     return (
       <>
-        <h3>Critical function dependencies</h3>
+        <h3>Critical function dependencies</h3>{tests.filter(r=>r.v.rto&&r.v.restore).map(r=>record(r.id,comparison("Exercise RTO",r.v.restore,r.v.rto,"min")))}
         {counts(tests, "service").map(([service, n]) => {
           const dependencies = tests.filter((r) => r.v.service === service);
           return (
@@ -889,7 +890,7 @@ export function Intelligence({ data }: { data: Report }) {
       <section className="panel">
         <h2>Review history</h2>
         <button
-          disabled={l.history.length >= 120}
+          disabled={!!p.caseDate||l.history.length >= 120}
           onClick={() =>
             update({
               findings: {

@@ -10,6 +10,7 @@ type Data = {
   framework: string;
   report: Report;
   risks: Project["risks"];
+  accepted: Project["risks"];
   governance: NonNullable<Project["governance"]>;
   tasks: Array<Project["tasks"][number] & { rate: number }>;
 };
@@ -25,7 +26,7 @@ const coverage = (r: Report): string[][] => [
     fraction(r.metrics.verified, r.metrics.assessed),
   ],
 ];
-const summary = (d: Data) => d.report.summary;
+const summary = (d: Data) => [...d.report.summary,d.accepted.length+" accepted exposures · review separately"];
 export async function xlsx(d: Data) {
   const Excel = (await import("exceljs")).default,
     book = new Excel.Workbook();
@@ -315,6 +316,7 @@ export async function xlsx(d: Data) {
       ...r.m.fields.map(([k]) => (tested ? v[k] || "" : "")),
     ]),
   );
+  sheet("Accepted exposure",["ID","Asset","Owner","Residual index /25","Review"],d.accepted.map(r=>[r.id,r.asset,r.owner,r.residualImpact*r.residualLikelihood,r.reviewDate]));
   sheet(
     "Open risks",
     [

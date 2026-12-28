@@ -247,7 +247,7 @@ export function Planner() {
   return (
     <>
       <Title
-        title="Remediation roadmap"
+        title="Implementation schedule"
         sub={
           analysis.gaps.length +
           " below target · " +

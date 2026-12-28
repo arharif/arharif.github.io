@@ -1,3 +1,4 @@
+import {Assets} from "./Assets";
 import {isOpenRisk} from "../workspace/risk.ts";
 import {MethodScope} from "./Findings";
 import {management} from "./intelligence";
@@ -41,6 +42,7 @@ export function Scope() {
           Assess controls <ArrowRight />
         </a>
       </Title>
+      <Assets/>
       <div className="grid wide">
         <div className="panel">
           <h2>Organisation & boundaries</h2>
@@ -732,6 +734,10 @@ export function Risks() {
           <Matrix />
           <section className="panel">
           <h2>Service dependencies</h2><div className="dep-chain">{[pro.service||"Service unknown",pro.assets||"Assets unknown",pro.dependencies||"Dependencies unknown"].map((v,i)=><span key={i}>{v}</span>)}</div>
+          <h2>Exposure and tolerance</h2>
+          <label>Escalate from (X1 ordinal index)<select value={pro.threshold} onChange={e=>update({professional:{...pro,threshold:Number(e.target.value)}})}>{Array.from({length:21},(_,i)=><option key={i}>{i+5}</option>)}</select></label>
+          <p>{open.filter(r=>residualScore(r)>=pro.threshold).length} / {open.length} open at or above tolerance. Accepted exposure remains subject to review.</p>
+          {p.risks.filter(r=>r.status==="Accepted").map(r=><a className="entry" key={r.id} href={link("risks",r.id)}>Accepted · {r.asset} · {residualScore(r)}/25 · {r.owner} · {r.reviewDate||"Review unscheduled"}</a>)}
           <h2>Open exposure</h2><p>Inherent → residual · ordinal scores out of 25</p>
           {open.length?open.slice(0,5).map(r=><a key={r.id} className="entry" href={link("risks",r.id)}>{r.asset} · {r.threat}<progress aria-label={r.id+" residual"} value={residualScore(r)} max="25"/> {inherentScore(r)} → {residualScore(r)}</a>):<p>Exposure unknown. No open risks recorded.</p>}
           <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p></section>

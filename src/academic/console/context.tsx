@@ -32,18 +32,21 @@ import { consoleProjectKey, markPersonalProjectSaved } from "./savedProjects";
 const Store = createContext<Context | null>(null);
 export function ProjectProvider({
   framework,
+  snapshot,
+  practiceCopy=false,
   openDemo = false,
   openPersonal = false,
   children,
 }: {
   framework: Framework;
+  snapshot?:Project; practiceCopy?:boolean;
   openDemo?: boolean;
   openPersonal?: boolean;
   children: ReactNode;
 }) {
   const id = new URLSearchParams(location.search).get("engagement");
   const named = id && /^[0-9a-f-]{36}$/.test(id) && !openDemo;
-  const key = consoleProjectKey(framework)+(named ? ":engagement:"+id : "");
+  const key = consoleProjectKey(framework)+(practiceCopy ? ":case-copy-v4" : named ? ":engagement:"+id : "");
   const cache = useRef<Partial<Record<Mode, Project>>>({});
   const last = useRef<Partial<Record<Mode, string | null>>>({});
   function read(mode: Mode) {
@@ -68,6 +71,7 @@ export function ProjectProvider({
     return (cache.current[mode] = p);
   }
   const [initial] = useState(() => {
+    if(snapshot)return {p:snapshot,notice:""};
     try {
       return {
         p: read(!openPersonal && (openDemo || localStorage.getItem(key) === "demo") ? "demo" : "work"),
@@ -94,6 +98,7 @@ export function ProjectProvider({
   },[persistence]);
   const [pending, setPending] = useState<Context["pending"]>(null);
   function commit(p: Project, notice = "") {
+    if(snapshot){notify("Read-only case. Copy to practice to make changes.");return}
     p.identity ??= {id:crypto.randomUUID(),created:new Date().toISOString(),framework:p.framework,demo:p.demo};
     const mode = p.demo ? "demo" : "work";
     cache.current[mode] = p;
@@ -141,7 +146,7 @@ export function ProjectProvider({
   }
   const consumedDemoRequest = useRef(false);
   useEffect(() => {
-    if (!openPersonal) return;
+    if (snapshot||!openPersonal) return;
     if (current.current.demo) switchMode("work");
     else if (!initial.notice) {
       // Remember a personal selection without creating an untouched project.
@@ -149,7 +154,7 @@ export function ProjectProvider({
     }
   }, [openPersonal]);
   useEffect(() => {
-    if (!openDemo) {
+    if (snapshot||!openDemo) {
       consumedDemoRequest.current = false;
     } else if (!consumedDemoRequest.current) {
       consumedDemoRequest.current = true;
@@ -227,12 +232,14 @@ export function ProjectProvider({
       value={{
         project,persistence,retry:()=>commit(current.current),
         change: (update) => {
+          if(snapshot){notify("Read-only case. Copy to practice to make changes.");return}
           const before = current.current;
           const next = update(before);
           if(before.findings && before.findings===next.findings &&
-            (next.name!==before.name || next.scope!==before.scope || next.trustCategories!==before.trustCategories ||
+            (next.assets!==before.assets || next.name!==before.name || next.scope!==before.scope || next.trustCategories!==before.trustCategories ||
             (["service","assets","dependencies"] as const).some(k=>before.professional?.[k]!==next.professional?.[k])))
-            next.findings=invalidate(before.findings);
+            {next.findings=invalidate(before.findings);next.scopeReview=undefined;}
+          if(next.findings?.baseline!==before.findings?.baseline)next.scopeReview=undefined;
           const result = next.assessments === before.assessments && next.risks === before.risks && next.scope === before.scope && next.trustCategories===before.trustCategories
             ? next
             : syncPlan(next, before);

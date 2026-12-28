@@ -21,7 +21,8 @@ import {
   Download,
 } from "lucide-react";
 import { ProjectProvider, downloadProject } from "../console/context";
-import { names } from "../console/editions";
+import { completedCase } from "./completed";
+import {frameworkIds, names } from "../console/editions";
 import { useTheme, useTone } from "@/lib/theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
@@ -49,6 +50,7 @@ const Sandbox = lazy(() => import("./Labs").then(m => ({default: m.Sandbox})));
 import "./professional.css";
 import "./practice.css";
 import "./sovereign.css";
+import "./integrated.css";
 const Executive = lazy(() =>
   import("./Executive").then((m) => ({ default: m.Executive })),
 );
@@ -83,7 +85,8 @@ const views = {
   monitor: Dashboard,
   risks: Risks,
   evidence: Evidence,
-  plan: Planner,
+  plan: lazy(()=>import("./Plan")),
+  delivery: Planner,
   implement: Planner,
   twins: Twins,
   network: Sandbox,
@@ -97,6 +100,11 @@ export default function Professional({children}:{children?:React.ReactNode}) {
     { f, demo, desk } = route(search, pathname);
   const params = new URLSearchParams(search);
   const slot = params.get("engagement");
+  if(params.has("standard")&&!frameworkIds.some(k=>k===params.get("standard")))
+    return <main className="xpro"><h1>Framework unavailable</h1><a href={url("frameworks")}>Browse frameworks</a></main>
+  const snapshot=demo&&params.get("case")==="completed-v4"
+  const copy=demo&&params.get("case")==="practice-v4"
+  if(copy&&!safeStorage.get(consoleProjectKey(f)+":case-copy-v4-demo"))return <main className="xpro"><h1>Practice copy unavailable on this device</h1><a href={url("workspaces")}>Workspaces</a></main>
   if (slot !== null) {
     const key = consoleProjectKey(f) + ":engagement:" + slot + "-work";
     if (
@@ -124,6 +132,8 @@ export default function Professional({children}:{children?:React.ReactNode}) {
   return (
     <ProjectProvider
       key={f + demo + search + pathname}
+      snapshot={snapshot?completedCase(f):undefined}
+      practiceCopy={copy}
       framework={f}
       openDemo={project && demo}
       openPersonal={project && !demo}
@@ -148,6 +158,20 @@ function Frame({children}:{children?:React.ReactNode}) {
     resetDemo,
     startBlank,
   } = useDesk();
+  const snapshot = p.demo && new URLSearchParams(location.search).get("case")==="completed-v4"
+  const [copyError,showError]=useState("")
+  function copyCase(){
+    const key=consoleProjectKey(f)+":case-copy-v4-demo"
+    try{
+      const saved=localStorage.getItem(key)
+      if(!window.confirm(saved?"Resume your existing practice copy? It will be preserved.":"Create a separate editable copy on this device?"))return
+      if(saved===null){
+        const copy={...p,identity:{...p.identity,id:crypto.randomUUID()},caseDate:undefined}
+        localStorage.setItem(key,JSON.stringify(copy))
+      }
+      navigate(url("assess",f,true)+"&case=practice-v4")
+    }catch{showError("Storage unavailable. Export a backup and check available space.")}
+  }
   const rail = (mobile: boolean) => (
     <aside className="rail" id={mobile ? "drawer-rail" : "main-rail"}>
       {mobile && (
@@ -235,6 +259,7 @@ function Frame({children}:{children?:React.ReactNode}) {
         "href",
         "https://arharif.github.io" + location.pathname.replace(/\/$/, ""),
       );
+    document.querySelector('meta[name=robots]')?.setAttribute("content",location.search||desk!=="home"?"noindex,nofollow":"index,follow,max-image-preview:large")
     document.title =
       (desk === "home" ? "Overview" : label(desk)) + " · X1 Academic";
     document
@@ -358,12 +383,12 @@ function Frame({children}:{children?:React.ReactNode}) {
                 <div>
                   <b>{names[f]}</b>
                   <span className="chip">
-                    {p.demo ? "Fictional demo" : "Personal workspace"}
+                    {snapshot?"Completed fictional demo · "+p.caseDate:p.demo ? "Fictional demo · Guided practice" : "Personal workspace"}
                   </span>
-                  　<small role="status">{persistence}</small>
+                  　<small role="status">{snapshot?"Read only · Simulated reviews and history":persistence}</small>
                 </div>
                 <div className="line">
-                  <details>
+                  {snapshot?<><button className="primary" onClick={copyCase}>Copy to practice</button>{copyError&&<span role="alert">{copyError}</span>}</>:<details>
                     <summary>Project tools</summary>
                     <div className="menu">
                       <nav className="tool-links" aria-label="Planning tools">
@@ -371,7 +396,7 @@ function Frame({children}:{children?:React.ReactNode}) {
                         {[
                           "ratings",
                           "maturity",
-                          "plan",
+                          "delivery",
                           "implement",
                           "monitor",
                         ].map((t, i) => (
@@ -415,7 +440,7 @@ function Frame({children}:{children?:React.ReactNode}) {
                         {p.demo ? "personal project" : "fictional case"} →
                       </a>
                     </div>
-                  </details>
+                  </details>}
                   <button onClick={() => downloadProject(p)}>
                     <Download /> Backup
                   </button>

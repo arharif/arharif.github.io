@@ -31,6 +31,9 @@ export function url(
     })
   );
 }
+export function completedUrl(f:Framework,desk="board"){
+ return url(desk,f,true)+"&case=completed-v4"
+}
 export function route(search: string, path: string) {
   const params = new URLSearchParams(search),
     f = params.get("standard") as Framework;
@@ -77,7 +80,8 @@ export function useDesk() {
       },
     }));
   const slot=new URLSearchParams(search).get("engagement");
-  const suffix=slot&&/^[0-9a-f-]{36}$/.test(slot)&&!p.demo?"&engagement="+slot:"";
+  const variant=new URLSearchParams(search).get("case");
+  const suffix=p.demo&&["completed-v4","practice-v4"].includes(variant||"")?"&case="+variant:slot&&/^[0-9a-f-]{36}$/.test(slot)&&!p.demo?"&engagement="+slot:"";
   const link = (d: string, id = "", filter = "") =>
     url(d, f, p.demo, id, filter)+([ ...work,"learn","academy","executive"].includes(d)?suffix:"");
   const classic = (view: string) => {
@@ -225,7 +229,7 @@ export const work = [
   "ratings","maturity","roadmap",
   "risks",
   "evidence",
-  "plan",
+  "plan","delivery",
   "implement",
   "monitor","board",
 ];
@@ -233,7 +237,7 @@ export function Tabs() {
   const { link, desk } = useDesk();
   return (
     <nav className="tabs" aria-label="Project navigation">
-      {["learn","scope","assess","evidence","risks","roadmap","board"].map((d) => (
+      {["learn","plan","scope","assess","evidence","risks","roadmap","board"].map((d) => (
         <a
           href={link(d)}
           key={d}

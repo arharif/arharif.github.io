@@ -1,0 +1,214 @@
+:root:is(
+    [data-palette="sovereign-navy"],
+    [data-palette="emerald-accord"],
+    [data-palette="royal-amethyst"]
+  )
+  .xpro {
+  --paper: #fff;
+}
+.xpro .timeline,
+.xpro .packages article {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.xpro .timeline {
+  grid-template-columns: 190px minmax(0, 1fr);
+}
+.xpro .period {
+  display: flex;
+  justify-content: space-between;
+}
+.xpro .time-track {
+  position: relative;
+  height: 45px;
+  background: var(--bg);
+}
+.xpro .time-track :is(button, i, .marker) {
+  position: absolute;
+  display: block;
+}
+.xpro .time-track button {
+  top: 0;
+  padding: 0;
+  min-height: 30px;
+  min-width: 12px;
+  overflow: hidden;
+  font-size: 11px;
+  background: var(--accent);
+  color: var(--paper);
+  touch-action: none;
+  cursor: move;
+  border: 0;
+  border-radius: 3px;
+}
+.xpro .time-track button:not(.diamond) {
+  border-right: 5px double var(--paper);
+}
+.xpro .time-track .diamond {
+  font-size: 18px;
+  color: var(--accent);
+  background: none;
+  min-width: 16px;
+}
+.xpro .time-track i {
+  bottom: 4px;
+  height: 5px;
+  background: var(--muted);
+}
+.xpro .time-track .marker {
+  width: 2px;
+  height: 100%;
+  background: var(--bad);
+}
+.xpro .packages article {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+}
+.xpro .editable table {
+  table-layout: auto;
+  width: max-content;
+  min-width: 100%;
+}
+.xpro .editable td {
+  padding: 6px;
+  vertical-align: top;
+  max-width: 245px;
+}
+.xpro .editable :is(input, select) {
+  width: 155px;
+  min-height: 40px;
+  padding: 7px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  background-color: var(--paper);
+  color: var(--ink);
+}
+.xpro .editable th[scope="row"] {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+  z-index: 1;
+}
+.xpro .editable .f-good {
+  background: #ddf1e6;
+  color: #104a36;
+}
+.xpro .editable .f-watch {
+  background: #fff0ce;
+  color: #694116;
+}
+.xpro .editable select:disabled,
+.xpro .editable input:disabled {
+  opacity: 1;
+}
+.xpro .card-actions {
+  flex-wrap: wrap;
+}
+.xpro .pro-steps {
+  flex-wrap: wrap;
+}
+.xpro .pro-steps a {
+  min-width: 74px;
+}
+.xpro .surface,
+.xpro .surface main,
+.xpro .panel,
+.xpro .assessment-register > div {
+  min-width: 0;
+}
+.xpro .register-scroll {
+  overflow: auto;
+  max-width: 100%;
+  scroll-padding-inline-start: 124px;
+}
+.xpro .tabs a {
+  white-space: nowrap;
+}
+.xpro .tabs {
+  overflow-x: auto;
+}
+.xpro .quick-labs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: var(--gap);
+}
+.xpro .quick-labs button {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+  height: auto;
+  width: 100%;
+  margin: 3px 0;
+  gap: 12px;
+  min-height: 46px;
+}
+.xpro .quick-labs button[aria-pressed="true"] {
+  box-shadow: inset 4px 0 var(--accent);
+  background: var(--wash);
+}
+.xpro .quick-labs svg,
+.xpro .practice-card > svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.xpro .practice-card > svg {
+  width: 40px;
+  height: 40px;
+  margin: 18px 0 0 18px;
+  stroke-width: 1.4;
+}
+.xpro .lab-grid .practice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.xpro .lab-grid .practice-card > div {
+  width: 100%;
+}
+.xpro .quick-labs .diagram {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 18px 0;
+}
+.xpro .diagram b {
+  border: 1px solid var(--line);
+  padding: 8px;
+  border-radius: 4px;
+  background: var(--bg);
+}
+@media (max-width: 850px) {
+  .xpro .packages article,
+  .xpro .quick-labs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .xpro .editable th[scope="row"] {
+    position: static;
+  }
+  .xpro .register-scroll {
+    scroll-padding: 0;
+  }
+}
+@media print {
+  .xpro .rail,
+  .xpro header,
+  .site-guide,
+  .xpro .tabs,
+  .xpro button,
+  .xpro .menu,
+  .xpro form {
+    display: none !important;
+  }
+  .xpro .surface,
+  .xpro {
+    display: block !important;
+    margin: 0;
+    width: 100%;
+  }
+  .xpro .panel {
+    break-inside: avoid;
+  }
+}

@@ -98,7 +98,7 @@ export default function Board() {
       : report.recommendation,
     capacity,
     reviewDate
-      ? (reviewDate < today()
+      ? (reviewDate < (p.caseDate??today())
           ? "Review overdue since "
           : "Next risk review · ") + reviewDate
       : "Review unscheduled",
@@ -108,7 +108,7 @@ export default function Board() {
     name: p.name,
     framework: report.heading,
     report,
-    risks,
+    risks, accepted:p.risks.filter(r=>r.status==="Accepted"),
     governance: g,
     tasks,
   };
@@ -166,6 +166,7 @@ export default function Board() {
         title="Executive Intelligence"
         sub={report.heading + " · " + report.m.title}
       >
+        <button className="btn" onClick={()=>window.print()}>Print brief</button>
         <button className="btn" onClick={() => output("xlsx")}>
           Excel workpapers
         </button>
@@ -209,6 +210,14 @@ export default function Board() {
           </p>
         </div>
       </section>
+      <div className="line panel">
+      <a href={link("scope")}>{t.total} selected / {report.indexed} indexed · {t.na+t.excluded} exclusions</a>
+      <a href={link("assess")}>{t.assessed} tested / {t.applicable} applicable</a>
+      <a href={link("evidence")}>{report.supported} with metadata / {t.assessed} tested</a>
+      <a href={link("risks")}>{p.risks.filter(r=>r.status==="Accepted").length} accepted exposures</a>
+      <a href={link("roadmap")}>{report.open} open actions</a>
+      </div>
+      <p>Educational selection only. Reviews are {p.demo?"simulated":"self-reported"}. Exports cover the full selection. Filters below apply to the analysis only.</p>
       <Intelligence data={report} />
       <div className="grid wide">
         <section className="panel">

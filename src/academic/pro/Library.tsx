@@ -1,3 +1,4 @@
+import {completedUrl} from "./shared";
 import {isEnterpriseFramework} from "../enterprise/workpapers";
 import {lazy} from "react";
 import {isOpenRisk} from "../workspace/risk.ts";
@@ -342,7 +343,8 @@ export function Home() {
         title="Build cybersecurity expertise, in practice."
         sub="Learn standards, assess risk and build operational resilience."
       >
-        <a className="btn demo" href={url("assess", p.framework, true)}>
+        <a className="btn demo" href={completedUrl(p.framework)}>View completed demo</a>
+        <a className="btn" href={url("assess", p.framework, true)}>
           Try guided demo <ArrowRight />
         </a>
       </Title>
@@ -421,6 +423,7 @@ export function Home() {
         <h3>Practice workflow</h3>
         {[
           BookOpen,
+          Layers,
           Scan,
           ClipboardCheck,
           ShieldCheck,
@@ -430,19 +433,20 @@ export function Home() {
         ].map((Icon, i) => {
           const d = [
             "learn",
+            "plan",
             "scope",
             "assess",
             "evidence",
-            "plan",
-            "implement",
-            "monitor",
+            "risks",
+            "roadmap",
+            "board",
           ][i];
           return (
             <a key={d} href={url(d, p.framework, p.demo)}>
               <i>
                 <Icon />
               </i>
-              {d === "evidence" ? "Validate" : label(d)}
+              {d === "board" ? "Boardroom" : label(d)}
             </a>
           );
         })}
@@ -662,7 +666,8 @@ export function Catalogue() {
                 </span>
               </a>
               <div className="card-actions">
-                <a className="btn demo" href={url("assess", f, true)}>
+                <a className="btn demo" href={completedUrl(f)}>View completed demo</a>
+                <a className="btn" href={url("assess", f, true)}>
                   Try guided demo
                 </a>
                 <a className="btn" href={url("scope", f)}>
@@ -706,7 +711,8 @@ export function Learn() {
         <a className="btn" href={link("executive")}>
           Executive overview
         </a>
-        <a className="btn demo" href={url("assess", f, true)}>
+        <a className="btn demo" href={completedUrl(f)}>View completed demo</a>
+                <a className="btn" href={url("assess", f, true)}>
           Try guided demo
         </a>
         <a className="btn primary" href={url("scope", f)}>
@@ -843,8 +849,9 @@ export function Workspaces() {
                   ? "Resume"
                   : "Start project"}
               </a>
-              <a className="btn demo" href={url("assess", f, true)}>
-                Try case
+              <a className="btn demo" href={completedUrl(f)}>View completed demo</a>
+                <a className="btn" href={url("assess", f, true)}>
+                Guided practice
               </a>
             </div>
           </section>

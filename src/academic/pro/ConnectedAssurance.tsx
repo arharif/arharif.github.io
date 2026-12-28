@@ -204,11 +204,11 @@ export function ConnectedAssurance() {
       <h2>Evidence register</h2>
       <p>Collect → Reference → Evaluate → Review</p>
       <label>Search evidence<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
-      <p>Use sanitised metadata only. Never paste confidential records or credentials.</p>
+      <p>Collect → Reference → Evaluate → Review. Select a reference to inspect the linked test.</p><p>Use sanitised metadata only. Never paste confidential records or credentials.</p>
       <div className="register-scroll" tabIndex={0} role="region" aria-label="Evidence records">
       <table><thead><tr>{["Evidence ID","Reference","Source","Owner","Observed","Expires","Review","Support"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
       <tbody>{report.evidence.filter(({id,v})=>[f+"/"+id,id,f,v.reference,v.source,v.custodian,v.test,v.review].join(" ").toLowerCase().includes(query.trim().toLowerCase())).map(({id,v,support})=><tr key={id}>
-      <th scope="row"><a className="external" href={link("assess",id)}>{f}/{id}</a></th><td>{v.reference}</td><td>{v.source||"Unknown"}</td><td>{v.custodian||"Unassigned"}</td><td>{v.observation||"Unknown"}</td><td>{v.expires||"Unknown"}</td><td>{v.review||"Pending"}</td><td>{support}</td></tr>)}</tbody></table></div>
+      <th scope="row"><a className="external" href={link("assess",id)}>{f}/{id}</a></th><td>{v.reference}</td><td>{v.source||"Unknown"}</td><td>{v.custodian||"Unassigned"}</td><td>{v.observation||"Unknown"}</td><td>{v.expires||"Unknown"}</td><td>{v.review||"Pending"}</td><td>{v.expires&&v.expires<(p.caseDate||today())?"Stale · refresh required":support}</td></tr>)}</tbody></table></div>
       <p>
         {report.metrics.assessed
           ? report.supported +

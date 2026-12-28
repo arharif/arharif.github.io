@@ -1,0 +1,549 @@
+import { useState } from "react";
+import { useDesk, Title, Field, Metrics, num } from "./shared";
+import { today } from "../studio/model";
+import { editions } from "../console/editions";
+import {
+  day,
+  shift,
+  template,
+  engagement,
+  scheduleError,
+  workload,
+  csv,
+  type Package,
+  type Engagement,
+} from "./engagement";
+import { Planner } from "./Planner";
+
+export function downloadTable(name: string, rows: (string | number)[][]) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob(["\ufeff" + csv(rows)], { type: "text/csv;charset=utf-8" }),
+  );
+  a.download = name + ".csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+export default function Plan() {
+  const { p, f, update, link } = useDesk(),
+    now = p.caseDate || today(),
+    model = p.engagement;
+  const [week, W] = useState(model?.tasks[0]?.start || now),
+    [zoom, Z] = useState("Week"),
+    [error, E] = useState(""),
+    [draft, D] = useState<Package>(),
+    [previous, U] = useState<Engagement>();
+  const [drag, G] = useState<{
+    id: string;
+    x: number;
+    resize: boolean;
+    scale: number;
+  }>();
+  const commit = (m: Engagement) => {
+    const issue = scheduleError(m.tasks);
+    if (
+      issue ||
+      !engagement.safeParse(m).success ||
+      m.tasks.some((t) => t.finished > now)
+    ) {
+      E(issue || "Check capacity, completion dates and task limits.");
+      return false;
+    }
+    E("");
+    U(model);
+    update({ engagement: m });
+    return true;
+  };
+  const rows = model?.tasks || [],
+    total = (key: "estimate" | "actual") =>
+      rows.reduce((n, t) => n + t[key], 0);
+  const work = model ? workload(model, week) : [],
+    sum = (key: "hours" | "planned") => work.reduce((n, r) => n + r[key], 0);
+  const from = Math.min(
+    ...[...rows, ...(model?.baseline || [])].map((t) => day(t.start)),
+    day(rows[0]?.start || now),
+  );
+  const span = Math.max(
+    1,
+    Math.max(
+      ...[...rows, ...(model?.baseline || [])].map((t) => day(t.end)),
+      from,
+    ) -
+      from +
+      1,
+  );
+  const unit = zoom === "Day" ? 1 : zoom === "Week" ? 7 : 30;
+  const pos = (t: Package) => ({
+    left: (100 * (day(t.start) - from)) / span + "%",
+    width: (100 * (day(t.end) - day(t.start) + 1)) / span + "%",
+  });
+  function exportPlan() {
+    const fields = [
+      "id",
+      "title",
+      "owner",
+      "consult",
+      "start",
+      "end",
+      "estimate",
+      "actual",
+      "percent",
+      "after",
+      "deliverable",
+      "notes",
+      "finished",
+    ] as const;
+    downloadTable(f + "-engagement", [
+      [
+        p.demo ? "Fictional" : "Internal",
+        p.name,
+        editions[f].edition,
+        now,
+        "Hours · seven calendar days from " + week,
+      ],
+      [...fields, "Blocked", "Milestone", "Baseline start", "Baseline end"],
+      ...rows.map((t) => {
+        const b = model?.baseline.find((x) => x.id === t.id);
+        return [
+          ...fields.map((k) => t[k]),
+          String(t.blocked),
+          String(t.milestone),
+          b?.start || "",
+          b?.end || "",
+        ];
+      }),
+      ["Role", "Planned hours", "Capacity hours"],
+      ...work.map((w) => [w.owner, w.planned, w.hours]),
+    ]);
+  }
+  return (
+    <>
+      <Title title="Engagement plan" sub={p.name + " · " + editions[f].edition}>
+        <a className="btn" href={link("scope")}>
+          Define scope →
+        </a>
+        {model && (
+          <button onClick={exportPlan}>Export schedule & resources</button>
+        )}
+      </Title>
+      {error && (
+        <p className="note" role="alert">
+          {error}
+        </p>
+      )}
+      {!model ? (
+        <section className="panel">
+          <h2>Schedule the assessment</h2>
+          <p>
+            Start with six work packages and adjust the assumptions to your
+            team. Remediation is managed in Roadmap.
+          </p>
+          <button className="primary" onClick={() => commit(template(f, now))}>
+            Use engagement template
+          </button>
+        </section>
+      ) : (
+        <>
+          <Metrics
+            data={[
+              [rows.length, "Work packages"],
+              [
+                num(total("actual")) + " / " + num(total("estimate")),
+                "Actual / planned hours",
+              ],
+              [
+                rows.filter((t) => t.end < now && !t.finished).length,
+                "Overdue",
+              ],
+              [rows.filter((t) => t.blocked).length, "Blocked"],
+            ]}
+          />
+          <details className="panel" open={!model.objective}>
+            <summary>
+              Project charter ·{" "}
+              {model.objective || "Define objectives and constraints"}
+            </summary>
+            <div className="formgrid">
+              {(["objective", "lead", "sponsor", "constraints"] as const).map(
+                (k) => (
+                  <Field
+                    key={k}
+                    name={
+                      k === "constraints"
+                        ? "Constraints and budget assumptions"
+                        : k
+                    }
+                    value={model[k]}
+                    set={(x) => commit({ ...model, [k]: x })}
+                  />
+                ),
+              )}
+            </div>
+          </details>
+          <section className="panel">
+            <div className="line spread">
+              <h2>Delivery timeline</h2>
+              <Field
+                name="Time scale"
+                options={["Day", "Week", "Month"]}
+                value={zoom}
+                set={Z}
+              />
+              <button
+                onClick={() =>
+                  D({
+                    id: crypto.randomUUID(),
+                    title: "New work package",
+                    start: now,
+                    end: now,
+                    owner: "",
+                    after: "",
+                    notes: "",
+                    deliverable: "",
+                    estimate: 0,
+                    actual: 0,
+                    percent: 0,
+                    consult: "",
+                    finished: "",
+                    milestone: false,
+                    blocked: false,
+                  })
+                }
+              >
+                Add work package
+              </button>
+              <button
+                disabled={!previous}
+                onClick={() => previous && commit(previous)}
+              >
+                Undo schedule edit
+              </button>
+            </div>
+            <p>
+              As of {now} · Baseline {model.revision} in grey · Drag the bar to
+              move, the right edge to resize, or select the task to edit dates.
+              One month displays 30 days.
+            </p>
+            <div
+              className="register-scroll"
+              tabIndex={0}
+              role="region"
+              aria-label="Engagement timeline"
+            >
+              <div
+                style={{
+                  minWidth: Math.max(
+                    600,
+                    Math.min(9000, (span * 82) / unit + 205),
+                  ),
+                }}
+              >
+                <div className="timeline">
+                  <b>Work package</b>
+                  <div className="period">
+                    {Array.from(
+                      { length: Math.min(105, Math.ceil(span / unit)) },
+                      (_, i) => (
+                        <small key={i}>
+                          {shift(
+                            new Date(from * 86400000)
+                              .toISOString()
+                              .slice(0, 10),
+                            Math.floor(
+                              i * unit * Math.max(1, span / (unit * 105)),
+                            ),
+                          ).slice(5)}
+                        </small>
+                      ),
+                    )}
+                  </div>
+                </div>
+                {rows.map((t, i) => {
+                  const b = model.baseline.find((r) => r.id === t.id);
+                  return (
+                    <div className="timeline" key={t.id}>
+                      <button onClick={() => D(t)}>
+                        {i + 1}. {t.title}
+                      </button>
+                      <div className="time-track">
+                        {b && <i style={pos(b)} />}
+                        {day(now) >= from && day(now) < from + span && (
+                          <span
+                            className="marker"
+                            style={{
+                              left: ((day(now) - from) / span) * 100 + "%",
+                            }}
+                          />
+                        )}
+                        <button
+                          className={t.milestone ? "diamond" : ""}
+                          style={pos(t)}
+                          aria-label={"Edit " + t.title}
+                          title={
+                            t.start + " – " + t.end + " · " + t.percent + "%"
+                          }
+                          onPointerDown={(e) => {
+                            e.currentTarget.setPointerCapture(e.pointerId);
+                            G({
+                              x: e.clientX,
+                              id: t.id,
+                              scale:
+                                span /
+                                e.currentTarget.parentElement!.clientWidth,
+                              resize:
+                                !t.milestone &&
+                                e.currentTarget.getBoundingClientRect().right -
+                                  e.clientX <
+                                  12,
+                            });
+                          }}
+                          onPointerCancel={() => G(undefined)}
+                          onPointerUp={(e) => {
+                            if (drag?.id !== t.id) return;
+                            const delta = Math.round(
+                              (e.clientX - drag.x) * drag.scale,
+                            );
+                            G(undefined);
+                            if (delta)
+                              commit({
+                                ...model,
+                                tasks: rows.map((x) =>
+                                  x === t
+                                    ? {
+                                        ...t,
+                                        start: drag.resize
+                                          ? t.start
+                                          : shift(t.start, delta),
+                                        end: shift(t.end, delta),
+                                      }
+                                    : x,
+                                ),
+                              });
+                            else D(t);
+                          }}
+                          onClick={(e) => {
+                            if (!e.detail) D(t);
+                          }}
+                        >
+                          {t.milestone ? "◆" : t.percent + "%"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="packages">
+              {rows.map((t, i) => (
+                <article key={t.id}>
+                  <button onClick={() => D(t)}>{t.title}</button>
+                  <small>
+                    {t.owner || "Assign owner"} · {t.actual}/{t.estimate} h ·{" "}
+                    {t.percent}% {t.blocked ? " · Blocked" : ""}
+                    {!t.finished && t.end < now ? " · Overdue" : ""}
+                  </small>
+                  <span>
+                    {t.start} → {t.end}{" "}
+                    {t.finished && " · Delivered " + t.finished}
+                  </span>
+                  <small>
+                    {t.after &&
+                      "After " + rows.find((x) => x.id === t.after)?.title}{" "}
+                    · {t.deliverable}
+                  </small>
+                  <div className="line">
+                    {[-1, 1].map((n) => (
+                      <button
+                        key={n}
+                        disabled={!rows[i + n]}
+                        aria-label={
+                          (n < 0 ? "Move up " : "Move down ") + t.title
+                        }
+                        onClick={() => {
+                          const tasks = rows.slice();
+                          tasks.splice(i, 1);
+                          tasks.splice(i + n, 0, t);
+                          commit({ ...model, tasks });
+                        }}
+                      >
+                        {n < 0 ? "↑" : "↓"}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() =>
+                        window.confirm("Remove this package?") &&
+                        commit({ ...model, tasks: rows.filter((x) => x !== t) })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <button
+              onClick={() =>
+                window.confirm(
+                  "Replace the comparison baseline with this schedule?",
+                ) &&
+                commit({
+                  ...model,
+                  baseline: rows,
+                  revision: model.revision + 1,
+                })
+              }
+            >
+              Capture baseline
+            </button>
+          </section>
+          {draft && (
+            <dialog
+              className="finding-drawer"
+              aria-label="Edit engagement package"
+              ref={(e) => {
+                if (e && !e.open) e.showModal();
+              }}
+              onCancel={() => D(undefined)}
+            >
+              <h2>Edit work package</h2>
+              <div className="formgrid">
+                {(
+                  [
+                    "title",
+                    "owner",
+                    "consult",
+                    "start",
+                    "end",
+                    "estimate",
+                    "actual",
+                    "percent",
+                    "finished",
+                    "deliverable",
+                    "notes",
+                  ] as const
+                ).map((k) => (
+                  <Field
+                    key={k}
+                    name={k === "finished" ? "Actual finish" : k}
+                    type={
+                      ["start", "end", "finished"].includes(k)
+                        ? "date"
+                        : typeof draft[k] === "number"
+                          ? "number"
+                          : "text"
+                    }
+                    value={String(draft[k])}
+                    set={(x) =>
+                      D({
+                        ...draft,
+                        [k]: typeof draft[k] === "number" ? Number(x) : x,
+                      })
+                    }
+                  />
+                ))}
+                <label>
+                  Finish-to-start
+                  <select
+                    value={draft.after}
+                    onChange={(e) => D({ ...draft, after: e.target.value })}
+                  >
+                    <option value="">None</option>
+                    {rows
+                      .filter((x) => x.id !== draft.id)
+                      .map((x) => (
+                        <option key={x.id} value={x.id}>
+                          {x.title}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                {(["milestone", "blocked"] as const).map((k) => (
+                  <label key={k}>
+                    <input
+                      type="checkbox"
+                      checked={draft[k]}
+                      onChange={(e) => D({ ...draft, [k]: e.target.checked })}
+                    />
+                    {k}
+                  </label>
+                ))}
+              </div>
+              {error && <p role="alert">{error}</p>}
+              <div className="line">
+                <button
+                  className="primary"
+                  onClick={() => {
+                    if (
+                      commit({
+                        ...model,
+                        tasks: rows.some((x) => x.id === draft.id)
+                          ? rows.map((x) => (x.id === draft.id ? draft : x))
+                          : [...rows, draft],
+                      })
+                    )
+                      D(undefined);
+                  }}
+                >
+                  Save package
+                </button>
+                <button onClick={() => D(undefined)}>Cancel</button>
+              </div>
+            </dialog>
+          )}
+          <section className="panel">
+            <div className="line spread">
+              <h2>
+                Weekly workload · {num(sum("planned"))} / {sum("hours")} h
+              </h2>
+              <Field
+                name="Week starting"
+                type="date"
+                value={week}
+                set={(x) => x && W(x)}
+              />
+            </div>
+            <p>
+              Hours are spread evenly across calendar days. Each role has a
+              weekly capacity.
+            </p>
+            {work.map((w) => (
+              <div className="line" key={w.owner}>
+                <b>{w.owner || "Unassigned"}</b>
+                <progress
+                  value={w.planned}
+                  max={Math.max(w.hours, w.planned, 1)}
+                />
+                {num(w.planned)} h{" "}
+                {w.planned > w.hours ? " · Over capacity" : ""}
+                <Field
+                  name="Available hours"
+                  type="number"
+                  value={String(w.hours)}
+                  set={(x) =>
+                    commit({
+                      ...model,
+                      capacity: [
+                        ...model.capacity.filter((c) => c.owner !== w.owner),
+                        { owner: w.owner, hours: Number(x) },
+                      ],
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </section>
+        </>
+      )}
+      {!p.caseDate && (
+        <section className="panel">
+          <h2>Related implementation tools</h2>
+          <p>
+            The separate schedule below tracks corrective delivery. It does not
+            affect engagement workload.
+          </p>
+          <Planner />
+        </section>
+      )}
+    </>
+  );
+}
