@@ -53,7 +53,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [onClose, open]);
 
-  useEffect(()=>{const body=panelRef.current?.querySelector(".assistant-body");if(body)body.scrollTop=body.scrollHeight},[messages,loading])
+  useEffect(()=>{const body=panelRef.current?.querySelector(".assistant-body");if(body)body.scrollTop=messages.length?body.scrollHeight:0},[messages,loading])
   const ask = async () => {
     const q = input.trim();
     if (!q || loading) return;

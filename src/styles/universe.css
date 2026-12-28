@@ -750,3 +750,12 @@ a:is(:hover,:focus-visible,:active) .mark-face { opacity:1; transform:scale(1); 
 .site-guide .assistant-source{color:var(--x1-accent);background:var(--paper);border:1px solid var(--x1-border);padding:8px;border-radius:5px;min-height:36px}
 .site-guide .assistant-body{min-height:64px;overflow:auto}
 @media(max-width:560px){.site-guide .assistant-panel{position:fixed;inset:auto 12px 12px;max-height:calc(100dvh - 24px);z-index:110}}
+.site-guide .assistant-panel { display:flex; flex-direction:column; overflow-y:auto; overscroll-behavior:contain }
+.site-guide .assistant-input { min-width:0; width:0 }
+.site-guide .assistant-send { flex:none; min-height:44px }
+.site-guide .assistant-body { flex:1 1 auto; overflow-wrap:anywhere; grid-template-columns:minmax(0,1fr) }
+.site-guide .assistant-head, .site-guide .assistant-foot, .site-guide .assistant-welcome-card, .site-guide .assistant-note { flex:none }
+@media (max-height:540px) {
+  .site-guide .assistant-panel { bottom:8px; max-height:calc(100dvh - 16px) }
+  .site-guide .assistant-welcome-card { display:none }
+}

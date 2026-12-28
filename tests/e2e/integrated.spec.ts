@@ -195,3 +195,16 @@ test("Academic filters, historic queries and invalid workspace routes stay out o
     await expect(page.locator("link[rel=canonical]")).not.toHaveAttribute("href", /[?#]/)
   }
 })
+
+test("Assistant text input and Send fit inside the drawer in both orientations",async ({page})=>{
+ await page.goto("/x1-academic/?desk=labs")
+ await page.getByRole("button",{name:"Open X1 assistant"}).click()
+ const panel=page.locator("#x1-assistant-panel")
+ for(const [width,height] of [[320,640],[640,320]]){
+  await page.setViewportSize({width,height})
+  const send=panel.getByRole("button",{name:"Send"})
+  await expect(send).toBeInViewport({ratio:1})
+  expect(await panel.locator("form").evaluate(el=>el.scrollWidth<=el.clientWidth)).toBe(true)
+  expect(await panel.getByRole("textbox").evaluate(el=>el.clientWidth)).toBeGreaterThan(100)
+ }
+})
