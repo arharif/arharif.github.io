@@ -1,3 +1,4 @@
+import {isOpenRisk} from "../workspace/risk.ts";
 import {MethodScope} from "./Findings";
 import {management} from "./intelligence";
 import { useState } from "react";
@@ -526,7 +527,7 @@ export function Matrix() {
             {[1, 2, 3, 4, 5].map((l) => {
               const n = p.risks.filter(
                 (r) =>
-                  r.status !== "Closed" &&
+                  isOpenRisk(r) &&
                   (residual ? r.residualLikelihood : r.likelihood) === l &&
                   (residual ? r.residualImpact : r.impact) === i,
               ).length;
@@ -572,7 +573,7 @@ export function Dashboard() {
   const { desk, p, link, pro, status, classic } = useDesk(),
     s = stats(p),
     risks = p.risks
-      .filter((r) => r.status !== "Closed")
+      .filter((r) => isOpenRisk(r))
       .sort((a, b) => residualScore(b) - residualScore(a)),
     gaps = [...s.gaps].sort(
       (a, b) => b.target - b.current! - (a.target - a.current!),
@@ -681,13 +682,13 @@ export function Dashboard() {
   );
 }
 export function Risks() {
-  const { p, update, q, item, link, classic } = useDesk(),
+  const { p, pro, update, q, item, link, classic } = useDesk(),
     [res, l, i] = q.split("-").map(Number),
     [error, E] = useState("");
   const rows = q
     ? p.risks.filter(
         (r) =>
-          r.status !== "Closed" &&
+          isOpenRisk(r) &&
           (res ? r.residualLikelihood : r.likelihood) === l &&
           (res ? r.residualImpact : r.impact) === i,
       )
@@ -696,6 +697,7 @@ export function Risks() {
       rows.find((r) => r.id === item) ?? rows[0] ?? blankRisk(),
     ),
     [adding, A] = useState(!rows.length);
+  const open=p.risks.filter(isOpenRisk).sort((a,b)=>residualScore(b)-residualScore(a));
   const fields = {
     asset: "Service / asset",
     threat: "Threat scenario",
@@ -728,6 +730,11 @@ export function Risks() {
       <div className="grid two">
         <div>
           <Matrix />
+          <section className="panel">
+          <h2>Service dependencies</h2><div className="dep-chain">{[pro.service||"Service unknown",pro.assets||"Assets unknown",pro.dependencies||"Dependencies unknown"].map((v,i)=><span key={i}>{v}</span>)}</div>
+          <h2>Open exposure</h2><p>Inherent → residual · ordinal scores out of 25</p>
+          {open.length?open.slice(0,5).map(r=><a key={r.id} className="entry" href={link("risks",r.id)}>{r.asset} · {r.threat}<progress aria-label={r.id+" residual"} value={residualScore(r)} max="25"/> {inherentScore(r)} → {residualScore(r)}</a>):<p>Exposure unknown. No open risks recorded.</p>}
+          <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p></section>
           <section className="panel">
             <h2>
               {rows.length} risks{" "}
@@ -826,6 +833,7 @@ export function Risks() {
                 ),
               );
               if (errors.length) return E(errors.join(" · "));
+              if(record.status==="Closed"&&(!record.owner||!record.evidence||!record.treatment||!record.reviewDate))return E("Record the treatment, accountable owner, review date and validation evidence before closure. Closure is self-reported.")
               update({
                 risks: adding
                   ? [...p.risks, record]

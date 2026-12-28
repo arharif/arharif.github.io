@@ -1,3 +1,4 @@
+import {isOpenRisk} from "../workspace/risk.ts";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { base, Header, download, Field } from "../components/shared";
@@ -33,7 +34,7 @@ export default function ReportCenter() {
   const stale = !!report && stamp !== fingerprint();
   const data = report?.findings ?? [],
     a = aggregate(data, report?.rubric.weighting ?? "Equal"),
-    active = report?.risks.filter((r) => r.status !== "Closed") ?? [];
+    active = report?.risks.filter((r) => isOpenRisk(r)) ?? [];
   const show = (title: string, meaning: string, method: string) =>
     explain(
       metricInsight(

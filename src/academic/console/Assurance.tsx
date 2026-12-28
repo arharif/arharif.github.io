@@ -1,3 +1,4 @@
+import { useDesk } from "../pro/shared";
 import {CasePin} from "@/academic/campus/CasePin"
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -10,7 +11,7 @@ import "./assurance.css";
 
 const formats = ["PDF briefing", "PowerPoint", "Excel workbook"] as const;
 export default function Assurance() {
-  const { project, notify } = useProject();
+  const { project, notify, classic } = useDesk();
   const day = today();
   const trace = useMemo(() => traceProject(project, day), [project, day]);
   const [filter, setFilter] = useState("In scope");
@@ -206,11 +207,11 @@ export default function Assurance() {
         {!rows.length && <p>No matching controls in this view.</p>}
       </div>
       <nav className="xc-profile-actions" aria-label="Assurance workflow">
-        <Link to={"/x1-academic/assess-simulate" + base + "&view=matrix"}>Review risk and impact</Link>
-        <Link to={"/x1-academic/implement-plan" + base}>
+        <Link to={classic("matrix")}>Review risk and impact</Link>
+        <Link to={classic("planner")}>
           Remediation · {trace.validated.length} of {trace.schedule.rows.length} tasks validated
         </Link>
-        <Link to={"/x1-academic/assess-simulate" + base + "&view=executive"}>Executive dashboard</Link>
+        <Link to={classic("executive")}>Executive dashboard</Link>
       </nav>
       {selected && <ControlTable title="Review control" ids={[selected]} close={() => select("")} />}
     </section>

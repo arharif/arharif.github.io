@@ -90,6 +90,7 @@ test("mobile assurance view can filter, search and inspect the fictional project
 
 test("a task needs a reviewer before its validation reaches reporting", async ({ page }) => {
   await page.goto("/x1-academic/implement-plan?standard=dora&demo=1");
+  await page.getByText("Detailed task register",{exact:false}).click();
   await page.locator(".xc-ganttlabel").first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Progress (%)").fill("100");

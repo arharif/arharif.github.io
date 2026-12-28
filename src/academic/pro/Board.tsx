@@ -1,3 +1,4 @@
+import {isOpenRisk} from "../workspace/risk.ts";
 import { DecisionLog } from "./DecisionLog";
 import { decisions, fraction } from "./advisory";
 import { Intelligence } from "./ExecutiveDashboard";
@@ -52,7 +53,7 @@ export default function Board() {
     snapshots: [],
   };
   const risks = p.risks
-    .filter((r) => r.status !== "Closed")
+    .filter((r) => isOpenRisk(r))
     .sort((a, b) => residualScore(b) - residualScore(a));
   const report = intelligence(p);
   const [i, pick] = useState(0),
@@ -86,7 +87,7 @@ export default function Board() {
         " open risks at or above " +
         pro.threshold +
         "/25 · " +
-        risks[0].threat
+        [risks[0].asset,risks[0].threat,risks[0].owner||"Owner missing"].join(" · ")
       : "Exposure unknown · no open risks recorded",
     lead
       ? [

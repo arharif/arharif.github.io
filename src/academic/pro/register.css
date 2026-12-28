@@ -1,0 +1,16 @@
+.xpro .assessment-register .register-scroll :is(td, th, button) {
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.xpro .assessment-register .register-scroll th[scope="row"] {
+  min-width: 116px;
+}
+.xpro .assessment-register .register-scroll :is(td, th):nth-child(3) {
+  min-width: 112px;
+}
+.xpro .assessment-register .register-scroll :is(td, th):nth-child(7) {
+  min-width: 86px;
+}
+.xpro .assessment-register .register-scroll td:nth-child(8) {
+  min-width: 146px;
+}

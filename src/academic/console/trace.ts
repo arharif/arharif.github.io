@@ -1,3 +1,4 @@
+import {isOpenRisk} from "../workspace/risk.ts";
 import { today } from "../studio/model";
 import { inherentScore, residualScore, type RiskRecord } from "../workspace/risk";
 import { plan, riskControls, stats, type Project } from "./project";
@@ -25,7 +26,7 @@ export function traceProject(project: Project, day = today()) {
         task.sourceIds.includes(control.id) ||
         (gap && task.id === "remediation:" + project.framework + ":" + control.group),
     );
-    const exposure = Math.max(0, ...risks.filter((r) => r.status !== "Closed").map(residualScore));
+    const exposure = Math.max(0, ...risks.filter((r) => isOpenRisk(r)).map(residualScore));
     const review = reviewState(control, day);
     const decision = decisionState(control, day);
     const needsDecision =
@@ -47,7 +48,7 @@ export function traceProject(project: Project, day = today()) {
   const linkedTaskRisks = (taskId: string) => Array.from(taskRisks.get(taskId) ?? []);
   const current = rows.filter((r) => r.review === "Current pass");
   const requests = rows.filter((r) => r.review !== "Current pass" && r.review !== "Document review");
-  const active = project.risks.filter((r) => r.status !== "Closed");
+  const active = project.risks.filter((r) => isOpenRisk(r));
   return {
     day,
     summary,

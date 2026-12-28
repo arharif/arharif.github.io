@@ -1,9 +1,9 @@
 export const profile = {
   name: "Anass Rharif",
-  position: "Cybersecurity & GRC professional · AI security researcher",
+  position: "Cybersecurity & GRC professional",
   summary: "I work at the intersection of cybersecurity, governance and technology risk in payments and financial services. I help teams turn regulatory obligations and control evidence into decisions about risk, remediation and digital operational resilience.",
   research: "My doctoral research explores how to evaluate AI-based intrusion detection and deploy it reliably in connected and industrial environments.",
-  education: "State Engineering Degree in Cybersecurity · École Nationale des Sciences Appliquées de Khouribga",
+  education: "State Engineering Degree in Cybersecurity",
   affiliation: "Payments and financial services · HPS",
   email: "rharifanass@gmail.com",
   linkedin: "https://www.linkedin.com/in/rharif-anass-/",

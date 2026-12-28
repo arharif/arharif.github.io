@@ -1,3 +1,4 @@
+import { useDesk } from "../pro/shared";
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useProject } from '../console/context';
@@ -5,7 +6,7 @@ import { auditCases, continuityExercise, enterpriseTools, isEnterpriseFramework,
 import './practice.css';
 
 export default function Practice() {
-  const { project, change, notify } = useProject();
+  const { project, change, notify, classic } = useDesk();
   const framework = project.framework;
   const [tab, setTab] = useState('');
   const [editing, setEditing] = useState<{ id: string; values: string[] } | null>(null);
@@ -37,7 +38,7 @@ export default function Practice() {
     <dl className="xc-practice-metrics" aria-label="Workpaper dashboard">
       {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
     </dl>
-    <nav aria-label="Assessment destinations"><Link to={`/x1-academic/assess-simulate?standard=${framework}&view=profile`}>Control assessment</Link><Link to={`/x1-academic/assess-simulate?standard=${framework}&view=executive`}>Executive dashboard</Link><Link to={`/x1-academic/implement-plan?standard=${framework}&view=planner`}>Implementation roadmap</Link></nav>
+    <nav aria-label="Assessment destinations"><Link to={classic("profile")}>Control assessment</Link><Link to={classic("executive")}>Executive dashboard</Link><Link to={classic("planner")}>Implementation roadmap</Link></nav>
     {framework === 'soc-2' && <fieldset className="xc-practice-categories"><legend>Trust Services Categories</legend>
       <label><input type="checkbox" checked disabled/> Security (Common Criteria)</label>
       {trustCategories.map(([id,label]) => <label key={id}><input type="checkbox" checked={project.trustCategories.includes(id)} onChange={e => {

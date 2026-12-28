@@ -1,3 +1,4 @@
+import {isEnterpriseFramework} from "../enterprise/workpapers";
 import { consoleProjectKey } from "../console/savedProjects";
 import { safeStorage } from "@/lib/storage";
 import { ReplayIntroduction } from "@/components/UniverseTransition";
@@ -24,7 +25,7 @@ import { names } from "../console/editions";
 import { useTheme, useTone } from "@/lib/theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
-import { Home, Catalogue, Learn, Reading, Workspaces } from "./Library";
+import { Home, Catalogue, Learn, Workspaces } from "./Library";
 const Assessment = lazy(() =>
   import("./Workspace").then((m) => ({ default: m.Assessment })),
 );
@@ -41,7 +42,9 @@ const Risks = lazy(() =>
 const Evidence = lazy(() =>
   import("./Evidence").then((m) => ({ default: m.Evidence })),
 );
-import { Labs, Sandbox } from "./Labs";
+const Reading = lazy(() => import("./Reading"));
+const Labs = lazy(() => import("./Labs").then(m => ({default: m.Labs})));
+const Sandbox = lazy(() => import("./Labs").then(m => ({default: m.Sandbox})));
 
 import "./professional.css";
 import "./practice.css";
@@ -88,7 +91,8 @@ const views = {
   crisis: Crisis,
 };
 const nav = ["home", "frameworks", "workspaces", "labs", "resources"];
-export default function Professional() {
+const Tools=lazy(()=>import("./Tools"));
+export default function Professional({children}:{children?:React.ReactNode}) {
   const { search, pathname } = useLocation(),
     { f, demo, desk } = route(search, pathname);
   const params = new URLSearchParams(search);
@@ -124,11 +128,11 @@ export default function Professional() {
       openDemo={project && demo}
       openPersonal={project && !demo}
     >
-      <Frame />
+      <Frame>{children}</Frame>
     </ProjectProvider>
   );
 }
-function Frame() {
+function Frame({children}:{children?:React.ReactNode}) {
   const navigate = useNavigate();
   const {
     desk,
@@ -197,7 +201,7 @@ function Frame() {
   const dark = useTone() === "dark";
   const [palette, changePalette] = useTheme();
   const [query, Q] = useState("");
-  const workspace = work.includes(desk),
+  const workspace = work.includes(desk)||desk==="learn",
     crisis = desk === "crisis";
   const section = workspace
     ? "workspaces"
@@ -363,6 +367,7 @@ function Frame() {
                     <summary>Project tools</summary>
                     <div className="menu">
                       <nav className="tool-links" aria-label="Planning tools">
+ {isEnterpriseFramework(f)&&<a href={link("tool-workpapers")}>Practitioner workpapers</a>}
                         {[
                           "ratings",
                           "maturity",
@@ -444,7 +449,7 @@ function Frame() {
               )}
             </div>
           )}
-          <Page />
+          {children??(desk.startsWith("tool-")&&work.includes(desk)?<Tools/>:<Page/>)}
         </main>
       </div>
     </div>

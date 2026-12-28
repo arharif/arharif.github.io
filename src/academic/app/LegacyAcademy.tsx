@@ -158,99 +158,8 @@ function Layout() {
       data-theme={theme} data-scheme={palettes[theme][5]}
       data-sidebar={collapsed ? "collapsed" : "expanded"}
     >
-      <a className="skip-link" href="#academic-main">
-        Skip to learning content
-      </a>
-      <header className="xa-top">
-        <div className="xa-top-inner">
-          <div className="xa-brand-pair">
-            <Link to="/" aria-label="X1 home"><X1Mark size="sm" mode={theme} /></Link>
-            <Link className="xa-brand" aria-label="X1 Academic overview" to={base}>
-              <span>ACADEMIC <small>Overview</small></span>
-            </Link>
-          </div>
-          <GlobalSearch />
-          <div className="xa-actions" style={{ margin: 0 }}>
-            <label className="xs-mode">
-              <span>Explanation</span>
-              <select
-                aria-label="Academy explanation mode"
-                value={level}
-                onChange={(e) => setLevel(e.target.value)}
-              >
-                {["Beginner", "Practitioner", "Executive"].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
-            <Tutorial />
-            <button
-              className="xa-menu-toggle"
-              aria-expanded={menuOpen}
-              aria-controls="academy-sidebar"
-              onClick={() => setMenuOpen(!menuOpen)}
-            >
-              <Menu size={17} /> Menu
-            </button>
-            <button
-              className="xa-guide-toggle"
-              aria-expanded={open}
-              onClick={() => setOpen(!open)}
-            >
-              <PanelRight size={17} /> Explain
-            </button>
-            <Link className="xa-button secondary" to="/">
-              Professional gateway <ArrowUpRight size={14} aria-hidden="true" />
-            </Link>
-            <ThemeSwitcher mode={theme} onChange={setTheme} />
-          </div>
-        </div>
-      </header>
-      <div className="xa-shell">
-        <aside
-          id="academy-sidebar"
-          className={`xa-sidebar ${menuOpen ? "is-open" : ""}`}
-        >
-          <button
-            className="xs-collapse"
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-            onClick={() => setCollapsed(!collapsed)}
-          >
-            <Menu size={16} />
-            <span>{collapsed ? "Expand sidebar" : "Collapse sidebar"}</span>
-          </button>
-          <NavLink className="xs-overview-link" to={base} end>
-            <LayoutDashboard size={17} />
-            <span className="xs-nav-text">Academy Overview</span>
-          </NavLink>
-          <p className="xa-nav-label">YOUR WORKFLOW</p>
-          <nav aria-label="Academic navigation">
-            {navigation.map(({ path, label, Icon }) => (
-              <NavLink key={path} to={`${base}${path}`} aria-label={label}>
-                <Icon size={17} aria-hidden="true" />
-                <span className="xs-nav-text">{label}</span>
-              </NavLink>
-            ))}
-            <details className="xs-tools-nav">
-              <summary>All workspaces</summary>
-              {toolsNavigation.map(([path, label]) => (
-                <Link key={path} to={`${base}${path}`}>
-                  {label}
-                </Link>
-              ))}
-            </details>
-          </nav>
-          <div className="xa-sidebar-note">
-            <GraduationCap size={22} />
-            <strong>Learn. Experiment. Lead.</strong>
-            <p>Practical judgement starts with good questions.</p>
-            <Link to={`${base}/learning`} aria-label="Find your learning path">
-              Find your learning path →
-            </Link>
-            <Link to="/games">X1 Arcade →</Link><Link to="/insights-innovation">X1 Insights →</Link><Link to="/">Main website ↗</Link>
-          </div>
-        </aside>
-        <main id="academic-main" tabIndex={-1} ref={mainRef}>
+      <div className="learning-content">
+        <section id="academic-main" tabIndex={-1} ref={mainRef}>
           <nav className="xa-breadcrumbs" aria-label="Breadcrumb">
             <Link to={base}>X1 Academic</Link>
             {relative && (
@@ -350,15 +259,9 @@ function Layout() {
               />
             </Routes>
           </Suspense>
-        </main>
+        </section>
         <ExplanationPanel />
       </div>
-      <footer className="xa-footer">
-        <span>X1 Academic · Evidence, practice & judgement</span>
-        <Link to={`${base}/assistant`}>
-          Need a learning direction? Open the navigator →
-        </Link>
-      </footer>
     </div>
   );
 }

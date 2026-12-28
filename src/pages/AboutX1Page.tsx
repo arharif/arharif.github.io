@@ -6,13 +6,14 @@ import { CSSProperties, KeyboardEvent, SyntheticEvent, useState } from 'react';
 
 const portraitUrl = '/profile/anass-rharif.webp';
 
-const radarCapabilities = [
-  { name: 'Cyber Strategy & Governance', score: 4.6, alignment: 'Business Direction & Accountability', description: 'Connect security priorities, governance and investment to business direction and clear accountability.', focus: 'Strategy · Governance · Investment · Accountability · Enterprise risk' },
-  { name: 'Risk & Assurance', score: 4.0, alignment: 'Risk Visibility & Confidence', description: 'Create visibility over material cyber exposure and confidence in whether controls are working as intended.', focus: 'Risk scenarios · Control assurance · Evidence · Residual risk · Executive reporting' },
-  { name: 'Security Architecture & Controls', score: 4.0, alignment: 'Secure Design & Control Effectiveness', description: 'Translate risk and security requirements into coherent, scalable controls that work in practice.', focus: 'Architecture · Requirements · Control design · Technology patterns · Effectiveness' },
-  { name: 'Identity, Privacy & Trust', score: 3.4, alignment: 'Access, Data & Digital Trust', description: 'Strengthen access, accountability and the protection of sensitive information across digital services.', focus: 'Identity governance · Privileged access · Privacy · Data protection · Accountability' },
-  { name: 'Operational Resilience', score: 3.0, alignment: 'Continuity & Recovery', description: 'Improve the organisation’s ability to withstand disruption and recover its critical services.', focus: 'Critical services · Continuity · Recovery · Dependencies · Crisis readiness' },
-  { name: 'AI Security & Governance', score: 4.2, alignment: 'Responsible Innovation', description: 'Support responsible AI adoption through practical governance, security and assurance.', focus: 'AI governance · Model risk · Security · Assurance · Responsible adoption' },
+const capabilities = [
+  { name: 'Cyber Strategy & Governance', alignment: 'Business Direction & Accountability', description: 'Connect security priorities, governance and investment to business direction and clear accountability.', focus: 'Strategy · Governance · Investment · Accountability · Enterprise risk' },
+  { name: 'Risk & Assurance', alignment: 'Risk Visibility & Confidence', description: 'Create visibility over material cyber exposure and confidence in whether controls are working as intended.', focus: 'Risk scenarios · Control assurance · Evidence · Residual risk · Executive reporting' },
+  { name: 'Security Architecture & Controls', alignment: 'Secure Design & Control Effectiveness', description: 'Translate risk and security requirements into coherent, scalable controls that work in practice.', focus: 'Architecture · Requirements · Control design · Technology patterns · Effectiveness' },
+  { name: 'Identity, Privacy & Trust', alignment: 'Access, Data & Digital Trust', description: 'Strengthen access, accountability and the protection of sensitive information across digital services.', focus: 'Identity governance · Privileged access · Privacy · Data protection · Accountability' },
+  { name: 'Operational Resilience', alignment: 'Continuity & Recovery', description: 'Improve the organisation’s ability to withstand disruption and recover its critical services.', focus: 'Critical services · Continuity · Recovery · Dependencies · Crisis readiness' },
+  { name: 'AI Security & Governance', alignment: 'Responsible Innovation', description: 'Support responsible AI adoption through practical governance, security and assurance.', focus: 'AI governance · Model risk · Security · Assurance · Responsible adoption' },
+  {name:"Forward Deployed Engineering (FDE)",alignment:"Strategy into delivery",description:"Work with service teams to turn a risk decision into a working change. Test the outcome before extending it.",focus:"Pilot an access control for one service, measure disruption and document the rollback."},
 ] as const;
 
 const roadmap = [
@@ -25,15 +26,6 @@ const roadmap = [
 ] as const;
 
 const stageIcons = [Compass, ScanLine, Network, Waypoints, ShieldCheck, Activity];
-const axes = ['M250 250V50', 'M250 250L423 150', 'M250 250L423 350', 'M250 250V450', 'M250 250L77 350', 'M250 250L77 150'];
-const radarPoint = (score: number, index: number) => {
-  const angle = -Math.PI / 2 + index * Math.PI / 3;
-  const radius = 200 * score / 5;
-  return [250 + Math.cos(angle) * radius, 250 + Math.sin(angle) * radius] as const;
-};
-const vertices = radarCapabilities.map(({ score }, index) => radarPoint(score, index));
-const radarPoints = vertices.map(([x, y]) => `${x},${y}`).join(' ');
-
 function selectWithArrows(event: KeyboardEvent<HTMLButtonElement>, current: number, total: number, select: (index: number) => void) {
   const delta = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
   if (!delta && event.key !== 'Home' && event.key !== 'End') return;
@@ -44,12 +36,11 @@ function selectWithArrows(event: KeyboardEvent<HTMLButtonElement>, current: numb
 }
 
 export function AboutX1Page() {
-  const [radar, setRadar] = useState(0);
+  const [selected, setSelected] = useState(0);
   const [stage, setStage] = useState(0);
   const [portraitFailed, setPortraitFailed] = useState(false);
   const imageFailed = (event: SyntheticEvent<HTMLImageElement>) => { event.currentTarget.hidden = true; setPortraitFailed(true); };
-  const capability = radarCapabilities[radar];
-  const [activeX, activeY] = vertices[radar];
+  const capability = capabilities[selected];
   const currentStage = roadmap[stage];
 
   return <article className="executive-about">
@@ -86,11 +77,10 @@ export function AboutX1Page() {
       </div>
     </header>
 
-    <section className="about-section" aria-labelledby="capability-title"><p className="academic-eyebrow">Cybersecurity is a System of Connected Capabilities</p><h2 id="capability-title">My Key Advisory Focus</h2><div className="section-copy"><p>Effective cybersecurity depends on how strategy, risk, architecture, identity, resilience and emerging technology work together.</p><p>My focus is on connecting these disciplines so security supports business priorities, informed risk decisions and resilient operations.</p></div>
-      <div className="radar-layout"><div className="radar-visual"><div className="radar-heading"><span>Cyber capability</span><i aria-hidden="true">↔</i><span>Business / risk alignment</span></div><svg viewBox="0 0 500 500" role="img" aria-labelledby="radar-title radar-desc"><title id="radar-title">Enterprise cybersecurity capability model</title><desc id="radar-desc">Six connected cybersecurity capabilities mapped to strategic business and risk outcomes. The selected axis is {capability.name} at {capability.score} out of 5.</desc><g className="radar-rings"><polygon points="250,210 285,230 285,270 250,290 215,270 215,230"/><polygon points="250,170 319,210 319,290 250,330 181,290 181,210"/><polygon points="250,130 354,190 354,310 250,370 146,310 146,190"/><polygon points="250,90 389,170 389,330 250,410 111,330 111,170"/><polygon points="250,50 423,150 423,350 250,450 77,350 77,150"/></g><g className="radar-axes">{axes.map((path) => <path key={path} d={path} />)}</g><polygon className="radar-field" points={radarPoints}/><line className="radar-active-axis" x1="250" y1="250" x2={activeX} y2={activeY}/><g className="radar-vertices">{vertices.map(([cx, cy], index) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={radar === index ? 8 : 5} className={radar === index ? 'is-active' : ''} />)}</g><circle className="radar-core" cx="250" cy="250" r="68"/><text x="250" y="242" textAnchor="middle">CONNECTED</text><text x="250" y="264" textAnchor="middle">CAPABILITIES</text></svg></div>
-        <div><div className="radar-selectors" aria-label="Explore enterprise cybersecurity capabilities">{radarCapabilities.map(({ name }, index) => <button type="button" key={name} aria-pressed={radar === index} className={radar === index ? 'is-active' : ''} onClick={() => setRadar(index)} onKeyDown={(event) => selectWithArrows(event, index, radarCapabilities.length, setRadar)}><span>{String(index + 1).padStart(2, '0')}</span>{name}<small>{radar === index ? 'Selected' : 'Select capability'}</small></button>)}</div><div className="executive-detail" aria-live="polite"><p className="academic-eyebrow">Selected capability</p><h3>{capability.name}</h3><p>{capability.description}</p><dl><div><dt>Strategic alignment</dt><dd>{capability.alignment}</dd></div><div><dt>Typical focus</dt><dd>{capability.focus}</dd></div></dl></div></div></div>
-      <p className="journey-transition">Connected capabilities establish the foundation. The next step is turning them into better risk and business decisions.</p>
-    </section>
+    <section className="about-section" aria-labelledby="capability-title">
+    <p className="academic-eyebrow">My Key Advisory Focus</p><h2 id="capability-title">Connected Cyber Capabilities</h2>
+    <div className="capability-map"><div className="capability-branches">{capabilities.map((c,i)=><button key={c.name} aria-controls="capability-detail" aria-pressed={i===selected} onClick={()=>setSelected(i)} onKeyDown={e=>selectWithArrows(e,selected,capabilities.length,setSelected)} style={{'--mark':['#287b7c','#b28b4a','#5279ae','#9569ad','#49855b','#9c5b6e','#657986'][i]} as CSSProperties}>{c.name}</button>)}</div>
+    <div id="capability-detail" aria-live="polite"><Network aria-hidden="true"/><p className="academic-eyebrow">Business &amp; risk outcomes</p><h3>{capability.name}</h3><p>{capability.description}</p><h4>{capability.alignment}</h4><p>{capability.focus}</p></div></div></section>
 
     <section className="about-section advisory-journey" aria-labelledby="journey-title"><p className="academic-eyebrow">Cybersecurity Advisory Journey</p><h2 id="journey-title">From Business Context to Resilient Outcomes</h2><p className="section-copy">A six-stage journey from business context and risk insight to transformation, assurance and resilience.</p><p className="journey-cue">Select a stage to explore its decision, focus and outcome.</p>
       <div className="roadmap" role="tablist" aria-label="Cybersecurity advisory journey" style={{ '--journey-progress': `${stage / (roadmap.length - 1) * 100}%` } as CSSProperties}>
@@ -109,6 +99,7 @@ export function AboutX1Page() {
           </button>;
         })}
       </div>
+      <button className="cycle-return" onClick={()=>{setStage(0);document.getElementById("stage-understand")?.focus()}}>↶ Return to Understand with lessons from Evolve</button>
       <div id="journey-detail" role="tabpanel" aria-labelledby={`stage-${currentStage.id}`} className="journey-detail" tabIndex={0}>
         <div key={currentStage.id} className="journey-content">
           <div className="journey-primary">

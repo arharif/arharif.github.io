@@ -1,3 +1,4 @@
+import { useDesk } from "../pro/shared";
 import { Link, useSearchParams } from "react-router-dom";
 import { reviewState, decisionState } from "./review";
 import { newTask, today } from "../studio/model";
@@ -45,7 +46,7 @@ export function ControlTable({
   title: string;
   close: () => void;
 }) {
-  const { project, change } = useProject(),
+  const { project, change, classic } = useDesk(),
     { items, source } = catalogue(project.framework);
   const compact = useSyncExternalStore(subscribeToControlViewport, compactControlEditor);
   const [query, setQuery] = useState(""),
@@ -290,7 +291,7 @@ export function ControlTable({
               {project.tasks.some((t) => t.sourceIds.includes(control.id)) ? (
                 <Link
                   to={
-                    "/x1-academic/implement-plan?standard=" + project.framework
+                    classic("planner")
                   }
                 >
                   Open remediation plan ↗
@@ -329,7 +330,7 @@ export function ControlTable({
 }
 type Selection = { title: string; ids: string[] };
 export function Profile() {
-  const { project } = useProject(),
+  const { project, classic } = useDesk(),
     s = useMemo(() => stats(project), [project]),
     { source } = catalogue(project.framework);
   // Open only a reference present in the active edition. Never copy a rating or evidence note.
@@ -408,10 +409,10 @@ export function Profile() {
         <FrameworkScope />
         <p>{s.scored.length} rated of {s.applicable.length} applicable items · {s.rows.length - s.applicable.length} excluded</p>
         <nav className="xc-profile-actions" aria-label="Assessment outputs">
-          <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=matrix`}>Open risk heatmap</Link>
-          <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=assurance`}>Validate evidence and report</Link>
-          <Link to={`/x1-academic/assess-simulate?standard=${project.framework}&view=executive`}>Executive dashboard</Link>
-          <Link to={`/x1-academic/implement-plan?standard=${project.framework}`}>Remediation schedule</Link>
+          <Link to={classic("matrix")}>Open risk heatmap</Link>
+          <Link to={classic("assurance")}>Validate evidence and report</Link>
+          <Link to={classic("executive")}>Executive dashboard</Link>
+          <Link to={classic("planner")}>Remediation schedule</Link>
         </nav>
         <details className="x1-details">
           <summary>Decision brief · {s.outstanding.length} evidence items to check</summary>

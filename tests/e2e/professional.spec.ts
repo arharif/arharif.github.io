@@ -30,7 +30,7 @@ test("catalogue, global search, all editions and native controls", async ({
     await p.getByLabel("Explore all domains").selectOption({ index: 1 });
     await p.getByText("Try guided demo").click();
     await expect(p.getByText("Assessment register")).toBeVisible();
-    await expect(p.locator(".entry").first()).toBeVisible();
+    await expect(p.locator(".register-scroll tbody button").first()).toBeVisible();
   }
   await p.getByLabel("Search X1 Academic").fill("PR.AA-05");
   await p.getByLabel("Search X1 Academic").press("Enter");

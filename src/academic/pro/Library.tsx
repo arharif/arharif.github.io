@@ -1,3 +1,6 @@
+import {isEnterpriseFramework} from "../enterprise/workpapers";
+import {lazy} from "react";
+import {isOpenRisk} from "../workspace/risk.ts";
 import { Advisory } from "./Advisory";
 import { exercise, intelligence } from "./intelligence";
 const photos: Record<string, string> = {
@@ -16,7 +19,7 @@ const photos: Record<string, string> = {
   itgc: "Technology auditor reviewing printed control workpapers at a desk.",
   "soc-2": "Assurance professionals discussing evidence around a laptop.",
 };
-import { Engagements } from "./Portfolio";
+const Engagements = lazy(() => import("./Portfolio").then(m => ({default: m.Engagements})));
 import { Preview } from "./Preview";
 import { useState } from "react";
 import {
@@ -53,7 +56,6 @@ import {
   consoleProjectKey,
 } from "../console/savedProjects";
 import { parseProject, demoProject, type Project } from "../console/project";
-import { filterResources, resources } from "../data/resources";
 import {
   useDesk,
   Title,
@@ -67,7 +69,6 @@ import {
 } from "./shared";
 import { residualScore } from "../workspace/risk";
 import { safeStorage } from "@/lib/storage";
-import { labs } from "./Labs";
 
 export function Diagram({
   f,
@@ -274,7 +275,7 @@ export function NetworkArt({ labels }: { labels: string[] }) {
     </div>
   );
 }
-function getSaved() {
+export function getSaved() {
   return savedPersonalProjects().flatMap(({ framework }) => {
     try {
       return [
@@ -290,7 +291,7 @@ function getSaved() {
 function Portfolio({ p }: { p: Project }) {
   const s = intelligence(p).metrics,
     pct = s.applicable ? Math.round((s.assessed / s.applicable) * 100) : null;
-  const risks = p.risks.filter((r) => r.status !== "Closed").map(residualScore);
+  const risks = p.risks.filter((r) => isOpenRisk(r)).map(residualScore);
   return (
     <div className="portfolio">
       <div
@@ -345,6 +346,11 @@ export function Home() {
           Try guided demo <ArrowRight />
         </a>
       </Title>
+      <nav className="entry-journeys" aria-label="Academic journeys">
+      <a className="panel" href={url("frameworks",p.framework)}><BookOpen/><b>Learn</b>Explore the frameworks and practise on a case.</a>
+      <a className="panel" href={url("scope",p.framework,p.demo)}><ClipboardCheck/><b>Assess</b>Set scope, test references and record evidence.</a>
+      <a className="panel" href={url("board",p.framework,p.demo)}><Layers/><b>Decide</b>Review risk, uncertainty and priorities.</a></nav>
+      <nav className="course-links" aria-label="Open a course">{frameworkIds.map(f=><a key={f} href={url("learn",f)}>{names[f]}</a>)}</nav>
       <Advisory framework={p.framework} demo={p.demo}/>
       <section className="practice-banner">
         <img
@@ -511,7 +517,7 @@ const level = [
 const coverage = (f: Framework) =>
   editions[f].category === "EU regulation"
     ? "Selected articles"
-    : f === "itgc" || f === "soc-2"
+    : isEnterpriseFramework(f)
       ? "Workpapers"
       : "Indexed references";
 export function Catalogue() {
@@ -522,7 +528,7 @@ export function Catalogue() {
     ),
     [industry, I] = useState(""),
     [difficulty, D] = useState(""),
-    [kind, K] = useState(""),
+    [kind, K] = useState(()=>new URLSearchParams(location.search).get("coverage")||""),
     [type, T] = useState(""),
     [saved, S] = useState(false),
     [list, L] = useState(false);
@@ -580,7 +586,7 @@ export function Catalogue() {
         <Field
           name="Coverage"
           value={kind}
-          set={K}
+          set={value=>{K(value);const u=new URL(location.href);if(value)u.searchParams.set("coverage",value);else u.searchParams.delete("coverage");history.replaceState(history.state,"",u)}}
           options={[
             "",
             "Selected articles",
@@ -674,6 +680,7 @@ export function Catalogue() {
     </>
   );
 }
+const Course=lazy(()=>import("./Course"));
 export function Learn() {
   const { f, link, classic, item } = useDesk(),
     e = editions[f],
@@ -708,6 +715,7 @@ export function Learn() {
             : "Create workspace"}
         </a>
       </Title>
+      <Course f={f}/>
       <div className="grid wide">
         <div>
           <section className="panel">
@@ -841,129 +849,6 @@ export function Workspaces() {
             </div>
           </section>
         ))}
-      </div>
-    </>
-  );
-}
-export function Reading() {
-  const { q, desk, classic, link } = useDesk(),
-    [term, set] = useState(q),
-    [type, T] = useState(""),
-    [difficulty, D] = useState("");
-  const results = filterResources(term, { type, difficulty });
-  const test = (v: string) => v.toLowerCase().includes(term.toLowerCase());
-  return (
-    <>
-      <Title
-        title={desk === "search" ? "Search X1 Academic" : "Resources"}
-        sub="Publisher material, specialist workpapers and X1 tools."
-      />
-      <div className="filters">
-        <Field name="Search" value={term} set={set} type="search" />
-        <Field
-          name="Resource type"
-          value={type}
-          set={T}
-          options={["", ...new Set(resources.map((r) => r.type))]}
-        />
-        <Field
-          name="Difficulty"
-          value={difficulty}
-          set={D}
-          options={["", ...new Set(resources.map((r) => r.difficulty))]}
-        />
-      </div>
-      {desk === "search" && (
-        <section className="panel">
-          <h2>Across the academy</h2>
-          <div className="line">
-            {frameworkIds
-              .filter((f) => test(names[f] + editions[f].name))
-              .map((f) => (
-                <a className="btn" key={f} href={url("learn", f)}>
-                  {names[f]}
-                </a>
-              ))}
-            {labs
-              .filter((l) => test(l.name + l.skills))
-              .map((l) => (
-                <a className="btn" key={l.name} href={l.href}>
-                  {l.name}
-                </a>
-              ))}
-            {work.filter(test).map((d) => (
-              <a key={d} className="btn" href={link(d)}>
-                {label(d)}
-              </a>
-            ))}
-            {getSaved()
-              .filter((p) => test(p.name))
-              .map((p) => (
-                <a
-                  className="btn"
-                  key={p.framework}
-                  href={url("board", p.framework)}
-                >
-                  {p.name}
-                </a>
-              ))}
-          </div>
-          {term &&
-            frameworkIds.flatMap((f) =>
-              catalogue(f)
-                .items.filter((r) => test(r.id + " " + r.title))
-                .slice(0, 3)
-                .map((r) => (
-                  <a
-                    className="external"
-                    key={f + r.id}
-                    href={url("learn", f, false, r.id)}
-                  >
-                    {names[f]} · {r.id} · {r.title}
-                  </a>
-                )),
-            )}
-        </section>
-      )}
-      <div className="grid wide">
-        <div>
-          <h2>{results.length} learning resources</h2>
-          {results.map((r) => (
-            <section className="panel" key={r.id}>
-              <small>
-                {r.publisher} · {r.difficulty}
-              </small>
-              <External href={r.url}>{r.title}</External>
-              <p>{r.description}</p>
-            </section>
-          ))}
-        </div>
-        <aside className="panel">
-          <h2>Specialist tools</h2>
-          {Object.entries({
-            graph: "Knowledge graph",
-            governance: "Governance radar",
-            experiment: "AI experiment",
-            flow: "Data flow map",
-            assurance: "Assurance Studio",
-            atlas: "Control Atlas",
-            planner: "Detailed planning",
-            profile: "Advanced assessment",
-          }).map(([k, n]) => (
-            <a key={k} className="external" href={classic(k)}>
-              {n} <ArrowRight />
-            </a>
-          ))}
-          <a className="external" href={base + "?classic=1"}>
-            Original study library
-          </a>
-          <a className="external" href={base + "resources/?previous=1"}>
-            Resource explorer
-          </a>
-          <a className="external" href="/academic-library/">
-            Published library
-          </a>
-        </aside>
       </div>
     </>
   );

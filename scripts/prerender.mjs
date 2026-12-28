@@ -155,8 +155,8 @@ for (const page of pages) {
       for (const key of route.imports ?? []) collect(manifest[key]);
     }
     collect(page.path ? app : entry("pro/Professional"));
-    if (page.path) collect(entry("console/Console"));
-    if (page.path === "/assess-simulate") collect(entry("campus/Studio"));
+
+
     const early = [
       ...(!page.path ? [`<script>${overviewPreload}</script>`] : []),
       ...Array.from(css, f => `<link rel="stylesheet" crossorigin href="/${f}">`),
