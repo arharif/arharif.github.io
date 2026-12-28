@@ -1,3 +1,4 @@
+import { exposureSnapshot } from "../workspace/risk.ts";
 import { demoProject, parseProject } from "../console/project";
 import { cases } from "../console/catalogue";
 import { frameworkIds, type Framework } from "../console/editions";
@@ -122,6 +123,9 @@ export function completedCase(f: Framework) {
       unknown: t.unknown,
       assessed: 0,
       open: 0,
+      exposure: exposureSnapshot(
+        p.risks.map((r) => ({ ...r, status: "Open" })), defaults.threshold,
+      ),
       observations: ["Scope agreed. No tests recorded."],
     },
     {
@@ -132,6 +136,7 @@ export function completedCase(f: Framework) {
       unknown: t.unknown,
       assessed: t.assessed,
       open: d.open,
+      exposure: exposureSnapshot(p.risks, defaults.threshold),
       observations: ["Review completed. Open exceptions remain."],
     },
   ];

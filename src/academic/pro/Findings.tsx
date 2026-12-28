@@ -92,7 +92,9 @@ export default function Findings() {
     [term, search] = useState(""),
     [filter, status] = useState(""),
     [selected, choose] = useState(item);
+  const asOf = p.caseDate ?? today();
   const [undo,U]=useState<typeof l>()
+  const canUndo = undo && undo.baseline === l.baseline && JSON.stringify(undo.scope) === JSON.stringify(l.scope)
   const [bulk,B]=useState("")
   function inline(row:typeof rows[number],key:string,value:string){
     const resets=!["owner","due","priority","workflow"].includes(key)||key==="priority"&&f==="nist-csf-2"
@@ -128,7 +130,7 @@ export default function Findings() {
   const id = current?.id,
     v: Values = current?.v ?? {},
     c = catalogue(f).items.find((x) => x.id === id);
-  const errors = issues(f, l.scope, id || "", v, today());
+  const errors = issues(f, l.scope, id || "", v, asOf);
   function write(values: Values) {
     // A status transition or owner edit must never move the editor to a different record.
     U(l);choose(id);
@@ -143,7 +145,7 @@ export default function Findings() {
       search("");
     if (
       values.progress === "Closed" &&
-      (!closureReady(values, today()) || !current.tested || current.gap)
+      (!closureReady(values, asOf) || !current.tested || current.gap)
     )
       values.progress = "Retest";
     const revisions =
@@ -414,7 +416,7 @@ export default function Findings() {
                       "Open",
                       "In progress",
                       "Retest",
-                      ...(closureReady(v, today()) &&
+                      ...(closureReady(v, asOf) &&
                       current.tested &&
                       !current.gap
                         ? ["Closed"]
@@ -429,7 +431,7 @@ export default function Findings() {
                 passing dated retest, evidence ID, approval and a second review
                 distinct from the owner and initial reviewer.
               </small>
-              {v.progress === "Closed" && (!completed(v) || current.open) && (
+              {v.progress === "Closed" && (!completed(v, asOf) || current.open) && (
                 <p role="alert">
                   Closure pending. Resolve the finding and record an action,
                   owner, closure criteria, retest and distinct second reviewer.
@@ -483,7 +485,7 @@ export default function Findings() {
               {matches.length ? `Showing ${start + 1}–${start + page.length} of ${matches.length} matching references` : "No matching references"}
               {" · "}{rows.length} indexed · {d.metrics.unknown} unresolved
             </p>
-            {!p.caseDate&&<div className="line"><button disabled={!undo} onClick={()=>{if(undo){update({findings:undo});U(undefined)}}}>Undo last edit</button><label>Assign visible page<input maxLength={120} placeholder="Owner" value={bulk} onChange={e=>B(e.target.value)}/></label><button disabled={!page.length||!bulk.trim()} onClick={()=>{
+            {!p.caseDate&&<div className="line"><button disabled={!canUndo} onClick={()=>{if(canUndo){update({findings:undo});U(undefined)}}}>Undo last edit</button><label>Assign visible page<input maxLength={120} placeholder="Owner" value={bulk} onChange={e=>B(e.target.value)}/></label><button disabled={!page.length||!bulk.trim()} onClick={()=>{
               if(!window.confirm("Assign "+page.length+" visible records? Second approvals will need review."))return
               U(l);const entries={...l.entries};for(const x of page)entries[x.id]={...entries[x.id],owner:bulk,verification:"Pending",...(x.v.progress==="Closed"?{progress:"Retest"}:{})};update({findings:{...l,entries}})
             }}>Apply owner</button></div>}

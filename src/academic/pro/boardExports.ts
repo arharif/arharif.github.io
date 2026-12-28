@@ -390,6 +390,11 @@ export async function pptx(d: Data) {
   deck.layout = "LAYOUT_WIDE";
   deck.author = "X1 Academic";
   function slide(title: string, lines: string[]) {
+    if (lines.length > 5 && (title === d.name || title === "Six-function Profiles")) {
+      for (let i = 0; i < lines.length; i += 5)
+        slide(title + " · " + (1 + i / 5), lines.slice(i, i + 5));
+      return;
+    }
     const page = deck.addSlide();
     if (lines.length > 5) title += " · first 5 of " + lines.length;
     page.addText(title.slice(0, 100), {

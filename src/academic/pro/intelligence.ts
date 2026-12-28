@@ -216,7 +216,7 @@ export function exercise(p: Project, full=false) {
       if(v.action||i===0){
         Object.assign(v,{action:title+" · "+m.correction,criteria:"Repeat the sample and resolve each missing trace.",priority:v.priority||"High",effort:String(8+4*(i%4)),start:"2026-09-22",due:"2026-11-"+(10+i%18),blocked:i===1?"Yes":"No",dependency:i===1?"Waiting for supplier attestation":"",progress:i%3?"In progress":"Open"})
         if(i===0){
-          l.revisions=[{id,at:"2026-09-18T12:00:00.000Z",scope:l.scope,record:{...v,committed:"No",review:"Pending",finding:m.states[1],test:"Initial sample lacked an owner trace",progress:"Open"}}]
+          l.revisions=[{id,at:"2026-09-22T12:00:00.000Z",scope:l.scope,record:{...v,committed:"No",review:"Pending",finding:m.states[1],test:"Initial sample lacked an owner trace",progress:"Open"}}]
           Object.assign(v,{progress:"Closed",verification:"Verified",verifier:"Quality reviewer",retest:"All eight records traced to an owner.",result:"Passed",retested:"2026-09-24",closure:v.reference+"-R",approver:"Review chair",due:"2026-09-25"})
         }
       }

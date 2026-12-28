@@ -1,3 +1,4 @@
+import { exposureSnapshot } from "../workspace/risk.ts";
 import {Programme} from "./Programme";
 import {pairedProfiles} from "./intelligence";
 import { useState } from "react";
@@ -594,7 +595,7 @@ function Detail({ data, rows }: { data: Report; rows: Rows }) {
   );
 }
 export function Intelligence({ data }: { data: Report }) {
-  const { link, p, update } = useDesk(),
+  const { link, p, pro, update } = useDesk(),
     { f, m, l, groups, rows, metrics: t } = data;
   const [domain, select] = useState(""),
     [status, filter] = useState(""),
@@ -905,6 +906,7 @@ export function Intelligence({ data }: { data: Report }) {
                     total: t.total,
                     assessed: t.assessed,
                     open: data.open,
+                    exposure: exposureSnapshot(p.risks, pro.threshold),
                     observations:
                       f === "nist-ai-rmf"
                         ? rows

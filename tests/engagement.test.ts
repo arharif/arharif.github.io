@@ -58,3 +58,14 @@ test("Quoted CSV treats all spreadsheet formula prefixes as text", () => {
   for (const prefix of ["=", "-", "+", "@", "\t=", "\n +"])
     assert.ok(csv([[prefix + 'cmd"']]).startsWith("\"'"));
 });
+
+import { blankRisk, exposureSnapshot } from "../src/academic/workspace/risk.ts";
+test("Snapshots preserve residual thresholds and exclude accepted and closed items from open exposure", () => {
+  const rows = ["Accepted", "Closed", "Open", "In progress"].map(status => ({
+    ...blankRisk(), status, residualLikelihood: 3, residualImpact: 4,
+  }));
+  const before = exposureSnapshot(rows, 12);
+  rows[2].status = "Closed";
+  assert.deepEqual(before, { open: 2, escalated: 2, accepted: 1, closed: 1, threshold: 12 });
+  assert.deepEqual(exposureSnapshot(rows, 13), { open: 1, escalated: 0, accepted: 1, closed: 2, threshold: 13 });
+});

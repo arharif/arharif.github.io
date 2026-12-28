@@ -74,6 +74,16 @@ export const band = (n: number): "Critical" | "High" | "Medium" | "Low" =>
 export const inherentScore = (r: RiskRecord) => r.likelihood * r.impact;
 export const residualScore = (r: RiskRecord) =>
   r.residualLikelihood * r.residualImpact;
+export function exposureSnapshot(records: RiskRecord[], threshold: number) {
+  const open = records.filter(isOpenRisk);
+  return {
+    threshold,
+    open: open.length,
+    escalated: open.filter((r) => residualScore(r) >= threshold).length,
+    accepted: records.filter((r) => r.status === "Accepted").length,
+    closed: records.filter((r) => r.status === "Closed").length,
+  };
+}
 export function blankRisk(): RiskRecord {
   return {
     id: "",

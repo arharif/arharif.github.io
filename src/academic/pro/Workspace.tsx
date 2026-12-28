@@ -740,7 +740,17 @@ export function Risks() {
           {p.risks.filter(r=>r.status==="Accepted").map(r=><a className="entry" key={r.id} href={link("risks",r.id)}>Accepted · {r.asset} · {residualScore(r)}/25 · {r.owner} · {r.reviewDate||"Review unscheduled"}</a>)}
           <h2>Open exposure</h2><p>Inherent → residual · ordinal scores out of 25</p>
           {open.length?open.slice(0,5).map(r=><a key={r.id} className="entry" href={link("risks",r.id)}>{r.asset} · {r.threat}<progress aria-label={r.id+" residual"} value={residualScore(r)} max="25"/> {inherentScore(r)} → {residualScore(r)}</a>):<p>Exposure unknown. No open risks recorded.</p>}
-          <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p></section>
+          <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p>
+          <h3>Exposure history</h3>
+          <small>{p.caseDate ? "Illustrative case snapshots" : "Capture a snapshot in the Boardroom"} · Counts reflect the recorded scope and threshold on each date.</small>
+          {!p.findings?.history.some(h=>h.exposure) && <p>No exposure snapshots recorded.</p>}
+          {p.findings?.history.map(({at,exposure:e,baseline},index)=>e && (
+            <div className="entry" key={index}>
+              <strong>{at.slice(0,10)} · Scope revision {baseline ?? "unknown"}</strong>
+              <p>{e.open} open · {e.escalated} at or above {e.threshold} · {e.accepted} accepted · {e.closed} closed</p>
+            </div>
+          ))}
+        </section>
           <section className="panel">
             <h2>
               {rows.length} risks{" "}

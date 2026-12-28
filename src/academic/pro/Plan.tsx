@@ -279,7 +279,7 @@ export default function Plan() {
                         <button
                           className={t.milestone ? "diamond" : ""}
                           style={pos(t)}
-                          aria-label={"Edit " + t.title}
+                          aria-label={(t.milestone ? "Milestone" : t.percent + "%") + (p.caseDate ? " · Inspect " : " · Edit ") + t.title}
                           title={
                             t.start + " – " + t.end + " · " + t.percent + "%"
                           }
