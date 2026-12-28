@@ -223,7 +223,7 @@ export function ProjectProvider({
       );
     } catch (e) {
       notify(
-        e instanceof Error && e.name !== "ZodError"
+        e instanceof Error && !(e instanceof SyntaxError) && e.name !== "ZodError"
           ? e.message
           : "Invalid project file. Check the version and record values.",
       );

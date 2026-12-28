@@ -7,9 +7,27 @@ import { today } from "../studio/model";
 export function Programme() {
   const { p, link, update } = useDesk(),
     { actions, l, m } = intelligence(p),
-    [error, E] = useState(""),[horizon,H]=useState(0),[anchor,A]=useState(p.demo?p.start:p.caseDate||today());
-  const visible=actions.filter(a=>!horizon||validDate(a.v.due)&&day(a.v.due)>=day(anchor)&&day(a.v.due)<day(anchor)+horizon)
-  const initiatives=[...new Set(visible.map(a=>a.v.initiative||"Unassigned"))]
+    [error, E] = useState(""),
+    [horizon, H] = useState(0),
+    [anchor, A] = useState(p.demo ? p.start : p.caseDate || today());
+  const visible = actions.filter(
+    (a) =>
+      !horizon ||
+      (validDate(a.v.due) &&
+        day(a.v.due) >= day(anchor) &&
+        day(a.v.due) < day(anchor) + horizon),
+  );
+  const grouping = (a: (typeof actions)[number]) => [
+    a.v.programme || "No programme",
+    a.v.initiative || "No initiative",
+    a.v.deliveryProject || "No delivery project",
+  ];
+  const groups = new Map<string, typeof actions>();
+  for (const a of visible) {
+    const key = JSON.stringify(grouping(a));
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(a);
+  }
   const dated = actions.filter(
     (a) => validDate(a.v.start) && validDate(a.v.due) && a.v.start <= a.v.due,
   );
@@ -41,13 +59,54 @@ export function Programme() {
     <section className="panel">
       <h2>Corrective delivery · {actions.length} actions</h2>
       <p>{m.correction}</p>
-      <div className="line"><label>Portfolio from<input type="date" value={anchor} onChange={e=>validDate(e.target.value)&&A(e.target.value)}/></label>
-      {[0,30,60,90,84].map(n=><button key={n} aria-pressed={n===horizon} onClick={()=>H(n)}>{n===84?"12 weeks":n?n+" days":"All dates"}</button>)}</div>
-      <p>{visible.length} of {actions.length} tickets due in this view. The schedule below includes all actions. Delivery counts closures only.</p>
-      {initiatives.map(i=>{
-        const tickets=visible.filter(a=>(a.v.initiative||"Unassigned")===i)
-        return <details key={i}><summary>{i} · {tickets.filter(t=>!t.open).length} / {tickets.length} closed</summary>
-          <div className="ticket-board">{categories.map(c=><div key={c}><b>{c}</b>{tickets.filter(a=>status(a)===c).map(a=><a className="external" key={a.id} href={link("assess",a.id)}>{a.v.programme||"Unassigned"} → {a.id} · {a.v.action||"Define action"} · {a.v.owner||"Unassigned"} · {a.v.effort||"?"} h · {a.v.investment||"Cost unknown"}</a>)}</div>)}</div></details>
+      <div className="line">
+        <label>
+          Portfolio from
+          <input
+            type="date"
+            value={anchor}
+            onChange={(e) => validDate(e.target.value) && A(e.target.value)}
+          />
+        </label>
+        {[0, 30, 60, 90, 84].map((n) => (
+          <button key={n} aria-pressed={n === horizon} onClick={() => H(n)}>
+            {n === 84 ? "12 weeks" : n ? n + " days" : "All dates"}
+          </button>
+        ))}
+      </div>
+      <p>
+        {visible.length} of {actions.length} tickets due in this view. The
+        schedule below includes all actions. Delivery counts closures only.
+      </p>
+      {[...groups].map(([i, tickets]) => {
+        return (
+          <details key={i}>
+            <summary>
+              {grouping(tickets[0]).join(" → ")} ·{" "}
+              {tickets.filter((t) => !t.open).length} / {tickets.length} closed
+            </summary>
+            <div className="ticket-board">
+              {categories.map((c) => (
+                <div key={c}>
+                  <b>{c}</b>
+                  {tickets
+                    .filter((a) => status(a) === c)
+                    .map((a) => (
+                      <a
+                        className="external"
+                        key={a.id}
+                        href={link("assess", a.id)}
+                      >
+                        {a.id} · {a.v.action || "Define action"} ·{" "}
+                        {a.v.owner || "Unassigned"} · {a.v.effort || "?"} h ·{" "}
+                        {a.v.investment || "Cost unknown"}
+                      </a>
+                    ))}
+                </div>
+              ))}
+            </div>
+          </details>
+        );
       })}
       <div className="line">
         {categories.map((c) => (

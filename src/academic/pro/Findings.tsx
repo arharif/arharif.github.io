@@ -1,6 +1,6 @@
-import {Perspective} from "./Perspective"
+import { Perspective } from "./Perspective";
 import "./register.css";
-import { useState,useRef,useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useDesk, Title, Field, External } from "./shared";
 import { editions } from "../console/editions";
 import { catalogue, cases } from "../console/catalogue";
@@ -94,26 +94,90 @@ export default function Findings() {
     [filter, status] = useState(""),
     [selected, choose] = useState(item);
   const asOf = p.caseDate ?? today();
-  const [undo,U]=useState<typeof l>()
-  const canUndo = undo && undo.baseline === l.baseline && JSON.stringify(undo.scope) === JSON.stringify(l.scope)
-  const [bulk,B]=useState("")
-  function inline(row:typeof rows[number],key:string,value:string){
-    const resets=!["owner","due","priority","workflow"].includes(key)||key==="priority"&&f==="nist-csf-2"
-    const record=l.entries[row.id]||{}
-    const next:Values={...record,[key]:value,...(resets?{committed:"No",review:"Pending",verification:"Pending"}:key==="owner"?{verification:"Pending"}:{})}
-    if(next.progress==="Closed"&&(resets||key==="owner"))next.progress="Retest"
-    U(l)
-    const revisions=record.committed==="Yes"&&resets?[...(l.revisions||[]),{id:row.id,scope:l.scope,at:new Date().toISOString(),record}]:l.revisions
-    update({findings:{...l,revisions,entries:{...l.entries,[row.id]:next}}})
+  const [undo, U] = useState<typeof l>();
+  const canUndo =
+    undo &&
+    undo.baseline === l.baseline &&
+    JSON.stringify(undo.scope) === JSON.stringify(l.scope);
+  const [bulk, B] = useState("");
+  function inline(row: (typeof rows)[number], key: string, value: string) {
+    const resets =
+      !["owner", "due", "priority", "workflow"].includes(key) ||
+      (key === "priority" && f === "nist-csf-2");
+    const record = l.entries[row.id] || {};
+    const next: Values = {
+      ...record,
+      [key]: value,
+      ...(resets
+        ? { committed: "No", review: "Pending", verification: "Pending" }
+        : key === "owner"
+          ? { verification: "Pending" }
+          : {}),
+    };
+    if (next.progress === "Closed" && (resets || key === "owner"))
+      next.progress = "Retest";
+    U(l);
+    const revisions =
+      record.committed === "Yes" && resets
+        ? [
+            ...(l.revisions || []),
+            {
+              id: row.id,
+              scope: l.scope,
+              at: new Date().toISOString(),
+              record,
+            },
+          ]
+        : l.revisions;
+    update({
+      findings: { ...l, revisions, entries: { ...l.entries, [row.id]: next } },
+    });
   }
-  function cell(x:typeof rows[number],k:string,options?:string[]){
-    const props={value:x.v[k]||"",disabled:!!p.caseDate,"aria-label":x.id+" "+k,onChange:(e:React.ChangeEvent<HTMLInputElement|HTMLSelectElement>)=>inline(x,k,e.target.value)}
-    return options?<select {...props} className={k==="finding"?(x.v[k]===m.states[0]?"f-good":x.v[k]?"f-watch":""):""}><option value="">{k==="scope"?"To confirm":k==="finding"||k==="target"?"Unknown":"Select…"}</option>{options.map(o=><option key={o}>{o}</option>)}</select>:<input {...props} type={k==="due"?"date":"text"} maxLength={240}/>
+  function cell(x: (typeof rows)[number], k: string, options?: string[]) {
+    const props = {
+      value: x.v[k] || "",
+      disabled: !!p.caseDate,
+      "aria-label": x.id + " " + k,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+        inline(x, k, e.target.value),
+    };
+    return options ? (
+      <select
+        {...props}
+        className={
+          k === "finding"
+            ? x.v[k] === m.states[0]
+              ? "f-good"
+              : x.v[k]
+                ? "f-watch"
+                : ""
+            : ""
+        }
+      >
+        <option value="">
+          {k === "scope"
+            ? "To confirm"
+            : k === "finding" || k === "target"
+              ? "Unknown"
+              : "Select…"}
+        </option>
+        {options.map((o) => (
+          <option key={o}>{o}</option>
+        ))}
+      </select>
+    ) : (
+      <input {...props} type={k === "due" ? "date" : "text"} maxLength={240} />
+    );
   }
-  const drawer=useRef<HTMLDialogElement>(null)
-  const [order,sort]=useState("Framework order")
-  const review=(id:string)=>{choose(id);drawer.current?.showModal()}
-  useEffect(()=>{if(item&&rows.some(x=>x.id===item))drawer.current?.showModal()},[item])
+  const drawer = useRef<HTMLDialogElement>(null);
+  const [order, sort] = useState("Framework order");
+  const review = (id: string) => {
+    choose(id);
+    drawer.current?.showModal();
+  };
+  useEffect(() => {
+    if (item && rows.some((x) => x.id === item)) drawer.current?.showModal();
+  }, [item]);
   const matches = rows.filter(
     (r) =>
       (!domain || domain === r.group) &&
@@ -123,9 +187,16 @@ export default function Findings() {
         .toLowerCase()
         .includes(term.toLowerCase()),
   );
-  if(order!=="Framework order"){
-   const value=(x:typeof rows[number])=>order==="Reference"?x.id:order==="Finding"?x.state:x.v[order.toLowerCase()]||"~"
-   matches.sort((a,b)=>value(a).localeCompare(value(b),"en",{numeric:true}))
+  if (order !== "Framework order") {
+    const value = (x: (typeof rows)[number]) =>
+      order === "Reference"
+        ? x.id
+        : order === "Finding"
+          ? x.state
+          : x.v[order.toLowerCase()] || "~";
+    matches.sort((a, b) =>
+      value(a).localeCompare(value(b), "en", { numeric: true }),
+    );
   }
   const current = matches.find((r) => r.id === selected) ?? matches[0];
   const id = current?.id,
@@ -134,7 +205,8 @@ export default function Findings() {
   const errors = issues(f, l.scope, id || "", v, asOf);
   function write(values: Values) {
     // A status transition or owner edit must never move the editor to a different record.
-    U(l);choose(id);
+    U(l);
+    choose(id);
     if (filter) status("");
     if (
       term &&
@@ -168,8 +240,14 @@ export default function Findings() {
       "due",
       "criteria",
       "progress",
-      "start","blocked","dependency",
-      "programme","initiative","investment","effort",
+      "start",
+      "blocked",
+      "dependency",
+      "programme",
+      "initiative",
+      "deliveryProject",
+      "investment",
+      "effort",
       "closure",
       "result",
       "approver",
@@ -223,11 +301,61 @@ export default function Findings() {
           actions need an owner.
         </div>
       )}
-      {f==="nist-csf-2"&&<section className="panel"><h2>Organisational risk governance</h2><div className="line">{(["tier","targetTier"] as const).map(k=><label key={k}>{k==="tier"?"Current Tier":"Target Tier"}<select disabled={!!p.caseDate} value={p.scope[k]} onChange={e=>update({scope:{...p.scope,[k]:e.target.value}})}><option value="">Unspecified</option>{["Partial","Risk Informed","Repeatable","Adaptive"].map((x,i)=><option key={x} value={i+1}>{i+1} · {x}</option>)}</select></label>)}</div><p>{p.scope.decision||"Document the organisational rationale in Scope."} Tiers are separate from individual outcomes.</p></section>}
-      <Perspective data={d} domain={domain} select={x=>{group(x);choose("");status("");search("")}}/>
+      {f === "nist-csf-2" && (
+        <section className="panel">
+          <h2>Organisational risk governance</h2>
+          <div className="line">
+            {(["tier", "targetTier"] as const).map((k) => (
+              <label key={k}>
+                {k === "tier" ? "Current Tier" : "Target Tier"}
+                <select
+                  disabled={!!p.caseDate}
+                  value={p.scope[k]}
+                  onChange={(e) =>
+                    update({ scope: { ...p.scope, [k]: e.target.value } })
+                  }
+                >
+                  <option value="">Unspecified</option>
+                  {["Partial", "Risk Informed", "Repeatable", "Adaptive"].map(
+                    (x, i) => (
+                      <option key={x} value={i + 1}>
+                        {i + 1} · {x}
+                      </option>
+                    ),
+                  )}
+                </select>
+              </label>
+            ))}
+          </div>
+          <p>
+            {p.scope.decision ||
+              "Document the organisational rationale in Scope."}{" "}
+            Tiers are separate from individual outcomes.
+          </p>
+        </section>
+      )}
+      <Perspective
+        data={d}
+        domain={domain}
+        select={(x) => {
+          group(x);
+          choose("");
+          status("");
+          search("");
+        }}
+      />
       <div className="assessment-register">
-        <dialog className="finding-drawer" ref={drawer} aria-label="Finding details">
-        <button className="close-finding" onClick={()=>drawer.current?.close()}>Save draft &amp; close</button>
+        <dialog
+          className="finding-drawer"
+          ref={drawer}
+          aria-label="Finding details"
+        >
+          <button
+            className="close-finding"
+            onClick={() => drawer.current?.close()}
+          >
+            Save draft &amp; close
+          </button>
           {c && current ? (
             <section className="panel">
               <div className="line spread">
@@ -238,15 +366,87 @@ export default function Findings() {
               </div>
               <h2>{c.title}</h2>
               <p>{c.explanation}</p>
-              <details><summary>Revision history · {(l.revisions||[]).filter(r=>r.id===id).length}</summary>
-              {(l.revisions||[]).filter(r=>r.id===id).slice().reverse().map(({record:r,at},i)=><p key={i}>{at.slice(0,10)} · {r.finding||"Unknown"} · {r.reference||"No reference"} · {r.test} · {r.review} {r.reviewed}</p>)}</details>
-              <button onClick={()=>{
-                if(!window.confirm("Preserve this revision and open a new draft? Enter fresh results, evidence and review details."))return
-                const next={...v,committed:"No",workflow:"Testing",review:"Pending",verification:"Pending",finding:"",test:"",reference:"",reviewer:"",reviewed:"",observation:"",source:"",sourceVersion:"",expires:"",validation:"",result:"",retested:"",retest:"",closure:"",approver:"",verifier:"",progress:v.action?"Retest":"",reassessed:asOf}
-                U(l);choose(id);status("")
-                update({findings:{...l,revisions:[...(l.revisions||[]),{id,scope:l.scope,record:v,at:new Date().toISOString()}],entries:{...l.entries,[id]:next}}})
-              }}>Reassess</button>
-              {v.reassessed&&<p className="note">Supplementary assessment · {v.reassessed} · Prior result {l.revisions?.filter(r=>r.id===id).at(-1)?.record.finding||"Unknown"}. Check the rationale and record a new test and evidence reference.</p>}
+              <details>
+                <summary>
+                  Revision history ·{" "}
+                  {(l.revisions || []).filter((r) => r.id === id).length}
+                </summary>
+                {(l.revisions || [])
+                  .filter((r) => r.id === id)
+                  .slice()
+                  .reverse()
+                  .map(({ record: r, at }, i) => (
+                    <p key={i}>
+                      {at.slice(0, 10)} · {r.finding || "Unknown"} ·{" "}
+                      {r.reference || "No reference"} · {r.test} · {r.review}{" "}
+                      {r.reviewed}
+                    </p>
+                  ))}
+              </details>
+              <button
+                onClick={() => {
+                  if (
+                    !window.confirm(
+                      "Preserve this revision and open a new draft? Enter fresh results, evidence and review details.",
+                    )
+                  )
+                    return;
+                  const next = {
+                    ...v,
+                    committed: "No",
+                    workflow: "Testing",
+                    review: "Pending",
+                    verification: "Pending",
+                    finding: "",
+                    test: "",
+                    reference: "",
+                    reviewer: "",
+                    reviewed: "",
+                    observation: "",
+                    source: "",
+                    sourceVersion: "",
+                    expires: "",
+                    validation: "",
+                    result: "",
+                    retested: "",
+                    retest: "",
+                    closure: "",
+                    approver: "",
+                    verifier: "",
+                    progress: v.action ? "Retest" : "",
+                    reassessed: asOf,
+                  };
+                  U(l);
+                  choose(id);
+                  status("");
+                  update({
+                    findings: {
+                      ...l,
+                      revisions: [
+                        ...(l.revisions || []),
+                        {
+                          id,
+                          scope: l.scope,
+                          record: v,
+                          at: new Date().toISOString(),
+                        },
+                      ],
+                      entries: { ...l.entries, [id]: next },
+                    },
+                  });
+                }}
+              >
+                Reassess
+              </button>
+              {v.reassessed && (
+                <p className="note">
+                  Supplementary assessment · {v.reassessed} · Prior result{" "}
+                  {l.revisions?.filter((r) => r.id === id).at(-1)?.record
+                    .finding || "Unknown"}
+                  . Check the rationale and record a new test and evidence
+                  reference.
+                </p>
+              )}
               <details>
                 <summary>Worked example and evidence requirements</summary>
                 <p>{c.example}</p>
@@ -257,7 +457,9 @@ export default function Findings() {
                   [
                     "scope",
                     "Applicability",
-                    f === "pci-dss" || f==="iso-22301" || f==="iso-27001"&&!id.startsWith("A.")
+                    f === "pci-dss" ||
+                    f === "iso-22301" ||
+                    (f === "iso-27001" && !id.startsWith("A."))
                       ? ["Applicable"]
                       : ["Applicable", "Excluded"],
                   ],
@@ -330,7 +532,8 @@ export default function Findings() {
                         </p>
                         <Inputs
                           fields={[
-                            ["source", "Source register"],["sourceVersion","Source version"],
+                            ["source", "Source register"],
+                            ["sourceVersion", "Source version"],
                             ["custodian", "Record owner"],
                             ["assessor", "Test performed by"],
                             ["observation", "Observation date", "date"],
@@ -405,9 +608,13 @@ export default function Findings() {
                         ] as FieldSpec,
                       ]),
                   ["risk", "Risk reference"],
-                  ["start","Action start","date"],["blocked","Delivery blocked",["Yes","No"]],
+                  ["start", "Action start", "date"],
+                  ["blocked", "Delivery blocked", ["Yes", "No"]],
                   ["dependency", "Dependencies"],
-                  ["programme","Programme"],["initiative","Initiative"],["investment","Investment estimate and currency"],
+                  ["programme", "Programme"],
+                  ["initiative", "Initiative"],
+                  ["deliveryProject", "Delivery project"],
+                  ["investment", "Investment estimate and currency"],
                   ["effort", "Estimated hours", "number"],
                   ["criteria", "Closure criteria"],
                   ["retest", "Retest results"],
@@ -443,12 +650,14 @@ export default function Findings() {
                 passing dated retest, evidence ID, approval and a second review
                 distinct from the owner and initial reviewer.
               </small>
-              {v.progress === "Closed" && (!completed(v, asOf) || current.open) && (
-                <p role="alert">
-                  Closure pending. Resolve the finding and record an action,
-                  owner, closure criteria, retest and distinct second reviewer.
-                </p>
-              )}
+              {v.progress === "Closed" &&
+                (!completed(v, asOf) || current.open) && (
+                  <p role="alert">
+                    Closure pending. Resolve the finding and record an action,
+                    owner, closure criteria, retest and distinct second
+                    reviewer.
+                  </p>
+                )}
               <div className="line">
                 <a className="external" href={link("risks")}>
                   Risk register
@@ -466,49 +675,189 @@ export default function Findings() {
         </dialog>
         <div>
           <section className="panel">
-            <div className="line spread"><h2>Assessment register</h2><button className="primary" disabled={!current} onClick={()=>review(id)}>Review finding</button></div>
+            <div className="line spread">
+              <h2>Assessment register</h2>
+              <button
+                className="primary"
+                disabled={!current}
+                onClick={() => review(id)}
+              >
+                Review finding
+              </button>
+            </div>
             <div className="filters">
-            <Field name="Sort by" options={["Framework order","Reference","Owner","Finding","Priority"]} value={order} set={sort}/>
-            <Field
-              name="Search references"
-              type="search"
-              set={search}
-              value={term}
-            />
-            <label>
-              Domain
-              <select value={domain} onChange={(e) => group(e.target.value)}>
-                <option value="">All domains</option>
-                {d.groups.map((g) => (
-                  <option value={g.id} key={g.id}>
-                    {g.id} · {g.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Field
-              name="Recorded status"
-              options={["", ...Object.keys(d.distribution)]}
-              value={filter}
-              set={status}
-            />
+              <Field
+                name="Sort by"
+                options={[
+                  "Framework order",
+                  "Reference",
+                  "Owner",
+                  "Finding",
+                  "Priority",
+                ]}
+                value={order}
+                set={sort}
+              />
+              <Field
+                name="Search references"
+                type="search"
+                set={search}
+                value={term}
+              />
+              <label>
+                Domain
+                <select value={domain} onChange={(e) => group(e.target.value)}>
+                  <option value="">All domains</option>
+                  {d.groups.map((g) => (
+                    <option value={g.id} key={g.id}>
+                      {g.id} · {g.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Field
+                name="Recorded status"
+                options={["", ...Object.keys(d.distribution)]}
+                value={filter}
+                set={status}
+              />
             </div>
             <p role="status">
-              {matches.length ? `Showing ${start + 1}–${start + page.length} of ${matches.length} matching references` : "No matching references"}
-              {" · "}{rows.length} indexed · {d.metrics.unknown} unresolved
+              {matches.length
+                ? `Showing ${start + 1}–${start + page.length} of ${matches.length} matching references`
+                : "No matching references"}
+              {" · "}
+              {rows.length} indexed · {d.metrics.unknown} unresolved
             </p>
-            {!p.caseDate&&<div className="line"><button disabled={!canUndo} onClick={()=>{if(canUndo){update({findings:undo});U(undefined)}}}>Undo last edit</button><label>Assign visible page<input maxLength={120} placeholder="Owner" value={bulk} onChange={e=>B(e.target.value)}/></label><button disabled={!page.length||!bulk.trim()} onClick={()=>{
-              if(!window.confirm("Assign "+page.length+" visible records? Second approvals will need review."))return
-              U(l);const entries={...l.entries};for(const x of page)entries[x.id]={...entries[x.id],owner:bulk,verification:"Pending",...(x.v.progress==="Closed"?{progress:"Retest"}:{})};update({findings:{...l,entries}})
-            }}>Apply owner</button></div>}
-            <p>Inline changes save as drafts. Select the reference for tests, validation and review. Use Tab to move between cells.</p>
-            <div className="register-scroll editable" tabIndex={0} role="region" aria-label="Assessment references">
-            <table><thead><tr>{["Reference","Domain / outcome","Applicability",f==="nist-csf-2"?"Current Profile":"Finding",...(f==="nist-csf-2"?["Target Profile"]:[]),"Recorded status","Evidence","Owner","Priority","Due","Workflow"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
-            <tbody>{page.map(x=><tr key={x.id}>
-            <th scope="row"><button onClick={()=>review(x.id)}>{x.id}</button></th><td>{x.group} · {x.title}</td>
-            <td>{cell(x,"scope",f==="pci-dss"||f==="iso-22301"||f==="iso-27001"&&!x.id.startsWith("A.")?["Applicable"]:["Applicable","Excluded"])}</td>
-            <td>{cell(x,"finding",m.states)}</td>{f==="nist-csf-2"&&<td>{cell(x,"target",m.states)}</td>}
-            <td>{x.state}</td><td>{cell(x,"reference")}<small>{x.support}</small></td><td>{cell(x,"owner")}</td><td>{cell(x,"priority",["Critical","High","Routine"])}</td><td>{cell(x,"due")}</td><td>{cell(x,"workflow",["Draft","Testing","Awaiting review"])}</td></tr>)}</tbody></table></div>
+            {!p.caseDate && (
+              <div className="line">
+                <button
+                  disabled={!canUndo}
+                  onClick={() => {
+                    if (canUndo) {
+                      update({ findings: undo });
+                      U(undefined);
+                    }
+                  }}
+                >
+                  Undo last edit
+                </button>
+                <label>
+                  Assign visible page
+                  <input
+                    maxLength={120}
+                    placeholder="Owner"
+                    value={bulk}
+                    onChange={(e) => B(e.target.value)}
+                  />
+                </label>
+                <button
+                  disabled={!page.length || !bulk.trim()}
+                  onClick={() => {
+                    if (
+                      !window.confirm(
+                        "Assign " +
+                          page.length +
+                          " visible records? Second approvals will need review.",
+                      )
+                    )
+                      return;
+                    U(l);
+                    const entries = { ...l.entries };
+                    for (const x of page)
+                      entries[x.id] = {
+                        ...entries[x.id],
+                        owner: bulk,
+                        verification: "Pending",
+                        ...(x.v.progress === "Closed"
+                          ? { progress: "Retest" }
+                          : {}),
+                      };
+                    update({ findings: { ...l, entries } });
+                  }}
+                >
+                  Apply owner
+                </button>
+              </div>
+            )}
+            <p>
+              Inline changes save as drafts. Select the reference for tests,
+              validation and review. Use Tab to move between cells.
+            </p>
+            <div
+              className="register-scroll editable"
+              tabIndex={0}
+              role="region"
+              aria-label="Assessment references"
+            >
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Reference",
+                      "Domain / outcome",
+                      "Applicability",
+                      f === "nist-csf-2" ? "Current Profile" : "Finding",
+                      ...(f === "nist-csf-2" ? ["Target Profile"] : []),
+                      "Recorded status",
+                      "Evidence",
+                      "Owner",
+                      "Priority",
+                      "Due",
+                      "Workflow",
+                    ].map((t) => (
+                      <th scope="col" key={t}>
+                        {t}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {page.map((x) => (
+                    <tr key={x.id}>
+                      <th scope="row">
+                        <button onClick={() => review(x.id)}>{x.id}</button>
+                      </th>
+                      <td>
+                        {x.group} · {x.title}
+                      </td>
+                      <td>
+                        {cell(
+                          x,
+                          "scope",
+                          f === "pci-dss" ||
+                            f === "iso-22301" ||
+                            (f === "iso-27001" && !x.id.startsWith("A."))
+                            ? ["Applicable"]
+                            : ["Applicable", "Excluded"],
+                        )}
+                      </td>
+                      <td>{cell(x, "finding", m.states)}</td>
+                      {f === "nist-csf-2" && (
+                        <td>{cell(x, "target", m.states)}</td>
+                      )}
+                      <td>{x.state}</td>
+                      <td>
+                        {cell(x, "reference")}
+                        <small>{x.support}</small>
+                      </td>
+                      <td>{cell(x, "owner")}</td>
+                      <td>
+                        {cell(x, "priority", ["Critical", "High", "Routine"])}
+                      </td>
+                      <td>{cell(x, "due")}</td>
+                      <td>
+                        {cell(x, "workflow", [
+                          "Draft",
+                          "Testing",
+                          "Awaiting review",
+                        ])}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             <div className="line">
               <button
                 disabled={start === 0}
@@ -518,9 +867,7 @@ export default function Findings() {
               </button>
               <button
                 disabled={start + 10 >= matches.length}
-                onClick={() =>
-                  choose(matches[start + 10].id)
-                }
+                onClick={() => choose(matches[start + 10].id)}
               >
                 Next 10
               </button>

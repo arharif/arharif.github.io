@@ -132,6 +132,7 @@ const generatedEstimate = z.object({
   priority: z.enum(["Low", "Medium", "High"]),
 });
 const projectSchema = z.object({
+  riskHistory:z.array(z.strictObject({at:z.iso.datetime(),previous:riskSchema})).max(1000).optional(),
   engagement:engagement.optional(), assets:z.array(asset).max(120).optional(), scopeReview:z.string().max(600).optional(), caseDate:z.iso.date().optional(),
   identity:z.strictObject({id:z.uuid(),created:z.iso.datetime(),framework:z.enum(frameworkIds),demo:z.boolean()}).optional(),
   professional:professional.optional(),

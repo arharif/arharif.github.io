@@ -241,7 +241,7 @@ test("assistant uses the game registry, real publications and academic routes", 
     [
       "/x1-academic?classic=1",
       "Show me the NIST CSF simulator",
-      "/x1-academic/assess-simulate?standard=nist-csf-2&view=risk",
+      "/x1-academic/?desk=tool-risk&standard=nist-csf-2",
     ],
     ["/", "How do I contribute?", "/submitting"],
   ]) {

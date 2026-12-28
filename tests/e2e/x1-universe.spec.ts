@@ -32,7 +32,8 @@ for (const width of [390, 1440]) {
     await page.getByRole("link",{name:"Access",exact:true}).click();
     await expect(page.getByRole("heading",{name:/changing roles/})).toBeVisible();
     await page.getByRole("link",{name:/Assess PCI DSS/}).click();
-    await expect(page).toHaveURL(/standard=pci-dss&view=profile/);
+    await expect(page).toHaveURL(/desk=assess&standard=pci-dss/);
+    await expect(page.locator(".assessment-register")).toBeVisible();
   });
 }
 

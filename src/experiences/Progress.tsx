@@ -61,7 +61,7 @@ export default function Field() {
           );
         })}
         <div className="hx-actions">
-          <Link to="/x1-academic/assess-simulate?standard=nist-csf-2&view=profile">
+          <Link to="/x1-academic/?desk=assess&standard=nist-csf-2">
             Assess your controls →
           </Link>
           <Link to="/evidence-passport?category=2">Record lessons from the debrief →</Link>

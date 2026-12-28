@@ -57,7 +57,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   const current = routeFor(pathname);
   if(current?.id==="crisis-room" && /time budget|queue|scoring/.test(query))return answer("Preview the waiting queue before applying a decision. The first response sets the unserved share. Open scoring and business assumptions below the incident history to check the calculation.","Crisis Room · decision model",current.path)
   if(current?.id==="boardroom" && /exposure|weight|effectiveness/.test(query))return answer("The forecast multiplies starting exposure by assumed effectiveness and spend divided by spend plus 50. Pin a strategy to compare portfolios under the same assumption.","Boardroom · model rationale",current.path)
-  if(current?.id==="evidence-passport" && /mapping|verify|validity/.test(query))return answer("Select a candidate reference and check the linked edition. Review dates only describe freshness. Open Assurance Studio for testing and documentation.","Assurance Studio","/x1-academic/assess-simulate?view=assurance")
+  if(current?.id==="evidence-passport" && /mapping|verify|validity/.test(query))return answer("Select a candidate reference and check the linked edition. Review dates only describe freshness. Open Assurance Studio for testing and documentation.","Assurance Studio","/x1-academic/?desk=tool-assurance")
   const trial = trials.findIndex(t => query.includes(normalize(t)));
   if (trial >= 0) return answer(rules[trial] + " Use Tab and Enter or tap. Pause hides the board.",trials[trial],"/arcade-trials?id="+trial);
   const related = current && /related|what next/.test(query);
@@ -70,7 +70,7 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   if (/decision lab|queue clearance|recovery time|backlog/.test(query) || (here && pathname.startsWith('/decision-lab')))
     return answer('Set the waiting queue at restart. Only capacity above incoming work can clear a backlog. Pin a scenario, change throughput and compare the two recovery times before printing a brief.', 'X1 Decision Lab', '/decision-lab');
   if (/evidence queue|unplanned gaps|decision brief/.test(query))
-    return answer('Open Decision brief in a framework profile. Choose a queue to check missing evidence, assign an owner or link an implementation task.', 'Framework assessment', '/x1-academic/assess-simulate?view=profile');
+    return answer('Open Assess, select the reference and inspect its evidence, owner and corrective action.', 'Framework assessment', '/x1-academic/?desk=assess');
   const game = activeGames.find(game => query.includes(normalize(game.title)));
   const selected = section === 'games' && /controls?|instructions?|how (do|to)|help me play/.test(query)
     ? activeGames.find(item => item.key === activeGame) : undefined;
@@ -81,9 +81,9 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   if (/itgc|it general controls/.test(query)) return answer('Scope financial reporting reliance and build ITGC walkthrough, testing and deficiency workpapers.', 'IT General Controls', '/x1-academic?standard=itgc');
   if (/soc[ -]?2/.test(query) && !/compare|difference|27001/.test(query)) return answer('Select Trust Services Categories, define the service system and track Type I or Type II readiness evidence.', 'SOC 2', '/x1-academic?standard=soc-2');
   if (/privacy/.test(query) && /assess|resource|simulat/.test(query))
-    return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/simulate/privacy?previous=1');
+    return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/?desk=tool-flow&standard=gdpr');
   if (/nist|csf/.test(query) && /simulat|assess/.test(query))
-    return answer('Open Assess & Simulate with NIST CSF selected to explore risk scenarios.', 'NIST CSF simulator', '/x1-academic/assess-simulate?standard=nist-csf-2&view=risk');
+    return answer('Open Risk analysis for NIST CSF to explore exposure scenarios.', 'NIST CSF simulator', '/x1-academic/?desk=tool-risk&standard=nist-csf-2');
   if (/contribut|submi/.test(query)) return answer('Send your name, email, title, category and complete article as plain text. Leave out attachments and external links. Contribute opens an addressed email template for editorial review.', 'Contribute', '/submitting');
   if (/academic/.test(query)) return answer('Explore standards, assess risk or build implementation plans in X1 Academic.', 'X1 Academic', '/x1-academic');
   if (/insights/.test(query) && !/find|about|article/.test(query)) return answer('Search published X1 articles and browse by topic.', 'Insights & Innovation', '/insights-innovation');

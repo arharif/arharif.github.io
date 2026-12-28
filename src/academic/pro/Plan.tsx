@@ -39,20 +39,46 @@ export default function Plan() {
     resize: boolean;
     scale: number;
   }>();
-  const [query,search]=useState(""),[phase,filter]=useState("")
+  const [query, search] = useState(""),
+    [phase, filter] = useState("");
   const commit = (m: Engagement) => {
-    if(model){
-      const changes:NonNullable<Engagement["changes"]>=[...(model.changes||[])]
-      const at=new Date().toISOString()
-      model.tasks.forEach((prior,i)=>{
-        const t=m.tasks.find(t=>t.id===prior.id)
-        if(!t||JSON.stringify(prior)!==JSON.stringify(t)||m.tasks[i]?.id!==prior.id)
-          changes.push({at,prior,kind:!t?"Archive":m.tasks[i]?.id!==prior.id?"Move":"Edit"})
-      })
-      for(const t of m.tasks)if(!model.tasks.some(x=>x.id===t.id))changes.push({at,prior:t,kind:model.archived?.some(x=>x.id===t.id)?"Restore":"Create"})
-      m={...m,changes}
+    if (model) {
+      const changes: NonNullable<Engagement["changes"]> = [
+        ...(model.changes || []),
+      ];
+      const at = new Date().toISOString();
+      model.tasks.forEach((prior, i) => {
+        const t = m.tasks.find((t) => t.id === prior.id);
+        if (
+          !t ||
+          JSON.stringify(prior) !== JSON.stringify(t) ||
+          m.tasks[i]?.id !== prior.id
+        )
+          changes.push({
+            at,
+            prior,
+            kind: !t
+              ? "Archive"
+              : m.tasks[i]?.id !== prior.id
+                ? "Move"
+                : "Edit",
+          });
+      });
+      for (const t of m.tasks)
+        if (!model.tasks.some((x) => x.id === t.id))
+          changes.push({
+            at,
+            prior: t,
+            kind: model.archived?.some((x) => x.id === t.id)
+              ? "Restore"
+              : "Create",
+          });
+      m = { ...m, changes };
     }
-    if(p.caseDate){E("Open Try demo before editing this schedule.");return false}
+    if (p.caseDate) {
+      E("Open Try demo before editing this schedule.");
+      return false;
+    }
     const issue = scheduleError(m.tasks);
     if (
       issue ||
@@ -104,7 +130,11 @@ export default function Plan() {
       "after",
       "deliverable",
       "notes",
-      "finished","priority","reference","acceptance","category",
+      "finished",
+      "priority",
+      "reference",
+      "acceptance",
+      "category",
     ] as const;
     downloadTable(f + "-engagement", [
       [
@@ -118,15 +148,15 @@ export default function Plan() {
       ...rows.map((t) => {
         const b = model?.baseline.find((x) => x.id === t.id);
         return [
-          ...fields.map((k) => t[k]??""),
+          ...fields.map((k) => t[k] ?? ""),
           String(t.blocked),
           String(t.milestone),
           b?.start || "",
           b?.end || "",
         ];
       }),
-      ["Role", "Planned hours","Actual hours", "Capacity hours"],
-      ...work.map((w) => [w.owner, w.planned,w.actual, w.hours]),
+      ["Role", "Planned hours", "Actual hours", "Capacity hours"],
+      ...work.map((w) => [w.owner, w.planned, w.actual, w.hours]),
     ]);
   }
   return (
@@ -194,15 +224,101 @@ export default function Plan() {
             </div>
           </details>
           <section className="panel">
-            <div className="line spread"><h2>Engagement tickets</h2>
-            <label>Search tickets<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
-            <button onClick={()=>{filter("");search("")}}>All tickets</button></div>
-            <nav className="phase-strip" aria-label="Work packages">{rows.map(t=><button key={t.id} aria-pressed={phase===t.id} onClick={()=>filter(phase===t.id?"":t.id)}>{t.title} · {t.percent}%</button>)}</nav>
-            <div className="ticket-board">{["Backlog","In progress","Blocked","Delivered"].map((label,j)=><div key={label}><h3>{label}</h3>
-            {rows.filter(t=>(t.blocked?2:t.finished?3:t.percent?1:0)===j&&(!phase||t.id===phase)&&[t.title,t.id,t.owner,t.reference,t.priority].join(" ").toLowerCase().includes(query.toLowerCase())).map(t=><button key={t.id} onClick={()=>D(t)}><small>{t.id} · {t.priority||"Priority unset"}</small><b>{t.title}</b>{t.owner||"Unassigned"} · {t.estimate} h{!t.finished&&t.end<now?" · Overdue":""}</button>)}</div>)}</div>
-            <details><summary>Ticket history · {model.changes?.length||0} changes · {model.archived?.length||0} archived</summary>
-            {model.archived?.map(t=><button key={t.id} onClick={()=>commit({...model,tasks:[...rows,t],archived:model.archived?.filter(a=>a.id!==t.id)})}>Restore {t.title}</button>)}
-            {model.changes?.slice().reverse().map(({at,kind,prior},i)=><p key={i}>{at.slice(0,16)} · {kind} · {prior.id} · {prior.title} · {prior.owner} · {prior.start} → {prior.end} · {prior.percent}% · {prior.notes}</p>)}</details>
+            <div className="line spread">
+              <h2>Engagement tickets</h2>
+              <label>
+                Search tickets
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+              <button
+                onClick={() => {
+                  filter("");
+                  search("");
+                }}
+              >
+                All tickets
+              </button>
+            </div>
+            <nav className="phase-strip" aria-label="Work packages">
+              {rows.map((t) => (
+                <button
+                  key={t.id}
+                  aria-pressed={phase === t.id}
+                  onClick={() => filter(phase === t.id ? "" : t.id)}
+                >
+                  {t.title} · {t.percent}%
+                </button>
+              ))}
+            </nav>
+            <div className="ticket-board">
+              {["Backlog", "In progress", "Blocked", "Delivered"].map(
+                (label, j) => (
+                  <div key={label}>
+                    <h3>{label}</h3>
+                    {rows
+                      .filter(
+                        (t) =>
+                          (t.blocked
+                            ? 2
+                            : t.finished
+                              ? 3
+                              : t.percent
+                                ? 1
+                                : 0) === j &&
+                          (!phase || t.id === phase) &&
+                          [t.title, t.id, t.owner, t.reference, t.priority]
+                            .join(" ")
+                            .toLowerCase()
+                            .includes(query.toLowerCase()),
+                      )
+                      .map((t) => (
+                        <button key={t.id} onClick={() => D(t)}>
+                          <small>
+                            {t.id} · {t.priority || "Priority unset"}
+                          </small>
+                          <b>{t.title}</b>
+                          {t.owner || "Unassigned"} · {t.estimate} h
+                          {!t.finished && t.end < now ? " · Overdue" : ""}
+                        </button>
+                      ))}
+                  </div>
+                ),
+              )}
+            </div>
+            <details>
+              <summary>
+                Ticket history · {model.changes?.length || 0} changes ·{" "}
+                {model.archived?.length || 0} archived
+              </summary>
+              {model.archived?.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() =>
+                    commit({
+                      ...model,
+                      tasks: [...rows, t],
+                      archived: model.archived?.filter((a) => a.id !== t.id),
+                    })
+                  }
+                >
+                  Restore {t.title}
+                </button>
+              ))}
+              {model.changes
+                ?.slice()
+                .reverse()
+                .map(({ at, kind, prior }, i) => (
+                  <p key={i}>
+                    {at.slice(0, 16)} · {kind} · {prior.id} · {prior.title} ·{" "}
+                    {prior.owner} · {prior.start} → {prior.end} ·{" "}
+                    {prior.percent}% · {prior.notes}
+                  </p>
+                ))}
+            </details>
           </section>
           <section className="panel">
             <div className="line spread">
@@ -213,7 +329,8 @@ export default function Plan() {
                 value={zoom}
                 set={Z}
               />
-              <button disabled={!!p.caseDate}
+              <button
+                disabled={!!p.caseDate}
                 onClick={() =>
                   D({
                     id: crypto.randomUUID(),
@@ -290,6 +407,14 @@ export default function Plan() {
                         {i + 1}. {t.title}
                       </button>
                       <div className="time-track">
+                        {t.after && (
+                          <span
+                            className="dependency-label"
+                            title={"Predecessor " + t.after}
+                          >
+                            {t.after.slice(0, 8)} →
+                          </span>
+                        )}
                         {b && <i style={pos(b)} />}
                         {day(now) >= from && day(now) < from + span && (
                           <span
@@ -302,7 +427,11 @@ export default function Plan() {
                         <button
                           className={t.milestone ? "diamond" : ""}
                           style={pos(t)}
-                          aria-label={(t.milestone ? "Milestone" : t.percent + "%") + (p.caseDate ? " · Inspect " : " · Edit ") + t.title}
+                          aria-label={
+                            (t.milestone ? "Milestone" : t.percent + "%") +
+                            (p.caseDate ? " · Inspect " : " · Edit ") +
+                            t.title
+                          }
                           title={
                             t.start + " – " + t.end + " · " + t.percent + "%"
                           }
@@ -379,7 +508,7 @@ export default function Plan() {
                     {[-1, 1].map((n) => (
                       <button
                         key={n}
-                        disabled={!!p.caseDate||!rows[i + n]}
+                        disabled={!!p.caseDate || !rows[i + n]}
                         aria-label={
                           (n < 0 ? "Move up " : "Move down ") + t.title
                         }
@@ -393,10 +522,17 @@ export default function Plan() {
                         {n < 0 ? "↑" : "↓"}
                       </button>
                     ))}
-                    <button disabled={!!p.caseDate}
+                    <button
+                      disabled={!!p.caseDate}
                       onClick={() =>
-                        window.confirm("Archive this ticket? Dependent tickets must be reassigned first.") &&
-                        commit({ ...model, archived:[...(model.archived||[]),t], tasks: rows.filter((x) => x !== t) })
+                        window.confirm(
+                          "Archive this ticket? Dependent tickets must be reassigned first.",
+                        ) &&
+                        commit({
+                          ...model,
+                          archived: [...(model.archived || []), t],
+                          tasks: rows.filter((x) => x !== t),
+                        })
                       }
                     >
                       Archive
@@ -405,7 +541,8 @@ export default function Plan() {
                 </article>
               ))}
             </div>
-            <button disabled={!!p.caseDate}
+            <button
+              disabled={!!p.caseDate}
               onClick={() =>
                 window.confirm(
                   "Replace the comparison baseline with this schedule?",
@@ -429,13 +566,57 @@ export default function Plan() {
               }}
               onCancel={() => D(undefined)}
             >
-              <h2>{p.caseDate?"Work package":"Edit work package"}</h2>
+              <h2>{p.caseDate ? "Work package" : "Edit work package"}</h2>
               <p>Ticket · {draft.id}</p>
               <fieldset disabled={!!p.caseDate} className="formgrid">
-                <label>Priority<select value={draft.priority||""} onChange={e=>D({...draft,priority:e.target.value as Package["priority"]})}><option value="" disabled>Select priority</option>{["Routine","High","Critical"].map(x=><option key={x}>{x}</option>)}</select></label>
-                <label>Type<select value={draft.category||""} onChange={e=>D({...draft,category:e.target.value as Package["category"]})}><option disabled value="">Choose type</option>{["Task","Test","Review","Decision"].map(x=><option key={x}>{x}</option>)}</select></label>
-                <Field name="Framework reference" value={draft.reference||""} set={x=>D({...draft,reference:x})}/>
-                <Field name="Acceptance criteria" value={draft.acceptance||""} set={x=>D({...draft,acceptance:x})}/>
+                <label>
+                  Priority
+                  <select
+                    value={draft.priority || ""}
+                    onChange={(e) =>
+                      D({
+                        ...draft,
+                        priority: e.target.value as Package["priority"],
+                      })
+                    }
+                  >
+                    <option value="" disabled>
+                      Select priority
+                    </option>
+                    {["Routine", "High", "Critical"].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Type
+                  <select
+                    value={draft.category || ""}
+                    onChange={(e) =>
+                      D({
+                        ...draft,
+                        category: e.target.value as Package["category"],
+                      })
+                    }
+                  >
+                    <option disabled value="">
+                      Choose type
+                    </option>
+                    {["Task", "Test", "Review", "Decision"].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                <Field
+                  name="Framework reference"
+                  value={draft.reference || ""}
+                  set={(x) => D({ ...draft, reference: x })}
+                />
+                <Field
+                  name="Acceptance criteria"
+                  value={draft.acceptance || ""}
+                  set={(x) => D({ ...draft, acceptance: x })}
+                />
                 {(
                   [
                     "title",
@@ -499,7 +680,8 @@ export default function Plan() {
               </fieldset>
               {error && <p role="alert">{error}</p>}
               <div className="line">
-                <button disabled={!!p.caseDate}
+                <button
+                  disabled={!!p.caseDate}
                   className="primary"
                   onClick={() => {
                     if (
@@ -515,7 +697,9 @@ export default function Plan() {
                 >
                   Save package
                 </button>
-                <button onClick={() => D(undefined)}>{p.caseDate?"Close":"Cancel"}</button>
+                <button onClick={() => D(undefined)}>
+                  {p.caseDate ? "Close" : "Cancel"}
+                </button>
               </div>
             </dialog>
           )}

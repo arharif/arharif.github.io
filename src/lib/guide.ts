@@ -12,7 +12,7 @@ export const desks = {
   scope:
     "Record the business boundary and service dependencies. Document exclusions and review applicability before relying on coverage.",
   assess:
-    "Select a finding in the register, then open its reference to document the test. Drafts need evidence and review before recording.",
+    "Open a reference in Assess. Reassess preserves its previous result and opens a draft. Record your new procedure, evidence ID, observation date and review.",
   evidence:
     "Record sanitised references only. Check provenance, dates and links to the test. A simulated review cannot authenticate evidence.",
   risks:
@@ -41,7 +41,7 @@ const topics: Record<Desk, RegExp> = {
   learn: /learn|course|lesson/,
   plan: /\bplan\b|gantt|capacity|pmo|ticket|work package/,
   scope: /scope|applicab/,
-  assess: /assess|finding|tier/,
+  assess: /assess|finding|tier|retest/,
   evidence: /evidence|provenance/,
   risks: /risks?|heatmap/,
   roadmap: /roadmap|corrective|remediat/,
@@ -64,6 +64,7 @@ export function guideReply(input: string, search = "", next = "") {
       "Trust Centre",
       "/trust/",
     );
+  if (/reset demo|reset a demo/.test(q)) return answer("Reset demo offers a backup before replacing edits in this framework. Cancel to keep your changes. Personal work stays separate.","Workspaces","/x1-academic/?desk=workspaces");
   if (/backup|back up|restore|local storage/.test(q))
     return answer(
       "Select Backup in the project. Keep the JSON private. To restore, use Project tools → Import matching project and confirm only after checking the framework and mode.",
@@ -168,7 +169,7 @@ export function guideReply(input: string, search = "", next = "") {
     query.set("engagement", slot);
   const note =
     f === "nist-csf-2"
-      ? "Tiers describe organisational governance. 1 Partial, 2 Risk Informed, 3 Repeatable, 4 Adaptive."
+      ? "Set Current Tier and Target Tier above the Assess register. Tiers describe organisational governance. 1 Partial, 2 Risk Informed, 3 Repeatable, 4 Adaptive."
       : f === "pci-dss"
         ? "In Place and Not in Place are test findings. Not Applicable needs a tested justification. Not Tested means testing is missing."
         : editions[f].description;

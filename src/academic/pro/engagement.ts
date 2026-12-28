@@ -5,10 +5,10 @@ const dates = { start: z.iso.date(), end: z.iso.date() };
 const task = z.strictObject({
   id: text.min(1),
   title: text.min(1),
-  priority:z.enum(["Routine","High","Critical"]).optional(),
-  acceptance:text.optional(),
-  reference:text.optional(),
-  category:z.enum(["Task","Decision","Test","Review"]).optional(),
+  priority: z.enum(["Routine", "High", "Critical"]).optional(),
+  acceptance: text.optional(),
+  reference: text.optional(),
+  category: z.enum(["Task", "Decision", "Test", "Review"]).optional(),
   owner: text,
   consult: text,
   deliverable: text,
@@ -75,15 +75,25 @@ export const engagement = z
       .array(z.strictObject({ owner: text, hours: z.number().min(0).max(168) }))
       .max(100),
     tasks: z.array(task).max(150),
-    archived:z.array(task).max(150).optional(),
-    changes:z.array(z.strictObject({at:z.iso.datetime(),prior:task,kind:z.enum(["Archive","Edit","Restore","Create","Move"])})).max(1500).optional(),
+    archived: z.array(task).max(150).optional(),
+    changes: z
+      .array(
+        z.strictObject({
+          at: z.iso.datetime(),
+          prior: task,
+          kind: z.enum(["Archive", "Edit", "Restore", "Create", "Move"]),
+        }),
+      )
+      .max(1500)
+      .optional(),
     baseline: z.array(task).max(150),
     revision: z.number().int().nonnegative(),
   })
   .refine(
     (p) =>
       !scheduleError(p.tasks) &&
-      new Set([...p.tasks,...(p.archived||[])].map(t=>t.id)).size===p.tasks.length+(p.archived?.length||0) &&
+      new Set([...p.tasks, ...(p.archived || [])].map((t) => t.id)).size ===
+        p.tasks.length + (p.archived?.length || 0) &&
       !scheduleError(p.baseline) &&
       new Set(p.capacity.map((c) => c.owner)).size === p.capacity.length,
   );
@@ -193,11 +203,30 @@ export function template(
         end,
         owner: capacity[[0, 1, 2, 1, 3, 0][i]].owner,
         consult: "Programme sponsor",
-        deliverable: [ "Signed engagement charter", templates[f][0]+" · inventory", templates[f][1]+" · workpaper", templates[f][2]+" · evidence register", templates[f][3]+" · exception log", "Management decision record" ][i],
-        priority: i===3?"Critical" as const:"High" as const,
-        category: i===0||milestone?"Decision" as const:i===3?"Test" as const:"Review" as const,
-        reference:f+" / "+(i+1),
-        acceptance:["Sponsor approves scope, exclusions and capacity.", "Owner signs off the documented boundary.", "Trace selected records to sources and explain omissions.", "Reviewer reproduces the test from the recorded procedure.", "Assign each unresolved issue an owner and review date.", "Record the decision, authority and next review."][i],
+        deliverable: [
+          "Signed engagement charter",
+          templates[f][0] + " · inventory",
+          templates[f][1] + " · workpaper",
+          templates[f][2] + " · evidence register",
+          templates[f][3] + " · exception log",
+          "Management decision record",
+        ][i],
+        priority: i === 3 ? ("Critical" as const) : ("High" as const),
+        category:
+          i === 0 || milestone
+            ? ("Decision" as const)
+            : i === 3
+              ? ("Test" as const)
+              : ("Review" as const),
+        reference: f + " / " + (i + 1),
+        acceptance: [
+          "Sponsor approves scope, exclusions and capacity.",
+          "Owner signs off the documented boundary.",
+          "Trace selected records to sources and explain omissions.",
+          "Reviewer reproduces the test from the recorded procedure.",
+          "Assign each unresolved issue an owner and review date.",
+          "Record the decision, authority and next review.",
+        ][i],
         notes: "",
         estimate,
         actual: 0,
@@ -235,22 +264,24 @@ export function workload(p: Engagement, start: string) {
   ]);
   return [...owners].map((owner) => {
     const tasks = p.tasks.filter((t) => t.owner === owner);
-    const allocate = (field:"estimate"|"actual") => tasks.reduce(
-      (n, t) =>
-        n +
-        (t[field] *
-          Math.max(
-            0,
-            Math.min(day(start) + 6, day(t.end)) -
-              Math.max(day(start), day(t.start)) +
-              1,
-          )) /
-          (day(t.end) - day(t.start) + 1),
-      0,
-    );
+    const allocate = (field: "estimate" | "actual") =>
+      tasks.reduce(
+        (n, t) =>
+          n +
+          (t[field] *
+            Math.max(
+              0,
+              Math.min(day(start) + 6, day(t.end)) -
+                Math.max(day(start), day(t.start)) +
+                1,
+            )) /
+            (day(t.end) - day(t.start) + 1),
+        0,
+      );
     return {
       owner,
-      planned:allocate("estimate"), actual:allocate("actual"),
+      planned: allocate("estimate"),
+      actual: allocate("actual"),
       hours: p.capacity.find((c) => c.owner === owner)?.hours ?? 0,
     };
   });

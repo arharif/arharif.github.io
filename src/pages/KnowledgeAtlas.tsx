@@ -104,7 +104,7 @@ export default function KnowledgeAtlas() {
     "/crisis-room?id=0",
     "/crisis-room?id=4",
     "/crisis-room?id=7",
-    "/x1-academic/assess-simulate?standard=nist-ai-rmf&view=experiment",
+    "/x1-academic/?desk=tool-experiment&standard=nist-ai-rmf",
   ][index];
   const definitions = [
     "Recovery restores a disrupted service and verifies its outputs.",
@@ -195,7 +195,7 @@ export default function KnowledgeAtlas() {
                 </a>
                 <Link
                   className="x1-link"
-                  to={"/x1-academic/assess-simulate?standard=" + id + "&view=profile"}
+                  to={"/x1-academic/?desk=assess&standard=" + id}
                 >
                   Assess {names[id]} →
                 </Link>

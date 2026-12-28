@@ -51,7 +51,7 @@ export function ContinueLinks({ articles, close }: { articles: Result[]; close: 
   const article = articles.find((row) => row.id === safeStorage.get("x1:last-reading"));
   const projects = savedPersonalProjects().map(({ framework }) => ({
     title: names[framework] + " · Personal assessment",
-    path: "/x1-academic/assess-simulate?standard=" + framework + "&view=profile&project=personal",
+    path: "/x1-academic/?desk=assess&standard=" + framework + "&mode=work",
   }));
   const games = recentGames()
     .slice(0, 5)

@@ -202,7 +202,7 @@ export default function DecisionLab() {
       </p>
       <nav className="x1-actions">
         <Link to="/knowledge-atlas?topic=recovery">Map recovery evidence</Link>
-        <Link to="/x1-academic/implement-plan?standard=iso-22301">Plan an ISO 22301 exercise</Link>
+        <Link to="/x1-academic/?desk=plan&standard=iso-22301">Plan an ISO 22301 exercise</Link>
         <Link to="/evidence-passport?category=1">Review exercise evidence</Link>
         <Link to="/crisis-room">Crisis Room →</Link>
         <Link to="/industry-twins">Industry Digital Twins →</Link>
