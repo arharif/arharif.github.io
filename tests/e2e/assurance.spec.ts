@@ -88,9 +88,11 @@ test("mobile assurance view can filter, search and inspect the fictional project
   ).toEqual([]);
 });
 
-test("a task needs a reviewer before its validation reaches reporting", async ({ page }) => {
-  await page.goto("/x1-academic/implement-plan?standard=dora&demo=1");
-  await page.getByText("Detailed task register",{exact:false}).click();
+for (const [name, plan, assurance] of [
+  ["historical bookmark", "/x1-academic/implement-plan?standard=dora&demo=1", "/x1-academic/assess-simulate?standard=dora&view=assurance"],
+  ["professional workspace", "/x1-academic/?desk=tool-planner&standard=dora&mode=demo", "/x1-academic/?desk=tool-assurance&standard=dora&mode=demo"],
+]) test("a task needs a reviewer before its validation reaches reporting · " + name, async ({ page }) => {
+  await page.goto(plan);
   await page.locator(".xc-ganttlabel").first().click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("Progress (%)").fill("100");
@@ -103,6 +105,6 @@ test("a task needs a reviewer before its validation reaches reporting", async ({
   await dialog.getByLabel("Validation result").selectOption("Passed");
   await dialog.getByText("Save and reschedule").click();
   await expect(dialog).toHaveCount(0);
-  await page.goto("/x1-academic/assess-simulate?standard=dora&view=assurance");
+  await page.goto(assurance);
   await expect(page.locator(".assurance")).toContainText("1 of 10 tasks validated");
 });
