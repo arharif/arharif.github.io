@@ -1,3 +1,4 @@
+import {Walkthrough} from "./Walkthrough";
 import { ConnectionNotice, OfflineCopy } from "./Offline";
 import { isEnterpriseFramework } from "../enterprise/workpapers";
 import { consoleProjectKey } from "../console/savedProjects";
@@ -266,6 +267,10 @@ function Frame({ children }: { children?: React.ReactNode }) {
         </section>
       );
   useEffect(() => {
+    if (location.pathname.startsWith("/x1-academic/course/") && !location.search) {
+      document.title=names[f]+" course · X1 Academic";
+      return;
+    }
     document
       .querySelector("link[rel=canonical]")
       ?.setAttribute(
@@ -503,6 +508,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
                 </div>
               </div>
               <Tabs />
+              {p.demo && new URLSearchParams(location.search).get("case")==="practice-v4" && <Walkthrough key={p.identity?.id}/>}
               {baseline && (
                 <section className="panel">
                   <h2>Original fictional case · {baseline.caseDate}</h2>

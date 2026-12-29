@@ -1,9 +1,9 @@
+import {referenceDay} from "./referenceDay.ts";
 import { useState } from "react";
 import { useDesk } from "./shared";
 import { intelligence } from "./intelligence";
 import { validDate } from "./methods";
 import { day } from "./engagement";
-import { today } from "../studio/model";
 export function Programme() {
   const { p, link, update } = useDesk(),
     { actions, l, m } = intelligence(p),
@@ -11,7 +11,7 @@ export function Programme() {
     [quarter,Q]=useState(""),
     [horizon, H] = useState(0),
     [owner, selectOwner] = useState(""),
-    [anchor, A] = useState(p.demo ? p.start : p.caseDate || today());
+    [anchor, A] = useState(p.demo ? p.start : referenceDay(p));
   const period=(date:string)=>validDate(date)?date.slice(0,4)+" Q"+Math.ceil(Number(date.slice(5,7))/3):"Undated";
   const visible = actions.filter(
     (a) =>
@@ -71,7 +71,7 @@ export function Programme() {
           : ">24 h"
       : "Unknown";
   return (
-    <section className="panel">
+    <section className="panel portfolio-v7">
       <h2>Corrective delivery · {actions.length} actions</h2>
       <p>{m.correction}</p>
       <div className="line">
@@ -260,7 +260,7 @@ export function Programme() {
                 <td>
                   {status(a)}
                   {a.open && a.v.blocked === "Yes" ? " · Blocked" : ""}
-                  {a.open && a.v.due && a.v.due < (p.caseDate || today())
+                  {a.open && a.v.due && a.v.due < (referenceDay(p))
                     ? " · Overdue"
                     : ""}
                 </td>

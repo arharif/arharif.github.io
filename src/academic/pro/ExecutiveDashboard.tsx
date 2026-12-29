@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay.ts";
 import { downloadTable } from "./Plan";
 import { exposureSnapshot } from "../workspace/risk.ts";
 import { Programme } from "./Programme";
@@ -7,7 +8,6 @@ import { Field, Title, useDesk } from "./shared";
 import { intelligence, limitNotice, type Report } from "./intelligence";
 import { totals } from "./methods";
 import { Diagram } from "./Library";
-import { today } from "../studio/model";
 import {
   ClipboardCheck,
   FileSearch,
@@ -163,7 +163,7 @@ function Actions({ rows }: { rows: Rows }) {
       ? "Closed"
       : !row.v.due
         ? "Undated"
-        : row.v.due < (p.caseDate || today())
+        : row.v.due < (referenceDay(p))
           ? "Overdue"
           : "Scheduled";
   const key = (r: Rows[number]) =>
@@ -244,7 +244,7 @@ function Actions({ rows }: { rows: Rows }) {
         <details className="milestone" key={id}>
           <summary>
             {v.due || "Undated"}{" "}
-            {open && v.due && v.due < (p.caseDate || today())
+            {open && v.due && v.due < (referenceDay(p))
               ? "· Overdue"
               : ""}{" "}
             · {id} · {v.priority || "Unprioritised"} · {v.owner || "Unassigned"}{" "}

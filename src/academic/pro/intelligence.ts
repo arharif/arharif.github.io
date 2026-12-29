@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay.ts";
 import { stats, type Project } from "../console/project";
 import { catalogue, cases } from "../console/catalogue";
 import { editions } from "../console/editions";
@@ -390,7 +391,7 @@ export function intelligence(p: Project) {
   const f = p.framework,
     m = methods[f],
     l = ledger(p),
-    now = p.caseDate ?? today();
+    now = referenceDay(p);
   const groups = catalogue(f).groups;
   const rows = scoped(p).map(({ id, group, title }) => {
     const v: Values = { ...l.entries[id] };

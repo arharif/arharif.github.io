@@ -8,6 +8,7 @@ import { exercise, intelligence } from "./intelligence";
 export function completedCase(f: Framework) {
   const p = demoProject(f),
     scenario = cases[f];
+  if(f==="itgc")p.name="Harbourline Lending";
   p.caseDate = "2026-09-30";
   p.start = "2026-08-24";
   p.tasks = [];

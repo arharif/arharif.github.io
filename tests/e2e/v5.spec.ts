@@ -36,6 +36,8 @@ for (const [idx, f] of frameworkIds.entries())
     );
     const seed = await read();
     expect(seed.engagement.lead).toBe("Reda RIFNS");
+    await expect(page.locator(".course")).toBeVisible();
+    await tab("Boardroom");
     const baseline = await page.locator(".kpis strong").nth(1).innerText();
     await tab("Plan");
     await page.locator(".phase-strip button").first().click();
