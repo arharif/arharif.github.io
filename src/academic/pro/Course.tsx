@@ -1,3 +1,6 @@
+import { notes } from "./fieldNotes";
+import { Diagram } from "./Library";
+import { useDesk } from "./shared";
 import { useState } from "react";
 import { safeStorage } from "@/lib/storage";
 import { download } from "../components/shared";
@@ -63,14 +66,22 @@ const primers: Record<Framework, [string, string, string]> = {
   ],
 };
 export default function Course({ f }: { f: Framework }) {
+  const {link}=useDesk();
   const lesson = lessons[f],
     steps = lesson.steps,
     edition = editions[f],
     [plain, terms, example] = primers[f],
-    key = "x1:course:1:" + f;
+    prior = "x1:course:1:" + f,
+    key = f==="nist-csf-2" ? "x1:course:2:"+f : prior;
   const [progress, set] = useState(() => {
     try {
       const v = JSON.parse(safeStorage.get(key) || "null");
+      if(f==="nist-csf-2" && !v){
+        const old=JSON.parse(safeStorage.get(prior)||"null");
+        const known=(n:number)=>Number.isInteger(n)&&n>=0&&n<=5;
+        if(known(old?.at)&&Array.isArray(old.done)&&old.done.every(known))
+          return {at:old.at+4,done:[...new Set<number>(old.done.map((n:number)=>n+4))]};
+      }
       const valid = (i: number) =>
         Number.isInteger(i) && i >= 0 && i < steps.length;
       if (valid(v?.at) && Array.isArray(v.done) && v.done.every(valid))
@@ -78,7 +89,11 @@ export default function Course({ f }: { f: Framework }) {
     } catch {}
     return { at: 0, done: [] as number[] };
   });
-  const { at, done } = progress,
+  const [deep,clearDeep]=useState(()=>{
+    const n=new URLSearchParams(location.search).get("lesson");
+    return n!==null && /^\d{1,2}$/.test(n) && +n<steps.length ? +n : undefined;
+  });
+  const {done}=progress, at=deep??progress.at,
     [answer, choose] = useState(""),
     [warning, warn] = useState(false);
   const [title, guidance, evidence] = steps[at],
@@ -98,10 +113,23 @@ export default function Course({ f }: { f: Framework }) {
         "A customer transaction checks the outcome, including the supplier handoff.",
       ],
     );
+  if(f==="nist-csf-2") checks.splice(0,checks.length,
+    ["What should anchor the risk discussion?","A service promise and consequence","A list of products","A consequence helps people agree which outcomes matter."],
+    ["What is ID.AM-01?","A Subcategory outcome","A required inventory product","The organisation chooses how to achieve the outcome."],
+    checks[1],
+    ["What justifies a Tier?","Governance and management practice","Average safeguard rating","Tiers describe organisational practices across the chosen scope."],
+    ["Who defines emergency access authority?","Accountable leadership","Whichever engineer is available","Governance assigns authority and sets escalation expectations."],
+    ["A maintenance record mentions an unknown gateway. What next?","Reconcile it with operations","Assume it is retired","Determine whether the current inventory is complete."],
+    ["What demonstrates expiry?","A denied session after expiry","An approved request","Testing checks whether the intended limit operates."],
+    ["What should follow an empty event stream?","Check source health and timestamps","Assume there were no events","Collection failure can conceal activity."],
+    checks[4],checks[5],checks[3],checks[2]);
+  const [concept,exampleText,task]=notes[f][at];
+  const words=[concept,exampleText,task,guidance,evidence].join(" ").split(/\s+/).length;
   const [question, correct, other, why] = checks[at],
     options = (at + f.length) % 2 ? [other, correct] : [correct, other];
   function go(i: number, complete = false) {
     const next = { at: i, done: complete ? [...new Set([...done, at])] : done };
+    clearDeep(undefined);
     set(next);
     choose("");
     safeStorage.set(key, JSON.stringify(next));
@@ -118,7 +146,8 @@ export default function Course({ f }: { f: Framework }) {
         terms,
         lesson.terms,
         lesson.example,
-        ...steps.flatMap(([t, g, e]) => [t, g, "Evidence · " + e, ""]),
+        ...steps.flatMap(([t, g, e],i) => [t, g, "Evidence · " + e, notes[f][i][2], ""]),
+        ...edition.sources.map(([name,url])=>name+" · "+url),
         example,
       ].join("\n"),
       "text/plain;charset=utf-8",
@@ -136,22 +165,26 @@ export default function Course({ f }: { f: Framework }) {
             aria-current={at === i ? "step" : undefined}
             onClick={() => go(i)}
           >
-            {done.includes(i) ? "✓" : i + 1} · {t}
+            {done.includes(i) ? "✓ " : ""}{f==="nist-csf-2"?String(i).padStart(2,"0"):i+1} · {t}
           </button>
         ))}
         <button onClick={sheet}>Download reference sheet</button>
       </aside>
       <div>
-        <p>{plain}</p>
-        <small>About {Math.ceil(steps.flat().join(" ").split(/\s+/).length/180+steps.length*1.5)} minutes including checks</small>
-        <nav className="diagram-course" aria-label="Lesson sequence">{steps.map(([t],i)=><button key={t} aria-pressed={i===at} onClick={()=>go(i)}>{t}{i<steps.length-1?" →":""}</button>)}</nav>
+        <small>X1 teaching case · {Math.ceil(words/180)+2} min including practice · {at ? "Builds on "+steps[at-1][0] : "No prerequisites"}</small>
         <h2>{title}</h2>
-        <p>
-          <b>Lesson goal</b> · {guidance}
-        </p>
-        <p>
-          <b>Evidence to request</b> · {evidence}
-        </p>
+        <p><b>Lesson goal</b> · {guidance}</p>
+        <article className="lesson-text">
+          <p>{concept}</p>
+          <p><a href={edition.sources[0][1]} rel="noopener noreferrer" target="_blank" className="external">{edition.sources[0][0]} ↗</a></p>
+          {at===(f==="nist-csf-2"?1:0)&&<figure>
+            <div className="illustration"><Diagram f={f}/></div>
+            <figcaption>{f==="nist-csf-2"?"Govern informs all five other Functions. They operate together and feed lessons back to governance.":lesson.structure}</figcaption>
+          </figure>}
+          <h3>Worked example</h3><p>{exampleText}</p>
+          <div className="note"><b>In practice</b><p>{task}</p>
+            <b>Evidence to request</b><p>{evidence}</p></div>
+        </article>
         <details>
           <summary>Glossary and practitioner notes</summary>
           <p>{terms}</p>
@@ -159,10 +192,11 @@ export default function Course({ f }: { f: Framework }) {
           <p>{workpapers[f][5]}</p>
           <p>{workpapers[f][6]}</p>
         </details>
-        <div className="note">
-          <strong>Fictional example</strong>
-          <p>{example}</p>
-        </div>
+        <nav className="line" aria-label="Apply this lesson">
+          <a className="external" href={link("plan")}>Plan implementation</a>
+          <a className="external" href={link("assess")}>Open register</a>
+          <a className="external" href={link("labs")}>Practise in Labs</a>
+        </nav>
         <h3>Knowledge check</h3>
         <p>{question}</p>
         {options.map((o) => (
@@ -185,6 +219,7 @@ export default function Course({ f }: { f: Framework }) {
         >
           {at + 1 === steps.length ? "Complete lesson" : "Next lesson →"}
         </button>
+        {at>0 && <button onClick={()=>go(at-1)}>← Previous lesson</button>}
         {warning && <p role="alert">Progress is available in this tab only.</p>}
       </div>
     </section>
