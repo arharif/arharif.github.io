@@ -8,11 +8,14 @@ export function Programme() {
   const { p, link, update } = useDesk(),
     { actions, l, m } = intelligence(p),
     [error, E] = useState(""),
+    [quarter,Q]=useState(""),
     [horizon, H] = useState(0),
     [owner, selectOwner] = useState(""),
     [anchor, A] = useState(p.demo ? p.start : p.caseDate || today());
+  const period=(date:string)=>validDate(date)?date.slice(0,4)+" Q"+Math.ceil(Number(date.slice(5,7))/3):"Undated";
   const visible = actions.filter(
     (a) =>
+      (!quarter || period(a.v.due)===quarter) &&
       (!owner || a.v.owner === owner) &&
       (!horizon ||
         (validDate(a.v.due) &&
@@ -90,8 +93,12 @@ export function Programme() {
             )}
           </select>
         </label>
+        <label>Due quarter<select value={quarter} onChange={e=>{Q(e.target.value);H(0)}}>
+          <option value="">All quarters</option>
+          {[...new Set(actions.map(a=>period(a.v.due)))].sort().map(q=><option key={q}>{q}</option>)}
+        </select></label>
         {[0, 30, 60, 90, 84].map((n) => (
-          <button key={n} aria-pressed={n === horizon} onClick={() => H(n)}>
+          <button key={n} aria-pressed={!quarter && n === horizon} onClick={() => {H(n);Q("")}}>
             {n === 84 ? "12 weeks" : n ? n + " days" : "All dates"}
           </button>
         ))}

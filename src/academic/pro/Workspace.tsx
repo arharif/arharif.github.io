@@ -30,7 +30,7 @@ import {
   type RiskRecord,
 } from "../workspace/risk";
 import { today } from "../studio/model";
-import { ArrowRight, Download } from "lucide-react";
+import { Target, ArrowRight, Download } from "lucide-react";
 import { isEnterpriseFramework } from "../enterprise/workpapers";
 import { assurance } from "./engine";
 export function Scope() {
@@ -109,7 +109,10 @@ export function Scope() {
           <MethodScope/>
         </div>
         <aside className="panel">
-          <h2>Scope review</h2>
+          <h2><Target aria-hidden="true" /> Scope review</h2>
+          <p>{p.assets?.length || 0} inventory records</p>
+          {["In scope","Out of scope","To confirm"].map(s=><p key={s}>{s} · {p.assets?.filter(a=>a.scope===s).length||0}</p>)}
+          <p>Changing the boundary returns current tests to draft. Export a backup before revising it.</p>
           <p>{editions[f].application}</p>
           <h3>{stats(p).rows.length} available references</h3>
           <p>

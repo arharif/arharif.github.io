@@ -1,3 +1,4 @@
+import {Tracking,assessmentSlices} from "./Tracking";
 import { Perspective } from "./Perspective";
 import "./register.css";
 import { useState, useRef, useEffect } from "react";
@@ -89,6 +90,9 @@ export default function Findings() {
   const { p, f, link, item, q, update } = useDesk(),
     d = intelligence(p),
     { m, l, rows } = d;
+  const [segment, setSegment]=useState("");
+  const slices=assessmentSlices(d);
+  const segmentFilter=slices.find(s=>s.label===segment);
   const [domain, group] = useState(q),
     [term, search] = useState(""),
     [filter, status] = useState(""),
@@ -116,6 +120,7 @@ export default function Findings() {
     };
     if (next.progress === "Closed" && (resets || key === "owner"))
       next.progress = "Retest";
+    setSegment("");
     U(l);
     const revisions =
       record.committed === "Yes" && resets
@@ -180,6 +185,7 @@ export default function Findings() {
   }, [item]);
   const matches = rows.filter(
     (r) =>
+      (!segmentFilter || segmentFilter.includes(r)) &&
       (!domain || domain === r.group) &&
       (!filter || r.state === filter) &&
       [r.id, r.title, r.v.owner]
@@ -204,6 +210,7 @@ export default function Findings() {
     c = catalogue(f).items.find((x) => x.id === id);
   const errors = issues(f, l.scope, id || "", v, asOf);
   function write(values: Values) {
+    setSegment("");
     // A status transition or owner edit must never move the editor to a different record.
     U(l);
     choose(id);
@@ -305,6 +312,8 @@ export default function Findings() {
           Executive Intelligence <ArrowRight />
         </a>
       </Title>
+      <Tracking data={d} slices={slices} active={segmentFilter?.label||""}
+        select={s=>{setSegment(s);group("");status("");search("");choose("")}}/>
       {p.demo && (
         <div className="note">
           <strong>Fictional exercise · {cases[f].name}</strong>
@@ -350,7 +359,7 @@ export default function Findings() {
         data={d}
         domain={domain}
         select={(x) => {
-          group(x);
+          setSegment("");group(x);
           choose("");
           status("");
           search("");

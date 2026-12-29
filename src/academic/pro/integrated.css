@@ -253,3 +253,12 @@
 .xpro .timeline[data-phase="3"] {--lane:#895016}
 .xpro .timeline[data-phase] .time-track button {background:var(--lane);color:white}
 .xpro .timeline[data-phase] > button {border-inline-start:5px solid var(--lane)}
+.xpro .x1-tracking {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px}
+.xpro .x1-ring,.xpro .x1-ring b {display:grid;place-items:center;border-radius:50%;width:104px;height:104px}
+.xpro .x1-ring b {background:var(--paper);width:80px;height:80px;font-size:22px}
+.xpro .x1-tracking button {font-size:13px;padding:6px 10px;white-space:normal}
+.xpro .x1-tracking button[aria-pressed=true],.xpro .board-mode button[aria-pressed=true] {background:var(--accent);color:var(--x1-primary-ink)}
+.xpro .brief-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}
+.xpro .brief-actions a {display:grid;align-content:start;gap:6px;border-inline-start:3px solid var(--accent);padding:8px 12px}
+.xpro .brief-actions a:hover {background:var(--wash)}
+@media(max-width:620px){.xpro .x1-tracking {grid-template-columns:1fr}.xpro .x1-ring {display:none}}
