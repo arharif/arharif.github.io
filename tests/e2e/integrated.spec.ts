@@ -52,7 +52,10 @@ for (const [i, f] of frameworkIds.entries())
       expect(raw.findings.history.length).toBe(2);
       expect(raw.findings.decisions.length).toBeGreaterThan(0);
       expect(raw.assets.length).toBeGreaterThan(1);
-      expect(raw.engagement.tasks.length).toBe(6);
+      const counts = {"nist-csf-2":8,"iso-27001":7,"pci-dss":7,"nist-800-53":6,dora:7,gdpr:7,"eu-ai-act":6,"nist-ai-rmf":6,"iso-22301":6,itgc:7,"soc-2":7};
+      expect(raw.engagement.tasks.length).toBe(counts[f]);
+      expect(raw.engagement.tasks.at(-1).milestone).toBe(true);
+      expect(new Set(raw.engagement.tasks.map((t:any)=>t.deliverable)).size).toBe(counts[f]);
       expect(raw.risks.some((r: any) => r.status === "Accepted")).toBeTruthy();
       await page.reload();
       const tabs = page

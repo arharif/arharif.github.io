@@ -244,3 +244,12 @@
 .xpro .perspective summary{padding-block:8px;font-weight:600}
 .xpro .perspective .external{display:inline-block;margin-inline-end:12px}
 .xpro .menu{max-height:min(540px,68dvh);overflow:auto}
+.xpro .phase-strip {grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+.xpro .phase-strip button {padding:12px;display:block;line-height:1.5}
+.xpro .phase-strip button small {display:block;margin-top:6px}
+.xpro .timeline[data-phase="0"] {--lane:#23675e}
+.xpro .timeline[data-phase="1"] {--lane:#345999}
+.xpro .timeline[data-phase="2"] {--lane:#78498f}
+.xpro .timeline[data-phase="3"] {--lane:#895016}
+.xpro .timeline[data-phase] .time-track button {background:var(--lane);color:white}
+.xpro .timeline[data-phase] > button {border-inline-start:5px solid var(--lane)}

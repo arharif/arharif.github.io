@@ -48,7 +48,10 @@ export function completedCase(f: Framework) {
   const fictionalLead = "Reda RIFNS";
   for (const list of [p.engagement.tasks, p.engagement.baseline]) {
     for (const task of list)
+      {
       if (task.owner === "Engagement lead") task.owner = fictionalLead;
+      if (task.consult === "Engagement lead") task.consult = fictionalLead;
+    }
   }
   p.engagement.capacity[0].owner = fictionalLead;
   p.assets = p.flow.slice(0, 3).map((a, i) => ({
