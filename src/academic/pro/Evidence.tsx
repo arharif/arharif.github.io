@@ -222,7 +222,7 @@ export function Evidence() {
       )}
       <section className="panel">
         <h2>Workpaper history</h2>
-        <div className="scroll">
+        <div className="scroll" tabIndex={0} role="region" aria-label="Workpaper history">
           <table>
             <thead>
               <tr>

@@ -316,3 +316,5 @@
   & input[type="search"]:focus-visible {outline:2px solid var(--v3-focus);outline-offset:-2px}
   & svg {color:var(--v3-text)}
 }
+/* Keep small interactive text legible on the neutral selected background. */
+:root[data-palette="imperial-gold"]:not([data-arcade]) .xpro {--accent:#594F3D;--x1-accent:#594F3D}

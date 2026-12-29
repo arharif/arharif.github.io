@@ -186,7 +186,7 @@ export default function Board() {
         <section className="panel">
           <h2>Test exceptions and evidence gaps</h2>
           <p>{domain || "All domains"} · select a reference to examine its working papers. Dashboard filters below are separate.</p>
-          <div className="register-scroll">
+          <div className="register-scroll" tabIndex={0} role="region" aria-label="Test exceptions and evidence gaps">
             <table><thead><tr>{["Reference","Finding","Support","Response"].map(x=><th key={x} scope="col">{x}</th>)}</tr></thead>
             <tbody>{report.rows.filter(r=>(!domain||r.group===domain)&&!["Excluded","Not Applicable"].includes(r.state)&&(r.gap||!r.tested||r.support!=="Recorded evidence support")).map(r=>
               <tr key={r.id}><th scope="row"><a className="external" href={link("assess",r.id)}>{r.id}</a></th><td>{r.state}</td><td>{r.support}</td><td>{r.v.action||"Investigate"}</td></tr>)}</tbody></table>

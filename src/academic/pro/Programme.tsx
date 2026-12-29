@@ -191,7 +191,7 @@ export function Programme() {
         </span>
       </div>
       <h3>Priority by effort</h3>
-      <div className="register-scroll">
+      <div className="register-scroll" tabIndex={0} role="region" aria-label="Priority by effort">
         <table>
           <thead>
             <tr>

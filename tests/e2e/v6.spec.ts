@@ -140,3 +140,19 @@ test("Compatible dashboard bookmarks retain their storage mode in the modern she
     await expect(page).toHaveURL(new RegExp("desk=tool-"+view+"&mode=demo"));
   }
 });
+
+test("Small-screen workpapers and priorities can be scrolled from the keyboard",async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.addInitScript(()=>localStorage.setItem("theme","imperial-gold"));
+  for(const [desk,name] of [["evidence","Workpaper history"],["roadmap","Priority by effort"]]){
+    await page.goto("/x1-academic/?desk="+desk+"&standard=nist-csf-2&mode=demo&case=practice-v4");
+    const table=page.getByRole("region",{name,exact:true});
+    await expect(table).toHaveAttribute("tabindex","0");
+    await table.focus();
+    await expect(table).toBeFocused();
+    if(await table.evaluate(e=>e.scrollWidth>e.clientWidth)){
+      await page.keyboard.press("ArrowRight");
+      await expect.poll(()=>table.evaluate(e=>e.scrollLeft)).toBeGreaterThan(0);
+    }
+  }
+});
