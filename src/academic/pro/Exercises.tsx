@@ -11,7 +11,7 @@ import { safeStorage } from "../../lib/storage";
 import { names, type Framework } from "../console/editions";
 import { url } from "./shared";
 
-const exercises: [
+export const exercises: [
   string,
   Framework,
   string,
@@ -99,8 +99,9 @@ const exercises: [
   ],
 ];
 const key = "x1:short-labs:1";
-export function Exercises() {
-  const [i, I] = useState(0),
+export const paths=["Cyber defence","Networking","GRC and assurance","Operational resilience","AI security","Executive decisions"];
+export function Exercises({path,select}:{path:number; select:(index:number)=>void}) {
+  const i=path<0?0:path,
     [pick, P] = useState(-1),
     [done, D] = useState(
       () =>
@@ -114,7 +115,8 @@ export function Exercises() {
   return (
     <section className="quick-labs" aria-label="Decision exercises">
       <div className="panel">
-        <h2>Practice a decision</h2>
+        <h2>Learning paths</h2>
+        <button aria-pressed={path===-1} onClick={()=>{select(-1);P(-1)}}>Browse all simulations</button>
         <p>{done.length} of 6 completed · one question each · 1–2 min</p>
         {exercises.map(([title], j) => {
           const Icon = [
@@ -129,13 +131,13 @@ export function Exercises() {
             <button
               key={title}
               onClick={() => {
-                I(j);
+                select(j);
                 P(-1);
               }}
-              aria-pressed={i === j}
+              aria-pressed={path === j}
             >
               <Icon />
-              {["Cyber defence","Networking","GRC and assurance","Operational resilience","AI security","Executive decisions"][j]} · {title} {done.includes(String(j)) ? "✓" : ""}
+              {paths[j]} · {title} {done.includes(String(j)) ? "✓" : ""}
             </button>
           );
         })}
@@ -183,6 +185,13 @@ export function Exercises() {
         {warn && <p>Progress is available for this session only.</p>}
         <div className="line">
           <button onClick={() => P(-1)}>Retry exercise</button>
+          {done.includes(String(i)) && <button onClick={()=>{
+            if(!window.confirm("Clear completion for this decision only?")) return;
+            const next=done.filter(n=>n!==String(i));
+            safeStorage.set(key,next.join());
+            W(safeStorage.get(key)!==next.join());
+            D(next);P(-1);
+          }}>Reset decision</button>}
           <a href={url("learn", f)} className="external">
             Explore {names[f]} →
           </a>
