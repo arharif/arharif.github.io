@@ -1,3 +1,4 @@
+import Networking from "./Networking"
 import {Exercises} from "./Exercises"
 import { useState } from "react";
 import { Layers, ShieldCheck, Route, Radio, ArrowRight } from "lucide-react";
@@ -126,6 +127,7 @@ export function Labs() {
         sub="Choose a role, test a decision and inspect the consequences. Practice uses fictional data."
       />
       <Exercises/>
+      <Networking/>
       <div className="lab-intro">
         <section>
           <ShieldCheck size={42} aria-hidden="true"/>

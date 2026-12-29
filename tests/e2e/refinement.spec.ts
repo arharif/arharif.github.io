@@ -51,7 +51,8 @@ for (const [i, f] of frameworkIds.entries()) {
       expect(
         await p.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
-      await p.getByText("Try guided demo", { exact: true }).click();
+      await p.getByText("Try demo", { exact: true }).click();
+      await p.locator(".tabs").getByText("Assess",{exact:true}).click();
       await p
         .getByRole("combobox", { name: "Sort by", exact: true })
         .selectOption("Reference");

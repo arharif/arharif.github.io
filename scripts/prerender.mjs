@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import {routes as experiences} from "../src/experiences/registry.ts";
-import { readFile, mkdir, writeFile, unlink } from "node:fs/promises";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { modules, tracks } from "../src/academic/data/curriculum.ts";
 import { labLinks } from "../src/academic/data/cases.ts";
 import { complianceFrameworks } from "../src/data/complianceFrameworks.ts";
@@ -357,5 +357,3 @@ await writeFile(
 console.log(
   `Prerendered ${pages.length} academic routes and extended the sitemap.`,
 );
-
-await unlink(manifestPath);

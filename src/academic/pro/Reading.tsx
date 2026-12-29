@@ -10,7 +10,6 @@ import {
   Field,
   External,
   url,
-  base,
   label,
   work,
 } from "./shared";
@@ -22,6 +21,7 @@ export default function Reading() {
     [term, set] = useState(q),
     [type, T] = useState(""),
     [difficulty, D] = useState("");
+  const currentFramework=f;
   const results = filterResources(term, { type, difficulty });
   const test = (v: string) => v.toLowerCase().includes(term.toLowerCase());
   return (
@@ -52,7 +52,7 @@ export default function Reading() {
             {frameworkIds
               .filter((f) => test(names[f] + editions[f].name))
               .map((f) => (
-                <a className="btn" key={f} href={url("learn", f)}>
+                <a className="btn" key={f} href={f===currentFramework?link("learn"):url("learn", f)}>
                   {names[f]}
                 </a>
               ))}
@@ -89,7 +89,7 @@ export default function Reading() {
                   <a
                     className="external"
                     key={f + r.id}
-                    href={url("learn", f, false, r.id)}
+                    href={f===currentFramework?link("learn",r.id):url("learn", f, false, r.id)}
                   >
                     {names[f]} · {r.id} · {r.title}
                   </a>
@@ -129,12 +129,10 @@ export default function Reading() {
               {n} <ArrowRight />
             </a>
           ))}
-          <a className="external" href={base + "learning/"}>
-            Learning library
+          <a className="external" href={link("learn")}>
+            Framework course
           </a>
-          <a className="external" href={base + "resources/?previous=1"}>
-            Resource explorer
-          </a>
+
           <a className="external" href="/academic-library/">
             Published library
           </a>

@@ -693,6 +693,7 @@ export function GamesHub() {
       <header className="world-feature">
         <img src={campaign.cover} fetchPriority="high" alt="An explorer looks out over five connected worlds." />
         <div>
+          <strong>World · Featured campaign</strong>
           <h1>{campaign.name}</h1>
           <p>{worlds.length} worlds · {stories.length} missions</p>
           <p>{completed !== undefined ? completed + " missions complete" : savedWorld ? "Open the campaign to check your save." : "Trace the signals. Compare the evidence. Protect each community."}</p>

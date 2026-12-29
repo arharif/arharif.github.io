@@ -6,6 +6,8 @@ export function Assets() {
   const { p, update, link } = useDesk(),
     rows = p.assets || [],
     { metrics: m, indexed } = intelligence(p);
+  const [filter, F] = useState(""),
+    [owner, O] = useState("");
   const [review, R] = useState(p.scopeReview || "");
   const invalid = rows.filter(
     (a) =>
@@ -27,14 +29,16 @@ export function Assets() {
     "reason",
     "evidence",
   ] as const;
+  const visible = rows.filter((a) => !filter || a.scope === filter);
   const patch = (assets: Asset[]) => update({ assets, scopeReview: undefined });
   return (
     <section className="panel">
       <div className="line spread">
-        <h2>Services & assets</h2>
+        <h2>Systems, services and assets</h2>
         <button
           disabled={rows.length >= 120}
-          onClick={() =>
+          onClick={() => {
+            F("");
             patch([
               ...rows,
               {
@@ -49,8 +53,8 @@ export function Assets() {
                 dependency: "",
                 evidence: "",
               },
-            ])
-          }
+            ]);
+          }}
         >
           Add asset
         </button>
@@ -59,6 +63,44 @@ export function Assets() {
         Use sanitised names. Changes return affected findings to draft.
         Exclusions need a reason and a supporting reference.
       </p>
+      <div className="line">
+        <label>
+          Filter assets
+          <select value={filter} onChange={(e) => F(e.target.value)}>
+            <option value="">All assets</option>
+            {["In scope", "Out of scope", "To confirm"].map((o) => (
+              <option key={o}>{o}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Owner for visible assets
+          <input
+            maxLength={240}
+            value={owner}
+            onChange={(e) => O(e.target.value)}
+          />
+        </label>
+        <button
+          disabled={!owner.trim() || !visible.length}
+          onClick={() => {
+            if (
+              window.confirm(
+                "Assign " +
+                  visible.length +
+                  " assets? Findings will return to draft.",
+              )
+            )
+              patch(
+                rows.map((a) =>
+                  visible.includes(a) ? { ...a, owner: owner.trim() } : a,
+                ),
+              );
+          }}
+        >
+          Assign {visible.length} assets
+        </button>
+      </div>
       <div
         className="register-scroll editable"
         tabIndex={0}
@@ -85,57 +127,59 @@ export function Assets() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((a, i) => (
-              <tr key={a.id}>
-                {columns.map((k) => {
-                  const options =
-                    k === "scope"
-                      ? ["In scope", "Out of scope", "To confirm"]
-                      : k === "criticality"
-                        ? ["High", "Medium", "Low", "Unrated"]
-                        : null;
-                  const attrs = {
-                    "aria-label": k + " for asset " + (i + 1),
-                    value: a[k],
-                    disabled: !!p.caseDate,
-                    onChange: (
-                      e: React.ChangeEvent<
-                        HTMLInputElement | HTMLSelectElement
-                      >,
-                    ) =>
-                      patch(
-                        rows.map((x) =>
-                          x === a ? { ...a, [k]: e.target.value } : x,
+            {rows.map((a, i) =>
+              !visible.includes(a) ? null : (
+                <tr key={a.id}>
+                  {columns.map((k) => {
+                    const options =
+                      k === "scope"
+                        ? ["In scope", "Out of scope", "To confirm"]
+                        : k === "criticality"
+                          ? ["High", "Medium", "Low", "Unrated"]
+                          : null;
+                    const attrs = {
+                      "aria-label": k + " for asset " + (i + 1),
+                      value: a[k],
+                      disabled: !!p.caseDate,
+                      onChange: (
+                        e: React.ChangeEvent<
+                          HTMLInputElement | HTMLSelectElement
+                        >,
+                      ) =>
+                        patch(
+                          rows.map((x) =>
+                            x === a ? { ...a, [k]: e.target.value } : x,
+                          ),
                         ),
-                      ),
-                  };
-                  return (
-                    <td key={k}>
-                      {options ? (
-                        <select {...attrs}>
-                          {options.map((v) => (
-                            <option key={v}>{v}</option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input maxLength={240} {...attrs} />
-                      )}
-                    </td>
-                  );
-                })}
-                <td>
-                  <button
-                    disabled={!!p.caseDate}
-                    onClick={() =>
-                      window.confirm("Remove this scope record?") &&
-                      patch(rows.filter((x) => x !== a))
-                    }
-                  >
-                    Remove
-                  </button>
-                </td>
-              </tr>
-            ))}
+                    };
+                    return (
+                      <td key={k}>
+                        {options ? (
+                          <select {...attrs}>
+                            {options.map((v) => (
+                              <option key={v}>{v}</option>
+                            ))}
+                          </select>
+                        ) : (
+                          <input maxLength={240} {...attrs} />
+                        )}
+                      </td>
+                    );
+                  })}
+                  <td>
+                    <button
+                      disabled={!!p.caseDate}
+                      onClick={() =>
+                        window.confirm("Remove this scope record?") &&
+                        patch(rows.filter((x) => x !== a))
+                      }
+                    >
+                      Remove
+                    </button>
+                  </td>
+                </tr>
+              ),
+            )}
           </tbody>
         </table>
       </div>
@@ -151,7 +195,7 @@ export function Assets() {
             <span>{a.dependency || "Unspecified"}</span>
           </div>
         ))}
-      <h3>Applicability</h3>
+      <h3>Applicability and exclusions</h3>
       <a className="external" href={link("assess")}>
         {indexed} indexed · {m.total} selected = {m.applicable} applicable +{" "}
         {m.excluded + m.na} excluded + {m.unknown} unresolved

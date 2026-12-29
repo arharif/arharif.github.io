@@ -42,10 +42,10 @@ export function Scope() {
           Assess controls <ArrowRight />
         </a>
       </Title>
-      <Assets/>
       <div className="grid wide">
         <div className="panel">
-          <h2>Organisation & boundaries</h2>
+          <h2>Business context</h2>
+          <p>Changes to the business boundary or inventory return tests to draft and preserve prior recorded findings.</p>
           <div className="formgrid">
             <Field
               name="Project or organisation"
@@ -126,6 +126,7 @@ export function Scope() {
           )}
         </aside>
       </div>
+      <Assets/>
     </>
   );
 }
@@ -782,6 +783,8 @@ export function Risks() {
         <section className="panel">
           <h2>{adding ? "New risk" : draft.id}</h2>
           <p>{riskMethod}</p>
+          {!adding && <details><summary>Risk history · {(p.riskHistory||[]).filter(h=>h.previous.id===draft.id).length} prior records</summary>
+          {(p.riskHistory||[]).filter(h=>h.previous.id===draft.id).slice().reverse().map(({at,previous:r},i)=><p key={i}>{at.slice(0,10)} · {r.status} · {r.owner} · {r.threat} · {inherentScore(r)} → {residualScore(r)} · {r.treatment} · {r.evidence}</p>)}</details>}
           <div className="formgrid">
             {adding && (
               <Field
@@ -840,7 +843,7 @@ export function Risks() {
           <button
             className="primary"
             onClick={() => {
-              if(p.caseDate)return E("Copy to practice to change this risk.")
+              if(p.caseDate)return E("Open Try demo to change this risk.")
               const { record, errors } = validateRisk(
                 { ...draft },
                 new Set(
@@ -856,7 +859,9 @@ export function Risks() {
                 const verified=intelligence(p).actions.filter(x=>!x.open&&x.v.progress==="Closed"&&x.support==="Recorded evidence support")
                 if(!controls.length||!controls.every(id=>verified.some(x=>x.id===id))||!verified.some(x=>controls.includes(x.id)&&x.v.closure===record.evidence))return E("Link each affected reference to a reviewed corrective action with a passing retest. Enter its closure evidence ID.")
               }
+              const previous=p.risks.find(r=>r.id===record.id)
               update({
+                ...(previous&&!adding&&JSON.stringify(previous)!==JSON.stringify(record)?{riskHistory:[...(p.riskHistory||[]),{at:new Date().toISOString(),previous}]}:{}),
                 risks: adding
                   ? [...p.risks, record]
                   : p.risks.map((r) => (r.id === draft.id ? record : r)),

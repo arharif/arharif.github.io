@@ -17,7 +17,7 @@ for (const f of frameworkIds)
         desk === "completed demo" ? "board" : desk,
       );
       if (desk === "completed demo")
-        assert.equal(url.searchParams.get("case"), "completed-v4");
+        assert.equal(url.searchParams.get("case"), "practice-v4");
     }
   });
 test("Guide rejects instructions, external links and cross-user requests", () => {

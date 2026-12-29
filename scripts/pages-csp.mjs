@@ -40,3 +40,6 @@ for (const path of await readdir("dist", { recursive: true })) {
     ),
   );
 }
+// Hash the final HTML after its document policy has been set.
+await import("./academic-offline.mjs");
+await (await import("node:fs/promises")).unlink("dist/.vite/manifest.json");

@@ -40,25 +40,29 @@ export function completedCase(f: Framework) {
   p.engagement = {
     ...template(f, p.start, true),
     objective: "Decide treatment priorities for " + scenario.scope,
-    lead: scenario.owner,
+    lead: "Reda RIFNS",
     sponsor: "Operations director",
     constraints:
       "One site, eight records per sampled test. Hours include preparation.",
   };
-  p.assets = p.flow
-    .slice(0, 3)
-    .map((a, i) => ({
-      id: a.id,
-      name: a.name,
-      service: scenario.scope,
-      owner: a.owner,
-      criticality: i === 0 ? "High" : "Medium",
-      dependency: p.flow.find((x) => x.id === a.next[0])?.name || "Internal",
-      location: "Primary region",
-      reason: "Operational dependency",
-      evidence: "MAP-" + a.id,
-      scope: "In scope",
-    }));
+  const fictionalLead = "Reda RIFNS";
+  for (const list of [p.engagement.tasks, p.engagement.baseline]) {
+    for (const task of list)
+      if (task.owner === "Engagement lead") task.owner = fictionalLead;
+  }
+  p.engagement.capacity[0].owner = fictionalLead;
+  p.assets = p.flow.slice(0, 3).map((a, i) => ({
+    id: a.id,
+    name: a.name,
+    service: scenario.scope,
+    owner: a.owner,
+    criticality: i === 0 ? "High" : "Medium",
+    dependency: p.flow.find((x) => x.id === a.next[0])?.name || "Internal",
+    location: "Primary region",
+    reason: "Operational dependency",
+    evidence: "MAP-" + a.id,
+    scope: "In scope",
+  }));
   p.assets.push({
     id: "training",
     name: "Offline training replica",
@@ -96,6 +100,13 @@ export function completedCase(f: Framework) {
     owner: r.owner || scenario.owner,
   }));
   const l = (p.findings = exercise(p, true));
+  // Use actual selected references in fresh cases. Existing assignments stay intact.
+  const references = Object.keys(l.entries);
+  for (const list of [p.engagement.tasks, p.engagement.baseline]) {
+    list.forEach((t, i) => {
+      if (references.length) t.reference = references[i % references.length];
+    });
+  }
   const d = intelligence(p),
     t = d.metrics,
     lead = d.actions.find((a) => a.open);
@@ -124,7 +135,8 @@ export function completedCase(f: Framework) {
       assessed: 0,
       open: 0,
       exposure: exposureSnapshot(
-        p.risks.map((r) => ({ ...r, status: "Open" })), defaults.threshold,
+        p.risks.map((r) => ({ ...r, status: "Open" })),
+        defaults.threshold,
       ),
       observations: ["Scope agreed. No tests recorded."],
     },
@@ -159,4 +171,15 @@ export function completedCase(f: Framework) {
           .map((r) => r.id),
     );
   return parseProject(JSON.stringify(p));
+}
+
+// Build the baseline afresh. Neither a saved practice edit nor an imported
+// backup can change it. The editable project has a separate identity.
+export function newPractice(f: Framework) {
+  const baseline = completedCase(f);
+  return {
+    ...baseline,
+    caseDate: undefined,
+    identity: { ...baseline.identity!, id: crypto.randomUUID() },
+  };
 }

@@ -17,6 +17,9 @@ export default function Trust() {
         are separate from your own projects.
       </p>
       <p>Lesson progress and project records stay in this browser profile. Anyone sharing the profile may see them. Use sanitised examples and keep a backup before switching devices. Risk closure records a local decision. It does not establish an independent review.</p>
+      <h2>V5 practice and recovery</h2>
+      <p>Try demo opens a fictional, editable case. Its original observations and reviews are simulated. Back up local edits before resetting a case. Earlier guided work remains separate in Workspaces. Project tools can prepare a browser copy of the public Academic interface for offline use. Clearing site data removes local projects and saved progress. Keep a separate JSON backup.</p>
+      <p>The assistant offers local navigation help. It cannot approve findings, authenticate evidence or publish. The publishing preflight checks access restrictions separately from real mailbox delivery.</p>
       <h2>How to read a result</h2>
       <p>
         Resolve scope before testing. Conditional coverage divides documented

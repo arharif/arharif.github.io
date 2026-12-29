@@ -412,13 +412,16 @@ export const ledgerSchema = z.strictObject({
           assessed: z.number().int().nonnegative(),
           total: z.number().int().nonnegative(),
           open: z.number().int().nonnegative(),
-          exposure: z.strictObject({
-            threshold: z.number().int().min(5).max(25),
-            open: z.number().int().nonnegative(),
-            escalated: z.number().int().nonnegative(),
-            accepted: z.number().int().nonnegative(),
-            closed: z.number().int().nonnegative(),
-          }).refine((v) => v.escalated <= v.open).optional(),
+          exposure: z
+            .strictObject({
+              threshold: z.number().int().min(5).max(25),
+              open: z.number().int().nonnegative(),
+              escalated: z.number().int().nonnegative(),
+              accepted: z.number().int().nonnegative(),
+              closed: z.number().int().nonnegative(),
+            })
+            .refine((v) => v.escalated <= v.open)
+            .optional(),
           observations: z.array(z.string().max(400)).max(2000),
         })
         .refine(
@@ -666,6 +669,7 @@ export function evidenceLevel(v: Values, tested: boolean) {
 export function closureReady(v: Values, now: string) {
   return (
     secondReview(v) &&
+    v.blocked !== "Yes" &&
     [v.action, v.owner, v.criteria, v.closure, v.approver].every(filled) &&
     v.approver.trim().toLowerCase() !== v.owner.trim().toLowerCase() &&
     v.verifier.trim().toLowerCase() !== v.owner.trim().toLowerCase() &&

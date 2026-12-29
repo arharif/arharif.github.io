@@ -262,7 +262,7 @@ function Budget({ id }: { id: number }) {
           <button disabled={!ready} onClick={() => window.print()}>
             Print decision memo
           </button>
-          <Link to="/x1-academic/implement-plan?view=planner">Implementation planner →</Link>
+          <Link to="/x1-academic/?desk=tool-planner">Implementation planner →</Link>
         </div>
       </section>
       <section className="hx-box hx-pad" id="roadmap" tabIndex={-1}>

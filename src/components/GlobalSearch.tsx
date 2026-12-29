@@ -101,7 +101,7 @@ export default function GlobalSearch({ close }: { close: (restoreFocus?: boolean
                 until you turn it off, leave the tab or open a game.
               </p>
               <p>
-                <Link to="/x1-academic/assess-simulate?view=assurance" onClick={() => close(false)}>
+                <Link to="/x1-academic/?desk=tool-assurance" onClick={() => close(false)}>
                   Assurance Studio
                 </Link>{" "}
                 connects evidence, decisions and remediation with Excel, PDF and PowerPoint reports.

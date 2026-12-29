@@ -1,19 +1,19 @@
 :root[data-palette="sovereign-navy"] {
-  --diagram-fill: #4785B4;
-  --v3-canvas: #f5f8fb;
-  --v3-nav: #e7eef6;
-  --v3-text: #152b40;
-  --v3-accent: #184b7a;
+  --diagram-fill: #6B6FF0;
+  --v3-canvas: #FFFAFD;
+  --v3-nav: #F2EAFC;
+  --v3-text: #251B35;
+  --v3-accent: #1D58BA;
   --v3-mode: light;
-  --v3-muted: #52687c;
-  --v3-surface: #ffffff;
-  --v3-surfaceElevated: #f9fcff;
-  --v3-navActive: #d7e8f8;
-  --v3-navActiveText: #1a436a;
-  --v3-focus: #135ca3;
-  --v3-border: #7089a3;
-  --v3-subtleBorder: #d4e1ed;
-  --v3-onAccent: #ffffff;
+  --v3-muted: #50465D;
+  --v3-surface: #FFFAFD;
+  --v3-surfaceElevated: #FFFFFF;
+  --v3-navActive: #FBB8EA;
+  --v3-navActiveText: #401742;
+  --v3-focus: #1D58BA;
+  --v3-border: #746588;
+  --v3-subtleBorder: #DCCFE6;
+  --v3-onAccent: #FFFFFF;
 }
 :root[data-palette="imperial-gold"] {
   --v3-canvas: #faf8f3;
@@ -49,21 +49,21 @@
   --v3-onAccent: #ffffff;
 }
 :root[data-palette="royal-amethyst"] {
-  --diagram-fill: #8974B3;
-  --v3-canvas: #faf9fc;
-  --v3-nav: #ece8f4;
-  --v3-text: #30243f;
-  --v3-accent: #513b79;
+  --diagram-fill: #87588F;
+  --v3-canvas: #FDF7FB;
+  --v3-nav: #F3DEEF;
+  --v3-text: #140A12;
+  --v3-accent: #40153B;
   --v3-mode: light;
-  --v3-muted: #6A6079;
-  --v3-surface: #ffffff;
-  --v3-surfaceElevated: #fcfaff;
-  --v3-navActive: #e7ddf3;
-  --v3-navActiveText: #513278;
-  --v3-focus: #6845a0;
-  --v3-border: #8a78a0;
-  --v3-subtleBorder: #e2d9ec;
-  --v3-onAccent: #ffffff;
+  --v3-muted: #594456;
+  --v3-surface: #FDF7FB;
+  --v3-surfaceElevated: #FFFFFF;
+  --v3-navActive: #C7ADD3;
+  --v3-navActiveText: #40153B;
+  --v3-focus: #77427D;
+  --v3-border: #87588F;
+  --v3-subtleBorder: #DBC5DC;
+  --v3-onAccent: #FFFFFF;
 }
 :root[data-palette="obsidian-graphite"] {
   --v3-canvas: #111418;
@@ -352,27 +352,6 @@
 .xpro .learning-content {
   width: 100%;
   min-width: 0;
-}
-:root .x1-arcade.pv {
-  color-scheme: dark;
-  --x1-bg: #0a1018;
-  --x1-surface: #121d28;
-  --x1-text: #fbf3de;
-  --x1-accent: #e2be70;
-  --x1-text-muted: #d0c9bc;
-  --x1-secondary: #d0c9bc;
-  --x1-border: #557065;
-  --surface: #121d28;
-  --surface-strong: #095a4d;
-  --selection: #095a4d;
-  --accent: #e2be70;
-  --accent-2: #e2be70;
-  --ink: #fbf3de;
-  --muted: #d0c9bc;
-  --paper: #121d28;
-  --x1-primary-ink: #0a1018;
-  --arcade-burgundy: #702c45;
-  --arcade-violet: #514163;
 }
 @media (max-width: 740px) {
   .capability-map,

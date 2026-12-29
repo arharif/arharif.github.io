@@ -138,13 +138,18 @@ test("the guide opens the demo from a personal project for the same standard", a
   await page.goto("/x1-academic/assess-simulate?standard=dora&view=profile");
   await expect(page.locator(".xc-workhead")).toContainText("Personal project");
   await page.getByRole("button", { name: "Open X1 assistant" }).click();
-  await page.getByRole("link", { name: "Open the DORA demo" }).click();
-  await expect(page.locator(".demo-status")).toHaveText("SAMPLE DATA · Fictional demo");
-  await page.getByRole("button", { name: "Return to my assessment" }).click();
-  await expect(page.locator(".xc-workhead")).toContainText("Personal project");
+  await page.getByRole("link", { name: "Try demo · DORA" }).click();
+  await expect(page.locator(".context")).toContainText("Fictional demo");
+  await expect(page.locator(".context")).toContainText("Editable");
+  await expect(page).toHaveURL(/standard=dora&mode=demo&case=practice-v4/);
+  await page.getByText("Project tools", {exact:true}).click();
+  await page.getByRole("link", { name: /Switch to personal project/ }).click();
+  await expect(page.locator(".context")).toContainText("Personal workspace");
+  await expect(page).toHaveURL(/standard=dora&mode=work/);
   await page.getByRole("button", { name: "Open X1 assistant" }).click();
-  await page.getByRole("link", { name: "Open the DORA demo" }).click();
-  await expect(page.locator(".demo-status")).toHaveText("SAMPLE DATA · Fictional demo");
+  await page.getByRole("link", { name: "Try demo · DORA" }).click();
+  await expect(page.locator(".context")).toContainText("Fictional demo");
+  await expect(page.locator(".brief-priorities")).toContainText("Bridgewater Mutual");
 });
 
 test("executive evidence and effectiveness use the applicable population", async ({ page }) => {

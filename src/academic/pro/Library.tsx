@@ -1,9 +1,10 @@
-import {completedUrl} from "./shared";
+import {completedCase} from "./completed";
+import {demoUrl} from "./shared";
 import {isEnterpriseFramework} from "../enterprise/workpapers";
 import {lazy} from "react";
 import {isOpenRisk} from "../workspace/risk.ts";
 import { Advisory } from "./Advisory";
-import { exercise, intelligence } from "./intelligence";
+import { intelligence } from "./intelligence";
 const photos: Record<string, string> = {
   "nist-csf-2":
     "Cybersecurity analyst at an enterprise security operations workstation.",
@@ -56,7 +57,7 @@ import {
   savedPersonalProjects,
   consoleProjectKey,
 } from "../console/savedProjects";
-import { parseProject, demoProject, type Project } from "../console/project";
+import { parseProject, type Project } from "../console/project";
 import {
   useDesk,
   Title,
@@ -329,11 +330,10 @@ export function Home() {
       (() => {
         try {
           return parseProject(
-            safeStorage.get(consoleProjectKey("nist-csf-2") + "-demo") || "",
+            safeStorage.get(consoleProjectKey("nist-csf-2") + ":case-copy-v4-demo") || "",
           );
         } catch {
-          const demo = demoProject("nist-csf-2");
-          return { ...demo, findings: exercise(demo) };
+          return completedCase("nist-csf-2");
         }
       })(),
     s = intelligence(p).metrics;
@@ -343,15 +343,12 @@ export function Home() {
         title="Build cybersecurity expertise, in practice."
         sub="Learn standards, assess risk and build operational resilience."
       >
-        <a className="btn demo" href={completedUrl(p.framework)}>View completed demo</a>
-        <a className="btn" href={url("assess", p.framework, true)}>
-          Try guided demo <ArrowRight />
-        </a>
+        <a className="btn demo" href={demoUrl(p.framework)}>Try demo</a>
       </Title>
       <nav className="entry-journeys" aria-label="Academic journeys">
       <a className="panel" href={url("frameworks",p.framework)}><BookOpen/><b>Learn</b>Explore the frameworks and practise on a case.</a>
-      <a className="panel" href={url("scope",p.framework,p.demo)}><ClipboardCheck/><b>Assess</b>Set scope, test references and record evidence.</a>
-      <a className="panel" href={url("board",p.framework,p.demo)}><Layers/><b>Decide</b>Review risk, uncertainty and priorities.</a></nav>
+      <a className="panel" href={p.demo?demoUrl(p.framework,"scope"):url("scope",p.framework)}><ClipboardCheck/><b>Practise</b>Set scope, test references and record evidence.</a>
+      <a className="panel" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}><Layers/><b>Decide</b>Review risk, uncertainty and priorities.</a></nav>
       <nav className="course-links" aria-label="Open a course">{frameworkIds.map(f=><a key={f} href={url("learn",f)}>{names[f]}</a>)}</nav>
       <Advisory framework={p.framework} demo={p.demo}/>
       <section className="practice-banner">
@@ -363,7 +360,7 @@ export function Home() {
           alt="Team reviewing a guided assessment"
         />
         <div>
-          <h2>Start with a guided practice</h2>
+          <h2>From outcome to decision</h2>
           <p>
             Trace a decision from a security objective to a working control.
           </p>
@@ -415,7 +412,7 @@ export function Home() {
         <a className="external" href="/decision-lab/">
           Test recovery in Decision Lab <ArrowRight />
         </a>
-        <a className="external" href={url("board", p.framework, p.demo)}>
+        <a className="external" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}>
           Brief leadership on {names[p.framework]} <ArrowRight />
         </a>
       </div>
@@ -442,7 +439,7 @@ export function Home() {
             "board",
           ][i];
           return (
-            <a key={d} href={url(d, p.framework, p.demo)}>
+            <a key={d} href={p.demo?demoUrl(p.framework,d):url(d,p.framework)}>
               <i>
                 <Icon />
               </i>
@@ -454,7 +451,7 @@ export function Home() {
       <div className="grid split">
         <div>
           <h2>{p.demo ? "Explore a case" : "Continue your work"}</h2>
-          <a className="panel line" href={url("board", p.framework, p.demo)}>
+          <a className="panel line" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}>
             <Folder />
             <div>
               <b>{p.name}</b>
@@ -666,10 +663,7 @@ export function Catalogue() {
                 </span>
               </a>
               <div className="card-actions">
-                <a className="btn demo" href={completedUrl(f)}>View completed demo</a>
-                <a className="btn" href={url("assess", f, true)}>
-                  Try guided demo
-                </a>
+                <a className="btn demo" href={demoUrl(f)}>Try demo</a>
                 <a className="btn" href={url("scope", f)}>
                   {p ? "Open workspace" : "Create workspace"}
                 </a>
@@ -711,10 +705,7 @@ export function Learn() {
         <a className="btn" href={link("executive")}>
           Executive overview
         </a>
-        <a className="btn demo" href={completedUrl(f)}>View completed demo</a>
-                <a className="btn" href={url("assess", f, true)}>
-          Try guided demo
-        </a>
+        <a className="btn demo" href={demoUrl(f)}>Try demo</a>
         <a className="btn primary" href={url("scope", f)}>
           {getSaved().some((p) => p.framework === f)
             ? "Open workspace"
@@ -849,10 +840,8 @@ export function Workspaces() {
                   ? "Resume"
                   : "Start project"}
               </a>
-              <a className="btn demo" href={completedUrl(f)}>View completed demo</a>
-                <a className="btn" href={url("assess", f, true)}>
-                Guided practice
-              </a>
+              <a className="btn demo" href={demoUrl(f)}>Try demo</a>
+              {safeStorage.get(consoleProjectKey(f)+"-demo") && <a href={url("assess",f,true)}>Resume earlier guided work</a>}
             </div>
           </section>
         ))}
