@@ -4,23 +4,23 @@ import {
   editions,
   type Framework,
 } from "../academic/console/editions.ts";
-export const version = "X1 guide 5.0 · 28 Dec 2026";
+export const version = "X1 guide 6.0 · 29 Dec 2026";
 export const desks = {
   learn:
     "Read the lesson, check the worked case and answer the question. Progress stays on this device.",
-  plan: "Select Add work package to create a ticket. Choose an engagement template, set owners and dates, then check weekly capacity. Roadmap manages corrections.",
+  plan: "Use the engagement template if needed. Select a phase, open a ticket or use Add work package. Set its parent, owner, dates and acceptance criteria, then Save package. Check Workload for capacity. Roadmap manages corrections.",
   scope:
     "Record the business boundary and service dependencies. Document exclusions and review applicability before relying on coverage.",
   assess:
     "Open a reference in Assess. Reassess preserves its previous result and opens a draft. Record your new procedure, evidence ID, observation date and review.",
   evidence:
-    "Record sanitised references only. Check provenance, dates and links to the test. A simulated review cannot authenticate evidence.",
+    "Referenced counts distinct findings with a reference among selected records. Support requires test and review metadata. Record sanitised references only. Check provenance, dates and links to the test. A simulated review cannot authenticate evidence.",
   risks:
     "Compare inherent and residual impact × likelihood. The ordinal scale runs from 1 to 25. Accepted risks still need review.",
   roadmap:
     "Open a corrective action, assign its owner and record a retest and approval. A blocker is a separate flag.",
   board:
-    "Check unresolved scope first, then tested versus applicable references and evidence against tests. Exports include the full selection.",
+    "Use CEO brief for decisions or CISO analysis to trace exceptions. Coverage counts tested outcomes among confirmed applicable references. CSV follows filters. Office exports cover the workspace.",
 };
 type Desk = keyof typeof desks;
 export const aliases: Record<Framework, RegExp> = {
@@ -115,12 +115,19 @@ export function guideReply(input: string, search = "", next = "") {
   if (/article|game controls|simulator|difference between/.test(q)) return;
   const specified = frameworkIds.find((f) => aliases[f].test(q)),
     context = frameworkIds.find((f) => f === params.get("standard"));
-  const completed = /completed demo|try demo|completed case/.test(q),
+  const completed = /completed demo|try demo|completed case|resume.*demo|open.*demo/.test(q),
     practice = /guided practice/.test(q),
     personal = /blank workspace|personal workspace/.test(q);
   const f = specified || context || "nist-csf-2";
   const current = deskOrder.find((d) => d === params.get("desk"));
   let d = deskOrder.find((d) => topics[d].test(q));
+  if (/ceo|ciso|dashboard/.test(q)) d="board";
+  if (/reassess|supplementary/.test(q)) d="assess";
+  if (/verified|evidence support/.test(q)) d="evidence";
+  if (/chart|denominator/.test(q) && current) d=current;
+  if (/edit.*phase/.test(q)) d="plan";
+  const profileLesson=f==="nist-csf-2"&&/profiles?|tiers?/.test(q)&&/learn|mean|explain/.test(q);
+  if(profileLesson)d="learn";
   if (/next step|what next/.test(q) && current)
     d =
       deskOrder.find((x) => x === next) ||
@@ -167,9 +174,10 @@ export function guideReply(input: string, search = "", next = "") {
     /^[\da-f-]{36}$/.test(slot)
   )
     query.set("engagement", slot);
+  if(profileLesson)query.set("lesson",/tier/.test(q)?"3":"2");
   const note =
     f === "nist-csf-2"
-      ? "Set Current Tier and Target Tier above the Assess register. Tiers describe organisational governance. 1 Partial, 2 Risk Informed, 3 Repeatable, 4 Adaptive."
+      ? "A Current Profile records observed outcomes and a Target Profile describes desired outcomes. Set Current Tier and Target Tier above the Assess register. Tiers describe organisational governance. 1 Partial, 2 Risk Informed, 3 Repeatable, 4 Adaptive."
       : f === "pci-dss"
         ? "In Place and Not in Place are test findings. Not Applicable needs a tested justification. Not Tested means testing is missing."
         : editions[f].description;

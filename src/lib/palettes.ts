@@ -9,10 +9,10 @@ export const palettes = {
     "light",
     "#485660",
   ],
-  "sovereign-navy": ["theme 2 of 6", "#FFFAFD", "#F2EAFC", "#251B35", "#1D58BA", "light", "#50465D"],
-  "imperial-gold": ["theme 3 of 6", "#FAF8F3", "#F3EDE0", "#30291E", "#805B12", "light", "#695E4D"],
-  "emerald-accord": ["theme 4 of 6", "#F7FAF8", "#E3EDE7", "#17352B", "#14573F", "light", "#526B60"],
-  "royal-amethyst": ["theme 5 of 6", "#FDF7FB", "#F3DEEF", "#140A12", "#40153B", "light", "#594456"],
+  "sovereign-navy": ["theme 2 of 6", "#FDFBFF", "#FDFBFF", "#25203A", "#6843A5", "light", "#50465D"],
+  "imperial-gold": ["theme 3 of 6", "#E7E8DF", "#F9F8F2", "#262B25", "#655B49", "light", "#59574F"],
+  "emerald-accord": ["theme 4 of 6", "#E3E8DF", "#F8FAF6", "#17291E", "#345B44", "light", "#41584A"],
+  "royal-amethyst": ["theme 5 of 6", "#FFF8FC", "#FFF8FC", "#312234", "#75416F", "light", "#594456"],
   "obsidian-graphite": ["theme 6 of 6", "#111418", "#161B21", "#F2F5F7", "#C3D1E2", "dark", "#B5C1CE"],
 } as const;
 export type ThemeMode = keyof typeof palettes;
@@ -21,8 +21,8 @@ export const defaultTheme: ThemeMode = "diplomatic-ivory";
 export const paletteFinishes = {
   "diplomatic-ivory": ["#485F89", "#155E6310", "#485F890D", "#485F89"],
   "sovereign-navy": ["#833077", "#F472B71A", "#6B6FF015", "#99398F"],
-  "imperial-gold": ["#654807", "#805B1210", "#9464150D", "#946415"],
-  "emerald-accord": ["#18543D", "#14573F10", "#176B490D", "#176B49"],
+  "imperial-gold": ["#494C45", "#B79E7D25", "#ADA69520", "#655B49"],
+  "emerald-accord": ["#19382C", "#87978324", "#53604B17", "#345B44"],
   "royal-amethyst": ["#69396C", "#87588F1A", "#C7ADD322", "#87588F"],
   "obsidian-graphite": ["#F3F5F8", "#C3D1E210", "#F0C86D0D", "#F0C86D"],
 } as const;

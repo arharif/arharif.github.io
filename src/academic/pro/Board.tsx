@@ -1,3 +1,4 @@
+import {Perspective} from "./Perspective";
 import {isOpenRisk} from "../workspace/risk.ts";
 import { DecisionLog } from "./DecisionLog";
 import { decisions, fraction } from "./advisory";
@@ -56,6 +57,8 @@ export default function Board() {
     .filter((r) => isOpenRisk(r))
     .sort((a, b) => residualScore(b) - residualScore(a));
   const report = intelligence(p);
+  const [technical,setTechnical]=useState(false);
+  const [domain,select]=useState("");
   const [i, pick] = useState(0),
     [owner, O] = useState(pro.owner),
     [reason, R] = useState(""),
@@ -174,6 +177,22 @@ export default function Board() {
           PowerPoint brief
         </button>
       </Title>
+      <nav className="line board-mode" aria-label="Boardroom perspective">
+        <button aria-pressed={!technical} onClick={()=>setTechnical(false)}>CEO brief</button>
+        <button aria-pressed={technical} onClick={()=>setTechnical(true)}>CISO analysis</button>
+      </nav>
+      {technical ? <>
+        <Perspective data={report} domain={domain} select={select}/>
+        <section className="panel">
+          <h2>Test exceptions and evidence gaps</h2>
+          <p>{domain || "All domains"} · select a reference to examine its working papers. Dashboard filters below are separate.</p>
+          <div className="register-scroll" tabIndex={0} role="region" aria-label="Test exceptions and evidence gaps">
+            <table><thead><tr>{["Reference","Finding","Support","Response"].map(x=><th key={x} scope="col">{x}</th>)}</tr></thead>
+            <tbody>{report.rows.filter(r=>(!domain||r.group===domain)&&!["Excluded","Not Applicable"].includes(r.state)&&(r.gap||!r.tested||r.support!=="Recorded evidence support")).map(r=>
+              <tr key={r.id}><th scope="row"><a className="external" href={link("assess",r.id)}>{r.id}</a></th><td>{r.state}</td><td>{r.support}</td><td>{r.v.action||"Investigate"}</td></tr>)}</tbody></table>
+          </div>
+        </section>
+      </> : <>
       <section className="brief-priorities" aria-label="Decision required">
         <div>
           <small>
@@ -210,6 +229,17 @@ export default function Board() {
           </p>
         </div>
       </section>
+      <section className="panel">
+        <h2>Decisions for management</h2>
+        <p>{report.m.correction} · {report.open} open actions. Showing up to three by priority.</p>
+        <div className="brief-actions">{report.actions.filter(a=>a.open).slice(0,3).map(a=>
+          <a key={a.id} href={link("assess",a.id)}>
+            <small>{a.id} · {a.v.priority||"Set priority"}</small>
+            <b>{a.v.initiative || a.v.action || a.title}</b>
+            <span>{a.v.owner||"Assign owner"} · {a.v.due||"Set review date"}</span>
+            <span>{a.v.investment ? "Proposed investment · "+a.v.investment+" entered units":"Investment unspecified"}</span>
+          </a>)}</div>
+      </section></>}
       <Intelligence data={report} />
       <div className="grid wide">
         <section className="panel">

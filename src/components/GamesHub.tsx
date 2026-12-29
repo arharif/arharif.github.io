@@ -1,3 +1,4 @@
+import { syncBrowserThemeColor } from "@/lib/theme";
 import {
   lazy,
   Suspense,
@@ -674,6 +675,18 @@ export function GamesHub() {
       </div>
       {options && (
         <div className="pv-prefs">
+          <label>Arcade appearance
+            <select defaultValue={document.documentElement.dataset.lounge || "classic"}
+              onChange={e=>{
+                const root = document.documentElement;
+                root.dataset.lounge = e.target.value;
+                write("x1:arcade:appearance", e.target.value);
+                syncBrowserThemeColor();
+              }}>
+              <option value="classic">Classic</option>
+              <option value="summer">Summer lounge</option>
+            </select>
+          </label>
           <label>
             <input
               type="checkbox"

@@ -8,11 +8,14 @@ export function Programme() {
   const { p, link, update } = useDesk(),
     { actions, l, m } = intelligence(p),
     [error, E] = useState(""),
+    [quarter,Q]=useState(""),
     [horizon, H] = useState(0),
     [owner, selectOwner] = useState(""),
     [anchor, A] = useState(p.demo ? p.start : p.caseDate || today());
+  const period=(date:string)=>validDate(date)?date.slice(0,4)+" Q"+Math.ceil(Number(date.slice(5,7))/3):"Undated";
   const visible = actions.filter(
     (a) =>
+      (!quarter || period(a.v.due)===quarter) &&
       (!owner || a.v.owner === owner) &&
       (!horizon ||
         (validDate(a.v.due) &&
@@ -30,7 +33,8 @@ export function Programme() {
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key)!.push(a);
   }
-  const dated = actions.filter(
+  const periods=[...new Set(visible.map(a=>period(a.v.due)))].sort();
+  const dated = visible.filter(
     (a) => validDate(a.v.start) && validDate(a.v.due) && a.v.start <= a.v.due,
   );
   const start = Math.min(...dated.map((a) => day(a.v.start))),
@@ -90,17 +94,36 @@ export function Programme() {
             )}
           </select>
         </label>
+        <label>Due quarter<select value={quarter} onChange={e=>{Q(e.target.value);H(0)}}>
+          <option value="">All quarters</option>
+          {[...new Set(actions.map(a=>period(a.v.due)))].sort().map(q=><option key={q}>{q}</option>)}
+        </select></label>
         {[0, 30, 60, 90, 84].map((n) => (
-          <button key={n} aria-pressed={n === horizon} onClick={() => H(n)}>
+          <button key={n} aria-pressed={!quarter && n === horizon} onClick={() => {H(n);Q("")}}>
             {n === 84 ? "12 weeks" : n ? n + " days" : "All dates"}
           </button>
         ))}
       </div>
       <p>
         {visible.length} of {actions.length} tickets due in this view. The
-        schedule and totals below include all actions. Progress counts recorded
+        schedule and totals below follow these filters. Progress counts recorded
         closures only. Suspended and cancelled work remains unresolved.
       </p>
+      {periods.length>0?<div className="register-scroll" role="region" aria-label="Quarterly delivery lanes" tabIndex={0}>
+        <table className="delivery-lanes">
+          <caption>Delivery milestones by due quarter</caption>
+          <thead><tr><th scope="col">Initiative / project</th>{periods.map(k=><th key={k} scope="col">{k}</th>)}</tr></thead>
+          <tbody>{[...groups].map(([key,tickets])=><tr key={key}>
+            <th scope="row">{grouping(tickets[0]).join(" → ")}</th>
+            {periods.map(k=><td key={k}>{tickets.filter(t=>period(t.v.due)===k).map(a=>
+              <a key={a.id} className="entry" href={link("assess",a.id)}>
+                <strong>{a.id} · {a.v.milestone || a.v.action || m.correction}</strong>
+                <br/>{a.v.due || "Undated"} · {a.v.owner || "Unassigned"} · {status(a)}
+                {a.open && a.v.blocked==="Yes"?" · Blocked":""}
+              </a>)}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>:<p>No matching action deadlines. Check date and owner filters or record a corrective action in Assessment.</p>}
       {[...groups].map(([i, tickets]) => {
         return (
           <details key={i}>
@@ -159,16 +182,16 @@ export function Programme() {
       <div className="line">
         {categories.map((c) => (
           <b key={c}>
-            {c} · {actions.filter((a) => status(a) === c).length}
+            {c} · {visible.filter((a) => status(a) === c).length}
           </b>
         ))}
         <span>
           Blocked ·{" "}
-          {actions.filter((a) => a.open && a.v.blocked === "Yes").length}
+          {visible.filter((a) => a.open && a.v.blocked === "Yes").length}
         </span>
       </div>
       <h3>Priority by effort</h3>
-      <div className="register-scroll">
+      <div className="register-scroll" tabIndex={0} role="region" aria-label="Priority by effort">
         <table>
           <thead>
             <tr>
@@ -185,7 +208,7 @@ export function Programme() {
                 {["≤8 h", "9–24 h", ">24 h", "Unknown"].map((y) => (
                   <td key={y}>
                     {
-                      actions.filter(
+                      visible.filter(
                         (a) =>
                           (a.v.priority || "Unassigned") === x &&
                           bucket(a.v.effort) === y,
@@ -200,7 +223,7 @@ export function Programme() {
       </div>
       <h3>Implementation timeline</h3>
       <p>
-        {dated.length} of {actions.length} actions have ordered start and due
+        {dated.length} of {visible.length} actions have ordered start and due
         dates. Select a reference for ownership, blockers, approval and retest.
       </p>
       {error && <p role="alert">{error}</p>}
@@ -226,7 +249,7 @@ export function Programme() {
             </tr>
           </thead>
           <tbody>
-            {actions.map((a) => (
+            {visible.map((a) => (
               <tr key={a.id}>
                 <th scope="row">
                   <a className="external" href={link("assess", a.id)}>

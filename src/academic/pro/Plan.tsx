@@ -1,3 +1,4 @@
+import { implementation } from "./implementation";
 import { useState } from "react";
 import { useDesk, Title, Field, num } from "./shared";
 import { today } from "../studio/model";
@@ -26,7 +27,7 @@ export function downloadTable(name: string, rows: (string | number)[][]) {
 }
 export default function Plan() {
   const { p, f, update, link } = useDesk(),
-    now = p.caseDate || today(),
+    now = p.caseDate || (p.demo && p.start === "2026-08-24" ? "2026-09-30" : today()),
     model = p.engagement;
   const [week, W] = useState(model?.tasks[0]?.start || now),
     [zoom, Z] = useState("Week"),
@@ -120,6 +121,9 @@ export default function Plan() {
     width: (100 * (day(t.end) - day(t.start) + 1)) / span + "%",
   });
   const parents = rows.filter((t) => !t.packageId);
+  const due = rows.filter(t=>t.milestone && t.end<=now);
+  const forecast = (list:Package[])=>list.map(t=>t.finished||t.end).sort().at(-1);
+  const pending = (t:Package)=>Boolean(t.after && !rows.find(x=>x.id===t.after)?.finished);
   const overdue = (t: Package) => t.end < now && !t.finished;
   const selectFlag = (s: string) => {
     filter("");
@@ -130,7 +134,9 @@ export default function Plan() {
   const displayed = rows.filter(
     (t) =>
       (!phase || (t.packageId || t.id) === phase) &&
-      (!flag || (flag === "Blocked" ? t.blocked : overdue(t))) &&
+      (!flag || (flag === "Blocked" ? t.blocked : flag === "Waiting" ? pending(t) :
+        flag === "Backlog" ? !t.percent && !t.blocked : flag === "Delivered" ? !!t.finished :
+        flag === "Milestones" ? due.includes(t) : overdue(t))) &&
       [t.title, t.id, t.owner, t.reference, t.priority, t.deliverable]
         .join(" ")
         .toLowerCase()
@@ -177,7 +183,7 @@ export default function Plan() {
         ];
       }),
       ["Role", "Planned hours", "Actual hours", "Capacity hours"],
-      ...work.map((w) => [w.owner, w.planned, w.actual, w.hours]),
+      ...work.map((w) => [w.owner, w.planned, w.actual, w.known ? w.hours : "Unknown"]),
     ]);
   }
   return (
@@ -197,10 +203,9 @@ export default function Plan() {
       )}
       {!model ? (
         <section className="panel">
-          <h2>Schedule the assessment</h2>
+          <h2>Plan implementation</h2>
           <p>
-            Start with six work packages and adjust the assumptions to your
-            team. Remediation is managed in Roadmap.
+            Start with {implementation[f].length} work packages. Adjust estimates, ownership and dates to your team. Remediation is managed in Roadmap.
           </p>
           <button className="primary" onClick={() => commit(template(f, now))}>
             Use engagement template
@@ -223,6 +228,19 @@ export default function Plan() {
               {rows.filter((t) => t.blocked).length} Blocked
             </button>
           </div>
+          <section className="panel">
+            <h2>{editions[f].name} implementation</h2>
+            <p>{p.demo ? "Scenario" : "As of"} · {now}. Active tickets only. Each ticket carries its own effort. A milestone uses zero hours.</p>
+            <nav className="line" aria-label="Delivery indicators">
+              <button onClick={()=>selectFlag("Delivered")}>{rows.filter(t=>t.finished).length} / {rows.length} delivered</button>
+              <button onClick={()=>selectFlag("Milestones")}>{due.length ? due.filter(t=>t.finished && t.finished<=t.end).length+" / "+due.length : "None due"} · milestones on time</button>
+              <button onClick={()=>selectFlag("Waiting")}>{rows.filter(pending).length} waiting on predecessors</button>
+              <button onClick={()=>selectFlag("Backlog")}>Backlog</button>
+              <a className="external" href="#plan-timeline">Timeline</a>
+              <a className="external" href="#plan-workload">Workload</a>
+            </nav>
+            <p>Baseline finish · {forecast(model.baseline)||"Unknown"} · Latest actual or scheduled finish · {forecast(rows)||"Unknown"}</p>
+          </section>
           <details className="panel" open={!model.objective}>
             <summary>
               Project charter ·{" "}
@@ -286,6 +304,10 @@ export default function Plan() {
               {phase && " · " + phase}. The timeline and workload include all
               active tickets.
             </p>
+            {phase && <div className="note">
+              <strong>{parents.find(t=>t.id===phase)?.deliverable || "Output pending"}</strong>
+              <p>{parents.find(t=>t.id===phase)?.acceptance || "Define acceptance criteria in this package."}</p>
+            </div>}
             <div className="ticket-board">
               {["Backlog", "In progress", "Blocked", "Delivered"].map(
                 (label, j) => (
@@ -349,7 +371,7 @@ export default function Plan() {
           </section>
           <section className="panel">
             <div className="line spread">
-              <h2>Delivery timeline</h2>
+              <h2 id="plan-timeline">Delivery timeline</h2>
               <Field
                 name="Time scale"
                 options={["Day", "Week", "Month"]}
@@ -428,7 +450,7 @@ export default function Plan() {
                 {rows.map((t, i) => {
                   const b = model.baseline.find((r) => r.id === t.id);
                   return (
-                    <div className="timeline" key={t.id}>
+                    <div className="timeline" key={t.id} data-phase={parents.findIndex(x=>x.id===(t.packageId || t.id)) % 4}>
                       <button onClick={() => D(t)}>
                         {i + 1}. {t.title}
                       </button>
@@ -610,6 +632,7 @@ export default function Plan() {
             >
               <h2>{p.caseDate ? "Work package" : "Edit work package"}</h2>
               <p>Ticket · {draft.id}</p>
+              <p>Owner is the assigned resource. Record progress as a percentage. Set 100% and an actual finish to deliver, or mark a blocker. Notes are retained in ticket history.</p>
               <fieldset disabled={!!p.caseDate} className="formgrid">
                 <label>
                   Parent work package
@@ -777,7 +800,7 @@ export default function Plan() {
             </div>
             <p>
               Hours are spread evenly across calendar days. Each role has a
-              weekly capacity.
+              weekly capacity. The total includes declared capacity only.
             </p>
             {work.map((w) => (
               <div className="line" key={w.owner}>
@@ -790,11 +813,11 @@ export default function Plan() {
                   max={Math.max(w.hours, w.planned, 1)}
                 />
                 {num(w.planned)} h planned · {num(w.actual)} h actual{" "}
-                {w.planned > w.hours ? " · Over capacity" : ""}
+                {!w.known ? " · Capacity unknown" : w.planned > w.hours ? " · Over capacity" : ""}
                 <Field
                   name="Available hours"
                   type="number"
-                  value={String(w.hours)}
+                  value={w.known ? String(w.hours) : ""}
                   set={(x) =>
                     commit({
                       ...model,

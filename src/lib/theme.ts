@@ -72,8 +72,12 @@ export function syncArcadeTheme(arcade: boolean) {
   const element = root();
   if (arcade) {
     element.dataset.arcade = "true";
+    element.dataset.lounge = safeStorage.get("x1:arcade:appearance") === "summer" ? "summer" : "classic";
     delete element.dataset.paletteFlip;
-  } else delete element.dataset.arcade;
+  } else {
+    delete element.dataset.arcade;
+    delete element.dataset.lounge;
+  }
   syncBrowserThemeColor();
 }
 

@@ -150,11 +150,13 @@ test("Office · validate, retry, reload all ten lessons", async ({ page }) => {
   test.setTimeout(65000);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/x1-academic/?desk=labs");
+  await page.getByRole("button",{name:/Networking · Check a network boundary/}).click();
   const lab = page.locator("#networking");
   for (const [i, [title, , , keys]] of modules.entries()) {
     await expect(lab.locator("h3")).toHaveText(title);
     await lab.getByText("Validate configuration").click();
     await expect(lab.getByRole("status")).toContainText("Retry");
+    page.once("dialog", d=>d.accept());
     await lab.getByText("Reset configuration").click();
     for (const [j, k] of keys.entries())
       await lab.locator("select").nth(j).selectOption(String(working[k]));
@@ -162,6 +164,7 @@ test("Office · validate, retry, reload all ten lessons", async ({ page }) => {
     await expect(lab.getByRole("status")).toContainText("Validated");
     if (i < 9) await lab.getByText("Next lesson").click();
   }
+  await page.goto("/x1-academic/?desk=labs#networking");
   await page.reload();
   await expect(lab).toContainText("10 / 10 complete");
   await expect(lab).toContainText("20 recent attempts");

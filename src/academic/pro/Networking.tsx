@@ -66,7 +66,7 @@ export default function Networking() {
   return (
     <section className="panel" id="networking" aria-label="Networking course">
       <div className="line spread">
-        <h2>Networking · Secure office</h2>
+        <h2>Office network · Configuration lab</h2>
         <b>{passed.length} / 10 complete</b>
       </div>
       <p>
@@ -84,7 +84,7 @@ export default function Networking() {
             <button
               key={name}
               aria-current={i === j ? "step" : undefined}
-              onClick={() => go(j)}
+              onClick={() => { if(i!==j) go(j) }}
             >
               {j + 1}. {name} {passed.includes(j) ? "✓" : ""}
             </button>
@@ -153,7 +153,7 @@ export default function Networking() {
             >
               Validate configuration
             </button>
-            <button onClick={() => go(i)}>Reset configuration</button>
+            <button onClick={() => {if(window.confirm("Reset this configuration? Attempt history and completion will remain.")) go(i)}}>Reset configuration</button>
             {show && ok && i < 9 && (
               <button onClick={() => go(i + 1)}>Next lesson</button>
             )}

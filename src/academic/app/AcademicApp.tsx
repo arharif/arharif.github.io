@@ -1,20 +1,23 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { safeStorage } from "@/lib/storage";
+import { consoleProjectKey } from "../console/savedProjects";
+import type {Framework} from "../console/editions";
 import StandardsLanding from "../console/StandardsLanding";
 
 const Console = lazy(() => import("../console/Console"));
 const LegacyAcademy = lazy(() => import("./LegacyAcademy"));
 const base = "/x1-academic";
 const primary = ["", "/explore", "/assess-simulate", "/implement-plan"];
-const equivalent: Record<string, [string, string]> = {
-  "/standards": ["explore", "profile"],
-  "/knowledge-graph": ["explore", "graph"],
-  "/assess": ["explore", "profile"],
-  "/simulate": ["assess-simulate", "risk"],
-  "/risk-register": ["assess-simulate", "matrix"],
-  "/report": ["assess-simulate", "executive"],
-  "/simulate/privacy": ["assess-simulate", "flow"],
-  "/implement": ["implement-plan", "planner"],
+const equivalent: Record<string, string> = {
+  "/standards": "profile",
+  "/knowledge-graph": "graph",
+  "/assess": "profile",
+  "/simulate": "risk",
+  "/risk-register": "matrix",
+  "/report": "executive",
+  "/simulate/privacy": "flow",
+  "/implement": "planner",
 };
 
 export default function AcademicApp() {
@@ -59,8 +62,11 @@ export default function AcademicApp() {
     }
   }, [inConsole, redirect, destination, compatible, location, navigate]);
   if (redirect) {
-    query.set("view", destination[1]);
-    return <Navigate replace to={base + "/" + destination[0] + "?" + query} />;
+    const framework=(query.get("standard") || "nist-csf-2") as Framework;
+    query.set("standard",framework);
+    query.set("desk","tool-"+destination);
+    query.set("mode",safeStorage.get(consoleProjectKey(framework))==="demo"?"demo":"work");
+    return <Navigate replace to={base + "/?" + query} />;
   }
   if (enterprise) return <Navigate replace to={`${base}?standard=${enterprise}`} />;
   const workspace = path ? <Console /> : <StandardsLanding />;

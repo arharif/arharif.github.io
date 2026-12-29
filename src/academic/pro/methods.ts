@@ -689,14 +689,13 @@ export function secondReview(v: Values) {
     v.verifier.trim().toLowerCase() !== v.reviewer.trim().toLowerCase()
   );
 }
+export function applicableRow(r:{state:string;v:Values}) {
+  return r.v.scope==="Applicable" && !["Excluded","Not Applicable"].includes(r.state)
+    && !(r.v.finding==="Not Applicable" && r.state==="Draft");
+}
 export function totals(rows: { state: string; v: Values }[]) {
   const count = (s: string) => rows.filter((r) => r.state === s).length;
-  const applicable = rows.filter(
-    (r) =>
-      r.v.scope === "Applicable" &&
-      !["Excluded", "Not Applicable"].includes(r.state) &&
-      !(r.v.finding === "Not Applicable" && r.state === "Draft"),
-  );
+  const applicable = rows.filter(applicableRow);
   const assessed = applicable.filter((r) => !inactive.includes(r.state));
   return {
     total: rows.length,

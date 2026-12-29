@@ -1,3 +1,4 @@
+import { implementation } from "./implementation.ts";
 import { z } from "../studio/schema.ts";
 import type { Framework } from "../console/editions.ts";
 const text = z.string().max(240);
@@ -117,74 +118,6 @@ export const asset = z.strictObject({
   criticality: z.enum(["High", "Medium", "Low", "Unrated"]),
 });
 export type Asset = z.infer<typeof asset>;
-export const templates: Record<Framework, string[]> = {
-  "nist-csf-2": [
-    "Set Profile boundaries",
-    "Sample outcomes",
-    "Compare Profiles and Tiers",
-    "Prioritise capability gaps",
-  ],
-  "iso-27001": [
-    "Define ISMS boundary",
-    "Inspect risk treatment",
-    "Reconcile SoA",
-    "Review audit findings",
-  ],
-  "pci-dss": [
-    "Trace card data",
-    "Confirm CDE applicability",
-    "Test payment requirements",
-    "Review exceptions",
-  ],
-  "nist-800-53": [
-    "Map system boundary",
-    "Tailor the baseline",
-    "Test selected objectives",
-    "Review POA&M",
-  ],
-  dora: [
-    "Map critical functions",
-    "Trace ICT providers",
-    "Review incidents and exercises",
-    "Challenge fallback arrangements",
-  ],
-  gdpr: [
-    "Inventory processing",
-    "Determine controller roles",
-    "Review rights and safeguards",
-    "Evaluate privacy risks",
-  ],
-  "eu-ai-act": [
-    "Inventory intended uses",
-    "Examine roles and classification",
-    "Review oversight",
-    "Check applicable obligations",
-  ],
-  "nist-ai-rmf": [
-    "Govern accountability",
-    "Map AI harms",
-    "Measure against thresholds",
-    "Manage residual risk",
-  ],
-  "iso-22301": [
-    "Scope critical activities",
-    "Review business impacts",
-    "Observe recovery exercise",
-    "Compare RTO and RPO",
-  ],
-  itgc: [
-    "Map reporting systems",
-    "Inspect control design",
-    "Sample operating evidence",
-    "Evaluate exceptions",
-  ],
-  "soc-2": [
-    "Describe the service",
-    "Select applicable criteria",
-    "Inspect period evidence",
-    "Review readiness exceptions",
-  ],
-};
 export function template(
   f: Framework,
   start: string,
@@ -196,54 +129,22 @@ export function template(
     "Service owner",
     "Reviewer",
   ].map((owner, i) => ({ owner, hours: [40, 40, 24, 16][i] }));
-  const tasks = ["Approve charter", ...templates[f], "Executive briefing"].map(
-    (title, i) => {
-      const date = shift(start, i * 7),
-        milestone = i === 5,
-        estimate = [12, 24, 20, 32, 16, 0][i],
-        end = shift(date, milestone ? 0 : 4);
-      return {
-        id: "P" + (i + 1),
-        title,
-        start: date,
-        end,
-        owner: capacity[[0, 1, 2, 1, 3, 0][i]].owner,
-        consult: "Programme sponsor",
-        deliverable: [
-          "Signed engagement charter",
-          templates[f][0] + " · inventory",
-          templates[f][1] + " · workpaper",
-          templates[f][2] + " · evidence register",
-          templates[f][3] + " · exception log",
-          "Management decision record",
-        ][i],
-        priority: i === 3 ? ("Critical" as const) : ("High" as const),
-        category:
-          i === 0 || milestone
-            ? ("Decision" as const)
-            : i === 3
-              ? ("Test" as const)
-              : ("Review" as const),
-        reference: f + " / " + (i + 1),
-        acceptance: [
-          "Sponsor approves scope, exclusions and capacity.",
-          "Owner signs off the documented boundary.",
-          "Trace selected records to sources and explain omissions.",
-          "Reviewer reproduces the test from the recorded procedure.",
-          "Assign each unresolved issue an owner and review date.",
-          "Record the decision, authority and next review.",
-        ][i],
-        notes: "",
-        estimate,
-        actual: 0,
-        percent: 0,
-        after: i ? "P" + i : "",
-        blocked: false,
-        milestone,
-        finished: "",
-      };
-    },
-  );
+  const phases = implementation[f];
+  const tasks: Package[] = phases.map(([title, deliverable, acceptance, estimate], i) => {
+    const milestone = estimate === 0;
+    const offset = i < 2 ? i * 7 : 14 + (i-2)*4;
+    const date = shift(start, offset);
+    const end = shift(date, milestone ? 0 : Math.min(3,Math.ceil(estimate/8)-1));
+    const implementer = i === 0 || milestone ? 0 : i === phases.length-2 ? 3 : i%2 ? 1 : 2;
+    return {
+      id: "P"+(i+1), title, deliverable, acceptance, estimate, start:date, end,
+      owner: capacity[implementer].owner,
+      consult: i===0 || milestone ? "Programme sponsor" : "Engagement lead",
+      priority: i === phases.length-2 ? "Critical" : i === 1 ? "Routine" : "High",
+      category: i===0 || milestone ? "Decision" : i===phases.length-2 ? "Test" : "Task",
+      notes:"", actual:0, percent:0, after:i ? "P"+i : "", blocked:false, milestone, finished:""
+    };
+  });
   return {
     version: 1,
     objective: "",
@@ -254,7 +155,7 @@ export function template(
     tasks: done
       ? tasks.map((t, i) => ({
           ...t,
-          actual: [11, 25, 18, 34, 16, 0][i],
+          actual: t.milestone ? 0 : t.estimate + (i % 3) - 1,
           percent: 100,
           finished: t.end,
         }))
@@ -288,6 +189,7 @@ export function workload(p: Engagement, start: string) {
       owner,
       planned: allocate("estimate"),
       actual: allocate("actual"),
+      known: !!owner && p.capacity.some((c) => c.owner === owner),
       hours: p.capacity.find((c) => c.owner === owner)?.hours ?? 0,
     };
   });

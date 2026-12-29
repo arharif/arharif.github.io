@@ -285,7 +285,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
     document
       .querySelector(".xpro .tabs [aria-current]")
       ?.scrollIntoView({ block: "nearest", inline: "center" });
-    window.scrollTo(0, 0);
+    if(!window.location.hash) window.scrollTo(0, 0);
   }, [desk]);
   return (
     <div
@@ -311,7 +311,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
         )
           return;
         e.preventDefault();
-        navigate(dest.pathname + dest.search);
+        navigate(dest.pathname + dest.search + dest.hash);
       }}
       className={
         "xpro " +
@@ -507,7 +507,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
                 <section className="panel">
                   <h2>Original fictional case · {baseline.caseDate}</h2>
                   <p>
-                    Read-only comparison with the V5 starting case. Older
+                    Read-only comparison with the current starting case. Older
                     practice copies may differ before editing.
                   </p>
                   <p>

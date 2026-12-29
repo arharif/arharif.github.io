@@ -187,7 +187,7 @@ function Shell() {
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
           <span className="footer-brand">arharif © {editionYear()}</span>
-          <Link to="/trust/">Trust Centre</Link>
+          {location.pathname !== "/" && <Link to="/trust/">Trust Centre</Link>}
           <Link to="/submitting">Contribute</Link>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">

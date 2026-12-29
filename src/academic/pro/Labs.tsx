@@ -1,5 +1,5 @@
 import Networking from "./Networking"
-import {Exercises} from "./Exercises"
+import {Exercises,paths} from "./Exercises"
 import { useState } from "react";
 import { Layers, ShieldCheck, Route, Radio, ArrowRight } from "lucide-react";
 import { useDesk, Title, Field, Chip, save, url } from "./shared";
@@ -104,7 +104,16 @@ export const labs = [
   industry: String(industry),
   time: +time,
 }));
+const track:Record<string,number>={
+  basics:0,network:1,twins:3,crisis:3,"/knowledge-atlas/":2,"/field-missions/":0,
+  "/evidence-passport/":2,"/decision-lab/":3,"/boardroom/":5,"threat-model":4,oversight:4
+};
 export function Labs() {
+  const [path,selectPath]=useState(()=>location.hash==="#networking"?1:-1);
+  function choosePath(index:number){
+    selectPath(index);
+    Q("");L("");S("");T("");Y("");
+  }
   const { link } = useDesk(),
     [q, Q] = useState(""),
     [level, L] = useState(""),
@@ -114,6 +123,7 @@ export function Labs() {
   const recent = labs.find((l) => l.path === safeStorage.get("x1:last-lab"));
   const list = labs.filter(
     (l) =>
+      (path===-1 || track[l.path]===path) &&
       (!sector || l.industry === sector || l.industry === "All sectors") &&
       (!level || level === l.level) &&
       (!time || l.time <= +time) &&
@@ -126,45 +136,11 @@ export function Labs() {
         title="Cyber Labs"
         sub="Choose a role, test a decision and inspect the consequences. Practice uses fictional data."
       />
-      <Exercises/>
-      <Networking/>
-      <div className="lab-intro">
-        <section>
-          <ShieldCheck size={42} aria-hidden="true"/>
-          <div>
-            <small>Start here · 15 minutes</small>
-            <h2>Control fundamentals</h2>
-            <p>Learn how an access rule protects a service.</p>
-            <a className="btn primary" href={link("basics")}>
-              Start lab <ArrowRight />
-            </a>
-          </div>
-        </section>
-        <section>
-          <div>
-            <h2>Resume a lab</h2>
-            {recent ? (
-              <>
-                <p>{recent.skills}</p>
-                <a
-                  className="external"
-                  href={
-                    recent.path.startsWith("/")
-                      ? recent.path
-                      : link(recent.path)
-                  }
-                >
-                  {recent.name} <ArrowRight />
-                </a>
-              </>
-            ) : (
-              <p>
-                Your last activity will appear here. Practice on this device
-                with fictional data only.
-              </p>
-            )}
-          </div>
-        </section>
+      <Exercises path={path} select={choosePath}/>
+      {path===1 && <Networking/>}
+      <div className="line spread">
+        <h2>{path===-1?"All simulations":paths[path]+" simulations"}</h2>
+        {recent && <a className="external" href={recent.path.startsWith("/")?recent.path:link(recent.path)}>Resume · {recent.name} →</a>}
       </div>
       <div className="filters">
         <Field name="Search labs" value={q} set={Q} type="search" />
@@ -206,6 +182,7 @@ export function Labs() {
         <b role="status">{list.length} labs</b>
         <button
           onClick={() => {
+            selectPath(-1);
             Q("");
             L("");
             S("");

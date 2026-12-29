@@ -21,6 +21,7 @@ const photos: Record<string, string> = {
   itgc: "Technology auditor reviewing printed control workpapers at a desk.",
   "soc-2": "Assurance professionals discussing evidence around a laptop.",
 };
+const Recovery = lazy(() => import("./Recovery"));
 const Engagements = lazy(() => import("./Portfolio").then(m => ({default: m.Engagements})));
 import { Preview } from "./Preview";
 import { useState } from "react";
@@ -811,6 +812,7 @@ export function Workspaces() {
         </a>
       </Title>
       <Engagements />
+      <Recovery />
       {saved.length === 0 && (
         <div className="note">
           No original projects in this browser. Define a scope to begin, or try

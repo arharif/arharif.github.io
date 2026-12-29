@@ -244,3 +244,31 @@
 .xpro .perspective summary{padding-block:8px;font-weight:600}
 .xpro .perspective .external{display:inline-block;margin-inline-end:12px}
 .xpro .menu{max-height:min(540px,68dvh);overflow:auto}
+.xpro .phase-strip {grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr))}
+.xpro .phase-strip button {padding:12px;display:block;line-height:1.5}
+.xpro .phase-strip button small {display:block;margin-top:6px}
+.xpro .timeline[data-phase="0"] {--lane:#23675e}
+.xpro .timeline[data-phase="1"] {--lane:#345999}
+.xpro .timeline[data-phase="2"] {--lane:#78498f}
+.xpro .timeline[data-phase="3"] {--lane:#895016}
+.xpro .timeline[data-phase] .time-track button {background:var(--lane);color:white}
+.xpro .timeline[data-phase] > button {border-inline-start:5px solid var(--lane)}
+.xpro .x1-tracking {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:20px}
+.xpro .x1-ring,.xpro .x1-ring b {display:grid;place-items:center;border-radius:50%;width:104px;height:104px}
+.xpro .x1-ring b {background:var(--paper);width:80px;height:80px;font-size:22px}
+.xpro .x1-tracking button {font-size:13px;padding:6px 10px;white-space:normal}
+.xpro .x1-tracking button[aria-pressed=true],.xpro .board-mode button[aria-pressed=true] {background:var(--accent);color:var(--x1-primary-ink)}
+.xpro .brief-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px}
+.xpro .brief-actions a {display:grid;align-content:start;gap:6px;border-inline-start:3px solid var(--accent);padding:8px 12px}
+.xpro .brief-actions a:hover {background:var(--wash)}
+@media(max-width:620px){.xpro .x1-tracking {grid-template-columns:1fr}.xpro .x1-ring {display:none}}
+:root .xpro .course {align-items:start}
+.xpro .course .lesson-text {max-width:72ch;font-size:1rem;line-height:1.72}
+.xpro .lesson-text p {margin:.8em 0;line-height:inherit}
+.xpro .lesson-text h3 {margin-top:1.4em}
+.xpro .lesson-text figcaption {font-size:.85rem;color:var(--muted)}
+.xpro .lesson-text figure {margin:1em 0}
+.xpro .course nav {margin:18px 0}
+.xpro .delivery-lanes caption {font-weight:700;text-align:start;margin-block:1rem}
+.xpro .delivery-lanes :is(td,th) {min-width:13rem;vertical-align:top}
+.xpro .delivery-lanes td .entry {display:block;border-inline-start:4px solid var(--accent);padding:.7rem;margin-block:.4rem;white-space:normal;overflow-wrap:anywhere}

@@ -26,12 +26,18 @@ export const lessons: Record<Framework, Lesson> = {
     terms: "Core outcomes, Current Profile, Target Profile, Tiers, organisational context",
     example: "A plant maps weak vendor access to a selected Protect outcome and prioritises it against the service’s risk appetite and production impact.",
     steps: [
+      ["Introduction to NIST CSF 2.0","Explain cybersecurity risk in terms of a service promise.","Service assumptions and risk owner"],
+      ["Core structure","Connect Functions, Categories and Subcategories.","Selected outcome and source"],
+      ["Current and Target Profiles","Compare the observed position with an agreed objective.","Dated comparison, scope and limitations"],
+      ["Tiers","Explain how risk decisions are governed across the organisation.","Decisions across teams and time"],
       ["Govern", "Set risk appetite, roles, supply chain responsibilities and review triggers.", "Governance charter, risk strategy and accountabilities"],
       ["Identify", "Inventory critical assets and dependencies. Record present capability in the Current Profile.", "Asset inventory, dependencies and Current Profile"],
       ["Protect", "Choose target safeguards that reflect the risk and operational constraints.", "Target Profile and approved safeguard changes"],
       ["Detect", "Monitor meaningful events and test alert ownership and escalation.", "Coverage map and examined alert records"],
       ["Respond", "Decide, contain, communicate and document actions under accountable authority.", "Incident decision log and coordination records"],
       ["Recover", "Confirm restoration and incorporate lessons in the next Profile revision.", "Restore evidence and a dated Profile comparison"],
+      ["Implementation","Sequence actions according to impact and constraints.","Charter, milestones and measures"],
+      ["Northstar Manufacturing case","Decide whether to extend remote maintenance.","Attributable session and reconciled order"],
     ],
   },
   "nist-ai-rmf": {
