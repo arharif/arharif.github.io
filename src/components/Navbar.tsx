@@ -43,7 +43,7 @@ export function Navbar() {
         </nav>
         <div className="uni-utilities">
           <SiteSearchButton />
-          <ThemeSwitcher mode={mode} onChange={setMode} />
+          {!["/games","/world-tour","/arcade-trials"].includes(location.pathname.replace(/\/+$/, "")) && <ThemeSwitcher mode={mode} onChange={setMode} />}
           <Link to="/account" aria-label="X1 account" title="X1 account">
             <UserRound size={19} />
           </Link>
