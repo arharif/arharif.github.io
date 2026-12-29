@@ -269,3 +269,6 @@
 .xpro .lesson-text figcaption {font-size:.85rem;color:var(--muted)}
 .xpro .lesson-text figure {margin:1em 0}
 .xpro .course nav {margin:18px 0}
+.xpro .delivery-lanes caption {font-weight:700;text-align:start;margin-block:1rem}
+.xpro .delivery-lanes :is(td,th) {min-width:13rem;vertical-align:top}
+.xpro .delivery-lanes td .entry {display:block;border-inline-start:4px solid var(--accent);padding:.7rem;margin-block:.4rem;white-space:normal;overflow-wrap:anywhere}

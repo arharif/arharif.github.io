@@ -334,10 +334,10 @@ test("bookmarked dashboards open their rebuilt views and historic project links 
   page,
 }) => {
   await page.goto(base + "/implement?standard=iso-27001");
-  await expect(
-    page.getByRole("heading", { name: "Plan & Implement", exact: true }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Standard edition")).toHaveValue("iso-27001");
+  await expect(page.locator(".xpro")).toBeVisible();
+  await expect(page).toHaveURL(/standard=iso-27001&desk=tool-planner&mode=work/);
+  await expect(page.locator(".xpro")).toContainText("Detailed task register");
+  await expect(page.locator(".xpro")).toContainText("ISO/IEC 27001");
   await page.goto(base + "/knowledge-graph");
   await expect(
     page.getByRole("group", { name: "Framework relationships" }),

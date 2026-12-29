@@ -515,8 +515,8 @@ function Profiles() {
   );
 }
 export function Matrix() {
-  const { p, link, pro, edit } = useDesk(),
-    [residual, R] = useState(true);
+  const { p, link, pro, edit, q, desk } = useDesk(),
+    [residual, R] = useState(!(desk==="risks" && q.startsWith("0-")));
   return (
     <section className="panel">
       <div className="line spread">
@@ -691,7 +691,8 @@ export function Risks() {
   const { p, pro, update, q, item, link, classic } = useDesk(),
     [res, l, i] = q.split("-").map(Number),
     [error, E] = useState("");
-  const rows = q
+  const statusFilter = riskStatuses.find(status=>q==="status-"+status);
+  const rows = statusFilter ? p.risks.filter(r=>r.status===statusFilter) : q
     ? p.risks.filter(
         (r) =>
           isOpenRisk(r) &&
@@ -735,6 +736,17 @@ export function Risks() {
       </Title>
       <div className="grid two">
         <div>
+          <section className="panel" aria-label="Risk status">
+            <h2>Disposition · {p.risks.length} risks</h2>
+            <p>The matrix includes open risks and treatments in progress. Select a status for its register entries. Each saved record requires both scores.</p>
+            {p.risks.length>0 ? riskStatuses.map(status=>{
+              const n=p.risks.filter(r=>r.status===status).length;
+              return <a className="entry" key={status} aria-current={statusFilter===status?"true":undefined} href={link("risks","","status-"+status)+"#risk-results"}>
+                {status} · {n} / {p.risks.length}
+                <progress aria-label={status+" risks"} value={n} max={p.risks.length}/>
+              </a>
+            }): <p>Distribution unavailable until a risk is saved.</p>}
+          </section>
           <Matrix />
           <section className="panel">
           <h2>Service dependencies</h2><div className="dep-chain">{[pro.service||"Service unknown",pro.assets||"Assets unknown",pro.dependencies||"Dependencies unknown"].map((v,i)=><span key={i}>{v}</span>)}</div>
@@ -756,11 +768,11 @@ export function Risks() {
           ))}
         </section>
           <section className="panel">
-            <h2>
-              {rows.length} risks{" "}
+            <h2 id="risk-results" tabIndex={-1}>
+              {statusFilter && statusFilter+" · "}{rows.length} risks{" "}
               {q && (
                 <a className="external" href={link("risks")}>
-                  Clear cell filter
+                  {statusFilter?"Clear status filter":"Clear cell filter"}
                 </a>
               )}
             </h2>

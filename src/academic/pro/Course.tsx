@@ -129,6 +129,11 @@ export default function Course({ f }: { f: Framework }) {
     options = (at + f.length) % 2 ? [other, correct] : [correct, other];
   function go(i: number, complete = false) {
     const next = { at: i, done: complete ? [...new Set([...done, at])] : done };
+    if(deep!==undefined){
+      const nextURL=new URL(location.href);
+      nextURL.searchParams.delete("lesson");
+      history.replaceState(history.state,"",nextURL);
+    }
     clearDeep(undefined);
     set(next);
     choose("");
@@ -146,7 +151,7 @@ export default function Course({ f }: { f: Framework }) {
         terms,
         lesson.terms,
         lesson.example,
-        ...steps.flatMap(([t, g, e],i) => [t, g, "Evidence · " + e, notes[f][i][2], ""]),
+        ...steps.flatMap(([t, g, e],i) => [t, g, notes[f][i][0], notes[f][i][1], "Evidence · " + e, notes[f][i][2], ""]),
         ...edition.sources.map(([name,url])=>name+" · "+url),
         example,
       ].join("\n"),

@@ -306,3 +306,13 @@
     & .pv .world-feature {background:linear-gradient(0deg,#101a38 20%,#101a38ef 53%,transparent),var(--sunset) center/cover}
   }
 }
+:root[data-palette="imperial-gold"] .xpro .chip:not(.negative,.positive) {color:var(--v3-text)}
+:root[data-palette]:not([data-arcade],[data-palette="diplomatic-ivory"],[data-palette="obsidian-graphite"]) .xpro .surface > header form {
+  &, & input[type="search"] {
+    color: var(--v3-text) !important;
+    background: var(--v3-surface) !important;
+  }
+  & input[type="search"]::placeholder {color:var(--v3-muted) !important; opacity:1}
+  & input[type="search"]:focus-visible {outline:2px solid var(--v3-focus);outline-offset:-2px}
+  & svg {color:var(--v3-text)}
+}
