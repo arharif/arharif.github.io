@@ -70,14 +70,7 @@ export function DemoActions({ f }: { f: Framework }) {
   }
   return (
     <>
-      <a className="btn demo" href={demoUrl(f)}>
-        Try demo
-      </a>
-      {resume && (
-        <a className="btn" href={resume}>
-          Resume demo
-        </a>
-      )}
+      <a className="btn demo" href={resume || demoUrl(f)}>{resume?"Resume demo":"Try demo"}</a>
     </>
   );
 }
@@ -88,16 +81,23 @@ export function Walkthrough() {
     navigate = useNavigate();
   const [progress, set] = useState(() => read(id)),
     [failed, warn] = useState("");
-  const active = progress?.mode === "active" && progress.stage === i;
+  const active = progress?.mode === "active";
+  useEffect(()=>{
+    if (i<0 || !id || !progress || progress.stage===i || progress.mode==="complete") return;
+    const next={...progress,stage:i};
+    safeStorage.set(key(id),JSON.stringify(next));
+    if(read(id)?.stage!==i)warn("Device storage unavailable. Guide step was not saved.");
+    set(next)
+  },[i,id]);
   const scenario = cases[f],
     [task, output, criteria] = implementation[f][0];
   const finding = Object.keys(p.findings?.entries || {})[0];
   const instructions = [
     "Read the course introduction and identify the service in this case. Decide what a good result would look like.",
-    "Open a ticket in the board. Inspect “" +
-      task +
+    !p.engagement?.tasks.length?"Add a work package to the plan, assign an owner and check capacity.":"Open a ticket in the board. Inspect “" +
+      (p.engagement?.tasks[0]?.title || "the first available work package") +
       "”. Change its owner or estimate and save. Check the deliverable “" +
-      output +
+      (p.engagement?.tasks[0]?.deliverable || "add a deliverable") +
       "”.",
     "Trace " +
       scenario.scope +
@@ -195,10 +195,10 @@ export function Walkthrough() {
               Show me
             </button>
             <button
-              className="primary"
+              aria-label={i===7?"Finish guide":"Next"} className="primary"
               onClick={() => (i === 7 ? move(i, "complete") : move(i + 1))}
             >
-              {i === 7 ? "Finish guide" : "Next"}
+              {i === 7 ? "Finish guide" : "Next · "+labels[i+1]}
             </button>
             <button onClick={() => move(i, "paused")}>Skip guide</button>
           </div>

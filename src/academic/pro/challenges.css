@@ -1,0 +1,13 @@
+.xpro .lab-list .panel,.xpro .front-doors a.panel{display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:flex-start;border-top:3px solid var(--x1-accent)}
+.xpro .lab-list .panel .external,.xpro .front-doors a.panel>svg:last-child{margin-top:auto}
+.xpro .lab-list a.panel:hover,.xpro .front-doors a.panel:hover{border-color:var(--x1-accent);box-shadow:var(--x1-depth)}
+.xpro .challenge{background:var(--x1-surface);padding:clamp(12px,2vw,28px);border-radius:16px;border:1px solid var(--x1-fine-line)}
+.xpro .mission-space{display:grid;grid-template-columns:minmax(160px,24%) minmax(0,1fr);gap:24px;padding-top:18px}
+.xpro .challenge li{padding:10px;border-bottom:1px solid var(--x1-fine-line);font-size:14px;line-height:1.5}
+.xpro .challenge li[aria-current]{background:var(--x1-accent);color:var(--x1-primary-ink);border-radius:8px}
+.xpro .model-output{background:linear-gradient(125deg,#102449,#071625);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));padding:18px;gap:14px;border-radius:12px;margin-bottom:20px}
+.xpro .model-output b{padding:14px;color:#a1f8de;background:#142d44;border:1px solid #437892;overflow-wrap:anywhere;border-radius:10px;text-align:center}
+.xpro .challenge details{margin:12px 0}
+.xpro .challenge progress{accent-color:var(--x1-accent)}
+.xpro .mission-space>*{min-width:0}
+@media(max-width:760px){.xpro .mission-space{grid-template-columns:minmax(0,1fr);gap:8px}.xpro .mission-space>ol{display:none}}

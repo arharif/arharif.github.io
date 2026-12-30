@@ -1,3 +1,4 @@
+import {Outlook} from "./Outlook";
 import {RiskSummary} from "./RiskSummary";
 import {Assets} from "./Assets";
 import {isOpenRisk} from "../workspace/risk.ts";
@@ -692,6 +693,7 @@ export function Risks() {
   const { p, pro, update, q, item, link, classic } = useDesk(),
     [res, l, i] = q.split("-").map(Number),
     [error, E] = useState("");
+  const [page,turn]=useState(0);
   const statusFilter = riskStatuses.find(status=>q==="status-"+status);
   const rows = statusFilter ? p.risks.filter(r=>r.status===statusFilter) : q
     ? p.risks.filter(
@@ -712,6 +714,7 @@ export function Risks() {
     vulnerability: "Dependencies & vulnerability",
     businessImpact: "Impact, likelihood rationale & uncertainty",
     controls: "Control IDs (comma separated)",
+    safeguard:"Existing safeguards",openedDate:"Assessment date",dueDate:"Treatment due",acceptance:"Acceptance rationale",
     treatment: "Treatment",
     owner: "Owner",
     reviewDate: "Review date",
@@ -721,9 +724,7 @@ export function Risks() {
   return (
     <>
       <Title title="Risk register" sub={frameworkMetadata[p.framework].risk}>
-        <a className="btn" href={classic("matrix")}>
-          Detailed risk tools
-        </a>
+        <button onClick={()=>save("risk-register",{framework:p.framework,demo:p.demo,filter:q,risks:rows})}>Export {rows.length} risks</button>
         <button
           className="primary"
           onClick={() => {
@@ -736,6 +737,7 @@ export function Risks() {
         </button>
       </Title>
       <RiskSummary/>
+      <Outlook/>
       <div className="grid two">
         <div>
           <section className="panel" aria-label="Risk status">
@@ -778,7 +780,8 @@ export function Risks() {
                 </a>
               )}
             </h2>
-            {rows.map((r) => (
+            {rows.length>12&&<nav className="line"><button disabled={page===0} onClick={()=>turn(page-1)}>Previous</button><span>{page+1} / {Math.ceil(rows.length/12)}</span><button disabled={(page+1)*12>=rows.length} onClick={()=>turn(page+1)}>Next</button></nav>}
+            {rows.slice(page*12,page*12+12).map((r) => (
               <button
                 key={r.id}
                 className="entry"
@@ -814,11 +817,11 @@ export function Risks() {
               <Field
                 key={k}
                 name={v}
-                value={String(draft[k as keyof RiskRecord])}
+                value={String(draft[k as keyof RiskRecord]??"")}
                 max={3000}
                 set={(s) => D({ ...draft, [k]: s })}
                 type={
-                  k === "reviewDate"
+                  k.endsWith("Date")
                     ? "date"
                     : ["businessImpact", "threat"].includes(k)
                       ? "area"
@@ -870,6 +873,8 @@ export function Risks() {
                 ),
               );
               if (errors.length) return E(errors.join(" · "));
+              if(record.status==="Accepted"&&(!record.acceptance||!record.owner||!record.reviewDate))return E("Record an owner, review date and rationale before acceptance.");
+              if(record.dueDate && record.openedDate>record.dueDate)return E("Treatment cannot precede assessment.");
               if(record.status==="Closed"&&(!record.owner||!record.evidence||!record.treatment||!record.reviewDate))return E("Record the treatment, accountable owner, review date and validation evidence before closure. Closure is self-reported.")
               if(record.status==="Closed"){
                 const controls=record.controls.split(/[,;]/).map(id=>id.trim()).filter(Boolean)
@@ -885,7 +890,7 @@ export function Risks() {
               });
               A(false);
               D(record);
-              E("Risk saved");
+              turn(0);E("Risk saved");
             }}
           >
             Save risk
