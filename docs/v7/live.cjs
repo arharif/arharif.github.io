@@ -37,7 +37,20 @@ await expect(p.locator('footer a[href="/trust/"]')).toHaveCount(0)
 await p.locator('.destinations').evaluate(el=>Promise.all([...el.querySelectorAll('img')].map(img=>img.decode())))
 console.log('Home heading',await p.locator('h1').first().innerText())
 const visible=async sel=>p.locator(sel).first().waitFor()
-if(live)await p.screenshot({path:'live-gateway.png'})
+const capture=async name=>{
+ if(!live)return
+ for(const [width,height] of [[390,870],[1440,940]]){
+  await p.setViewportSize({width,height})
+  await p.evaluate(async()=>{
+   await document.fonts.ready
+   await Promise.all(Array.from(document.images).filter(x=>x.loading!=='lazy').map(i=>i.decode().catch(()=>{})))
+  })
+  await p.waitForTimeout(650)
+  await p.screenshot({path:'docs/v7/views/live-'+name+'-'+width+'.jpg',quality:84})
+ }
+ await p.setViewportSize({width:390,height:870})
+}
+await capture('gateway')
 await p.evaluate(()=>localStorage.setItem("theme","emerald-accord"))
 await go('/x1-academic/?desk=frameworks')
 await expect(p.getByRole('link',{name:'Try demo',exact:true})).toHaveCount(11,{timeout:75000})
@@ -46,6 +59,7 @@ await visible('.course')
 await expect(p.locator('.tabs [aria-current]')).toHaveText("Learn")
 const guide=p.locator('.walk-v7')
 await guide.getByText('Start guide',{exact:true}).click()
+await capture('guide')
 await guide.getByText('Next',{exact:true}).click()
 await expect(guide).toContainText('Stage 2 of 8')
 await guide.getByText('Back',{exact:true}).click()
