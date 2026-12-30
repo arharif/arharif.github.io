@@ -11,7 +11,7 @@ for (const [idx, f] of frameworkIds.entries())
     await page.setViewportSize({ width, height: 900 });
     await page.addInitScript(
       (t) => localStorage.setItem("theme", t),
-      themeModes[idx % 6],
+      themeModes[idx % themeModes.length],
     );
     const key = "x1-academic-console-v1-" + f + ":case-copy-v4-demo";
     const read = () =>
@@ -35,7 +35,7 @@ for (const [idx, f] of frameworkIds.entries())
       "Saved on this device",
     );
     const seed = await read();
-    expect(seed.engagement.lead).toBe("Reda RIFNS");
+    expect(seed.engagement.lead).toBe("Rharif Anass");
     await expect(page.locator(".course")).toBeVisible();
     await tab("Boardroom");
     const baseline = await page.locator(".kpis strong").nth(1).innerText();
@@ -152,7 +152,7 @@ test("Office · validate, retry, reload all ten lessons", async ({ page }) => {
   test.setTimeout(65000);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/x1-academic/?desk=labs");
-  await page.getByRole("button",{name:/Networking · Check a network boundary/}).click();
+  await page.getByRole("link",{name:/Networking/}).click();
   const lab = page.locator("#networking");
   for (const [i, [title, , , keys]] of modules.entries()) {
     await expect(lab.locator("h3")).toHaveText(title);
@@ -166,7 +166,7 @@ test("Office · validate, retry, reload all ten lessons", async ({ page }) => {
     await expect(lab.getByRole("status")).toContainText("Validated");
     if (i < 9) await lab.getByText("Next lesson").click();
   }
-  await page.goto("/x1-academic/?desk=labs#networking");
+  await page.goto("/x1-academic/?desk=labs&item=network");
   await page.reload();
   await expect(lab).toContainText("10 / 10 complete");
   await expect(lab).toContainText("20 recent attempts");
