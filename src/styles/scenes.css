@@ -318,3 +318,11 @@
 }
 /* Keep small interactive text legible on the neutral selected background. */
 :root[data-palette="imperial-gold"]:not([data-arcade]) .xpro {--accent:#594F3D;--x1-accent:#594F3D}
+:root[data-arcade] .xp[data-area="games"] {
+  color-scheme:dark;
+  --text:var(--ink);
+  --signal:var(--aqua);
+  --wash:var(--paper);
+  --panel:var(--surface);
+  --edge:var(--aqua);
+}

@@ -343,6 +343,10 @@ test("bookmarked dashboards open their rebuilt views and historic project links 
     page.getByRole("group", { name: "Framework relationships" }),
   ).toBeVisible();
   await page.goto(base + "/implement?standard=dora");
+  await expect(page).toHaveURL(/standard=dora&desk=tool-planner&mode=work/);
+  await expect(page.locator(".xpro")).toContainText("DORA");
+  await expect(page.getByRole("button",{name:"Generate framework plan"})).toBeVisible();
+  await page.goto(base + "/implement?standard=dora&previous=1");
   await expect(
     page.getByRole("button", { name: "Generate seven-stage project" }),
   ).toBeVisible();

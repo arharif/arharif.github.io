@@ -1,3 +1,4 @@
+import {ResourceTradeoff} from "@/experiences/ResourceTradeoff";
 import {CasePin} from "@/academic/campus/CasePin"
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -33,7 +34,7 @@ export function RecoveryBench({ preview = false }: { preview?: boolean }) {
   const keys = Object.keys(settings) as Lever[];
   const span = Math.max(s.tolerance, result.total ?? result.restart);
   return (
-    <section className="x1-bench" aria-label="Recovery simulation">
+    <><section className="x1-bench" aria-label="Recovery simulation">
       <div>
         {!preview&&<CasePin step={4} body={["Recovery simulation",...keys.map(k=>settings[k][0]+" "+s[k]+" "+settings[k][1]),"Total "+minutes(result.total),result.action].join(" · ")}/>}
         <span className="x1-kicker">
@@ -174,7 +175,7 @@ export function RecoveryBench({ preview = false }: { preview?: boolean }) {
           </>
         )}
       </div>
-    </section>
+    </section>{!preview&&<ResourceTradeoff scenario={s}/>}</>
   );
 }
 

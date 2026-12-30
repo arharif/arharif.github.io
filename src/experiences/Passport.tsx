@@ -206,7 +206,7 @@ export default function Passport() {
               <p>{item.reference || "Awaiting reference"}</p>
             </div>
             <div className="hx-branches">
-              <p>Drag this record to a removed link to restore it, or select the reference and choose Restore mapping. Evaluate each link separately.</p>
+              <p>Drag this record to a removed link to restore it, or select the reference and use its restore button. Evaluate each link separately.</p>
               {dirty&&prior?.id===item.id&&<button onClick={()=>{edit(prior);remember(undefined);warn("")}}>Undo record edit</button>}
               {category.links.map(([k, ref], i) => (
                 <button key={k} aria-pressed={i === target} onClick={() => focus(i)} onDragOver={e=>e.preventDefault()}

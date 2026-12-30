@@ -34,6 +34,9 @@ export function Advisory({
               <img
                 loading="lazy"
                 src={"/art/advisory/" + image + ".webp"}
+                width={1672} height={941} decoding="async"
+                sizes="(max-width: 700px) 94vw, (max-width: 1100px) 44vw, 380px"
+                srcSet={"/art/advisory/" + image + "-640.webp 640w, /art/advisory/" + image + ".webp 1672w"}
                 alt={alt}
               />
               <div>
