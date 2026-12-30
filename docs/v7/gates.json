@@ -1011,12 +1011,13 @@
     ],
     "location": "prerender.mjs and App.tsx",
     "method": "Check generated metadata, sitemap, robots and private query behaviour",
-    "actual": "Eleven canonical public course routes. Staging found no missing referenced assets.",
+    "actual": "All eleven public course URLs verified from the live sitemap, with distinct titles, descriptions, canonical links, indexing directives, structured data markers and social titles.",
     "status": "PASS",
     "evidence": [
       "tests/staging.json",
       "tests/browser.md",
-      "tests/inventory.json"
+      "tests/inventory.json",
+      "tests/course-pages.json"
     ],
     "remaining": "No further limitation recorded for this check."
   },

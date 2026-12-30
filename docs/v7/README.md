@@ -98,7 +98,7 @@ For recovery, export the active workspace before importing. Under Workspaces ope
 
 A second [48-sample run](tests/repeat.json) recorded mobile Academic at 2,444 → 2,460 ms, desktop Academic at 192 → 176 ms and desktop Labs at 140 → 148 ms. Arcade mobile filtering measured 21 → 23 ms. Academic transfers decreased in both runs. Arcade and Labs added about 1 and 9 KB in exchange for additional features. The two local samples cannot establish an improvement for real visitors.
 
-Course metadata includes canonical URLs, structured data, headings, descriptions and sitemap entries. The [external link check](tests/links.json) returned 29 reachable URLs and 11 HTTP 403 responses. [Secondary review](tests/catalogue.md) confirmed ten catalogue entries. Publisher challenges do not establish that a URL is broken or that the current edition is correct.
+The [11 live course destinations](tests/course-pages.json) returned distinct titles and descriptions, matching canonical links, headings, index directives, social titles and structured data markers when retrieved directly from the public sitemap. This checks eligibility, without assuming search engines have indexed them. The [external link check](tests/links.json) returned 29 reachable URLs and 11 HTTP 403 responses. [Secondary review](tests/catalogue.md) confirmed ten catalogue entries. Publisher challenges do not establish that a URL is broken or that the current edition is correct.
 
 ## Reproduce and roll back
 

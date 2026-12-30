@@ -1,0 +1,93 @@
+{
+  "sha": "47d90b4c987f003e9965dbb6e147be331c3a825d",
+  "pages": [
+    {
+      "url": "https://arharif.github.io/x1-academic/course/nist-csf-2/",
+      "title": "NIST CSF 2.0 course · X1 Academic",
+      "description": "Map cybersecurity outcomes and use Current and Target Profiles to prioritise improvements.",
+      "social": "NIST CSF 2.0 course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/nist-csf-2/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/iso-27001/",
+      "title": "ISO/IEC 27001 course · X1 Academic",
+      "description": "Build and improve a risk-based information security management system.",
+      "social": "ISO/IEC 27001 course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/iso-27001/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/pci-dss/",
+      "title": "PCI DSS course · X1 Academic",
+      "description": "Scope and protect the systems that handle payment account data or can affect its security.",
+      "social": "PCI DSS course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/pci-dss/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/nist-800-53/",
+      "title": "NIST SP 800-53 course · X1 Academic",
+      "description": "Select, tailor and assess security and privacy controls for the systems your organisation depends on.",
+      "social": "NIST SP 800-53 course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/nist-800-53/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/dora/",
+      "title": "DORA course · X1 Academic",
+      "description": "Connect ICT risk, incident reporting, resilience testing and supplier oversight in financial services.",
+      "social": "DORA course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/dora/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/gdpr/",
+      "title": "GDPR course · X1 Academic",
+      "description": "Understand lawful processing, individuals’ rights, privacy risk and accountability.",
+      "social": "GDPR course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/gdpr/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/eu-ai-act/",
+      "title": "EU AI Act course · X1 Academic",
+      "description": "Classify AI uses, identify provider and deployer duties and build accountable oversight.",
+      "social": "EU AI Act course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/eu-ai-act/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/nist-ai-rmf/",
+      "title": "NIST AI RMF course · X1 Academic",
+      "description": "Evaluate and manage AI risks in context across governance, mapping, measurement and ongoing treatment.",
+      "social": "NIST AI RMF course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/nist-ai-rmf/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/iso-22301/",
+      "title": "ISO 22301 course · X1 Academic",
+      "description": "Translate disruption impacts and dependencies into tested continuity and recovery capabilities.",
+      "social": "ISO 22301 course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/iso-22301/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/itgc/",
+      "title": "IT General Controls course · X1 Academic",
+      "description": "Scope technology dependencies of financial reporting and test the design, implementation and operation of controls.",
+      "social": "IT General Controls course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/itgc/",
+      "robots": "index,follow,max-image-preview:large"
+    },
+    {
+      "url": "https://arharif.github.io/x1-academic/course/soc-2/",
+      "title": "SOC 2 course · X1 Academic",
+      "description": "Define your service system, select relevant categories and test the evidence needed for SOC 2 readiness.",
+      "social": "SOC 2 course · X1 Academic",
+      "canonical": "https://arharif.github.io/x1-academic/course/soc-2/",
+      "robots": "index,follow,max-image-preview:large"
+    }
+  ]
+}
