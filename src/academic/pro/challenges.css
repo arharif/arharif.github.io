@@ -11,3 +11,13 @@
 .xpro .challenge progress{accent-color:var(--x1-accent)}
 .xpro .mission-space>*{min-width:0}
 @media(max-width:760px){.xpro .mission-space{grid-template-columns:minmax(0,1fr);gap:8px}.xpro .mission-space>ol{display:none}}
+.xpro .lab-list .lab-label,.xpro .lab-list progress{width:100%;accent-color:var(--x1-accent)}
+.xpro .lab-label svg{width:42px;height:42px;padding:8px;background:color-mix(in srgb,var(--x1-accent) 10%,transparent);border-radius:12px;color:var(--x1-accent)}
+.xpro .lab-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:8px;margin:0 0 14px}
+.xpro .lab-flow>div{border:1px solid var(--x1-fine-line);border-left:4px solid var(--x1-accent);padding:10px;border-radius:8px;font-size:13px;display:grid;gap:6px}
+.xpro .lab-flow [data-status=draft]{border-style:dashed;background:color-mix(in srgb,var(--x1-accent) 6%,transparent)}
+.xpro .plan-quick.panel{padding:12px}
+.xpro .plan-quick .metrics{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.xpro .plan-quick .v7-summary{margin:8px 0}
+.xpro .plan-quick details{margin:4px 0}
+.xpro .plan-quick summary{font-size:13px}

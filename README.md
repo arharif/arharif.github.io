@@ -1,6 +1,6 @@
 # arharif.github.io
 
-The V7 candidate contains eleven public courses with 92 lessons and eleven practice frameworks. Arcade lists 43 entries including the World campaign and the isolated MIT-licensed 2048 integration. Run the V7 walkthrough and lab tests with `npx playwright test v7.spec.ts v7-labs.spec.ts` after building. See [PR 163](https://github.com/arharif/arharif.github.io/pull/163) for release evidence and open gates.
+The V8 development branch contains 11 courses, 92 lessons and 11 calculation exercises. New fictional demos include 66 risks per framework. The 45-entry Arcade registry includes World and three independent games. See the [V8 verification and retirement notes](docs/v8.md) for limits and test commands. Production release remains on hold.
 
 See the [previous release notes](docs/next/README.md) for the responsive gateway, Assurance Studio, Arcade recovery, test evidence and [remaining work](docs/next/ROADMAP.md).
 
@@ -10,9 +10,9 @@ Use Node.js 24 and npm. Install with `npm ci`, then run `npm run dev -- --host 0
 
 Run `npm run lint`, `npm test` and `npm run build`. The build includes static academic route documents, lesson text, canonical metadata and an extended sitemap. Run `npm run test:e2e` after building, with system Chromium or Playwright Chromium installed. Run `npm run check:links` to update the source reachability report.
 
-The X1 Academic console has eleven framework and practice areas. Each offers Learn, Assess & Simulate and Plan & Implement, plus a one-click fictional demo. Assessment and demo projects use separate browser-local records and can be exported. Remediation estimates update from assessed gaps. The Academic Library links to advanced tools, including the full NIST catalogues, spreadsheet risk analytics, privacy assessment and the existing learning curriculum.
+Use Frameworks for courses and guided cases, Cyber Labs for the 11 simulations and Workspaces for local work and recovery. Workspaces, learning history and Arcade progress are browser-local. Keep separate backups before resetting or changing browsers.
 
-The six colour swatches preserve existing theme preferences. The [Trust Centre](https://arharif.github.io/trust/) describes coverage and limitations. [Assessment guide](docs/sovereign.md) · [Publishing access](docs/publishing-sign-in.md). Arcade uses the active Playverse registry for its title count, including the existing World campaign. Earlier release reviews describe their own revisions.
+Global appearance offers ten choices. Arcade uses independent Classic and Summer Lounge settings. [Privacy and security disclosures](https://arharif.github.io/trust/) · [Publishing access](docs/publishing-sign-in.md).
 
 
 - [Architecture, data contracts and route inventory](docs/x1-academic/ARCHITECTURE.md)

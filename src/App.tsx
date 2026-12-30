@@ -234,6 +234,11 @@ export default function App() {
   };
   const lab = labAliases[path] || (academic && ["network","basics","twins","crisis","threat-model","oversight"].includes(desk) ? desk : "");
   if (lab) return <Navigate replace to={"/x1-academic/?desk=labs&item="+lab}/>;
+  if(path==="/x1-academic/report"){
+    query.set("desk","board")
+    if(!query.has("mode")) query.set("mode","work")
+    return <Navigate replace to={"/x1-academic/?"+query}/>
+  }
   const professional = path === "/x1-academic";
   const aliases:Record<string,string> = {
     academy:"learn",executive:"learn", "tool-guide":"learn", "tool-executive":"board", "tool-brief":"board",

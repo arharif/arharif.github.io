@@ -1,94 +1,62 @@
-import { test, expect } from "@playwright/test";
-import AxeBuilder from "@axe-core/playwright";
-test.use({
-  viewport: { width: 390, height: 840 },
-  hasTouch: true,
-  reducedMotion: "reduce",
-});
-for (const [route, name] of [
-  ["field-missions", "Investigation workbench"],
-  ["knowledge-atlas", "Relationship map"],
-  ["decision-lab", "Resource allocation"],
-]) {
-  test(
-    name + " · validate, revise, undo, reload and reset",
-    async ({ page }) => {
-      await page.goto("/" + route + "/");
-      const box = page.getByRole("region", { name, exact: true });
-      const button = (label: string) =>
-        box.getByRole("button", { name: label });
-      await expect(box).toBeVisible();
-      const [validate, success, undo, reset] =
-        route === "knowledge-atlas"
-          ? [
-              "Validate chain",
-              "Chain connected",
-              "Undo connection",
-              "Reset map",
-            ]
-          : route === "decision-lab"
-            ? [
-                "Evaluate allocation",
-                "Within the staffing",
-                "Undo allocation",
-                "Reset allocation",
-              ]
-            : [
-                "Check finding",
-                "Interval and records verified",
-                "Undo evidence edit",
-                "Reset case file",
-              ];
-      await button(validate).tap();
-      const feedback = box.getByRole("status");
-      await expect(feedback).toBeVisible();
-      await expect(feedback).not.toContainText(success);
-      if (route === "field-missions") {
-        await button("08:10").tap();
-        await button("08:22").press("Enter");
-        await box.getByLabel("Elapsed minutes").fill("12");
-        await box
-          .getByLabel("Finding and limitation")
-          .fill("Restoration did not reconcile every outstanding transaction.");
-      } else if (route === "knowledge-atlas") {
-        for (const k of ["Risk", "Safeguard", "Evidence"])
-          await box.getByRole("combobox",{ name:k,exact:true }).selectOption("0");
-      } else {
-        for (const label of ["processing", "checks"]) {
-          const lever = box.getByRole("slider", { name: new RegExp(label) });
-          await lever.press("ArrowRight");
-          await lever.press("ArrowRight");
-        }
-      }
-      await button(validate).tap();
-      await expect(feedback).toContainText(success);
-      await button(undo).tap();
-      await button(validate).press("Enter");
-      await expect(feedback).not.toContainText(success);
-      await page.reload();
-      await expect(box).toBeVisible();
-      if (route === "field-missions")
-        await expect(box.getByLabel("Elapsed minutes")).toHaveValue("12");
-      else if (route === "knowledge-atlas")
-        await expect(box.getByRole("combobox",{ name:"Risk",exact:true })).toHaveValue("0");
-      else
-        await expect(
-          box.getByRole("slider", { name: /processing/ }),
-        ).toHaveValue("2");
-      page.once("dialog", (d) => d.accept());
-      await button(reset).tap();
-      await button(validate).tap();
-      await expect(feedback).not.toContainText(success);
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(390);
-      const issues = await new AxeBuilder({ page })
-        .include('section[aria-label="' + name + '"]')
-        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-        .analyze();
-      expect(
-        issues.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
-      ).toEqual([]);
-    },
-  );
-}
+import { test, expect } from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+import {missions,flatten} from "../../src/academic/pro/missions"
+import {modules,working} from "../../src/academic/pro/officeModel"
+test.use({viewport:{width:390,height:844},hasTouch:true,reducedMotion:"reduce"})
+const routes:Record<string,string>={atlas:"knowledge-atlas",field:"field-missions",decision:"decision-lab",assurance:"evidence-passport",executive:"boardroom",crisis:"crisis-room",twins:"industry-twins"}
+for(const m of missions)test(m.name+" · retired URL, wrong, partial, undo, complete, reload and reset",async({page})=>{
+ test.setTimeout(60000)
+ await page.goto(routes[m.id]?"/"+routes[m.id]+"/":"/x1-academic/?desk="+m.id)
+ const box=page.locator(".challenge"),status=box.getByRole("status")
+ await expect(box).toContainText(m.name)
+ const settings=box.locator(".mission-space > div > div > .formgrid select")
+ const values=flatten(m).map(()=>0)
+ let offset=0
+ for(const [i,step] of m.steps.entries()){
+  const run=box.getByRole("button",{name:"Validate step "+(i+1)})
+  await run.press("Enter")
+  await expect(status).toContainText("Retry")
+  const candidates=step[2].reduce<number[][]>((a,f)=>a.flatMap(v=>f.slice(1).map((_,k)=>[...v,k+1])),[[]])
+  const choice=candidates.find(v=>{values.splice(offset,v.length,...v);return m.run(values)[0].slice(0,i+1).every(Boolean)})!
+  await settings.first().selectOption(String(choice[0]))
+  if(choice.length>1){
+   await run.tap()
+   await expect(status).toContainText("Retry")
+  }
+  if(!i){
+   await box.getByText("Hint",{exact:true}).click()
+   await box.getByRole("button",{name:"Undo"}).tap()
+   await expect(settings.first()).toHaveValue("0")
+   await settings.first().selectOption(String(choice[0]))
+   await page.reload()
+   await expect(settings.first()).toHaveValue(String(choice[0]))
+  }
+  for(let j=1;j<choice.length;j++)await settings.nth(j).selectOption(String(choice[j]))
+  await run.tap()
+  await expect(status).toContainText("Validated")
+  offset+=choice.length
+ }
+ await page.reload()
+ await expect(box).toContainText("Mission complete")
+ page.once("dialog",d=>d.accept())
+ await box.getByRole("button",{name:"Reset"}).tap()
+ await expect(settings.first()).toHaveValue("0")
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+ const issues=await new AxeBuilder({page}).include(".challenge").withTags(["wcag2a","wcag2aa","wcag21aa","wcag22aa"]).analyze()
+ expect(issues.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([])
+})
+test("Networking · ten progressive configurations",async({page})=>{
+ await page.goto("/x1-academic/?desk=network")
+ const box=page.locator("#networking"),run=box.getByText("Validate configuration")
+ for(const [i,[,,,keys]] of modules.entries()){
+  await run.tap()
+  await expect(box.getByRole("status").last()).toContainText("Retry")
+  for(const [j,k] of keys.entries())await box.locator("select").nth(j).selectOption(String(working[k]))
+  await run.press("Enter")
+  await expect(box.getByRole("status").last()).toContainText("Validated")
+  if(i<9)await box.getByText("Next lesson").click()
+ }
+ await page.reload()
+ await run.tap()
+ await expect(box.getByRole("status").last()).toContainText("Validated")
+})

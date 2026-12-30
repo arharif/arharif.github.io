@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import Excel from "exceljs";
 import JSZip from "jszip";
-import { themeModes } from "../../src/lib/palettes";
+import { themeModes, palettes } from "../../src/lib/palettes";
 import { frameworkIds } from "../../src/academic/console/editions";
 
 test.use({ reducedMotion: "reduce" });
@@ -39,7 +39,7 @@ test("All methods have a gold guided demo in every persisted theme", async ({
     await page.getByRole("button", { name: "Open theme selector" }).click();
     const choices = page.getByRole("menuitemradio");
     await expect(choices).toHaveCount(10);
-    await expect(choices.nth(i)).toHaveText("");
+    await expect(choices.nth(i)).toHaveText(palettes[mode][0]);
     await choices.nth(i).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-palette", mode);

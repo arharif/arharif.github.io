@@ -1,10 +1,11 @@
 import {useState} from "react"
-import {ArrowRight, Network, RotateCcw, Undo2} from "lucide-react"
+import {ArrowRight, Network, ShieldCheck, Factory, Siren, GitFork, Search, Files, SlidersHorizontal, Landmark, Bot, Eye, RotateCcw, Undo2} from "lucide-react"
 import {safeStorage} from "@/lib/storage"
 import {save, useDesk, url} from "./shared"
 import Networking from "./Networking"
 import {missions, flatten, validateSession, type Mission} from "./missions"
 
+const symbols=[Network,ShieldCheck,Factory,Siren,GitFork,Search,Files,SlidersHorizontal,Landmark,Bot,Eye]
 export const labs=[{id:"network",name:"Networking",brief:"Build an office network. Troubleshoot a service and enforce staff-only access to the portal."},...missions].map(m=>({...m,skills:m.brief,href:url("labs","nist-csf-2",false,m.id)}))
 const key=(m:Mission)=>"x1:missions:1:"+m.id
 function restore(m:Mission){
@@ -20,10 +21,12 @@ export function Labs(){
  {item==="network"?<Networking/>:mission?<Challenge key={mission.id} mission={mission}/>:<>
  <p>Practise on fictional systems. Checkpoints stay in this browser. Previous lab records remain available through Workspaces.</p>
  <div className="grid three lab-list">{labs.map((l,i)=>{
+ const Icon=symbols[i]
  const n=i?restore(missions[i-1]).passed:0
  return <a key={l.id} className="panel" href={l.href}>
- <div className="line spread"><Network/><small>{i?"Simulation · "+n+" / 6":"10 network exercises"}</small></div>
- <h2>{l.name}</h2><p>{l.skills}</p>
+ <div className="line spread lab-label"><Icon aria-hidden/><small>{i?"Simulation · "+n+" / 6":"10 network exercises"}</small></div>
+ <h2>{l.name}</h2><p>{i?missions[i-1].steps[0][0]+" → "+missions[i-1].steps[5][0].split(" · ").at(-1):l.skills}</p>
+ {i>0&&<progress aria-label={l.name+" progress"} max="6" value={n}/>}
  <span className="external">{n===6?"Review report":n?"Resume":"Open lab"} <ArrowRight/></span></a>
  })}</div></>}
  </>
@@ -52,13 +55,20 @@ function Challenge({mission:m}:{mission:Mission}){
  if(state.corrupt)return <div role="alert">Checkpoint cannot be read. <button onClick={()=>save(m.id+"-raw",safeStorage.get(key(m)))}>Export original</button><button onClick={reset}>Reset</button></div>
  return <section className="challenge">
  <header><h2>{m.name}</h2><p>{m.brief}</p></header>
- <div className="line spread"><strong>{passed} / 6 validated</strong><progress max={6} value={passed}/><button disabled={!history.length} onClick={()=>{write(history.at(-1)!,false);track(history.slice(0,-1));say("Last change undone.")}}><Undo2/> Undo</button>
+ <div className="line spread"><strong>{passed} / 6 validated</strong><progress aria-label="Validated steps" max={6} value={passed}/><button disabled={!history.length} onClick={()=>{write(history.at(-1)!,false);track(history.slice(0,-1));say("Last change undone.")}}><Undo2/> Undo</button>
  <button onClick={reset}><RotateCcw/> Reset</button></div>
  {error&&<p role="alert">Changes are in memory only. <button onClick={()=>write(state,false)}>Retry save</button></p>}
  <div className="mission-space">
  <ol>{m.steps.map(([title],i)=><li key={title} aria-current={passed===i?"step":undefined}>{i<passed?"✓":i+1} · {title}</li>)}</ol>
  <div>
- <div className="model-output" aria-label="Simulation output">{outcome.map((o,i)=><b key={i}>{o}</b>)}</div>
+ <div className="lab-flow" role="group" aria-label="Configured steps">
+ {m.steps.slice(0,Math.min(6,passed+1)).map(([title,,parts],n)=>{
+  const at=m.steps.slice(0,n).reduce((a,v)=>a+v[2].length,0)
+  return <div key={title} data-status={n<passed?"validated":"draft"}>
+  <small>{n<passed?"✓ Verified":"Editing"} · {title}</small>
+  {parts.map(([label,...choices],j)=><span key={label}>{label} · <b>{choices[values[at+j]-1]||"—"}</b></span>)}
+  </div>})}</div>
+ <div className="model-output" role="group" aria-label="Simulation output">{outcome.map((o,i)=><b key={i}>{o}</b>)}</div>
  {passed===6?<section><h3>Mission complete</h3><p>All six conditions hold together. Review how the configuration produced this result.</p>
  <ol>{m.steps.map(([title,hint])=><li key={title}><strong>{title}</strong> · {hint}</li>)}</ol>
  <button onClick={()=>save(m.id+"-report",{lab:m.name,settings:fields.map(([label,...opts],i)=>[label,opts[values[i]-1]]),checks,outcome})}>Export completion report</button></section>:
