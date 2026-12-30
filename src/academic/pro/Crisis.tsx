@@ -159,6 +159,12 @@ export function Crisis() {
               <Download /> {path.length === 3 ? "Export report" : "Export log"}
             </button>
             {!replay && <button onClick={reset}>Archive & restart</button>}
+            {!replay && !paused && decisions.length>0 && <button onClick={()=>{
+              const prior=decisions.at(-1)!;
+              if(!window.confirm("Revisit this decision? The current run will remain in the archive."))return;
+              write({...x,decisions:decisions.slice(0,-1)},[...state.archive,x]);
+              K(false);C(prior.choice);R(prior.reason);M(prior.message);
+            }}>Revisit last decision</button>}
           </>
         )}
       </Title>

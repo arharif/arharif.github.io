@@ -53,7 +53,7 @@ export function useJournal<T>(desk: string, schema: z.ZodType<T>) {
       warn("Unable to save locally. Export this session before leaving.");
     else {
       set(payload);
-      safeStorage.set("x1:last-lab", desk);
+      safeStorage.set("x1:last-lab", desk==="control-bench"?"basics":desk);
       warn("");
     }
   }

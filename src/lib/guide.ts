@@ -87,6 +87,12 @@ export function guideReply(input: string, search = "", next = "") {
       "Trust Centre",
       "/trust/",
     );
+  if (/complete this lab|help with this lab|lab hint/.test(q)) {
+    const hints:Record<string,string>={network:"Trace one permitted and one denied path through the gateway.",basics:"Match the asset to the failure the safeguard prevents. Ask for another hint if the setting still fails.",twins:"Interrupt one dependency and check the alternate route.",crisis:"Compare the incident deadline with the time left after your decision.",oversight:"Check who can intervene and how a safe state is restored.","threat-model":"Follow one permission across the trust boundary."};
+    const desk=params.get("desk")||"";
+    return answer(hints[desk]||"Change one variable. Run validation and inspect the first failed condition before retrying.", "Cyber Labs","/x1-academic/?desk=labs");
+  }
+  if (/another hint/.test(q)&&params.get("desk")==="basics")return answer("Compare the setting to the deadline for each asset. Check whether the unit is hours or minutes.","Control fundamentals","/x1-academic/?desk=basics");
   if (/networking|subnet|dhcp/.test(q)) return answer("Open Networking in Cyber Labs. Configure each fictional path and validate the observed result.","Networking","/x1-academic/?desk=labs#networking");
   if (/cyber labs?|phishing/.test(q))
     return answer(

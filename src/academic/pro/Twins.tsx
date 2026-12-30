@@ -43,8 +43,9 @@ export function Twins() {
     restored: !last,
     hold: last?.result.safety ?? false,
   });
+  const [undo,remember]=useState<(typeof start)[]>([]);
   const patch = (v: Partial<typeof start>) => {
-    C({ ...config, ...v });
+    remember([...undo.slice(-19),config]);C({ ...config, ...v });
     O(false);
   };
   return (
@@ -56,6 +57,7 @@ export function Twins() {
         <a className="btn" href="/industry-twins/">
           Full industry twin · 3D
         </a>
+        <button disabled={!undo.length} onClick={()=>{C(undo.at(-1)!);remember(undo.slice(0,-1));O(false)}}>Undo configuration</button>
         <button onClick={() => patch(start)}>Reset</button>
         <button
           className="primary"

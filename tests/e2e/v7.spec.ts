@@ -88,3 +88,50 @@ test("Independent appearance and isolated 2048", async ({ page }) => {
   await page.getByText("Close game").click();
   await expect(page.locator(".open-puzzle")).toHaveCount(0);
 });
+test("Safeguards · assign, retest, restore and undo",async({page})=>{
+ await page.setViewportSize({width:375,height:880});
+ await page.goto("/x1-academic/?desk=basics");
+ const panel=page.locator(".control-bench");
+ const run=panel.getByText("Test safeguards");
+ await run.click();
+ await expect(panel.getByRole("status").last()).toContainText("0 of 3");
+ for(const [i,name] of ["Access expiry","Restore rehearsal","Source heartbeat"].entries()){
+  await panel.getByRole("button",{name,exact:true}).press("Enter");
+  const asset=panel.locator("article").nth(i);
+  await asset.getByRole("button").press("Enter");
+  await asset.getByRole("slider").press("Home");
+ }
+ await run.click();
+ await expect(panel.getByRole("status").last()).toContainText("3 of 3");
+ await page.reload();
+ await run.click();
+ await expect(panel.getByRole("status").last()).toContainText("3 of 3");
+ page.once("dialog", d=>d.accept());
+ await panel.getByText("Reset safeguards").click();
+ await run.click();
+ await expect(panel.getByRole("status").last()).toContainText("0 of 3");
+ await panel.getByText("Undo assignment or setting").click();
+ await run.click();
+ await expect(panel.getByRole("status").last()).toContainText("3 of 3");
+});
+test("Portfolio edits and residual distribution use saved records",async({page})=>{
+ const path="/x1-academic/?standard=dora&mode=demo&case=practice-v4&desk=";
+ await page.goto(path+"roadmap");
+ const edit=async()=>{
+  await page.getByText(/Prioritised backlog · edit/).click();
+  await page.locator(".portfolio-v7 details[open] details summary").first().click();
+  return page.getByLabel("Delivery project",{exact:true}).first();
+ };
+ await (await edit()).fill("Fallback rehearsal");
+ await page.reload();
+ await expect(await edit()).toHaveValue("Fallback rehearsal");
+ await page.goto(path+"risks");
+ const panel=page.getByRole("region",{name:"Risk intelligence"});
+ await expect(panel).toBeVisible();
+ const risks=await page.evaluate(()=>JSON.parse(localStorage.getItem("x1-academic-console-v1-dora:case-copy-v4-demo")!).risks);
+ const list=risks.filter((r:any)=>["Open","In progress"].includes(r.status));
+ await expect(panel).toContainText(list.length+" open");
+ await panel.getByRole("combobox").selectOption("Accountability");
+ const labels=await panel.locator("button").allTextContents();
+ expect(labels.reduce((n,s)=>n+Number(s.split(" · ").at(-1)),0)).toBe(list.length);
+});

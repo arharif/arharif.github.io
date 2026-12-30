@@ -1,3 +1,4 @@
+import {practicum} from "../../src/academic/pro/practicum";
 import { test, expect } from "@playwright/test";
 import { frameworkIds } from "../../src/academic/console/editions";
 import { lessons } from "../../src/academic/console/learningContent";
@@ -21,7 +22,7 @@ for (const [i, f] of frameworkIds.entries()) {
       await p.goto("/x1-academic/");
       await p.locator(".course-links a").nth(i).click();
       const course = p.locator(".course"),
-        steps = lessons[f].steps,
+        steps = [...lessons[f].steps,...practicum[f]],
         next = course.locator("button.primary");
       for (const [j, [title]] of steps.entries()) {
         await expect(course.locator("div>h2")).toHaveText(title);

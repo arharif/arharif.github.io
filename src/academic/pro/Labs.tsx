@@ -1,3 +1,4 @@
+import {ControlBench} from "./ControlBench";
 import Networking from "./Networking"
 import {Exercises,paths} from "./Exercises"
 import { useState } from "react";
@@ -321,6 +322,7 @@ export function Sandbox() {
           Exit
         </a>
       </Title>
+      {basic&&<ControlBench/>}
       <Steps
         step={last ? 3 : employee || !guest || !online || runs.length ? 1 : 0}
       />
