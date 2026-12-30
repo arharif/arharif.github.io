@@ -27,7 +27,7 @@ function score(query: string, hay: string) {
 }
 
 const quickBySection = {
-  academic: [{label:"Check evidence", route:"/knowledge-atlas"}, {label:"Compare recovery plans",route:"/decision-lab"}, {label:"Explore standards",route:"/x1-academic"}],
+  academic: [{label:"Check evidence", route:"/x1-academic/?desk=labs&item=atlas"}, {label:"Allocate resources",route:"/x1-academic/?desk=labs&item=decision"}, {label:"Explore standards",route:"/x1-academic"}],
   security: [{ label: 'Explore Security Map', route: '/security-mindmap' }, { label: 'Compare GRC and SOC roles', prompt: 'Compare GRC and SOC roles' }, { label: 'Recommend a cybersecurity path', prompt: 'Recommend me a learning path for cybersecurity' }],
   games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Neon Racing', route: '/games?game=neon-racing' }],
   professional: [{ label: 'Start with Cybersecurity Career', route: '/security-mindmap' }, { label: 'Compare frameworks', prompt: 'What is the difference between ISO 27001 and SOC 2?' }],
@@ -55,20 +55,21 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   if (/\b(creator|author|anass|rharif|credentials|qualifications)\b/.test(query) && !/article|book/.test(query))
     return {text:"I can help with public X1 activities. I cannot verify personal details.",sources:[]};
   const current = routeFor(pathname);
-  if(current?.id==="crisis-room" && /time budget|queue|scoring/.test(query))return answer("Preview the waiting queue before applying a decision. The first response sets the unserved share. Open scoring and business assumptions below the incident history to check the calculation.","Crisis Room · decision model",current.path)
-  if(current?.id==="boardroom" && /exposure|weight|effectiveness/.test(query))return answer("The forecast multiplies starting exposure by assumed effectiveness and spend divided by spend plus 50. Pin a strategy to compare portfolios under the same assumption.","Boardroom · model rationale",current.path)
-  if(current?.id==="evidence-passport" && /mapping|verify|validity/.test(query))return answer("Select a candidate reference and check the linked edition. Review dates only describe freshness. Open Assurance Studio for testing and documentation.","Assurance Studio","/x1-academic/?desk=tool-assurance")
   const trial = trials.findIndex(t => query.includes(normalize(t)));
   if (trial >= 0) return answer(rules[trial] + " Use Tab and Enter or tap. Pause hides the board.",trials[trial],"/arcade-trials?id="+trial);
   const related = current && /related|what next/.test(query);
   const match = related ? routes.find(r => r.area===current.area && r!==current) ?? routes[0]
     : routes.find(r => [r.title,...r.terms].some(t=>query.includes(normalize(t))))
       ?? (here || /help|instructions|how to|controls/.test(query) ? current : undefined);
+  if(match && (match.area==="academic"||match.area==="field")){
+    const mission:Record<string,string>={"crisis-room":"crisis",boardroom:"executive","industry-twins":"twins","evidence-passport":"assurance","field-missions":"field"}
+    return answer("Choose the settings for each task. Inspect the simulated outcome and validate the configuration. Reopen an earlier task to change it.","Cyber Labs","/x1-academic/?desk=labs&item="+mission[match.id])
+  }
   if (match) return answer(match.description+" Suggested approach — "+match.guide,"X1 "+match.title,match.path);
   if (/knowledge atlas|map (the )?(frameworks|evidence)|crosswalk/.test(query) || (here && pathname.startsWith('/knowledge-atlas')))
-    return answer('Choose recovery, access, incidents or AI oversight. Read the evidence prompt, verify scope against the linked source and open its assessment. Connections are thematic, not proof of compliance.', 'X1 Knowledge Atlas', '/knowledge-atlas');
+    return answer("Map the departed vendor to its access record and verify when access ended.", "Knowledge Atlas", "/x1-academic/?desk=labs&item=atlas");
   if (/decision lab|queue clearance|recovery time|backlog/.test(query) || (here && pathname.startsWith('/decision-lab')))
-    return answer('Set the waiting queue at restart. Only capacity above incoming work can clear a backlog. Pin a scenario, change throughput and compare the two recovery times before printing a brief.', 'X1 Decision Lab', '/decision-lab');
+    return answer("Compare identity and recovery exposure. Reserve testing hours before funding treatments.", "Decision Lab", "/x1-academic/?desk=labs&item=decision");
   if (/evidence queue|unplanned gaps|decision brief/.test(query))
     return answer('Open Assess, select the reference and inspect its evidence, owner and corrective action.', 'Framework assessment', '/x1-academic/?desk=assess');
   const game = activeGames.find(game => query.includes(normalize(game.title)));
@@ -81,9 +82,9 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
   if (/itgc|it general controls/.test(query)) return answer('Scope financial reporting reliance and build ITGC walkthrough, testing and deficiency workpapers.', 'IT General Controls', '/x1-academic?standard=itgc');
   if (/soc[ -]?2/.test(query) && !/compare|difference|27001/.test(query)) return answer('Select Trust Services Categories, define the service system and track Type I or Type II readiness evidence.', 'SOC 2', '/x1-academic?standard=soc-2');
   if (/privacy/.test(query) && /assess|resource|simulat/.test(query))
-    return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/?desk=tool-flow&standard=gdpr');
+    return answer('Open the privacy workspace to explore processing flows and assess individual harm.', 'Privacy workspace', '/x1-academic/?desk=scope&standard=gdpr');
   if (/nist|csf/.test(query) && /simulat|assess/.test(query))
-    return answer('Open Risk analysis for NIST CSF to explore exposure scenarios.', 'NIST CSF simulator', '/x1-academic/?desk=tool-risk&standard=nist-csf-2');
+    return answer('Open Risk analysis for NIST CSF to explore exposure scenarios.', 'NIST CSF risk register', '/x1-academic/?desk=risks&standard=nist-csf-2');
   if (/contribut|submi/.test(query)) return answer('Send your name, email, title, category and complete article as plain text. Leave out attachments and external links. Contribute opens an addressed email template for editorial review.', 'Contribute', '/submitting');
   if (/academic/.test(query)) return answer('Explore standards, assess risk or build implementation plans in X1 Academic.', 'X1 Academic', '/x1-academic');
   if (/insights/.test(query) && !/find|about|article/.test(query)) return answer('Search published X1 articles and browse by topic.', 'Insights & Innovation', '/insights-innovation');

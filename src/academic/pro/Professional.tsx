@@ -30,14 +30,8 @@ import { useTheme, useTone } from "@/lib/theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Workspaces } from "./Library";
-const Assessment = lazy(() =>
-  import("./Workspace").then((m) => ({ default: m.Assessment })),
-);
 const Scope = lazy(() =>
   import("./Workspace").then((m) => ({ default: m.Scope })),
-);
-const Dashboard = lazy(() =>
-  import("./Workspace").then((m) => ({ default: m.Dashboard })),
 );
 const Risks = lazy(() =>
   import("./Workspace").then((m) => ({ default: m.Risks })),
@@ -63,13 +57,10 @@ const views = {
   resources: Reading,
   search: Reading,
   scope: Scope,
-  ratings: Assessment,
   assess: lazy(() => import("./Findings")),
   roadmap: lazy(() =>
     import("./ExecutiveDashboard").then((m) => ({ default: m.Roadmap })),
   ),
-  maturity: Dashboard,
-  monitor: Dashboard,
   risks: Risks,
   evidence: Evidence,
   plan: lazy(() => import("./Plan")),

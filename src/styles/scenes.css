@@ -1,16 +1,3 @@
-:root[data-palette="sovereign-navy"] {
-  --scene: url(/art/scenes/Theme_2_Cosmic.webp);
-  --scene-small: url(/art/scenes/Theme_2_Cosmic-small.webp);
-  --scene-line: linear-gradient(
-    90deg,
-    #fbb8ea,
-    #f472b7,
-    #bf3999,
-    #a946ba,
-    #6b6ff0,
-    #1d58ba
-  );
-}
 :root[data-palette="royal-amethyst"] {
   --scene: url(/art/scenes/Theme_5_Plum_Velvet.webp);
   --scene-small: url(/art/scenes/Theme_5_Plum_Velvet-small.webp);
@@ -235,11 +222,6 @@
   color: #40153b;
 }
 
-:root[data-palette="imperial-gold"]:not([data-arcade]) {
-  --scene:linear-gradient(#e7e8df50,#d1d1c459),url(/art/scenes/scene3.webp);
-  --scene-small:linear-gradient(#e7e8df70,#d1d1c459),url(/art/scenes/scene3-small.webp);
-  --scene-line:linear-gradient(90deg,#82847D,#B79E7D,#ADA695,#D1D1C4,#E7E8DF);
-}
 :root[data-palette="emerald-accord"]:not([data-arcade]) {
   --scene:linear-gradient(#daddd34d,#daddd359),url(/art/scenes/scene4.webp);
   --scene-small:linear-gradient(#daddd36e,#daddd359),url(/art/scenes/scene4-small.webp);

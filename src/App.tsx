@@ -156,7 +156,7 @@ function Shell() {
               <Route path="/" element={<Gateway />} />
               <Route path="/insights-innovation/read" element={<CuriosityPost />} />
               <Route path="/insights-innovation" element={<Suspense fallback={<RouteLoading label="insights" />}><Insights /></Suspense>} />
-              {experiences.map(route => <Route key={route.id} path={route.path} element={<Experience route={route} />} />)}
+              {experiences.filter(r=>r.area!=="academic"&&r.area!=="field").map(route => <Route key={route.id} path={route.path} element={<Experience route={route} />} />)}
               <Route path="/search" element={<Suspense fallback={<RouteLoading label="search" />}><SearchPage /></Suspense>} />
               <Route path="/professional" element={<ProfessionalHome />} />
               <Route path="/professional/topic/:slug?" element={<TechnologyBook />} />

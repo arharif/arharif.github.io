@@ -14,7 +14,6 @@ import {
   type Package,
   type Engagement,
 } from "./engagement";
-import { Planner } from "./Planner";
 
 export function downloadTable(name: string, rows: (string | number)[][]) {
   const a = document.createElement("a");
