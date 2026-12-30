@@ -1,0 +1,47 @@
+Open http://127.0.0.1:4174/x1-academic/
+Open http://127.0.0.1:4175/x1-academic/
+nist-csf-2 106 records 106 references 4617 cells 13 slides. Coverage 106 / 106 verified
+nist-csf-2 GV.OC-01 keyboard, preserved revision, pending review, closure guard, two references count once passed
+nist-csf-2 ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 43 passed
+nist-csf-2 candidate → baseline → candidate identical saved bytes
+iso-27001 102 records 102 references 4437 cells 11 slides. Coverage 102 / 102 verified
+iso-27001 ISO-4 keyboard, preserved revision, pending review, closure guard, two references count once passed
+iso-27001 ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 42 passed
+iso-27001 candidate → baseline → candidate identical saved bytes
+pci-dss 250 records 250 references 9040 cells 11 slides. Coverage 245 / 245 verified
+pci-dss 1.1.1 keyboard, preserved revision, pending review, closure guard, two references count once passed
+pci-dss ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 50 passed
+pci-dss candidate → baseline → candidate identical saved bytes
+nist-800-53 12 records 12 references 914 cells 11 slides. Coverage 12 / 12 verified
+nist-800-53 AC-2 keyboard, preserved revision, pending review, closure guard, two references count once passed
+nist-800-53 ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 6 passed
+nist-800-53 candidate → baseline → candidate identical saved bytes
+dora 9 records 8 references 841 cells 11 slides. Coverage 8 / 8 verified
+dora Art. 5 keyboard, preserved revision, pending review, closure guard, two references count once passed
+dora ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 5 passed
+dora candidate → baseline → candidate identical saved bytes
+gdpr 8 records 8 references 774 cells 11 slides. Coverage 8 / 8 verified
+gdpr Art. 30 keyboard, preserved revision, pending review, closure guard, two references count once passed
+gdpr ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 4 passed
+gdpr candidate → baseline → candidate identical saved bytes
+eu-ai-act 8 records 7 references 748 cells 11 slides. Coverage 7 / 7 verified
+eu-ai-act Arts. 2–3, 6 keyboard, preserved revision, pending review, closure guard, two references count once passed
+eu-ai-act ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 4 passed
+eu-ai-act candidate → baseline → candidate identical saved bytes
+nist-ai-rmf 72 records 72 references 3509 cells 11 slides. Coverage 72 / 72 verified
+nist-ai-rmf GOVERN 1.1 keyboard, preserved revision, pending review, closure guard, two references count once passed
+nist-ai-rmf ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 30 passed
+nist-ai-rmf candidate → baseline → candidate identical saved bytes
+iso-22301 57 records 57 references 2921 cells 11 slides. Coverage 57 / 57 verified
+iso-22301 4.1 keyboard, preserved revision, pending review, closure guard, two references count once passed
+iso-22301 ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 24 passed
+iso-22301 candidate → baseline → candidate identical saved bytes
+itgc 108 records 108 references 4790 cells 11 slides. Coverage 108 / 108 verified
+itgc ITGC-GV-01 keyboard, preserved revision, pending review, closure guard, two references count once passed
+itgc ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 23 passed
+itgc candidate → baseline → candidate identical saved bytes
+soc-2 61 records 61 references 2964 cells 11 slides. Coverage 61 / 61 verified
+soc-2 CC1.1 keyboard, preserved revision, pending review, closure guard, two references count once passed
+soc-2 ticket, dependency, archive, residual and accepted counts, quarter 2026 Q3 1 of 13 passed
+soc-2 candidate → baseline → candidate identical saved bytes
+11 / 11

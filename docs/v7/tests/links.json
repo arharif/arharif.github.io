@@ -1,0 +1,321 @@
+[
+  {
+    "id": "csf",
+    "url": "https://www.nist.gov/cyberframework",
+    "checkedAt": "2026-12-30T07:23:29.692Z",
+    "status": 200,
+    "finalUrl": "https://www.nist.gov/cyberframework",
+    "outcome": "reachable"
+  },
+  {
+    "id": "controls",
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "checkedAt": "2026-12-30T07:23:29.664Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "outcome": "reachable"
+  },
+  {
+    "id": "incident",
+    "url": "https://csrc.nist.gov/projects/incident-response",
+    "checkedAt": "2026-12-30T07:23:29.652Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/projects/incident-response",
+    "outcome": "reachable"
+  },
+  {
+    "id": "attack",
+    "url": "https://attack.mitre.org/",
+    "checkedAt": "2026-12-30T07:23:30.035Z",
+    "status": 200,
+    "finalUrl": "https://attack.mitre.org/",
+    "outcome": "reachable"
+  },
+  {
+    "id": "owasp",
+    "url": "https://owasp.org/www-project-application-security-verification-standard/",
+    "checkedAt": "2026-12-30T07:23:32.996Z",
+    "status": 200,
+    "finalUrl": "https://asvs.owasp.org/",
+    "outcome": "reachable"
+  },
+  {
+    "id": "ai-rmf",
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+    "checkedAt": "2026-12-30T07:23:29.619Z",
+    "status": 200,
+    "finalUrl": "https://www.nist.gov/itl/ai-risk-management-framework",
+    "outcome": "reachable"
+  },
+  {
+    "id": "ml",
+    "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    "checkedAt": "2026-12-30T07:23:30.725Z",
+    "status": 200,
+    "finalUrl": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+    "outcome": "reachable"
+  },
+  {
+    "id": "cisa",
+    "url": "https://www.cisa.gov/cross-sector-cybersecurity-performance-goals",
+    "checkedAt": "2026-12-30T07:23:29.238Z",
+    "status": 403,
+    "finalUrl": "https://www.cisa.gov/cross-sector-cybersecurity-performance-goals",
+    "outcome": "review-required"
+  },
+  {
+    "id": "risk-method",
+    "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+    "checkedAt": "2026-12-30T07:23:29.672Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+    "outcome": "reachable"
+  },
+  {
+    "id": "assessment-method",
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/a/r5/final",
+    "checkedAt": "2026-12-30T07:23:29.661Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/pubs/sp/800/53/a/r5/final",
+    "outcome": "reachable"
+  },
+  {
+    "id": "pci-library",
+    "url": "https://www.pcisecuritystandards.org/document_library/",
+    "checkedAt": "2026-12-30T07:23:30.965Z",
+    "status": 200,
+    "finalUrl": "https://www.pcisecuritystandards.org/document_library/",
+    "outcome": "reachable"
+  },
+  {
+    "id": "nist-ot",
+    "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+    "checkedAt": "2026-12-30T07:23:29.601Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+    "outcome": "reachable"
+  },
+  {
+    "id": "csf-profiles",
+    "url": "https://www.nist.gov/cyberframework/profiles",
+    "checkedAt": "2026-12-30T07:23:29.670Z",
+    "status": 200,
+    "finalUrl": "https://www.nist.gov/cyberframework/profiles",
+    "outcome": "reachable"
+  },
+  {
+    "id": "ml-thresholds",
+    "url": "https://scikit-learn.org/stable/modules/classification_threshold.html",
+    "checkedAt": "2026-12-30T07:23:30.557Z",
+    "status": 200,
+    "finalUrl": "https://scikit-learn.org/stable/modules/classification_threshold.html",
+    "outcome": "reachable"
+  },
+  {
+    "id": "ml-validation",
+    "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "checkedAt": "2026-12-30T07:23:30.268Z",
+    "status": 200,
+    "finalUrl": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "outcome": "reachable"
+  },
+  {
+    "id": "nist-ai-playbook",
+    "url": "https://airc.nist.gov/airmf-resources/playbook/",
+    "checkedAt": "2026-12-30T07:23:29.724Z",
+    "status": 200,
+    "finalUrl": "https://airc.nist.gov/airmf-resources/playbook/",
+    "outcome": "reachable"
+  },
+  {
+    "id": "privacy-framework",
+    "url": "https://www.nist.gov/privacy-framework/privacy-framework",
+    "checkedAt": "2026-12-30T07:23:29.669Z",
+    "status": 200,
+    "finalUrl": "https://www.nist.gov/privacy-framework/privacy-framework",
+    "outcome": "reachable"
+  },
+  {
+    "id": "nist-rmf",
+    "url": "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+    "checkedAt": "2026-12-30T07:23:29.659Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+    "outcome": "reachable"
+  },
+  {
+    "id": "csf-tiers",
+    "url": "https://doi.org/10.6028/NIST.SP.1302",
+    "checkedAt": "2026-12-30T07:23:42.261Z",
+    "outcome": "unverified",
+    "error": "Command failed: curl --silent --show-error --location --max-time 15 --output /dev/null --write-out %{http_code} %{url_effective} https://doi.org/10.6028/NIST.SP.1302\ncurl: (28) Operation timed out after 15939 milliseconds with 260234 out of 610760 bytes received\n"
+  },
+  {
+    "id": "source-nist-800-53b",
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/b/final",
+    "checkedAt": "2026-12-30T07:23:29.590Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/pubs/sp/800/53/b/final",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-nist-rmf",
+    "url": "https://csrc.nist.gov/projects/risk-management",
+    "checkedAt": "2026-12-30T07:23:29.708Z",
+    "status": 200,
+    "finalUrl": "https://csrc.nist.gov/projects/risk-management",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-iso-27001",
+    "url": "https://www.iso.org/standard/27001",
+    "checkedAt": "2026-12-30T07:23:29.850Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/27001",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-iso-27002",
+    "url": "https://www.iso.org/standard/75652.html",
+    "checkedAt": "2026-12-30T07:23:29.864Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/75652.html",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-cis-v8-1",
+    "url": "https://www.cisecurity.org/controls",
+    "checkedAt": "2026-12-30T07:23:30.149Z",
+    "status": 200,
+    "finalUrl": "https://www.cisecurity.org/controls",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-cobit-2019",
+    "url": "https://www.isaca.org/resources/cobit",
+    "checkedAt": "2026-12-30T07:23:29.736Z",
+    "status": 200,
+    "finalUrl": "https://www.isaca.org/resources/cobit",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-itgc",
+    "url": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201",
+    "checkedAt": "2026-12-30T07:23:30.385Z",
+    "status": 200,
+    "finalUrl": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-soc-2",
+    "url": "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2",
+    "checkedAt": "2026-12-30T07:23:31.542Z",
+    "status": 200,
+    "finalUrl": "https://www.aicpa-cima.com/resources/landing/system-and-organization-controls-soc-suite-of-services",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-iso-22301",
+    "url": "https://www.iso.org/standard/75106.html",
+    "checkedAt": "2026-12-30T07:23:29.862Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/75106.html",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-iso-22313",
+    "url": "https://www.iso.org/standard/75107.html",
+    "checkedAt": "2026-12-30T07:23:29.811Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/75107.html",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-iso-27031",
+    "url": "https://www.iso.org/standard/27031",
+    "checkedAt": "2026-12-30T07:23:29.850Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/27031",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-dora",
+    "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+    "checkedAt": "2026-12-30T07:23:30.850Z",
+    "status": 202,
+    "finalUrl": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-nis2",
+    "url": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+    "checkedAt": "2026-12-30T07:23:31.048Z",
+    "status": 202,
+    "finalUrl": "https://eur-lex.europa.eu/eli/dir/2022/2555/oj",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-gdpr",
+    "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    "checkedAt": "2026-12-30T07:23:30.459Z",
+    "status": 202,
+    "finalUrl": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-iso-27701",
+    "url": "https://www.iso.org/standard/27701",
+    "checkedAt": "2026-12-30T07:23:29.862Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/27701",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-iso-27018",
+    "url": "https://www.iso.org/standard/27018",
+    "checkedAt": "2026-12-30T07:23:29.843Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/27018",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-iso-29100",
+    "url": "https://www.iso.org/standard/85938.html",
+    "checkedAt": "2026-12-30T07:23:29.862Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/85938.html",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-nist-privacy",
+    "url": "https://www.nist.gov/privacy-framework",
+    "checkedAt": "2026-12-30T07:23:29.645Z",
+    "status": 200,
+    "finalUrl": "https://www.nist.gov/privacy-framework",
+    "outcome": "reachable"
+  },
+  {
+    "id": "source-iso-42001",
+    "url": "https://www.iso.org/standard/81230.html",
+    "checkedAt": "2026-12-30T07:23:29.860Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/81230.html",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-iso-23894",
+    "url": "https://www.iso.org/standard/77304.html",
+    "checkedAt": "2026-12-30T07:23:29.812Z",
+    "status": 403,
+    "finalUrl": "https://www.iso.org/standard/77304.html",
+    "outcome": "review-required"
+  },
+  {
+    "id": "source-eu-ai-act",
+    "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+    "checkedAt": "2026-12-30T07:23:30.655Z",
+    "status": 202,
+    "finalUrl": "https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng",
+    "outcome": "reachable"
+  }
+]
