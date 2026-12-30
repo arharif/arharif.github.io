@@ -2,6 +2,15 @@
 
 The [candidate workflow](https://github.com/arharif/arharif.github.io/actions/runs/52702528535) is authoritative for revision 7773ead. The [production preflight](https://github.com/arharif/arharif.github.io/actions/runs/52702528455) passed. It does not simulate real people or prove cross-account isolation.
 
+[Hosted PR results](pr.json) on the approved revision follow. The complete browser job was required for each engine. The publishing fixture ran in a second Chromium build with isolated identities.
+
+| Engine or build | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Chromium | 430 | 0 | 14 |
+| Firefox | 379 | 0 | 65 |
+| WebKit | 379 | 0 | 65 |
+| Synthetic auth on Chromium | 14 | 0 | 0 |
+
 The [previous full workflow](https://github.com/arharif/arharif.github.io/actions/runs/52645173442) for 80f2b62 failed. The subsequent commit changed two test files and README only. Its application code, assets and build configuration are identical.
 
 | Engine on 80f2b62 | Passed | Failed | Skipped |

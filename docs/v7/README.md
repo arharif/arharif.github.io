@@ -6,9 +6,11 @@
 
 The owner authorised an incremental release after green CI on 30 December 2026. The exception covers the disclosed gaps in legacy migration, courses, project and risk analysis, lab coverage, publisher checks, live account verification and manual accessibility. G53 remains failed against full acceptance. The last observed public version at this checkpoint was V6. This branch holds verification evidence separately to avoid changing the revision under test. No production quality score or compliance conclusion is assigned.
 
+[Merged revision](https://github.com/arharif/arharif.github.io/commit/47d90b4c987f003e9965dbb6e147be331c3a825d) · [Identical tree](tests/merge.json) · [Main CI](https://github.com/arharif/arharif.github.io/actions/runs/52708347577) · [Deployment](https://github.com/arharif/arharif.github.io/actions/runs/52708347623)
+
 ## Release decision
 
-[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 33 checks passed, 10 failed and 13 were blocked. This includes pending CI, final release and live verification. A gate marked PASS covers only its stated scope.
+[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 34 checks passed, 10 failed and 12 were blocked. This includes pending main CI, final release and live verification. A gate marked PASS covers only its stated scope.
 
 [Browser evidence and failures](tests/browser.md) · [Candidate CI](https://github.com/arharif/arharif.github.io/actions/runs/52702528535) · [Publishing preflight](https://github.com/arharif/arharif.github.io/actions/runs/52702528455) · [Deployment metadata before release](tests/deployment-before.json)
 

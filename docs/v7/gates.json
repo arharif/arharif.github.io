@@ -703,7 +703,8 @@
     "evidence": [
       "tests/browser.md",
       "tests/navigation.txt",
-      "tests/rehearsal-extended.txt"
+      "tests/rehearsal-extended.txt",
+      "tests/pr.json"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -726,7 +727,8 @@
     "evidence": [
       "tests/arcade.json",
       "tests/browser.md",
-      "tests/rehearsal-extended.txt"
+      "tests/rehearsal-extended.txt",
+      "tests/pr.json"
     ],
     "remaining": "World catalogue check covers launch. Physical-device and rights coverage remain limited."
   },
@@ -747,7 +749,8 @@
     "status": "BLOCKED",
     "evidence": [
       "tests/unit.txt",
-      "README.md"
+      "README.md",
+      "tests/pr.json"
     ],
     "remaining": "Live publishing matrix lacks authenticated owner, member and second account evidence."
   },
@@ -767,7 +770,8 @@
     "actual": "Fixtures do not establish real delivery, expiry or sign-out.",
     "status": "BLOCKED",
     "evidence": [
-      "README.md"
+      "README.md",
+      "tests/pr.json"
     ],
     "remaining": "No verified live account lifecycle."
   },
@@ -789,7 +793,8 @@
     "status": "PASS",
     "evidence": [
       "tests/unit.txt",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/pr.json"
     ],
     "remaining": "Live permissions in G35."
   },
@@ -830,7 +835,8 @@
     "status": "PASS",
     "evidence": [
       "tests/navigation.txt",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/pr.json"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -851,7 +857,8 @@
     "status": "BLOCKED",
     "evidence": [
       "tests/unit.txt",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/pr.json"
     ],
     "remaining": "Full live server isolation and independent review outstanding."
   },
@@ -876,7 +883,8 @@
       "tests/staging.json",
       "tests/security.txt",
       "security.py",
-      "tests/inventory.json"
+      "tests/inventory.json",
+      "tests/pr.json"
     ],
     "remaining": "Static patterns and HTML checks have limited scope. Host-level headers are controlled by Pages. See G35, G36 and G40 for unverified access boundaries."
   },
@@ -898,7 +906,8 @@
     "evidence": [
       "tests/accessibility.txt",
       "tests/visual.txt",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/pr.json"
     ],
     "remaining": "Manual screen-reader walkthrough unavailable."
   },
@@ -1069,8 +1078,8 @@
     ],
     "location": ".github/workflows/main.yml",
     "method": "Build, typecheck, stage and run browser CI",
-    "actual": "179 unit checks passed. Full local Chromium run passed 430 and skipped 14. All eleven full guided sequences then passed separately.",
-    "status": "BLOCKED",
+    "actual": "PR 163 passed build, staging, lint, 179 unit tests, publisher job and the Chromium, Firefox and WebKit jobs. All eleven complete guided sequences passed in local Chromium.",
+    "status": "PASS",
     "evidence": [
       "tests/unit.txt",
       "tests/navigation.txt",
@@ -1079,9 +1088,10 @@
       "tests/chromium.txt",
       "tests/sequence.txt",
       "tests/rehearsal.txt",
-      "tests/rehearsal-extended.txt"
+      "tests/rehearsal-extended.txt",
+      "tests/pr.json"
     ],
-    "remaining": "Final exact-head CI status documented separately."
+    "remaining": "Fourteen synthetic auth checks use a separate build. WebGL cases are Chromium-specific. Skips stay separate from passes."
   },
   {
     "gate": "G51",
@@ -1147,7 +1157,8 @@
     "actual": "Open mandatory items prevent full acceptance.",
     "status": "FAIL",
     "evidence": [
-      "README.md"
+      "README.md",
+      "tests/pr.json"
     ],
     "remaining": "Owner approved an incremental deployment only after successful GitHub checks on 30 December 2026. This exception does not confer full acceptance."
   },
@@ -1164,10 +1175,11 @@
     ],
     "location": "GitHub Pages workflow",
     "method": "Compare approved merge and live deployment SHA",
-    "actual": "Production was V6 at the evidence checkpoint.",
+    "actual": "PR 163 merged with an identical file tree. Publishing awaits main verification.",
     "status": "BLOCKED",
     "evidence": [
-      "tests/deployment-before.json"
+      "tests/deployment-before.json",
+      "tests/merge.json"
     ],
     "remaining": "No verified V7 deployment."
   },
