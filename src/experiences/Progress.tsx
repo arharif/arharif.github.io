@@ -1,3 +1,4 @@
+import Investigation from "./Investigation";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { readFlag, write } from "./storage";
@@ -60,6 +61,7 @@ export default function Field() {
             </Link>
           );
         })}
+        <Investigation week={week}/>
         <div className="hx-actions">
           <Link to="/x1-academic/?desk=assess&standard=nist-csf-2">
             Assess your controls →

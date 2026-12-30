@@ -24,8 +24,10 @@ for (const [i, f] of frameworkIds.entries())
       await expect(entry).toHaveCount(11);
       await entry.nth(i).click();
       await expect(page).toHaveURL(
-        new RegExp("desk=board&standard=" + f + "&mode=demo&case=practice-v4"),
+        new RegExp("desk=learn&standard=" + f + "&mode=demo&case=practice-v4"),
       );
+      await expect(page.locator(".course")).toBeVisible();
+      await page.locator(".tabs").getByText("Boardroom").click();
       await expect(page.locator(".brief-priorities")).toContainText(
         "Review residual exposure",
       );
@@ -174,6 +176,8 @@ test("Guide stays local, opens a case and returns focus. Labs preserve decisions
  await expect(action).toBeVisible()
  if(browserName==="chromium"&&process.env.X1_CAPTURE)await page.screenshot({path:process.env.X1_CAPTURE+"/guide.png"})
  await action.click()
+      await expect(page.locator(".course")).toBeVisible();
+      await page.locator(".tabs").getByText("Boardroom").click();
  await expect(page.locator(".brief-priorities")).toContainText("Harbour Payments")
 })
 test("New project template, keyboard editor, capacity export and refresh",async({page})=>{

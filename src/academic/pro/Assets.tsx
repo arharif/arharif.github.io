@@ -32,7 +32,7 @@ export function Assets() {
   const visible = rows.filter((a) => !filter || a.scope === filter);
   const patch = (assets: Asset[]) => update({ assets, scopeReview: undefined });
   return (
-    <section className="panel">
+    <section className="panel scope-assets">
       <div className="line spread">
         <h2>Systems, services and assets</h2>
         <button

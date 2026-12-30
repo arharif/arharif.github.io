@@ -49,7 +49,7 @@ const Preferences = lazy(() =>
 );
 const PlayGame = lazy(() => import("./arcade/entertainment/PlayGame"));
 import {
-  catalog,
+  destinations as catalog,
   dailyEntry,
   fav,
   genres,
@@ -491,6 +491,7 @@ function PlayRoom({
   );
 }
 
+const OpenPuzzle=lazy(()=>import("./arcade/OpenPuzzle"));
 export function GamesHub() {
   const [query, setQuery] = useSearchParams();
   const navigate = useNavigate();
@@ -634,6 +635,11 @@ export function GamesHub() {
   );
   if (shelf === "Recently played" || shelf === "My Library")
     visible.sort((a, b) => recentTime(b) - recentTime(a));
+  const puzzleFav=safeStorage.get("x1:arcade:2048:favorite")==="1";
+  const puzzlePlayed=!!safeStorage.get("x1:arcade:2048:v1");
+  const puzzle=!duo && ["All","Puzzles","Normal games"].includes(category) &&
+   "2048 classic puzzle swipe merge numbers".includes(search.trim().toLowerCase()) &&
+   (!shelf || (shelf==="My Library"&&(puzzleFav||puzzlePlayed)) || (shelf==="Favorites"&&puzzleFav) || (shelf==="Recently played"&&puzzlePlayed));
   const filtered = Boolean(search || duo || shelf || category !== "All");
   return (
     <section className="x1-arcade pv" aria-label="X1 Arcade Playverse">
@@ -719,7 +725,7 @@ export function GamesHub() {
         <div className="pv-heading">
           <h2 ref={heading} tabIndex={-1} id="arcade-catalogue">
             {shelf || "All games"}{" "}
-            <small aria-live="polite">{visible.length}</small>
+            <small aria-live="polite">{visible.length+Number(puzzle)}</small>
           </h2>
           <label>
             <Search size={19} />
@@ -775,7 +781,7 @@ export function GamesHub() {
             Storage unavailable or damaged. New progress may be lost on exit.
           </p>
         )}
-        {!visible.length && (
+        {!visible.length && !puzzle && (
           <div className="pv-prefs">
             <p>
               {shelf === "My Library"
@@ -829,6 +835,16 @@ export function GamesHub() {
               </article>
             );
           })}
+          {puzzle&&<article className="arcade-game-card pv-card">
+            <div className="tile-cover" aria-hidden="true">2048</div><h3>2048</h3>
+            <div className="pv-meta"><span>Solo</span><span>Puzzles</span>
+            <button aria-label="Play 2048" onClick={e=>{
+              trigger.current=e.currentTarget;
+              const p=params();p.set("game","2048");setQuery(p,{preventScrollReset:true});
+            }}><Play size={13}/> Play</button></div>
+            <button className="pv-fav" aria-label={(puzzleFav?"Remove from favorites":"Add to favorites")+" · 2048"} aria-pressed={puzzleFav}
+             onClick={()=>write("x1:arcade:2048:favorite",puzzleFav?"0":"1")}><Heart size={17} fill={puzzleFav?"currentColor":"none"}/></button>
+          </article>}
         </div>
         <div className="pv-prefs">
           <button onClick={(e) => open(daily, e.currentTarget)}>
@@ -846,6 +862,7 @@ export function GamesHub() {
           <Link to="/arcade-trials">Arcade Trials</Link>
         </div>
       </section>
+      {query.get("game")==="2048"&&<Suspense fallback={<p role="status">Opening puzzle…</p>}><OpenPuzzle close={close}/></Suspense>}
       {cyber && (
         <CyberLaunch
           key={cyber.key}
@@ -860,7 +877,7 @@ export function GamesHub() {
           }}
         />
       )}
-      {query.has("game") && !selected && !cyber && (
+      {query.has("game") && query.get("game") !== "2048" && !selected && !cyber && (
         <p role="status">
           This game has been retired. Choose another game from the catalogue.
         </p>

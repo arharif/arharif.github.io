@@ -25,7 +25,7 @@ try {
     await expect(p.locator("canvas[data-ready=true]")).toBeFocused();
   };
   await p.goto(base + "/games/");
-  await expect(cards).toHaveCount(41);
+  await expect(cards).toHaveCount(43);
   await p.getByLabel("Search games").fill("GüARDiAn");
   await btn("Cyber").click();
   await btn("Two players").click();

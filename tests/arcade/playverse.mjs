@@ -33,7 +33,7 @@ const button = (name) =>
 const result = [];
 try {
   await page.goto(base + "/games/");
-  await expect(page.locator(".pv-card")).toHaveCount(41);
+  await expect(page.locator(".pv-card")).toHaveCount(43);
   if (local) await button("Two players").tap();
   const games = await page.locator(".pv-card h3").allInnerTexts();
   console.log(engine, b.version(), games.length);
@@ -54,93 +54,111 @@ try {
       await page.goto(base + "/games/");
       if (local) await button("Two players").tap();
       await button("Play " + game).tap();
-      const dialog = page.getByRole("dialog");
-      await expect(dialog).toHaveAccessibleName(game);
-      const link = page.url();
-      await page.reload();
-      await expect(dialog).toHaveAccessibleName(game);
-      record.url = link.slice(base.length);
-      await button("Start game").tap();
-      if (
-        (await page.locator(".cw-board").count()) ||
-        /world-tour/.test(page.url()) ||
-        [
-          "Cyber City Guardian",
-          "Memory Matrix",
-          "Network Architect",
-          "Packet Courier",
-          "Resilience Rescue",
-          "Logic Chamber",
-        ].includes(game)
-      ) {
-        await page.locator(".cw-flat button").first().waitFor();
-        await button("Pause").tap();
-        await button("Resume").tap();
-        await page.locator(".cw-flat button").first().tap();
-        await button("Restart").tap();
-        if (await button("Restart mission").count())
-          await button("Restart mission").tap();
+      if (game === "World — AI Guardian Adventure") {
+        await expect(page).toHaveURL(/world-tour/);
+        await expect(page.locator("main")).toBeVisible();
+        record.url = page.url().slice(base.length);
+      } else if (game === "2048") {
+        const tiles = page
+          .frameLocator('iframe[title="2048 puzzle"]')
+          .locator(".tile");
+        await expect(tiles.first()).toBeVisible();
+        await page.keyboard.press("ArrowDown");
+        await page.keyboard.press("ArrowLeft");
+        await page.reload();
+        await expect(tiles.first()).toBeVisible();
+        await page.keyboard.press("r");
+        await expect(tiles).toHaveCount(2);
+        await button("Close game").tap();
       } else {
-        const canvas = page.locator("canvas[data-ready=true]");
-        await expect(canvas).toHaveAttribute("data-renderer", "lightweight");
-        await expect(page.locator(".arcade-hud")).toBeVisible();
-        await canvas.focus();
-        await page.keyboard.down("d");
-        if (local) await page.keyboard.down("ArrowLeft");
-        await page.waitForTimeout(220);
-        await page.keyboard.up("d");
-        if (local) await page.keyboard.up("ArrowLeft");
-        await page.locator(".arcade-actions button").last().tap();
-        await button("Pause").tap();
-        await expect(button("Resume game")).toBeVisible();
-        const after = await page.locator(".arcade-hud").textContent();
-        await page.waitForTimeout(140);
-        await expect(page.locator(".arcade-hud")).toHaveText(after);
-        await button("Resume game").tap();
-        await button("Restart").tap();
-        await button("Restart round").tap();
-        await expect(canvas).toBeVisible();
-        await page.waitForTimeout(120);
-        record.hud = await page.locator(".arcade-hud").innerText();
-        const pixels = await canvas.evaluate((el) => {
-          const ctx = el.getContext("2d"),
-            p = ctx.getImageData(0, 0, el.width, el.height);
-          return new Set(new Uint32Array(p.data.buffer)).size;
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toHaveAccessibleName(game);
+        const link = page.url();
+        await page.reload();
+        await expect(dialog).toHaveAccessibleName(game);
+        record.url = link.slice(base.length);
+        await button("Start game").tap();
+        if (
+          (await page.locator(".cw-board").count()) ||
+          /world-tour/.test(page.url()) ||
+          [
+            "Cyber City Guardian",
+            "Memory Matrix",
+            "Network Architect",
+            "Packet Courier",
+            "Resilience Rescue",
+            "Logic Chamber",
+          ].includes(game)
+        ) {
+          await page.locator(".cw-flat button").first().waitFor();
+          await button("Pause").tap();
+          await button("Resume").tap();
+          await page.locator(".cw-flat button").first().tap();
+          await button("Restart").tap();
+          if (await button("Restart mission").count())
+            await button("Restart mission").tap();
+        } else {
+          const canvas = page.locator("canvas[data-ready=true]");
+          await expect(canvas).toHaveAttribute("data-renderer", "lightweight");
+          await expect(page.locator(".arcade-hud")).toBeVisible();
+          await canvas.focus();
+          await page.keyboard.down("d");
+          if (local) await page.keyboard.down("ArrowLeft");
+          await page.waitForTimeout(220);
+          await page.keyboard.up("d");
+          if (local) await page.keyboard.up("ArrowLeft");
+          await page.locator(".arcade-actions button").last().tap();
+          await button("Pause").tap();
+          await expect(button("Resume game")).toBeVisible();
+          const after = await page.locator(".arcade-hud").textContent();
+          await page.waitForTimeout(140);
+          await expect(page.locator(".arcade-hud")).toHaveText(after);
+          await button("Resume game").tap();
+          await button("Restart").tap();
+          await button("Restart round").tap();
+          await expect(canvas).toBeVisible();
+          await page.waitForTimeout(120);
+          record.hud = await page.locator(".arcade-hud").innerText();
+          const pixels = await canvas.evaluate((el) => {
+            const ctx = el.getContext("2d"),
+              p = ctx.getImageData(0, 0, el.width, el.height);
+            return new Set(new Uint32Array(p.data.buffer)).size;
+          });
+          if (pixels < 6) throw Error("Sparse canvas " + pixels);
+          record.colours = pixels;
+        }
+        await page.screenshot({
+          path: dir + "/" + game.replace(/ /g, "-") + ".jpg",
+          quality: 78,
         });
-        if (pixels < 6) throw Error("Sparse canvas " + pixels);
-        record.colours = pixels;
-      }
-      await page.screenshot({
-        path: dir + "/" + game.replace(/ /g, "-") + ".jpg",
-        quality: 78,
-      });
-      if (!local) {
-        await page.setViewportSize({ width: 844, height: 390 });
-        await page.waitForTimeout(100);
+        if (!local) {
+          await page.setViewportSize({ width: 844, height: 390 });
+          await page.waitForTimeout(100);
+          if (
+            await page.evaluate(
+              () => document.documentElement.scrollWidth > innerWidth + 1,
+            )
+          )
+            throw Error("Landscape overflow");
+          await page.setViewportSize({ width: 390, height: 844 });
+        }
+        if (await dialog.count()) {
+          await button("Exit game").tap();
+          await expect(dialog).toHaveCount(0);
+        } else {
+          await page
+            .getByRole("link", { name: "All games", exact: true })
+            .first()
+            .tap();
+          await expect(page.locator(".pv-card")).toHaveCount(local ? 14 : 43);
+        }
         if (
           await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth + 1,
           )
         )
-          throw Error("Landscape overflow");
-        await page.setViewportSize({ width: 390, height: 844 });
+          throw Error("Overflow");
       }
-      if (await dialog.count()) {
-        await button("Exit game").tap();
-        await expect(dialog).toHaveCount(0);
-      } else {
-        await page
-          .getByRole("link", { name: "All games", exact: true })
-          .first()
-          .tap();
-        await expect(page.locator(".pv-card")).toHaveCount(local ? 14 : 41);
-      }
-      if (
-        await page.evaluate(
-          () => document.documentElement.scrollWidth > innerWidth + 1,
-        )
-      )
-        throw Error("Overflow");
       if (errors.length) throw Error(errors.join(" "));
       record.passed = true;
     } catch (e) {

@@ -1,4 +1,5 @@
 import {completedCase} from "./completed";
+import {DemoActions} from "./Walkthrough";
 import {demoUrl} from "./shared";
 import {isEnterpriseFramework} from "../enterprise/workpapers";
 import {lazy} from "react";
@@ -350,7 +351,7 @@ export function Home() {
       <a className="panel" href={url("frameworks",p.framework)}><BookOpen/><b>Learn</b>Explore the frameworks and practise on a case.</a>
       <a className="panel" href={p.demo?demoUrl(p.framework,"scope"):url("scope",p.framework)}><ClipboardCheck/><b>Practise</b>Set scope, test references and record evidence.</a>
       <a className="panel" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}><Layers/><b>Decide</b>Review risk, uncertainty and priorities.</a></nav>
-      <nav className="course-links" aria-label="Open a course">{frameworkIds.map(f=><a key={f} href={url("learn",f)}>{names[f]}</a>)}</nav>
+      <nav className="course-links" aria-label="Open a course">{frameworkIds.map(f=><a key={f} href={"/x1-academic/course/"+f+"/"}>{names[f]}</a>)}</nav>
       <Advisory framework={p.framework} demo={p.demo}/>
       <section className="practice-banner">
         <img
@@ -664,7 +665,7 @@ export function Catalogue() {
                 </span>
               </a>
               <div className="card-actions">
-                <a className="btn demo" href={demoUrl(f)}>Try demo</a>
+                <DemoActions f={f}/>
                 <a className="btn" href={url("scope", f)}>
                   {p ? "Open workspace" : "Create workspace"}
                 </a>
@@ -682,7 +683,7 @@ export function Catalogue() {
 }
 const Course=lazy(()=>import("./Course"));
 export function Learn() {
-  const { f, link, classic, item } = useDesk(),
+  const { f, link, classic, item, p } = useDesk(),
     e = editions[f],
     m = frameworkMetadata[f],
     { items, groups } = catalogue(f);
@@ -706,7 +707,7 @@ export function Learn() {
         <a className="btn" href={link("executive")}>
           Executive overview
         </a>
-        <a className="btn demo" href={demoUrl(f)}>Try demo</a>
+        {!p.demo&&<DemoActions f={f}/>}
         <a className="btn primary" href={url("scope", f)}>
           {getSaved().some((p) => p.framework === f)
             ? "Open workspace"
@@ -842,7 +843,7 @@ export function Workspaces() {
                   ? "Resume"
                   : "Start project"}
               </a>
-              <a className="btn demo" href={demoUrl(f)}>Try demo</a>
+              <DemoActions f={f}/>
               {safeStorage.get(consoleProjectKey(f)+"-demo") && <a href={url("assess",f,true)}>Resume earlier guided work</a>}
             </div>
           </section>

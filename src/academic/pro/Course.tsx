@@ -1,3 +1,4 @@
+import {practicum} from "./practicum";
 import { notes } from "./fieldNotes";
 import { Diagram } from "./Library";
 import { useDesk } from "./shared";
@@ -68,7 +69,9 @@ const primers: Record<Framework, [string, string, string]> = {
 export default function Course({ f }: { f: Framework }) {
   const {link}=useDesk();
   const lesson = lessons[f],
-    steps = lesson.steps,
+    advanced=practicum[f],
+    reading=[...notes[f],...advanced.map(([,concept,example,task])=>[concept,example,task])],
+    steps = [...lesson.steps,...advanced.map(([title,,,task,record])=>[title,task,record] as const)],
     edition = editions[f],
     [plain, terms, example] = primers[f],
     prior = "x1:course:1:" + f,
@@ -97,7 +100,7 @@ export default function Course({ f }: { f: Framework }) {
     [answer, choose] = useState(""),
     [warning, warn] = useState(false);
   const [title, guidance, evidence] = steps[at],
-    checks = [...oralCases[f]];
+    checks = [...oralCases[f],...advanced.map(([,,,,,question,answer,mistake,why])=>[question,answer,mistake,why] as [string,string,string,string])];
   if (f === "nist-csf-2")
     checks.push(
       [
@@ -123,7 +126,7 @@ export default function Course({ f }: { f: Framework }) {
     ["What demonstrates expiry?","A denied session after expiry","An approved request","Testing checks whether the intended limit operates."],
     ["What should follow an empty event stream?","Check source health and timestamps","Assume there were no events","Collection failure can conceal activity."],
     checks[4],checks[5],checks[3],checks[2]);
-  const [concept,exampleText,task]=notes[f][at];
+  const [concept,exampleText,task]=reading[at];
   const words=[concept,exampleText,task,guidance,evidence].join(" ").split(/\s+/).length;
   const [question, correct, other, why] = checks[at],
     options = (at + f.length) % 2 ? [other, correct] : [correct, other];
@@ -151,7 +154,7 @@ export default function Course({ f }: { f: Framework }) {
         terms,
         lesson.terms,
         lesson.example,
-        ...steps.flatMap(([t, g, e],i) => [t, g, notes[f][i][0], notes[f][i][1], "Evidence · " + e, notes[f][i][2], ""]),
+        ...steps.flatMap(([t, g, e],i) => [t, g, reading[i][0], reading[i][1], "Evidence · " + e, reading[i][2], ""]),
         ...edition.sources.map(([name,url])=>name+" · "+url),
         example,
       ].join("\n"),
@@ -194,6 +197,7 @@ export default function Course({ f }: { f: Framework }) {
           <summary>Glossary and practitioner notes</summary>
           <p>{terms}</p>
           <p>{lesson.terms}</p>
+          {at>=lesson.steps.length&&<p>Common mistake · {other}. {why}</p>}
           <p>{workpapers[f][5]}</p>
           <p>{workpapers[f][6]}</p>
         </details>

@@ -235,7 +235,9 @@ export default function App() {
   const practice = activity?.area === 'academic' || activity?.area === 'field' || /^\/(knowledge-atlas|decision-lab)\/?$/.test(location.pathname);
   const query = new URLSearchParams(location.search);
   const professional = !query.has("classic") && ((/^\/x1-academic\/?$/.test(location.pathname) && (query.has("desk") || (!query.has("view") && !query.has("area") && !query.has("goal") && !query.has("coverage") && (!location.hash || location.hash==="#main")))) || !query.has("id") && /^\/crisis-room\/?$/.test(location.pathname));
-  if(professional) return <ErrorBoundary><UniverseTransition/><CommandCentre/><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense><Suspense fallback={null}><SiteAssistantLauncher/></Suspense></ErrorBoundary>;
+  const course=/^\/x1-academic\/course\/([\w-]+)\/?$/.exec(location.pathname);
+  if(course && !["nist-csf-2","iso-27001","pci-dss","nist-800-53","dora","gdpr","eu-ai-act","nist-ai-rmf","iso-22301","itgc","soc-2"].includes(course[1])) return <main><h1>Course unavailable</h1><a href="/x1-academic/?desk=frameworks">Browse frameworks</a></main>;
+  if(professional || course) return <ErrorBoundary><UniverseTransition/><CommandCentre/><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense><Suspense fallback={null}><SiteAssistantLauncher/></Suspense></ErrorBoundary>;
   const page = practice ? <AcademicActivity/> : academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
   return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>

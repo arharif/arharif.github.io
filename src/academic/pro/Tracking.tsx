@@ -8,6 +8,9 @@ export function assessmentSlices(data:Report): Slice[] {
     {label:"Assessed",includes:r=>applicableRow(r)&&r.tested},
     {label:"Outstanding tests",includes:r=>applicableRow(r)&&!r.tested},
     {label:"Scope unresolved",includes:r=>!applicableRow(r)&&!["Excluded","Not Applicable"].includes(r.state)},
+    {label:"Open gaps",includes:r=>r.gap},
+    {label:"Draft records",includes:r=>r.state==="Draft"},
+    {label:"Reassessed",includes:r=>r.tested&&!!data.l.revisions?.some(v=>v.id===r.id)},
     {label:"Reviewed tests",includes:r=>applicableRow(r)&&r.tested&&r.v.review==="Reviewed"},
     {label:"Tests without support",includes:r=>r.tested&&r.support!=="Recorded evidence support"},
     ...Object.keys(data.distribution).filter(s=>data.distribution[s]).map(s=>({label:"Finding · "+s,includes:(r:Row)=>r.state===s}))

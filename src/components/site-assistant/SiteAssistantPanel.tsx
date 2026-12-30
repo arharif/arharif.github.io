@@ -117,7 +117,7 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
               <Link className="assistant-source" to="/x1-academic/?desk=frameworks" onClick={onClose}>Browse standards</Link>
               {!location.pathname.startsWith("/knowledge-atlas") && <Link className="assistant-source" to="/knowledge-atlas" onClick={onClose}>Knowledge Atlas</Link>}
               {!location.pathname.startsWith("/decision-lab") && <Link className="assistant-source" to="/decision-lab" onClick={onClose}>Decision Lab</Link>}
-              <Link className="assistant-source" to={`/x1-academic/?desk=board&standard=${framework}&mode=demo&case=practice-v4`} onClick={onClose}>Try demo · {names[framework]}</Link>
+              <Link className="assistant-source" to={`/x1-academic/?desk=learn&standard=${framework}&mode=demo&case=practice-v4`} onClick={onClose}>Try demo · {names[framework]}</Link>
             </nav>}
             {welcome.section === 'landing' && !messages.length && <nav aria-label="Explore X1" className="flex flex-wrap gap-2 p-2">
               <Link className="assistant-source" to="/games" onClick={onClose}>Games</Link>

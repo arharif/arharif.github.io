@@ -34,7 +34,7 @@ const homeEntries: Record<string, Journey | undefined> = {
 };
 
 function world(path: string) {
-  if (/^\/(games|world-tour)\/?$/.test(path)) return "arcade";
+  if (/^\/(games|world-tour|arcade-trials)\/?$/.test(path)) return "arcade";
   if (/^\/x1-academic(\/|$)/.test(path)) return "academic";
   if (/^\/(insights-innovation|personal|professional)(\/|$)/.test(path)) return "insights";
   return path === "/" ? "home" : "site";

@@ -23,7 +23,7 @@
     #140a12
   );
 }
-:root:is([data-palette="sovereign-navy"], [data-palette="royal-amethyst"]):not(
+:root:is([data-palette="sovereign-navy"], [data-palette="royal-amethyst"], [data-palette="imperial-gold"], [data-palette="emerald-accord"]):not(
     [data-arcade]
   ) {
   background-image: var(--scene);
@@ -236,18 +236,18 @@
 }
 
 :root[data-palette="imperial-gold"]:not([data-arcade]) {
-  background-image: radial-gradient(ellipse at 96% 15%, #b79e7d60, transparent 47%),
-    linear-gradient(118deg, #e7e8df 36%, #d1d1c4 83%, #ada69585);
-  background-attachment: fixed;
+  --scene:linear-gradient(#e7e8df50,#d1d1c459),url(/art/scenes/scene3.webp);
+  --scene-small:linear-gradient(#e7e8df70,#d1d1c459),url(/art/scenes/scene3-small.webp);
+  --scene-line:linear-gradient(90deg,#82847D,#B79E7D,#ADA695,#D1D1C4,#E7E8DF);
 }
 :root[data-palette="emerald-accord"]:not([data-arcade]) {
-  background-image: radial-gradient(ellipse at 90% 8%, #87978375, transparent 42%),
-    linear-gradient(135deg, #e2dfd9, #e3e8df 54%, #87978370);
-  background-attachment: fixed;
+  --scene:linear-gradient(#daddd34d,#daddd359),url(/art/scenes/scene4.webp);
+  --scene-small:linear-gradient(#daddd36e,#daddd359),url(/art/scenes/scene4-small.webp);
+  --scene-line:linear-gradient(90deg,#DADDD3,#899987,#515E48,#19382A,#091C18);
 }
-:root:is([data-palette="imperial-gold"],[data-palette="emerald-accord"]):not([data-arcade])
-  :is(body,.xpro,.xpro .surface) {background: transparent}
-
+@media(max-width:760px){
+ :root:is([data-palette="imperial-gold"],[data-palette="emerald-accord"]):not([data-arcade]){background-image:var(--scene-small)}
+}
 :root[data-palette]:not([data-arcade],[data-palette="diplomatic-ivory"],[data-palette="obsidian-graphite"]) {
   & .xpro {--paper: var(--v3-surface)}
   & :is(.universe-shell .uni-nav,#gateway-nav[data-open=true],.xpro .rail,.xpro .surface > header,.palette-picker .palette-menu) {
@@ -318,3 +318,11 @@
 }
 /* Keep small interactive text legible on the neutral selected background. */
 :root[data-palette="imperial-gold"]:not([data-arcade]) .xpro {--accent:#594F3D;--x1-accent:#594F3D}
+:root[data-arcade] .xp[data-area="games"] {
+  color-scheme:dark;
+  --text:var(--ink);
+  --signal:var(--aqua);
+  --wash:var(--paper);
+  --panel:var(--surface);
+  --edge:var(--aqua);
+}

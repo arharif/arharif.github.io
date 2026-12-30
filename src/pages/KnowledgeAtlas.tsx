@@ -1,3 +1,4 @@
+import {RelationshipMap} from "@/experiences/RelationshipMap";
 import {CasePin} from "@/academic/campus/CasePin"
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
@@ -150,6 +151,7 @@ export default function KnowledgeAtlas() {
         </div>
       ) : (
         <>
+          <RelationshipMap key={topic.id} id={index}/>
           <div className="hx-atlas">
             <section className="x1-inquiry" aria-live="polite">
               <span className="x1-kicker">Evidence to collect</span>

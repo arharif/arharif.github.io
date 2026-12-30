@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay.ts";
 import {Tracking,evidenceSlices} from "./Tracking";
 import { useEffect, useState } from "react";
 import { parseProject } from "../console/project";
@@ -140,7 +141,10 @@ export function ConnectedAssurance() {
   const report = intelligence(p);
   const [query,search]=useState("");
   const [active,setActive]=useState("Referenced");
-  const slices=evidenceSlices(p.caseDate||today());
+  const slices=evidenceSlices(referenceDay(p));
+  const retired=(report.l.revisions||[]).filter(({id,record})=>record.reference?.trim()&&report.l.entries[id]?.reference!==record.reference);
+  const groups=[...new Set(report.rows.map(r=>r.group))];
+  for(const group of groups)slices.push({label:"Referenced · "+group,includes:r=>r.group===group&&!!r.v.reference?.trim()});
   const subset=slices.find(s=>s.label===active);
   const visible=report.rows.filter(r=>!subset||subset.includes(r));
   const [origin, select] = useState(item);
@@ -207,6 +211,9 @@ export function ConnectedAssurance() {
   return (
     <section className="panel connected-register">
       <Tracking evidence data={report} slices={slices} active={active} select={s=>{search("");setActive(s)}}/>
+      <details><summary>Superseded references · {retired.length} historical revisions</summary>
+        {retired.map(({id,at,record},i)=><p key={i}>{at.slice(0,10)} · {id} · {record.reference} · {record.review||"Review unknown"}</p>)}
+      </details>
       <h2>Evidence register</h2>
       <p>Collect → Reference → Evaluate → Review</p>
       <label>Search evidence<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
@@ -214,7 +221,7 @@ export function ConnectedAssurance() {
       <div className="register-scroll" tabIndex={0} role="region" aria-label="Evidence records">
       <table><thead><tr>{["Evidence ID","Reference","Source","Version","Owner","Observed","Expires","Review","Support"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
       <tbody>{visible.filter(({id,v})=>[f+"/"+id,id,f,v.reference,v.source,v.custodian,v.test,v.review].join(" ").toLowerCase().includes(query.trim().toLowerCase())).map(({id,v,support})=><tr key={id}>
-      <th scope="row"><a className="external" href={link("assess",id)}>{f}/{id}</a></th><td>{v.reference||"Missing"}</td><td>{v.source||"Unknown"}</td><td>{v.sourceVersion||"Unspecified"}</td><td>{v.custodian||"Unassigned"}</td><td>{v.observation||"Unknown"}</td><td>{v.expires||"Unknown"}</td><td>{v.review||"Pending"}</td><td>{v.expires&&v.expires<(p.caseDate||today())?"Stale · refresh required":support}</td></tr>)}</tbody></table></div>
+      <th scope="row"><a className="external" href={link("assess",id)}>{f}/{id}</a></th><td>{v.reference||"Missing"}</td><td>{v.source||"Unknown"}</td><td>{v.sourceVersion||"Unspecified"}</td><td>{v.custodian||"Unassigned"}</td><td>{v.observation||"Unknown"}</td><td>{v.expires||"Unknown"}</td><td>{v.review||"Pending"}</td><td>{v.expires&&v.expires<(referenceDay(p))?"Stale · refresh required":support}</td></tr>)}</tbody></table></div>
       <p>
         {report.metrics.assessed
           ? report.supported +

@@ -1,8 +1,10 @@
 # arharif.github.io
 
-See the [X1 Universe release candidate](docs/next/README.md) for the responsive gateway, Assurance Studio, Arcade recovery, test evidence and [remaining work](docs/next/ROADMAP.md).
+The V7 candidate contains eleven public courses with 92 lessons and eleven practice frameworks. Arcade lists 43 entries including the World campaign and the isolated MIT-licensed 2048 integration. Run the V7 walkthrough and lab tests with `npx playwright test v7.spec.ts v7-labs.spec.ts` after building. See [PR 163](https://github.com/arharif/arharif.github.io/pull/163) for release evidence and open gates.
 
-A React and TypeScript site containing the professional gateway, published content, games, administration and X1 Academic. The academy is rooted at `/x1-academic` and adds connected learning, fictional case studies and five interactive laboratories for cybersecurity, governance, risk and AI.
+See the [previous release notes](docs/next/README.md) for the responsive gateway, Assurance Studio, Arcade recovery, test evidence and [remaining work](docs/next/ROADMAP.md).
+
+A React and TypeScript site containing the professional gateway, published content, games, administration and X1 Academic. The academy is rooted at `/x1-academic` and adds connected learning, fictional case studies and eleven Cyber Labs for cybersecurity, governance, risk and AI.
 
 Use Node.js 24 and npm. Install with `npm ci`, then run `npm run dev -- --host 0.0.0.0 --port 5173 --strictPort`. Local academic learning works without credentials. The owner publishing setup, security changes and measured browser results are documented in the [Elite release review](docs/elite-review/README.md).
 

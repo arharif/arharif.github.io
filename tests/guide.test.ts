@@ -14,7 +14,7 @@ for (const f of frameworkIds)
       assert.equal(url.searchParams.get("standard"), f);
       assert.equal(
         url.searchParams.get("desk"),
-        desk === "completed demo" ? "board" : desk,
+        desk === "completed demo" ? "learn" : desk,
       );
       if (desk === "completed demo")
         assert.equal(url.searchParams.get("case"), "practice-v4");

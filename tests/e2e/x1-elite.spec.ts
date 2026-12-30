@@ -140,6 +140,8 @@ test("the guide opens the demo from a personal project for the same standard", a
   await page.getByRole("button", { name: "Open X1 assistant" }).click();
   await page.getByRole("link", { name: "Try demo · DORA" }).click();
   await expect(page.locator(".context")).toContainText("Fictional demo");
+  await expect(page).toHaveURL(/desk=learn&standard=dora&mode=demo/);
+  await expect(page.locator(".course")).toBeVisible();
   await expect(page.locator(".context")).toContainText("Editable");
   await expect(page).toHaveURL(/standard=dora&mode=demo&case=practice-v4/);
   await page.getByText("Project tools", {exact:true}).click();
@@ -149,6 +151,9 @@ test("the guide opens the demo from a personal project for the same standard", a
   await page.getByRole("button", { name: "Open X1 assistant" }).click();
   await page.getByRole("link", { name: "Try demo · DORA" }).click();
   await expect(page.locator(".context")).toContainText("Fictional demo");
+  await expect(page).toHaveURL(/desk=learn&standard=dora&mode=demo/);
+  await expect(page.locator(".course")).toBeVisible();
+  await page.locator(".tabs").getByText("Boardroom",{exact:true}).click();
   await expect(page.locator(".brief-priorities")).toContainText("Bridgewater Mutual");
 });
 

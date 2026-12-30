@@ -103,7 +103,7 @@ export const turns = new Set([
   "moroccan-carta",
   "cyber-city-guardian",
 ]);
-export const catalog = info.map(([key, name, category, index]) => {
+export const destinations = info.map(([key, name, category, index]) => {
   const game = arcadeGame(key),
     mission = index < 0 ? undefined : missions[Number(index)];
   const title = key === "world-campaign" ? name : name.split(" — ")[0];
@@ -119,8 +119,11 @@ export const catalog = info.map(([key, name, category, index]) => {
     cover: "/art/arcade/playverse/" + (mission || key) + ".webp",
   };
 });
-export type Entry = (typeof catalog)[number];
-export const item = (key: string) => catalog.find((c) => c.key === key);
+// The campaign is a separate destination. Embedded games do not enter the daily rotation.
+export const embeddedGames = ["2048"] as const;
+export const catalog = [...destinations.filter(c=>c.key!=="world-campaign"),...embeddedGames.map(key=>({key,title:key}))];
+export type Entry = (typeof destinations)[number];
+export const item = (key: string) => destinations.find((c) => c.key === key);
 export const normalize = (s: string) =>
   s
     .normalize("NFKD")
@@ -152,11 +155,11 @@ export const fav = (c: Entry) =>
 export const recentTime = (c: Entry) =>
   Number(safeStorage.get("x1-arcade-started:" + c.key)) || 0;
 export const dailyEntry = (day: Date) =>
-  catalog[
+  destinations[
     (Math.floor(
       Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86400000,
     ) *
       17) %
-      catalog.length
+      destinations.length
   ];
 export const localMode = (id: ArcadeId) => shared.has(id) || turns.has(id);

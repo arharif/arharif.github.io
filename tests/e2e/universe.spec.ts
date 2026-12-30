@@ -116,7 +116,8 @@ for (const [name] of Object.values(palettes)) {
     await expect(
       page.getByRole("heading", { name: "All games" }),
     ).toBeVisible();
-    await expect(page.getByLabel("Open theme selector")).toHaveCount(1);
+    await expect(page.getByLabel("Open theme selector")).toHaveCount(0);
+    await expect(page.locator("html")).toHaveAttribute("data-lounge","classic");
     expect(
       await page.evaluate(() =>
         getComputedStyle(document.documentElement)
@@ -375,7 +376,7 @@ test("each world opens its compact guide and the game guide follows the active r
   await expect(room.getByLabel('Game statistics').or(room.getByRole('alert').filter({hasText:'WebGL could not start'}))).toBeVisible();
 });
 
-test("Arcade palette syncs when the selected theme changes", async ({ page, context }) => {
+test("Arcade retains global choice for return navigation and hides its selector", async ({ page, context }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/games");
   await expect(page.getByRole("heading", { level: 1, name: "World — AI Guardian Adventure" })).toBeVisible();
@@ -396,7 +397,8 @@ test("Arcade palette syncs when the selected theme changes", async ({ page, cont
     await expect(page.locator("html")).toHaveAttribute("data-palette", id);
     expect((await appearance()).slice(0,2)).toEqual([palettes[id as keyof typeof palettes][1],palettes[id as keyof typeof palettes][4]]);
   }
-  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(0);
+    await expect(page.locator("html")).toHaveAttribute("data-lounge","classic");
   await page.getByRole("link", { name: "X1 home", exact: true }).click();
   await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "theme 6 of 6");
   await expect(page.locator("html")).not.toHaveAttribute("data-arcade", "true");

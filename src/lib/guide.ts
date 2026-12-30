@@ -4,17 +4,17 @@ import {
   editions,
   type Framework,
 } from "../academic/console/editions.ts";
-export const version = "X1 guide 6.0 · 29 Dec 2026";
+export const version = "X1 guide 7.0 · 29 Dec 2026";
 export const desks = {
   learn:
-    "Read the lesson, check the worked case and answer the question. Progress stays on this device.",
+    "Try demo starts in Learn. Choose Start guide for eight stages, or Resume guide to return to a saved step. Read the lesson, check the worked case and answer the question. Progress stays on this device.",
   plan: "Use the engagement template if needed. Select a phase, open a ticket or use Add work package. Set its parent, owner, dates and acceptance criteria, then Save package. Check Workload for capacity. Roadmap manages corrections.",
   scope:
     "Record the business boundary and service dependencies. Document exclusions and review applicability before relying on coverage.",
   assess:
     "Open a reference in Assess. Reassess preserves its previous result and opens a draft. Record your new procedure, evidence ID, observation date and review.",
   evidence:
-    "Referenced counts distinct findings with a reference among selected records. Support requires test and review metadata. Record sanitised references only. Check provenance, dates and links to the test. A simulated review cannot authenticate evidence.",
+    "Referenced counts distinct findings with a reference among selected records. Pending evaluation means a reference lacks test notes. Pending review means a review has yet to be recorded. Support requires test and review metadata. Record sanitised references only. Check provenance, dates and links to the test. A simulated review cannot authenticate evidence.",
   risks:
     "Compare inherent and residual impact × likelihood. The ordinal scale runs from 1 to 25. Accepted risks still need review.",
   roadmap:
@@ -87,6 +87,12 @@ export function guideReply(input: string, search = "", next = "") {
       "Trust Centre",
       "/trust/",
     );
+  if (/complete this lab|help with this lab|lab hint/.test(q)) {
+    const hints:Record<string,string>={network:"Trace one permitted and one denied path through the gateway.",basics:"Match the asset to the failure the safeguard prevents. Ask for another hint if the setting still fails.",twins:"Interrupt one dependency and check the alternate route.",crisis:"Compare the incident deadline with the time left after your decision.",oversight:"Check who can intervene and how a safe state is restored.","threat-model":"Follow one permission across the trust boundary."};
+    const desk=params.get("desk")||"";
+    return answer(hints[desk]||"Change one variable. Run validation and inspect the first failed condition before retrying.", "Cyber Labs","/x1-academic/?desk=labs");
+  }
+  if (/another hint/.test(q)&&params.get("desk")==="basics")return answer("Compare the setting to the deadline for each asset. Check whether the unit is hours or minutes.","Control fundamentals","/x1-academic/?desk=basics");
   if (/networking|subnet|dhcp/.test(q)) return answer("Open Networking in Cyber Labs. Configure each fictional path and validate the observed result.","Networking","/x1-academic/?desk=labs#networking");
   if (/cyber labs?|phishing/.test(q))
     return answer(
@@ -146,8 +152,7 @@ export function guideReply(input: string, search = "", next = "") {
       "Frameworks",
       "/x1-academic/?desk=frameworks",
     );
-  if (completed) d = "board";
-  else if (practice) d = "assess";
+  if (completed || practice) d = "learn";
   const chosen = d || "learn";
   const same = f === context && !completed && !practice && !personal;
   const query = new URLSearchParams({

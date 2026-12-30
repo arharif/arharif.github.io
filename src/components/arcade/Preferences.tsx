@@ -8,7 +8,8 @@ import {
   keyPrefs,
   validKeys,
 } from "./entertainment/controls";
-import { catalog } from "./playverse";
+import { schema, slot } from "./puzzleState";
+import { destinations as catalog } from "./playverse";
 import {
   playerProgress,
   emptyProgress,
@@ -16,7 +17,9 @@ import {
   type Progress,
 } from "./progress";
 
+const additional = [slot, "x1:arcade:2048:favorite", "x1:arcade:appearance"];
 const allowed = new Set([
+  ...additional,
   "x1-arcade-video",
   "x1-arcade-sound",
   "x1-arcade-lite",
@@ -45,6 +48,8 @@ const allowed = new Set([
 function check(key: string, s: string) {
   if (!allowed.has(key) || typeof s !== "string" || s.length > 4096)
     return false;
+  if (key === slot) return schema.safeParse(JSON.parse(s)).success;
+  if (key === "x1:arcade:appearance") return s === "summer" || s === "classic";
   if (key === keyPrefs) return validKeys(JSON.parse(s));
   if (key.startsWith("x1:cyber")) {
     const [i, l] = key.slice(-3).split("-").map(Number),
@@ -90,12 +95,18 @@ const snapshot = () =>
       return v === null ? [] : [[k, v]];
     }),
   );
-type Backup = { version: 1; data: Record<string, string>; progress: Progress };
-function apply(data: Backup["data"]) {
+type Backup = {
+  extension?: 2;
+  version: 1;
+  data: Record<string, string>;
+  progress: Progress;
+};
+function apply(data: Backup["data"], replaceAll = false) {
   for (const k of allowed) {
     if (Object.prototype.hasOwnProperty.call(data, k))
       localStorage.setItem(k, data[k]);
-    else localStorage.removeItem(k);
+    // A pre-V7 file cannot know whether these newer saves exist.
+    else if (replaceAll || !additional.includes(k)) localStorage.removeItem(k);
   }
 }
 export function Preferences({ done }: { done: () => void }) {
@@ -106,6 +117,7 @@ export function Preferences({ done }: { done: () => void }) {
     try {
       const archive: Backup = {
         version: 1,
+        extension: 2,
         data: snapshot(),
         progress: await playerProgress(),
       };
@@ -147,10 +159,10 @@ export function Preferences({ done }: { done: () => void }) {
     try {
       const previous = snapshot();
       try {
-        apply(b.data);
+        apply(b.data, b.extension === 2);
         await playerProgress({ replace: b.progress });
       } catch {
-        apply(previous);
+        apply(previous, true);
         throw Error();
       }
       location.reload();
@@ -219,7 +231,12 @@ export function Preferences({ done }: { done: () => void }) {
             set(
               "Erase Arcade progress, records, favourites and settings on this browser?",
             );
-            stage({ version: 1, data: {}, progress: emptyProgress });
+            stage({
+              version: 1,
+              extension: 2,
+              data: {},
+              progress: emptyProgress,
+            });
           }}
         >
           Reset Arcade

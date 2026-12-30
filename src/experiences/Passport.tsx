@@ -47,7 +47,9 @@ export default function Passport() {
   const category = records[item.category],
     saved = value.items.some((r) => r.id === item.id);
   const [standard, code, why] = category.links[target];
+  const [prior,remember]=useState<Review>();
   function patch(fields: Partial<Review>) {
+    remember(item);
     edit({ ...item, ...fields });
     flag(true);
     warn("");
@@ -194,7 +196,7 @@ export default function Passport() {
         </aside>
         <div className="hx-stack">
           <section className="hx-pass-map hx-box hx-pad">
-            <div className="hx-paper">
+            <div className="hx-paper" draggable onDragStart={e=>e.dataTransfer.setData("application/x-x1-record",item.id)}>
               <div className="hx-caption">
                 <FileCheck2 /> Evidence · {item.id}
               </div>
@@ -204,8 +206,16 @@ export default function Passport() {
               <p>{item.reference || "Awaiting reference"}</p>
             </div>
             <div className="hx-branches">
+              <p>Drag this record to a removed link to restore it, or select the reference and use its restore button. Evaluate each link separately.</p>
+              {dirty&&prior?.id===item.id&&<button onClick={()=>{edit(prior);remember(undefined);warn("")}}>Undo record edit</button>}
               {category.links.map(([k, ref], i) => (
-                <button key={k} aria-pressed={i === target} onClick={() => focus(i)}>
+                <button key={k} aria-pressed={i === target} onClick={() => focus(i)} onDragOver={e=>e.preventDefault()}
+                onDrop={e=>{
+                  e.preventDefault();
+                  if(e.dataTransfer.getData("application/x-x1-record")!==item.id)return;
+                  focus(i);
+                  if(!item.mapped.includes(i))patch({mapped:[...item.mapped,i]});
+                }}>
                   <ShieldCheck />
                   {names[k]} · {ref}
                   {!item.mapped.includes(i) && " · Removed"}

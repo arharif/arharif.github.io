@@ -112,7 +112,7 @@ test("completed CSF demo contains 106 real outcomes and preserves learner edits 
 test("framework-specific roadmap includes themed implementation and validation tasks", async ({
   page,
 }) => {
-  await page.goto(`${base}/implement?standard=dora`);
+  await page.goto(`${base}/implement?standard=dora&previous=1`);
   await page
     .getByRole("button", { name: "Generate seven-stage project" })
     .click();

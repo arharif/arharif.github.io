@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay.ts";
 import {Tracking,assessmentSlices} from "./Tracking";
 import { Perspective } from "./Perspective";
 import "./register.css";
@@ -5,7 +6,6 @@ import { useState, useRef, useEffect } from "react";
 import { useDesk, Title, Field, External } from "./shared";
 import { editions } from "../console/editions";
 import { catalogue, cases } from "../console/catalogue";
-import { today } from "../studio/model";
 import {
   closureReady,
   fieldsFor,
@@ -97,7 +97,7 @@ export default function Findings() {
     [term, search] = useState(""),
     [filter, status] = useState(""),
     [selected, choose] = useState(item);
-  const asOf = p.caseDate ?? today();
+  const asOf = referenceDay(p);
   const [undo, U] = useState<typeof l>();
   const canUndo =
     undo &&

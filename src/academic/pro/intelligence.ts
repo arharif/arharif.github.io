@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay.ts";
 import { stats, type Project } from "../console/project";
 import { catalogue, cases } from "../console/catalogue";
 import { editions } from "../console/editions";
@@ -276,64 +277,76 @@ export function exercise(p: Project, full = false) {
             "Profile convergence",
             "Identity governance",
             "Monitoring coverage",
+            "Governance and accountability", "Asset visibility", "Recovery readiness",
           ],
           "iso-27001": [
             "ISMS improvement",
             "Statement of Applicability",
             "Corrective audit",
+            "Risk treatment", "Management review",
           ],
           "pci-dss": [
             "Payment protection",
             "Segmentation assurance",
             "Access and logging",
+            "Payment-system controls", "Monitoring", "Retesting and readiness",
           ],
           "nist-800-53": [
             "Assurance plan",
             "Baseline tailoring",
             "Objective retest",
+            "System authorisation", "Configuration assurance",
           ],
           dora: [
             "Operational resilience",
             "Settlement fallback",
             "Provider exit exercise",
+            "Dependency improvements", "Recovery exercises",
           ],
           gdpr: [
             "Privacy accountability",
             "Rights workflow",
             "Impact assessment",
+            "Purpose limitation", "Retention and deletion",
           ],
           "eu-ai-act": [
             "AI governance",
             "Human oversight",
             "Technical documentation",
+            "Role classification", "Post-deployment monitoring",
           ],
           "nist-ai-rmf": [
             "Model reliability",
             "Cohort evaluation",
             "Drift monitoring",
+            "Risk escalation", "Human fallback",
           ],
           "iso-22301": [
             "Continuity capability",
             "Recovery capacity",
             "Exercise programme",
+            "Supplier recovery", "Data restoration",
           ],
           itgc: [
             "Reporting integrity",
             "Change control",
             "Access recertification",
+            "Job reconciliation", "Financial close",
           ],
           "soc-2": [
             "Service readiness",
             "Evidence period",
             "Exception follow-up",
+            "Service commitments", "Subservice reliance",
           ],
         }[f];
+        const lane = Object.values(l.entries).filter(entry => entry.programme).length % (programmes.length-1);
         v.programme = programmes[0];
-        v.initiative = programmes[1 + (i % 2)];
-        v.deliveryProject = title + " · corrective work";
+        v.initiative = programmes[1 + lane];
+        v.deliveryProject = v.initiative + " · " + id;
         Object.assign(v, {
           benefit: m.correction,
-          milestone: programmes[1 + (i % 2)] + " · owner retest",
+          milestone: programmes[1 + lane] + " · owner retest",
           action: title + " · " + m.correction,
           criteria: "Repeat the sample and resolve each missing trace.",
           priority: v.priority || "High",
@@ -390,7 +403,7 @@ export function intelligence(p: Project) {
   const f = p.framework,
     m = methods[f],
     l = ledger(p),
-    now = p.caseDate ?? today();
+    now = referenceDay(p);
   const groups = catalogue(f).groups;
   const rows = scoped(p).map(({ id, group, title }) => {
     const v: Values = { ...l.entries[id] };

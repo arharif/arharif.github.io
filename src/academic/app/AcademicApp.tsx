@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { safeStorage } from "@/lib/storage";
 import { consoleProjectKey } from "../console/savedProjects";
-import type {Framework} from "../console/editions";
+import {frameworkIds, type Framework} from "../console/editions";
 import StandardsLanding from "../console/StandardsLanding";
 
 const Console = lazy(() => import("../console/Console"));
@@ -34,9 +34,7 @@ export default function AcademicApp() {
   // retain their original editors. A bookmarked dashboard opens its new counterpart.
   const compatible =
     (!query.has("standard") ||
-      ["nist-csf-2", "iso-27001", "pci-dss"].includes(
-        query.get("standard")!,
-      )) &&
+      frameworkIds.includes(query.get("standard") as Framework)) &&
     Array.from(query.keys()).every((k) => k === "standard") &&
     !location.hash;
   const redirect = !inConsole && destination && compatible && !previous.current;

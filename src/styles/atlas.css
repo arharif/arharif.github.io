@@ -96,3 +96,12 @@
   .executive-about .radar-layout {grid-template-columns:minmax(0,1fr)}
   .executive-about .radar-heading {flex-wrap:wrap}
 }
+.x1-inquiry .hx-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.x1-inquiry .hx-actions label{flex:1 1 12rem;min-width:0}
+.x1-inquiry .hx-actions select,.x1-inquiry .hx-actions button{
+ min-height:44px;max-width:100%;padding:.6rem;border-radius:.6rem;
+ color:var(--text);border:1px solid currentColor;background:var(--surface);
+}
+.x1-inquiry .hx-actions select{display:block;width:100%}
+.x1-inquiry .hx-actions button:not(:disabled):hover{box-shadow:inset 0 0 0 2px currentColor}
+.x1-inquiry .hx-actions button:disabled{opacity:.6}

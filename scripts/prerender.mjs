@@ -6,7 +6,16 @@ import { labLinks } from "../src/academic/data/cases.ts";
 import { complianceFrameworks } from "../src/data/complianceFrameworks.ts";
 import { academicPolicy } from "./academic-policy.mjs";
 const base = "/x1-academic";
+import { frameworkIds,names,editions } from "../src/academic/console/editions.ts";
+import { lessons } from "../src/academic/console/learningContent.ts";
+import { practicum } from "../src/academic/pro/practicum.ts";
+import { notes } from "../src/academic/pro/fieldNotes.ts";
 const pages = [
+  ...frameworkIds.map(f=>({
+    path:"/course/"+f+"/", title:names[f]+" course",
+    description:editions[f].description,
+    module:{sections:[...lessons[f].steps.map(([title,goal],i)=>({title,text:goal+" "+notes[f][i][0]})),...practicum[f].map(([title,text])=>({title,text}))]}
+  })),
   {
     path: "",
     title: "X1 Academic",

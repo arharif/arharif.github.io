@@ -45,6 +45,7 @@ function restore(): Session {
   return { index: 0, config: initial(0), passed: [], events: [] };
 }
 export default function Networking() {
+  const [undo,remember]=useState<Config[]>([]);
   const [s, set] = useState(restore),
     [show, result] = useState(false),
     [error, warn] = useState(false);
@@ -61,7 +62,7 @@ export default function Networking() {
   }
   function go(index: number) {
     result(false);
-    save({ index, config: initial(index) });
+    remember([]);save({ index, config: initial(index) });
   }
   return (
     <section className="panel" id="networking" aria-label="Networking course">
@@ -124,7 +125,7 @@ export default function Networking() {
                   value={c[k]}
                   onChange={(e) => {
                     result(false);
-                    save({ config: { ...c, [k]: Number(e.target.value) } });
+                    remember([...undo.slice(-19),c]);save({ config: { ...c, [k]: Number(e.target.value) } });
                   }}
                 >
                   {controls[k].slice(1).map((name, j) => (
@@ -153,6 +154,7 @@ export default function Networking() {
             >
               Validate configuration
             </button>
+            <button disabled={!undo.length} onClick={()=>{save({config:undo.at(-1)!});remember(undo.slice(0,-1));result(false)}}>Undo setting</button>
             <button onClick={() => {if(window.confirm("Reset this configuration? Attempt history and completion will remain.")) go(i)}}>Reset configuration</button>
             {show && ok && i < 9 && (
               <button onClick={() => go(i + 1)}>Next lesson</button>

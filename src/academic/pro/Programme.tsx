@@ -1,9 +1,10 @@
+import {ProjectBoard} from "./ProjectBoard";
+import {referenceDay} from "./referenceDay.ts";
 import { useState } from "react";
 import { useDesk } from "./shared";
 import { intelligence } from "./intelligence";
 import { validDate } from "./methods";
 import { day } from "./engagement";
-import { today } from "../studio/model";
 export function Programme() {
   const { p, link, update } = useDesk(),
     { actions, l, m } = intelligence(p),
@@ -11,7 +12,7 @@ export function Programme() {
     [quarter,Q]=useState(""),
     [horizon, H] = useState(0),
     [owner, selectOwner] = useState(""),
-    [anchor, A] = useState(p.demo ? p.start : p.caseDate || today());
+    [anchor, A] = useState(referenceDay(p));
   const period=(date:string)=>validDate(date)?date.slice(0,4)+" Q"+Math.ceil(Number(date.slice(5,7))/3):"Undated";
   const visible = actions.filter(
     (a) =>
@@ -70,8 +71,12 @@ export function Programme() {
           ? "9–24 h"
           : ">24 h"
       : "Unknown";
+  const unresolved=visible.filter(a=>a.open);
+  const blocked=new Set(unresolved.filter(a=>(a.v.blocked==="Yes"||a.v.projectStatus==="Blocked")&&a.v.deliveryProject).map(a=>JSON.stringify(grouping(a))));
+  const stakes=visible.filter(a=>a.v.investment?.trim());
+  const owners=[...new Set(unresolved.map(a=>a.v.owner||""))];
   return (
-    <section className="panel">
+    <section className="panel portfolio-v7">
       <h2>Corrective delivery · {actions.length} actions</h2>
       <p>{m.correction}</p>
       <div className="line">
@@ -109,6 +114,33 @@ export function Programme() {
         schedule and totals below follow these filters. Progress counts recorded
         closures only. Suspended and cancelled work remains unresolved.
       </p>
+      <h3>Transformation portfolio · {p.demo?"scenario":"as of"} {referenceDay(p)}</h3>
+      <div className="v7-summary" aria-live="polite">
+        <strong>{new Set(visible.filter(a=>a.v.initiative).map(a=>JSON.stringify(grouping(a).slice(0,2)))).size} initiatives</strong>
+        <strong>{[...groups.values()].filter(g=>g[0].v.deliveryProject).length} projects · {blocked.size} blocked</strong>
+        <strong>{unresolved.length} open actions · {unresolved.filter(a=>a.v.progress==="Retest"&&a.v.blocked!=="Yes").length} awaiting retest</strong>
+        <strong>{visible.length-unresolved.length} / {visible.length} validated closures</strong>
+      </div>
+      <p>Milestones validated · {visible.filter(a=>a.v.milestone&&!a.open).length} of {visible.filter(a=>a.v.milestone).length}. Independent assurance is outside this exercise.</p>
+      <ProjectBoard actions={actions} visible={visible} l={l}/>
+      <details><summary>Workload and investment · {stakes.length} estimates entered</summary>
+      {owners.map(o=>{
+        const items=unresolved.filter(a=>(a.v.owner||"")===o),known=items.filter(a=>bucket(a.v.effort)!=="Unknown");
+        return <p key={o}>{o||"Unassigned"} · {known.reduce((n,a)=>n+Number(a.v.effort),0)} h across {known.length} of {items.length} open actions</p>
+      })}
+      {stakes.map(a=><p key={a.id}>{a.id} · {a.v.investment}</p>)}</details>
+      <details><summary>Prioritised backlog · edit delivery assignments</summary>
+      {unresolved.map(a=><details key={a.id}><summary>{a.v.priority||"Unranked"} · {a.id} · {a.v.action||m.correction}</summary>
+        <fieldset disabled={!!p.caseDate} className="formgrid">
+        {["programme","initiative","deliveryProject","owner","dependency","effort","investment","benefit"].map((k,i)=>
+         <label key={k}>{["Programme name","Strategic initiative","Delivery project","Accountable owner","Dependency","Estimated hours","Investment and currency","Risk reduction objective"][i]}
+         <input maxLength={180} value={a.v[k]||""} type={k==="effort"?"number":"text"} min={k==="effort"?0:undefined} onChange={e=>{
+           const value=e.currentTarget.value;
+           if(k==="effort"&&Number(value)<0)return;
+           update({findings:{...l,entries:{...l.entries,[a.id]:{...a.v,[k]:value,action:a.v.action||m.correction}}}});
+         }}/></label>)}
+        </fieldset><a className="external" href={link("assess",a.id)}>Review priority, retest and validate closure</a>
+      </details>)}</details>
       {periods.length>0?<div className="register-scroll" role="region" aria-label="Quarterly delivery lanes" tabIndex={0}>
         <table className="delivery-lanes">
           <caption>Delivery milestones by due quarter</caption>
@@ -116,7 +148,7 @@ export function Programme() {
           <tbody>{[...groups].map(([key,tickets])=><tr key={key}>
             <th scope="row">{grouping(tickets[0]).join(" → ")}</th>
             {periods.map(k=><td key={k}>{tickets.filter(t=>period(t.v.due)===k).map(a=>
-              <a key={a.id} className="entry" href={link("assess",a.id)}>
+              <a key={a.id} className="entry" data-delivery={a.open?a.v.blocked==="Yes"?"blocked":"open":"closed"} href={link("assess",a.id)}>
                 <strong>{a.id} · {a.v.milestone || a.v.action || m.correction}</strong>
                 <br/>{a.v.due || "Undated"} · {a.v.owner || "Unassigned"} · {status(a)}
                 {a.open && a.v.blocked==="Yes"?" · Blocked":""}
@@ -260,7 +292,7 @@ export function Programme() {
                 <td>
                   {status(a)}
                   {a.open && a.v.blocked === "Yes" ? " · Blocked" : ""}
-                  {a.open && a.v.due && a.v.due < (p.caseDate || today())
+                  {a.open && a.v.due && a.v.due < (referenceDay(p))
                     ? " · Overdue"
                     : ""}
                 </td>

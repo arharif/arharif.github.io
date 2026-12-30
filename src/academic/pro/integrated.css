@@ -272,3 +272,11 @@
 .xpro .delivery-lanes caption {font-weight:700;text-align:start;margin-block:1rem}
 .xpro .delivery-lanes :is(td,th) {min-width:13rem;vertical-align:top}
 .xpro .delivery-lanes td .entry {display:block;border-inline-start:4px solid var(--accent);padding:.7rem;margin-block:.4rem;white-space:normal;overflow-wrap:anywhere}
+.xpro .walk-v7 {border-inline-start:4px solid var(--accent);margin-block:1rem;padding:1rem;overflow-wrap:anywhere}
+.xpro [data-guided] {outline:3px solid var(--accent);outline-offset:3px;scroll-margin:6rem}
+.xpro .v7-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;margin-block:1rem}
+.xpro .v7-summary>* {padding:.9rem;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:.55rem;overflow-wrap:anywhere}
+.xpro .v7-summary a {text-decoration:underline;text-underline-offset:.22em}
+.xpro .portfolio-v7 [data-delivery]{border-inline-start:5px solid var(--accent);padding:.65rem}
+.xpro .portfolio-v7 [data-delivery=blocked]{border-color:#b64732}
+.xpro .portfolio-v7 [data-delivery=closed]{border-color:#248966}

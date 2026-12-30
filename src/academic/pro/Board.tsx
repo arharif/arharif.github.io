@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay.ts";
 import {Perspective} from "./Perspective";
 import {isOpenRisk} from "../workspace/risk.ts";
 import { DecisionLog } from "./DecisionLog";
@@ -101,7 +102,7 @@ export default function Board() {
       : report.recommendation,
     capacity,
     reviewDate
-      ? (reviewDate < (p.caseDate??today())
+      ? (reviewDate < (referenceDay(p))
           ? "Review overdue since "
           : "Next risk review · ") + reviewDate
       : "Review unscheduled",

@@ -31,18 +31,19 @@ export function url(
     })
   );
 }
-export function demoUrl(f:Framework,desk="board"){
+export function demoUrl(f:Framework,desk="learn"){
  return url(desk,f,true)+"&case=practice-v4"
 }
 export function route(search: string, path: string) {
   const params = new URLSearchParams(search),
-    f = params.get("standard") as Framework;
+    course = path.match(/^\/x1-academic\/course\/([a-z0-9-]+)\/?$/)?.[1],
+    f = (course || params.get("standard")) as Framework;
   return {
     f: frameworkIds.includes(f) ? f : frameworkIds[0],
-    desk: path.startsWith("/crisis-room")
+    desk: course ? "learn" : path.startsWith("/crisis-room")
       ? "crisis"
       : params.get("desk") || (f ? "learn" : "home"),
-    demo: params.get("mode") === "demo" || params.get("demo") === "1",
+    demo: !course && (params.get("mode") === "demo" || params.get("demo") === "1"),
     item: params.get("item") || "",
     q: params.get("q") || "",
   };

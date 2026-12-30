@@ -479,3 +479,9 @@
 .pv .pv-fav[aria-pressed="true"] svg{fill:currentColor}
 .pv.x1-arcade .pv-prefs button{background:var(--x1-surface);border-color:var(--x1-border);color:var(--x1-text)}
 .pv.x1-arcade .pv-prefs button:is(:hover,[aria-pressed=true]){background:var(--x1-accent);color:var(--x1-bg)}
+.pv .open-puzzle{margin:auto;width:min(96vw,600px);max-width:100%;height:95dvh;padding:.6rem;background:#faf8ef;color:#40372d;border:0;border-radius:1rem}
+.pv .open-puzzle::backdrop{background:#061522db}
+.pv .open-puzzle iframe{width:100%;border:0;height:calc(100% - 6rem);min-height:280px}
+.pv .open-puzzle button{padding:10px;background:#423934;color:white;border-radius:8px;margin:.25rem}
+.pv .open-puzzle a{color:#43372e;text-decoration:underline}
+.pv .tile-cover{aspect-ratio:16/9;display:grid;place-items:center;background:#eed164;color:#44342b;font:bold 3rem system-ui}

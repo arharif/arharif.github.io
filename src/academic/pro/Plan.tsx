@@ -1,7 +1,7 @@
+import {referenceDay} from "./referenceDay.ts";
 import { implementation } from "./implementation";
 import { useState } from "react";
 import { useDesk, Title, Field, num } from "./shared";
-import { today } from "../studio/model";
 import { editions } from "../console/editions";
 import {
   day,
@@ -27,7 +27,7 @@ export function downloadTable(name: string, rows: (string | number)[][]) {
 }
 export default function Plan() {
   const { p, f, update, link } = useDesk(),
-    now = p.caseDate || (p.demo && p.start === "2026-08-24" ? "2026-09-30" : today()),
+    now = referenceDay(p),
     model = p.engagement;
   const [week, W] = useState(model?.tasks[0]?.start || now),
     [zoom, Z] = useState("Week"),
@@ -123,6 +123,9 @@ export default function Plan() {
   const parents = rows.filter((t) => !t.packageId);
   const due = rows.filter(t=>t.milestone && t.end<=now);
   const forecast = (list:Package[])=>list.map(t=>t.finished||t.end).sort().at(-1);
+  const baselineFinish=forecast(model?.baseline??[]), currentFinish=forecast(rows);
+  const delta=currentFinish&&baselineFinish?day(currentFinish)-day(baselineFinish):null;
+  const earned=rows.reduce((n,t)=>n+t.estimate*t.percent/100,0);
   const pending = (t:Package)=>Boolean(t.after && !rows.find(x=>x.id===t.after)?.finished);
   const overdue = (t: Package) => t.end < now && !t.finished;
   const selectFlag = (s: string) => {
@@ -230,6 +233,12 @@ export default function Plan() {
           </div>
           <section className="panel">
             <h2>{editions[f].name} implementation</h2>
+            <div className="v7-summary">
+              <a href="#engagement-tickets">{parents.filter(t=>t.finished&&rows.filter(x=>x.packageId===t.id).every(x=>x.finished)).length} / {parents.length} packages complete</a>
+              <a href="#plan-workload">{num(sum("planned"))} h allocated · {sum("hours")} h declared for week of {week}{work.some(w=>!w.known)?" · incomplete capacity":""}</a>
+              <a href="#plan-timeline">{delta===null?"No baseline":delta===0?"On baseline":Math.abs(delta)+" days "+(delta>0?"late":"early")} · finish variance</a>
+              <a href="#plan-timeline">{total("estimate")?Math.round(earned*100/total("estimate"))+"%":"Unknown"} · effort-weighted progress</a>
+            </div>
             <p>{p.demo ? "Scenario" : "As of"} · {now}. Active tickets only. Each ticket carries its own effort. A milestone uses zero hours.</p>
             <nav className="line" aria-label="Delivery indicators">
               <button onClick={()=>selectFlag("Delivered")}>{rows.filter(t=>t.finished).length} / {rows.length} delivered</button>
