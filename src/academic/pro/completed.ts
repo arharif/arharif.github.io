@@ -1,3 +1,4 @@
+import {provision} from "./scenarios";
 import { exposureSnapshot } from "../workspace/risk.ts";
 import { demoProject, parseProject } from "../console/project";
 import { cases } from "../console/catalogue";
@@ -41,12 +42,12 @@ export function completedCase(f: Framework) {
   p.engagement = {
     ...template(f, p.start, true),
     objective: "Decide treatment priorities for " + scenario.scope,
-    lead: "Reda RIFNS",
+    lead: "Rharif Anass",
     sponsor: "Operations director",
     constraints:
       "One site, eight records per sampled test. Hours include preparation.",
   };
-  const fictionalLead = "Reda RIFNS";
+  const fictionalLead = "Rharif Anass";
   for (const list of [p.engagement.tasks, p.engagement.baseline]) {
     for (const task of list)
       {
@@ -94,15 +95,7 @@ export function completedCase(f: Framework) {
       ...new Set(p.assets.slice(0, 3).map((x) => x.dependency)),
     ].join(", "),
   };
-  p.risks = p.risks.map((r, i) => ({
-    ...r,
-    status: i === 1 ? "Accepted" : i % 2 ? "Open" : "In progress",
-    openedDate: "2026-09-10",
-    reviewDate: i === 0 ? "2026-09-29" : "2026-10-30",
-    businessImpact:
-      r.businessImpact || scenario.scope + " · interrupted by " + r.threat,
-    owner: r.owner || scenario.owner,
-  }));
+  p.risks=[];
   const l = (p.findings = exercise(p, true));
   // Use actual selected references in fresh cases. Existing assignments stay intact.
   const references = Object.keys(l.entries);
@@ -111,6 +104,7 @@ export function completedCase(f: Framework) {
       if (references.length) t.reference = references[i % references.length];
     });
   }
+  provision(p,intelligence(p));
   const d = intelligence(p),
     t = d.metrics,
     lead = d.actions.find((a) => a.open);

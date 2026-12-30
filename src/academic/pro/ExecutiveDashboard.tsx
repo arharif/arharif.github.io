@@ -1,3 +1,4 @@
+import {Finance} from "./Finance";
 import {referenceDay} from "./referenceDay.ts";
 import { downloadTable } from "./Plan";
 import { exposureSnapshot } from "../workspace/risk.ts";
@@ -141,13 +142,9 @@ export function Roadmap() {
         title="Strategic remediation"
         sub="Priorities, owners and re-verification"
       >
-        <a className="btn" href={link("delivery")}>
-          Delivery schedule
-        </a>
-        <a className="btn" href={link("implement")}>
-          Implementation
-        </a>
+        <a className="btn" href={link("plan")}>Implementation plan</a>
       </Title>
+      <Finance edit/>
       <Programme />
       <Actions rows={intelligence(p).actions} />
     </>

@@ -1,3 +1,4 @@
+import {CaseExercise} from "./CaseExercise";
 import {practicum} from "./practicum";
 import { notes } from "./fieldNotes";
 import { Diagram } from "./Library";
@@ -206,6 +207,7 @@ export default function Course({ f }: { f: Framework }) {
           <a className="external" href={link("assess")}>Open register</a>
           <a className="external" href={link("labs")}>Practise in Labs</a>
         </nav>
+        {at===steps.length-1&&<CaseExercise key={f} f={f}/>}
         <h3>Knowledge check</h3>
         <p>{question}</p>
         {options.map((o) => (

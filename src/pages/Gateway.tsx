@@ -10,7 +10,7 @@ const worlds = [
     path: "/x1-academic",
     icon: ShieldCheck,
     title: "X1 Academic",
-    sub: "Learn. Assess. Lead.",
+    sub: "Cybersecurity for humans and agents.",
     action: "Explore standards",
   },
   {
@@ -46,7 +46,7 @@ export function Gateway() {
   return (
     <section className="gateway">
       <header className="gateway-hero">
-        <h1>Clear Thinking <span>for a <em>connected world.</em></span></h1>
+        <h1>Clear thinking <span>for a <em>connected world.</em></span></h1>
         <p className="gateway-purpose">Explore knowledge, develop cybersecurity expertise and turn evidence into better decisions.</p>
       </header>
       <nav className="destinations" aria-label="X1 universes">
@@ -61,7 +61,7 @@ export function Gateway() {
             <div className="destination-art">
               {/* WebKit can fetch immediately on src or srcSet. Set dimensions and sizes first. */}
               <img
-                alt={world.id === "academic" ? "Analyst reviewing network activity" : world.id === "insights" ? "Researcher in a sunlit library" : "Game controller on a blue desk"}
+                alt={world.id === "academic" ? "A human hand reaches towards a translucent robotic hand" : world.id === "insights" ? "Researcher in a sunlit library" : "Game controller on a blue desk"}
                 width="506"
                 height="850"
                 fetchPriority={world.id === "academic" ? "high" : "auto"}

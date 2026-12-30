@@ -14,7 +14,6 @@ import {
   type Package,
   type Engagement,
 } from "./engagement";
-import { Planner } from "./Planner";
 
 export function downloadTable(name: string, rows: (string | number)[][]) {
   const a = document.createElement("a");
@@ -191,7 +190,7 @@ export default function Plan() {
   }
   return (
     <>
-      <Title title="Engagement plan" sub={p.name + " · " + editions[f].edition}>
+      <Title title="Implementation plan" sub={p.name + " · " + editions[f].edition}>
         <a className="btn" href={link("scope")}>
           Define scope →
         </a>
@@ -216,7 +215,7 @@ export default function Plan() {
         </section>
       ) : (
         <>
-          <div className="panel metrics">
+          <section className="panel plan-quick"><div className="metrics">
             <button onClick={() => selectFlag("")}>
               {parents.length} Work packages · {rows.length} tickets
             </button>
@@ -231,14 +230,14 @@ export default function Plan() {
               {rows.filter((t) => t.blocked).length} Blocked
             </button>
           </div>
-          <section className="panel">
-            <h2>{editions[f].name} implementation</h2>
+
             <div className="v7-summary">
               <a href="#engagement-tickets">{parents.filter(t=>t.finished&&rows.filter(x=>x.packageId===t.id).every(x=>x.finished)).length} / {parents.length} packages complete</a>
               <a href="#plan-workload">{num(sum("planned"))} h allocated · {sum("hours")} h declared for week of {week}{work.some(w=>!w.known)?" · incomplete capacity":""}</a>
               <a href="#plan-timeline">{delta===null?"No baseline":delta===0?"On baseline":Math.abs(delta)+" days "+(delta>0?"late":"early")} · finish variance</a>
               <a href="#plan-timeline">{total("estimate")?Math.round(earned*100/total("estimate"))+"%":"Unknown"} · effort-weighted progress</a>
             </div>
+            <details><summary>Delivery indicators · {now}</summary>
             <p>{p.demo ? "Scenario" : "As of"} · {now}. Active tickets only. Each ticket carries its own effort. A milestone uses zero hours.</p>
             <nav className="line" aria-label="Delivery indicators">
               <button onClick={()=>selectFlag("Delivered")}>{rows.filter(t=>t.finished).length} / {rows.length} delivered</button>
@@ -248,137 +247,13 @@ export default function Plan() {
               <a className="external" href="#plan-timeline">Timeline</a>
               <a className="external" href="#plan-workload">Workload</a>
             </nav>
-            <p>Baseline finish · {forecast(model.baseline)||"Unknown"} · Latest actual or scheduled finish · {forecast(rows)||"Unknown"}</p>
+            <p>Baseline finish · {forecast(model.baseline)||"Unknown"} · Latest actual or scheduled finish · {forecast(rows)||"Unknown"}</p></details>
           </section>
-          <details className="panel" open={!model.objective}>
-            <summary>
-              Project charter ·{" "}
-              {model.objective || "Define objectives and constraints"}
-            </summary>
-            <div className="formgrid">
-              {(["objective", "lead", "sponsor", "constraints"] as const).map(
-                (k) => (
-                  <Field
-                    key={k}
-                    name={
-                      k === "constraints"
-                        ? "Constraints and budget assumptions"
-                        : k
-                    }
-                    value={model[k]}
-                    set={(x) => commit({ ...model, [k]: x })}
-                  />
-                ),
-              )}
-            </div>
-          </details>
-          <section className="panel">
-            <div className="line spread">
-              <h2 id="engagement-tickets" tabIndex={-1}>
-                Engagement tickets
-              </h2>
-              <label>
-                Search tickets
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => search(e.target.value)}
-                />
-              </label>
-              <button
-                onClick={() => {
-                  selectFlag("");
-                }}
-              >
-                All tickets
-              </button>
-            </div>
-            <nav className="phase-strip" aria-label="Work packages">
-              {parents.map((t) => (
-                <button
-                  key={t.id}
-                  aria-pressed={phase === t.id}
-                  onClick={() => filter(phase === t.id ? "" : t.id)}
-                >
-                  {t.title} · {t.percent}%<br />
-                  <small>
-                    {t.owner || "Unassigned"} · {t.start} → {t.end} ·{" "}
-                    {rows.filter((c) => c.packageId === t.id).length} linked
-                  </small>
-                </button>
-              ))}
-            </nav>
-            <p role="status">
-              {displayed.length} of {rows.length} tickets {flag && " · " + flag}{" "}
-              {phase && " · " + phase}. The timeline and workload include all
-              active tickets.
-            </p>
-            {phase && <div className="note">
-              <strong>{parents.find(t=>t.id===phase)?.deliverable || "Output pending"}</strong>
-              <p>{parents.find(t=>t.id===phase)?.acceptance || "Define acceptance criteria in this package."}</p>
-            </div>}
-            <div className="ticket-board">
-              {["Backlog", "In progress", "Blocked", "Delivered"].map(
-                (label, j) => (
-                  <div key={label}>
-                    <h3>{label}</h3>
-                    {displayed
-                      .filter(
-                        (t) =>
-                          (t.blocked
-                            ? 2
-                            : t.finished
-                              ? 3
-                              : t.percent
-                                ? 1
-                                : 0) === j,
-                      )
-                      .map((t) => (
-                        <button key={t.id} onClick={() => D(t)}>
-                          <small>
-                            {t.id} · {t.priority || "Priority unset"}
-                          </small>
-                          <b>{t.title}</b>
-                          {t.owner || "Unassigned"} · {t.estimate} h
-                          {!t.finished && t.end < now ? " · Overdue" : ""}
-                        </button>
-                      ))}
-                  </div>
-                ),
-              )}
-            </div>
-            <details>
-              <summary>
-                Ticket history · {model.changes?.length || 0} changes ·{" "}
-                {model.archived?.length || 0} archived
-              </summary>
-              {model.archived?.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() =>
-                    commit({
-                      ...model,
-                      tasks: [...rows, t],
-                      archived: model.archived?.filter((a) => a.id !== t.id),
-                    })
-                  }
-                >
-                  Restore {t.title}
-                </button>
-              ))}
-              {model.changes
-                ?.slice()
-                .reverse()
-                .map(({ at, kind, prior }, i) => (
-                  <p key={i}>
-                    {at.slice(0, 16)} · {kind} · {prior.id} · {prior.title} ·{" "}
-                    {prior.owner} · {prior.start} → {prior.end} ·{" "}
-                    {prior.percent}% · {prior.notes}
-                  </p>
-                ))}
-            </details>
-          </section>
-          <section className="panel">
+          <nav className="line" aria-label="Plan sections">
+            <a href="#plan-timeline">Timeline</a><a href="#engagement-tickets">Tickets</a><a href="#plan-workload">Resources</a>
+            <a href={link("roadmap")}>Costs · {p.programmeFinance?p.programmeFinance.currency+" "+num(total("actual")*p.programmeFinance.rate)+" modelled labour":"Rate unavailable"}</a>
+          </nav>
+          <section className="panel" id="plan-schedule">
             <div className="line spread">
               <h2 id="plan-timeline">Delivery timeline</h2>
               <Field
@@ -630,6 +505,134 @@ export default function Plan() {
               Capture baseline
             </button>
           </section>
+          <details className="panel" open={!model.objective}>
+            <summary>
+              Project charter ·{" "}
+              {model.objective || "Define objectives and constraints"}
+            </summary>
+            <div className="formgrid">
+              {(["objective", "lead", "sponsor", "constraints"] as const).map(
+                (k) => (
+                  <Field
+                    key={k}
+                    name={
+                      k === "constraints"
+                        ? "Constraints and budget assumptions"
+                        : k
+                    }
+                    value={model[k]}
+                    set={(x) => commit({ ...model, [k]: x })}
+                  />
+                ),
+              )}
+            </div>
+          </details>
+          <section className="panel">
+            <div className="line spread">
+              <h2 id="engagement-tickets" tabIndex={-1}>
+                Engagement tickets
+              </h2>
+              <label>
+                Search tickets
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => search(e.target.value)}
+                />
+              </label>
+              <button
+                onClick={() => {
+                  selectFlag("");
+                }}
+              >
+                All tickets
+              </button>
+            </div>
+            <nav className="phase-strip" aria-label="Work packages">
+              {parents.map((t) => (
+                <button
+                  key={t.id}
+                  aria-pressed={phase === t.id}
+                  onClick={() => filter(phase === t.id ? "" : t.id)}
+                >
+                  {t.title} · {t.percent}%<br />
+                  <small>
+                    {t.owner || "Unassigned"} · {t.start} → {t.end} ·{" "}
+                    {rows.filter((c) => c.packageId === t.id).length} linked
+                  </small>
+                </button>
+              ))}
+            </nav>
+            <p role="status">
+              {displayed.length} of {rows.length} tickets {flag && " · " + flag}{" "}
+              {phase && " · " + phase}. The timeline and workload include all
+              active tickets.
+            </p>
+            {phase && <div className="note">
+              <strong>{parents.find(t=>t.id===phase)?.deliverable || "Output pending"}</strong>
+              <p>{parents.find(t=>t.id===phase)?.acceptance || "Define acceptance criteria in this package."}</p>
+            </div>}
+            <div className="ticket-board">
+              {["Backlog", "In progress", "Blocked", "Delivered"].map(
+                (label, j) => (
+                  <div key={label}>
+                    <h3>{label}</h3>
+                    {displayed
+                      .filter(
+                        (t) =>
+                          (t.blocked
+                            ? 2
+                            : t.finished
+                              ? 3
+                              : t.percent
+                                ? 1
+                                : 0) === j,
+                      )
+                      .map((t) => (
+                        <button key={t.id} onClick={() => D(t)}>
+                          <small>
+                            {t.id} · {t.priority || "Priority unset"}
+                          </small>
+                          <b>{t.title}</b>
+                          {t.owner || "Unassigned"} · {t.estimate} h
+                          {!t.finished && t.end < now ? " · Overdue" : ""}
+                        </button>
+                      ))}
+                  </div>
+                ),
+              )}
+            </div>
+            <details>
+              <summary>
+                Ticket history · {model.changes?.length || 0} changes ·{" "}
+                {model.archived?.length || 0} archived
+              </summary>
+              {model.archived?.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() =>
+                    commit({
+                      ...model,
+                      tasks: [...rows, t],
+                      archived: model.archived?.filter((a) => a.id !== t.id),
+                    })
+                  }
+                >
+                  Restore {t.title}
+                </button>
+              ))}
+              {model.changes
+                ?.slice()
+                .reverse()
+                .map(({ at, kind, prior }, i) => (
+                  <p key={i}>
+                    {at.slice(0, 16)} · {kind} · {prior.id} · {prior.title} ·{" "}
+                    {prior.owner} · {prior.start} → {prior.end} ·{" "}
+                    {prior.percent}% · {prior.notes}
+                  </p>
+                ))}
+            </details>
+          </section>
           {draft && (
             <dialog
               className="finding-drawer"
@@ -841,16 +844,6 @@ export default function Plan() {
             ))}
           </section>
         </>
-      )}
-      {!model && !p.caseDate && (
-        <section className="panel">
-          <h2>Related implementation tools</h2>
-          <p>
-            The separate schedule below tracks corrective delivery. It does not
-            affect engagement workload.
-          </p>
-          <Planner />
-        </section>
       )}
     </>
   );

@@ -322,6 +322,11 @@ export default function Guardian() {
                 Tap a landmark to travel and inspect. Use arrows or WASD to
                 move, then E to interact.
               </p>
+              {!paused && g.clues.length<3 && <section>
+                <strong>Step 1 · Inspect three clues</strong>
+                <p>Choose a location below to move there and read its record. Then use the evidence to decide what happened, protect the service and explain your choice. You can retry without losing clues.</p>
+                <div className="tour-badges">{sites.map((t,j)=><button key={j} onClick={()=>visit(j)}>{t.lit?"✓ Read again":"Inspect clue "+(j+1)} · {t.label}</button>)}</div>
+              </section>}
               {near && !paused && (
                 <button onClick={() => visit(+near.id)}>
                   Inspect {near.label}

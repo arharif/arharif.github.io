@@ -111,24 +111,12 @@ export default function Reading() {
           ))}
         </div>
         <aside className="panel">
-          <h2>Specialist tools</h2>
+          <h2>Project tools</h2>
           {Object.entries({
-            graph: "Knowledge graph",
-            governance: "Governance radar",
-            experiment: "AI experiment",
-            flow: "Data flow map",
-            assurance: "Assurance Studio",
-            atlas: "Control Atlas",
-            ...(isEnterpriseFramework(f)
-              ? { workpapers: "Practitioner workpapers" }
-              : {}),
-            planner: "Detailed planning",
-            profile: "Advanced assessment",
-          }).map(([k, n]) => (
-            <a key={k} className="external" href={classic(k)}>
-              {n} <ArrowRight />
-            </a>
-          ))}
+            scope:"Scope and assets", assess:"Assessment", evidence:"Evidence register",
+            risks:"Risk register", plan:"Implementation plan", roadmap:"Roadmap", board:"Boardroom",
+            ...(isEnterpriseFramework(f)?{"tool-workpapers":"Practitioner workpapers"}:{})
+          }).map(([k,n])=><a key={k} className="external" href={link(k)}>{n} <ArrowRight/></a>)}
           <a className="external" href={link("learn")}>
             Framework course
           </a>

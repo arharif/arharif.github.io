@@ -129,6 +129,7 @@ export function ThemeSwitcher({
                   style={{ background: themeSwatch(id) }}
                 />
                 
+                <span>{label}</span>
                 {id === mode && (
                   <Check
                     className="swatch-check"

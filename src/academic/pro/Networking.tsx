@@ -25,7 +25,7 @@ function restore(): Session {
   const valid = (i: number, c: Config) =>
     Number.isInteger(i) &&
     !!modules[i] &&
-    modules[i][3].every(
+    (Object.keys(controls) as (keyof Config)[]).every(
       (k) =>
         Number.isInteger(c[k]) && c[k] >= 0 && c[k] < controls[k].length - 1,
     );

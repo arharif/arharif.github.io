@@ -51,74 +51,31 @@ for (const [index, f] of frameworkIds.entries())
     await click("Replay guide");
     await expect(guide).toContainText("Stage 1 of 8");
   });
-test("Independent appearance and isolated 2048", async ({ page }) => {
+test("Independent appearance and retired puzzle", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ["/world-tour/", "/games/"]) {
     await page.goto(route);
     await expect(page.locator("html")).toHaveAttribute("data-arcade", "true");
     await expect(page.locator(".palette-picker")).toHaveCount(0);
   }
-  await page.getByRole("button", { name: "Play 2048", exact: true }).click();
-  await expect(page.getByText(/This game has been retired/)).toHaveCount(0);
-  const puzzle = page.frameLocator('iframe[title="2048 puzzle"]');
-  await expect(puzzle.locator(".tile")).toHaveCount(2);
-  await puzzle.locator(".game-container").click();
-  for (const key of ["ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight"])
-    await page.keyboard.press(key);
-  const key = "x1:arcade:2048:v1";
-  await expect
-    .poll(() => page.evaluate((k) => localStorage.getItem(k), key))
-    .toBeTruthy();
-  const stored = await page.evaluate((k) => localStorage.getItem(k), key);
-  await page.reload();
-  await expect(puzzle.locator(".tile").first()).toBeVisible();
-  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toEqual(
-    stored,
-  );
-  expect(
-    await puzzle.locator("body").evaluate(() => {
-      try {
-        return !!parent.localStorage;
-      } catch {
-        return false;
-      }
-    }),
-  ).toBe(false);
-  await puzzle.getByText("New Game").click();
-  await expect(puzzle.locator(".tile")).toHaveCount(2);
-  await page.getByText("Close game").click();
-  await expect(page.locator(".open-puzzle")).toHaveCount(0);
+  await page.getByRole("button",{name:"Arcade settings"}).click();
+  await expect(page.getByLabel("Arcade appearance").locator("option")).toHaveText(["Classic","Summer Lounge"]);
+  await page.goto("/games/?game=2048");
+  await expect(page.getByText(/This game has been retired/)).toBeVisible();
+  await expect(page.locator("iframe")).toHaveCount(0);
 });
-test("Safeguards · assign, retest, restore and undo", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 880 });
-  await page.goto("/x1-academic/?desk=basics");
-  const panel = page.locator(".control-bench");
-  const run = panel.getByText("Test safeguards");
-  await run.click();
-  await expect(panel.getByRole("status").last()).toContainText("0 of 3");
-  for (const [i, name] of [
-    "Access expiry",
-    "Restore rehearsal",
-    "Source heartbeat",
-  ].entries()) {
-    await panel.getByRole("button", { name, exact: true }).press("Enter");
-    const asset = panel.locator("article").nth(i);
-    await asset.getByRole("button").press("Enter");
-    await asset.getByRole("slider").press("Home");
-  }
-  await run.click();
-  await expect(panel.getByRole("status").last()).toContainText("3 of 3");
-  await page.reload();
-  await run.click();
-  await expect(panel.getByRole("status").last()).toContainText("3 of 3");
-  page.once("dialog", (d) => d.accept());
-  await panel.getByText("Reset safeguards").click();
-  await run.click();
-  await expect(panel.getByRole("status").last()).toContainText("0 of 3");
-  await panel.getByText("Undo assignment or setting").click();
-  await run.click();
-  await expect(panel.getByRole("status").last()).toContainText("3 of 3");
-});
+test("Safeguards redirect preserves historical checkpoints for download",async({page})=>{
+  await page.goto("/")
+  await page.evaluate(()=>localStorage.setItem("x1:short-labs:1","old work"))
+  await page.goto("/x1-academic/?desk=basics")
+  await expect(page.locator(".challenge")).toContainText("Control Fundamentals")
+  await page.goto("/x1-academic/?desk=workspaces")
+  await page.getByText("Download earlier learning records").click()
+  const ready=page.waitForEvent("download")
+  await page.getByText("Export learning archive").click()
+  const raw=await (await import("node:fs/promises")).readFile(await (await ready).path(),"utf8")
+  expect(JSON.parse(raw).records).toContainEqual({key:"x1:short-labs:1",raw:"old work"})
+})
 test("Portfolio edits and residual distribution use saved records", async ({
   page,
 }) => {
@@ -207,9 +164,9 @@ for (const f of frameworkIds)
     async ({ page }) => {
       await page.goto("/x1-academic/report?standard=" + f);
       await expect(page).toHaveURL(
-        new RegExp("standard=" + f + "&desk=tool-executive&mode=work"),
+        new RegExp("standard=" + f + "&desk=board&mode=work"),
       );
-      await expect(page.locator(".xpro .view-executive")).toBeVisible();
+      await expect(page.locator(".xpro .board-mode")).toBeVisible();
     },
   );
 

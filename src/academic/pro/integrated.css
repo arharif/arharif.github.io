@@ -280,3 +280,20 @@
 .xpro .portfolio-v7 [data-delivery]{border-inline-start:5px solid var(--accent);padding:.65rem}
 .xpro .portfolio-v7 [data-delivery=blocked]{border-color:#b64732}
 .xpro .portfolio-v7 [data-delivery=closed]{border-color:#248966}
+.xpro .human-entry{display:grid;grid-template-columns:1fr 1.25fr;align-items:center;overflow:hidden;border:1px solid var(--x1-fine-line);border-radius:18px;background:var(--x1-surface);margin-bottom:18px}
+.xpro .human-entry div{padding:clamp(20px,3.2vw,56px)}
+.xpro .human-entry h1{font-size:clamp(2rem,3.6vw,4.6rem);line-height:1.04;letter-spacing:-.05em;margin:.4em 0}
+.xpro .human-entry img{width:100%;height:100%;min-height:260px;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 25%)}
+.xpro .front-doors{margin-bottom:22px}
+@media(max-width:900px){.xpro .human-entry{grid-template-columns:minmax(0,1fr)}.xpro .human-entry img{min-height:0;max-height:220px;mask-image:linear-gradient(transparent,#000 23%)}}
+.xpro .fund-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px;margin:14px 0}
+.xpro .fund-grid progress{display:block;width:100%;height:12px;accent-color:var(--x1-accent);margin-bottom:10px}
+.xpro .fund-grid>div>div:nth-child(2) progress{accent-color:var(--x1-secondary)}
+.xpro .fund-grid .projection{border-inline-start:3px dashed var(--x1-secondary);padding-left:10px}
+.xpro .funds details{margin-block:12px}
+.xpro .funds td{white-space:normal;min-width:125px}
+.xpro .funds .register-scroll,.xpro #plan-schedule .register-scroll{max-height:480px;overflow:auto}
+.xpro .funds[aria-label="Programme finance"] .v7-summary strong {font-variant-numeric:tabular-nums}
+.xpro .portfolio-v7 .delivery-lanes td a[data-delivery]{border-left:4px solid var(--x1-accent)}
+.xpro .portfolio-v7 .delivery-lanes td a[data-delivery=blocked]{border-color:#dc473d}
+.xpro .portfolio-v7 .delivery-lanes td a[data-delivery=closed]{border-color:#189d75}

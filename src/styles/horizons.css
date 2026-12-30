@@ -1,0 +1,22 @@
+:root[data-palette=chromatic-studio]{--horizon:radial-gradient(circle at 87% 21%,#9f7bed 0 7%,transparent 7.1%),conic-gradient(from 90deg at 86% 35%,#6ce3bf 0 12.5%,transparent 0),radial-gradient(circle at 78% 37%,#fae468 0 3%,transparent 3.1%),linear-gradient(123deg,#101014 60%,#25274d)}
+:root[data-palette=dune-horizon]{--horizon:url(/art/horizons/dune.webp)}
+:root[data-palette=lunar-neutral]{--horizon:url(/art/horizons/lunar.webp)}
+:root[data-palette=indigo-noir]{--horizon:url(/art/horizons/indigo.webp)}
+:root[data-palette=aurora-intelligence]{--horizon:url(/art/horizons/aurora.webp)}
+:root[data-palette=human-ai]{--horizon:url(/art/horizons/human.webp)}
+:root:is([data-palette=chromatic-studio],[data-palette=dune-horizon],[data-palette=indigo-noir],[data-palette=lunar-neutral],[data-palette=aurora-intelligence],[data-palette=human-ai]):not([data-arcade]) {
+ background-image:var(--horizon);background-position:center;background-size:cover;background-attachment:fixed;
+ & body,& .xpro,& .xpro .surface{background:transparent}
+ & .xpro .surface main{background:color-mix(in srgb,var(--x1-bg) 88%,transparent)}
+ & .gateway-hero,& .footer-inline,& .universe-shell:not([data-page="/"])>main>*{
+  background:color-mix(in srgb,var(--x1-bg) 94%,transparent);padding:clamp(12px,1.35vw,20px);border-radius:14px}
+ & .gateway-hero{max-width:850px;margin:0 auto 1.5rem}
+ & .universe-shell .uni-nav,& .xpro .rail,& .xpro .surface>header{
+ background:var(--x1-surface)!important;border-bottom:2px solid var(--x1-accent);color:var(--x1-text)}
+ & .uni-nav .x1-mark.universe-mark{background:var(--x1-accent)!important;color:var(--x1-bg)!important}
+ & .uni-nav .x1-mark .mark-word{color:inherit!important}
+}
+:root[data-palette] .palette-picker .palette-menu{display:grid;grid-template-columns:1fr;min-width:228px;width:max-content;max-height:min(72dvh,530px);overflow:auto;background:var(--x1-surface);padding:8px;gap:3px;border-radius:16px}
+:root[data-palette] .palette-picker .palette-menu button{display:flex;justify-content:flex-start;align-items:center;text-align:left;gap:10px;color:var(--x1-text);width:100%;height:auto;min-height:40px;padding:5px 9px;border-radius:9px;font:550 14px Inter,sans-serif}
+:root[data-palette] .palette-menu .theme-swatch{width:26px;height:26px;position:relative;flex:none}
+:root[data-palette] .palette-menu button:is(:hover,:focus-visible,[aria-checked=true]){background:color-mix(in srgb,var(--x1-accent) 12%,var(--x1-surface))}

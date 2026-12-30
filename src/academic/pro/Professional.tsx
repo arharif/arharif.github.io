@@ -30,14 +30,8 @@ import { useTheme, useTone } from "@/lib/theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { useDesk, route, Tabs, label, work, base, url } from "./shared";
 import { Home, Catalogue, Learn, Workspaces } from "./Library";
-const Assessment = lazy(() =>
-  import("./Workspace").then((m) => ({ default: m.Assessment })),
-);
 const Scope = lazy(() =>
   import("./Workspace").then((m) => ({ default: m.Scope })),
-);
-const Dashboard = lazy(() =>
-  import("./Workspace").then((m) => ({ default: m.Dashboard })),
 );
 const Risks = lazy(() =>
   import("./Workspace").then((m) => ({ default: m.Risks })),
@@ -48,31 +42,13 @@ const Evidence = lazy(() =>
 );
 const Reading = lazy(() => import("./Reading"));
 const Labs = lazy(() => import("./Labs").then((m) => ({ default: m.Labs })));
-const Sandbox = lazy(() =>
-  import("./Labs").then((m) => ({ default: m.Sandbox })),
-);
-
 import "./professional.css";
 import "./practice.css";
 import "./sovereign.css";
 import "./integrated.css";
-const Executive = lazy(() =>
-  import("./Executive").then((m) => ({ default: m.Executive })),
-);
-const Twins = lazy(() => import("./Twins").then((m) => ({ default: m.Twins })));
-const Crisis = lazy(() =>
-  import("./Crisis").then((m) => ({ default: m.Crisis })),
-);
-const Planner = lazy(() =>
-  import("./Planner").then((m) => ({ default: m.Planner })),
-);
-const Studios = lazy(() => import("../../astra/Studios"));
+import "./challenges.css";
 const views = {
-  "threat-model": Studios,
-  oversight: Studios,
   board: lazy(() => import("./Board")),
-  academy: lazy(() => import("./Academy")),
-  executive: Executive,
   home: Home,
   frameworks: Catalogue,
   learn: Learn,
@@ -81,25 +57,16 @@ const views = {
   resources: Reading,
   search: Reading,
   scope: Scope,
-  ratings: Assessment,
   assess: lazy(() => import("./Findings")),
   roadmap: lazy(() =>
     import("./ExecutiveDashboard").then((m) => ({ default: m.Roadmap })),
   ),
-  maturity: Dashboard,
-  monitor: Dashboard,
   risks: Risks,
   evidence: Evidence,
   plan: lazy(() => import("./Plan")),
-  delivery: Planner,
-  implement: Planner,
-  twins: Twins,
-  network: Sandbox,
-  basics: Sandbox,
-  crisis: Crisis,
 };
-const nav = ["home", "frameworks", "workspaces", "labs", "resources"];
-const Tools = lazy(() => import("./Tools"));
+const nav = ["home", "frameworks", "labs", "workspaces"];
+const Workpapers = lazy(() => import("../enterprise/Practice"));
 export default function Professional({
   children,
 }: {
@@ -204,7 +171,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
       </a>
       <nav aria-label="Main">
         {nav.map((d, i) => {
-          const Icon = [House, Layers, Folder, FlaskConical, BookOpen][i];
+          const Icon = [House, Layers, FlaskConical, Folder, BookOpen][i];
           return (
             <a
               key={d}
@@ -224,7 +191,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
       <div className="rail-extras">
         <Link to="/insights-innovation">X1 Insights</Link>
         <Link to="/games">X1 Arcade</Link>
-        <Link to="/trust/">Trust Centre</Link>
+
         {desk === "home" && <ReplayIntroduction />}
       </div>
       <a className="universe" href="/">
@@ -267,6 +234,11 @@ function Frame({ children }: { children?: React.ReactNode }) {
         </section>
       );
   useEffect(() => {
+    if (workspace && (p.demo || p.identity && persistence==="Saved on this device") && location.search && persistence!=="Restore failed"){
+      const params=new URLSearchParams(location.search);
+      for(const k of Array.from(params.keys()))if(!["mode","desk","standard","engagement","case","item"].includes(k))params.delete(k);
+      safeStorage.set("x1:resume:1",base+"?"+params);
+    }
     if (location.pathname.startsWith("/x1-academic/course/") && !location.search) {
       document.title=names[f]+" course · X1 Academic";
       return;
@@ -291,7 +263,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
       .querySelector(".xpro .tabs [aria-current]")
       ?.scrollIntoView({ block: "nearest", inline: "center" });
     if(!window.location.hash) window.scrollTo(0, 0);
-  }, [desk]);
+  }, [desk,persistence]);
   return (
     <div
       onClick={(e) => {
@@ -450,25 +422,6 @@ function Frame({ children }: { children?: React.ReactNode }) {
                             Practitioner workpapers
                           </a>
                         )}
-                        {[
-                          "ratings",
-                          "maturity",
-                          "delivery",
-                          "implement",
-                          "monitor",
-                        ].map((t, i) => (
-                          <a href={link(t)} key={t}>
-                            {
-                              [
-                                "Planning ratings",
-                                "Planning gaps",
-                                "Schedule",
-                                "Implementation",
-                                "Monitoring",
-                              ][i]
-                            }
-                          </a>
-                        ))}
                       </nav>
                       <label>
                         Import matching project
@@ -598,8 +551,8 @@ function Frame({ children }: { children?: React.ReactNode }) {
             fallback={<p role="status">Opening {label(desk)}…</p>}
           >
             {children ??
-              (desk.startsWith("tool-") && work.includes(desk) ? (
-                <Tools />
+              (desk==="tool-workpapers" ? (
+                <Workpapers />
               ) : (
                 <Page />
               ))}

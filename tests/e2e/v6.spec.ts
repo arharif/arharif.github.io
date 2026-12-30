@@ -6,7 +6,8 @@ test.use({reducedMotion:"reduce"});
 test("Gateway retains three destinations and disclosures remain available",async({page})=>{
   await page.goto("/");
   await expect(page.locator(".destinations h2")).toHaveText(["X1 Academic","X1 Insights & Innovation","X1 Arcade"]);
-  await expect(page.locator('footer a[href="/trust/"]')).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"Trust Centre",exact:true})).toHaveCount(0);
+  await expect(page.locator('footer a[href="/trust/"]')).toHaveText("Privacy & security");
   await page.goto("/about-x1/");
   await expect(page.locator('footer a[href="/trust/"]')).toHaveCount(1);
   await page.locator('footer a[href="/trust/"]').click();

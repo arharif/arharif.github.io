@@ -79,8 +79,6 @@ for (const mode of ["2d", "3d"])
     );
 for (const route of [
   "/world-tour/",
-  "/x1-academic/?desk=oversight",
-  "/x1-academic/?desk=threat-model",
 ])
   test("Graphics loss and retry " + route, async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "Dedicated WebGL 2 runner");
@@ -105,3 +103,16 @@ for (const route of [
       await expect(page.locator(".volume-host canvas")).toHaveCount(1);
     }
   });
+
+for(const id of ["oversight","threat-model"])test("Accessible simulation with graphics unavailable · "+id,async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(HTMLCanvasElement.prototype,"getContext",{value:()=>null}))
+  await page.goto("/x1-academic/?desk="+id)
+  await expect(page).toHaveURL(new RegExp("desk=labs&item="+id))
+  const lab=page.locator(".challenge")
+  await expect(lab.locator("canvas")).toHaveCount(0)
+  await lab.getByRole("button",{name:"Validate step 1"}).press("Enter")
+  await expect(lab.getByRole("status")).toContainText("Retry")
+  await lab.getByRole("combobox").first().selectOption("1")
+  await page.reload()
+  await expect(lab.getByRole("combobox").first()).toHaveValue("1")
+})
