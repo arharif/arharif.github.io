@@ -877,7 +877,7 @@ export function GamesHub() {
           }}
         />
       )}
-      {query.has("game") && !selected && !cyber && (
+      {query.has("game") && query.get("game") !== "2048" && !selected && !cyber && (
         <p role="status">
           This game has been retired. Choose another game from the catalogue.
         </p>

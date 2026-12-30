@@ -119,6 +119,9 @@ export const catalog = info.map(([key, name, category, index]) => {
     cover: "/art/arcade/playverse/" + (mission || key) + ".webp",
   };
 });
+// The campaign is a separate destination. Embedded games do not enter the daily rotation.
+export const embeddedGames = ["2048"] as const;
+export const gameCount = catalog.filter(c => c.key !== "world-campaign").length + embeddedGames.length;
 export type Entry = (typeof catalog)[number];
 export const item = (key: string) => catalog.find((c) => c.key === key);
 export const normalize = (s: string) =>

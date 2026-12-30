@@ -1,3 +1,4 @@
+import {ProjectBoard} from "./ProjectBoard";
 import {referenceDay} from "./referenceDay.ts";
 import { useState } from "react";
 import { useDesk } from "./shared";
@@ -71,7 +72,7 @@ export function Programme() {
           : ">24 h"
       : "Unknown";
   const unresolved=visible.filter(a=>a.open);
-  const blocked=new Set(unresolved.filter(a=>a.v.blocked==="Yes"&&a.v.deliveryProject).map(a=>JSON.stringify(grouping(a))));
+  const blocked=new Set(unresolved.filter(a=>(a.v.blocked==="Yes"||a.v.projectStatus==="Blocked")&&a.v.deliveryProject).map(a=>JSON.stringify(grouping(a))));
   const stakes=visible.filter(a=>a.v.investment?.trim());
   const owners=[...new Set(unresolved.map(a=>a.v.owner||""))];
   return (
@@ -121,6 +122,7 @@ export function Programme() {
         <strong>{visible.length-unresolved.length} / {visible.length} validated closures</strong>
       </div>
       <p>Milestones validated · {visible.filter(a=>a.v.milestone&&!a.open).length} of {visible.filter(a=>a.v.milestone).length}. Independent assurance is outside this exercise.</p>
+      <ProjectBoard actions={actions} visible={visible} l={l}/>
       <details><summary>Workload and investment · {stakes.length} estimates entered</summary>
       {owners.map(o=>{
         const items=unresolved.filter(a=>(a.v.owner||"")===o),known=items.filter(a=>bucket(a.v.effort)!=="Unknown");

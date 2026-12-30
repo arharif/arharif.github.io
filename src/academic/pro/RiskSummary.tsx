@@ -30,16 +30,32 @@ export function RiskSummary() {
           .map((c) => c.trim())
           .includes(a.id),
     );
+  const [angleName, field] = {
+    "nist-csf-2": ["Target outcome", "target"],
+    "iso-27001": ["SoA implementation", "implementation"],
+    "pci-dss": ["Requirement result", "finding"],
+    "nist-800-53": ["Assessment method", "method"],
+    dora: ["ICT provider", "supplier"],
+    gdpr: ["Impact assessment", "dpia"],
+    "eu-ai-act": ["AI classification", "class"],
+    "nist-ai-rmf": ["Evaluation metric", "metric"],
+    "iso-22301": ["Recovery objective (min)", "rto"],
+    itgc: ["Operating effectiveness", "operation"],
+    "soc-2": ["Evidence start", "from"],
+  }[report.f];
+  const links = new Map(open.map((r) => [r, refs(r)]));
   const dimension = (r: RiskRecord) =>
-    (by === "Service"
-      ? r.asset
-      : by === "Accountability"
-        ? r.owner
-        : by === "Treatment"
-          ? r.status
-          : by === "Framework group"
-            ? refs(r)[0]?.group
-            : band(residualScore(r))) || "Unassigned";
+    (by === angleName
+      ? links.get(r)?.[0]?.v[field]
+      : by === "Service"
+        ? r.asset
+        : by === "Accountability"
+          ? r.owner
+          : by === "Treatment"
+            ? r.status
+            : by === "Framework group"
+              ? links.get(r)?.[0]?.group
+              : band(residualScore(r))) || "Unassigned";
   const groups = Array.from(new Set(open.map(dimension)));
   let angle = 0;
   const bands = ["Critical", "High", "Medium", "Low"];
@@ -124,15 +140,17 @@ export function RiskSummary() {
                   "Accountability",
                   "Treatment",
                   "Framework group",
+                  angleName,
                 ].map((k) => (
                   <option key={k}>{k}</option>
                 ))}
               </select>
             </label>
-            {by === "Framework group" && (
+            {(by === "Framework group" || by === angleName) && (
               <p>
-                First linked {report.m.title} group in register order. Unlinked
-                risks are unassigned.
+                Uses the first linked {report.m.title} record in register order,
+                including drafts. Missing values and unlinked risks are
+                unassigned.
               </p>
             )}
             <div className="line">
@@ -164,7 +182,7 @@ export function RiskSummary() {
                 {r.treatment || "No treatment recorded"} ·{" "}
                 {r.evidence || "No evidence reference"}
               </p>
-              {refs(r).map((a) => (
+              {links.get(r)?.map((a) => (
                 <a key={a.id} className="external" href={link("assess", a.id)}>
                   {a.id} · {a.v.reference || "Missing reference"} ·{" "}
                   {a.v.action || "No action recorded"}
