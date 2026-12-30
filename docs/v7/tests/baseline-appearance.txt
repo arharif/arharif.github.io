@@ -1,0 +1,10 @@
+Verified public revision 2c566bf8ba9f9687985920c4f0e20b1849da979c
+  ✘  2 tests/release-NFX9Wr/missions.spec.ts:4:2 › Mobile mission checkpoint network-architect (53.1s)
+    Locator:  locator('.palette-picker')
+    Expected: 0
+    Received: 1
+Verified public revision 2c566bf8ba9f9687985920c4f0e20b1849da979c
+Verified public revision 2c566bf8ba9f9687985920c4f0e20b1849da979c
+  ✓  1 tests/release-Fsmgqt/hybrid.spec.ts:32:1 › keyboard alternative and complete simulation without a WebGL context (12.5s)
+  1 passed (13.7s)
+Verified public revision 2c566bf8ba9f9687985920c4f0e20b1849da979c

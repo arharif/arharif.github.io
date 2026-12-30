@@ -658,7 +658,8 @@
     "actual": "Eleven lab cards. Office and decision activities remain available in the catalogue.",
     "status": "PASS",
     "evidence": [
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/rehearsal-extended.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -679,7 +680,8 @@
     "status": "BLOCKED",
     "evidence": [
       "tests/browser.md",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/rehearsal-extended.txt"
     ],
     "remaining": "All interactions on every device and live V7 unverified."
   },
@@ -700,7 +702,8 @@
     "status": "PASS",
     "evidence": [
       "tests/browser.md",
-      "tests/navigation.txt"
+      "tests/navigation.txt",
+      "tests/rehearsal-extended.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -722,7 +725,8 @@
     "status": "PASS",
     "evidence": [
       "tests/arcade.json",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/rehearsal-extended.txt"
     ],
     "remaining": "World catalogue check covers launch. Physical-device and rights coverage remain limited."
   },
@@ -1074,7 +1078,8 @@
       "tests/browser.md",
       "tests/chromium.txt",
       "tests/sequence.txt",
-      "tests/rehearsal.txt"
+      "tests/rehearsal.txt",
+      "tests/rehearsal-extended.txt"
     ],
     "remaining": "Final exact-head CI status documented separately."
   },
@@ -1182,7 +1187,8 @@
     "actual": "No deployed candidate available at this checkpoint.",
     "status": "BLOCKED",
     "evidence": [
-      "tests/deployment-before.json"
+      "tests/deployment-before.json",
+      "tests/rehearsal-extended.txt"
     ],
     "remaining": "Post-release checks pending."
   },

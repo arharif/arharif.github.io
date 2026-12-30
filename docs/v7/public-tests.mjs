@@ -17,6 +17,8 @@ try{
  identify()
  for(const suite of ["missions","arcade-rounds","guardian","signature","puzzle","v7-acceptance","v7-labs","v7","v5","v6","hybrid","astra"]){
  let test=readFileSync((["missions","puzzle"].includes(suite)?"docs/v7/":"tests/e2e/")+suite+".spec.ts","utf8")
+ // Pages canonicalises these document paths with a trailing slash.
+ if(sha)test=test.replace(/\.goto\("\/(games|industry-twins|evidence-passport|boardroom|crisis-room)(?=[?"])/g,'.goto("/$1/')
  if(suite==="guardian")test='import {connect} from "../../docs/v7/public-fixture"\n'+test.replace('await p.addInitScript(', 'await connect(p); await p.addInitScript(')
  writeFileSync(dir+"/"+suite+".spec.ts",test.replace('"@playwright/test"','"../../docs/v7/public-fixture"'))
  }
