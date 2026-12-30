@@ -1,0 +1,19 @@
+2026-12-30T07:33:36.093Z / 200
+Home heading Clear Thinking
+for a connected world.
+2026-12-30T07:33:36.205Z /x1-academic/?desk=frameworks 200
+Demo count, theme, noindex, Boardroom, ticket persistence, assessment, evidence and risk drill-down passed
+2026-12-30T07:33:37.838Z /x1-academic/?desk=labs 200
+2026-12-30T07:33:37.967Z /x1-academic/?desk=basics 200
+Control assignment and keyboard validation passed
+2026-12-30T07:33:38.260Z /games/ 200
+43 Arcade cards, Summer persistence, global preference, 2048 controls, sandbox and save passed
+2026-12-30T07:33:39.409Z /x1-academic/course/dora/ 200
+2026-12-30T07:33:39.508Z /insights-innovation/ 200
+2026-12-30T07:33:39.579Z /trust/ 200
+2026-12-30T07:33:39.665Z /about-x1/ 200
+2026-12-30T07:33:39.757Z /login/ 200
+2026-12-30T07:33:39.790Z /sitemap.xml 200
+2026-12-30T07:33:39.822Z /robots.txt 200
+Uncaught page errors []
+Local rehearsal passed

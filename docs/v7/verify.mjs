@@ -50,7 +50,7 @@ if(process.argv.includes('--run')){
  run("npm",["run","lint"])
  run("npm",["test"])
  run("node",["scripts/check-staging.mjs"])
- run("npx",["playwright","test","v5.spec.ts","v6.spec.ts","v7.spec.ts","v7-labs.spec.ts","refinement.spec.ts","integrated.spec.ts","universe.spec.ts","x1-elite.spec.ts"])
+ run("npx",["playwright","test","v5.spec.ts","v6.spec.ts","v7.spec.ts","v7-acceptance.spec.ts","v7-labs.spec.ts","refinement.spec.ts","integrated.spec.ts","universe.spec.ts","x1-elite.spec.ts"])
 }
 for(const state of ["PASS","FAIL","BLOCKED"]){
  const rows=data.filter(g=>g.status===state)

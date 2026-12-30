@@ -1,0 +1,3 @@
+{"scanned": 1691, "patterns": ["private signing material", "GitHub access token", "AWS access key", "Supabase secret", "API key", "credentials in URL", "JWT"], "review": [["credentials in URL", "tests/academicPolicy.test.ts"]]}
+CSP present in 107 HTML documents
+HTML documents with remote JS or CSS links 0

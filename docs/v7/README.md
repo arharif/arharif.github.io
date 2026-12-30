@@ -1,13 +1,14 @@
 # X1 Universe — V7 Definitive Product Excellence
 
-**Candidate verification · 30 December 2026**  
+**Candidate verification · 30 December 2026**
+
 [Implementation PR 163](https://github.com/arharif/arharif.github.io/pull/163) · [Candidate 7773ead](https://github.com/arharif/arharif.github.io/commit/7773ead2fdf12a4240f9a8766b9511259497dcde) · [V6 rollback commit](https://github.com/arharif/arharif.github.io/commit/2c566bf8ba9f9687985920c4f0e20b1849da979c)
 
-V7 remains under review. The last observed public version at this checkpoint was V6. This branch holds verification evidence separately to avoid changing the revision under test. No production quality score or compliance conclusion is assigned.
+The owner authorised an incremental release after green CI on 30 December 2026. The exception covers the disclosed gaps in legacy migration, courses, project and risk analysis, lab coverage, publisher checks, live account verification and manual accessibility. G53 remains failed against full acceptance. The last observed public version at this checkpoint was V6. This branch holds verification evidence separately to avoid changing the revision under test. No production quality score or compliance conclusion is assigned.
 
 ## Release decision
 
-[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 31 checks passed, 10 failed and 15 were blocked. This includes pending CI, final release and live verification. A gate marked PASS covers only its stated scope.
+[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 33 checks passed, 10 failed and 13 were blocked. This includes pending CI, final release and live verification. A gate marked PASS covers only its stated scope.
 
 [Browser evidence and failures](tests/browser.md) · [Candidate CI](https://github.com/arharif/arharif.github.io/actions/runs/52702528535) · [Publishing preflight](https://github.com/arharif/arharif.github.io/actions/runs/52702528455) · [Deployment metadata before release](tests/deployment-before.json)
 
@@ -70,11 +71,13 @@ Arcade lists the 42 previous entries including World, plus [2048 by Gabriele Cir
 
 React and TypeScript run through Vite, prerendered HTML and the existing Pages workflow. The main application, academic routes, specialist tools, game engines and export modules load separately. GitHub Pages supplies static files. Supabase and its server-side policies remain responsible for publishing. Production permissions and identities have not been changed.
 
+The [repository comparison](tests/inventory.json) covers 1,087 original and 1,107 candidate files, including 93 sitemap destinations and a static list of modules that refer to browser storage. The dependency manifests, Supabase files and deployment workflow are unchanged.
+
 Eight dashboard bookmarks across the eleven supported standards route to maintained work areas. Historical project links still open previous editors when recovery would lose functionality. Eleven disconnected Arcade source files were retired, comprising a launcher, legacy catalogue and nine unused games. No active catalogue game or storage namespace was deleted. Full historical Academic retirement, dependency cleanup and automatic migration are incomplete.
 
 For recovery, export the active workspace before importing. Under Workspaces open Recover earlier fictional projects, save the original v2 file, select the destination framework and inspect its reconciliation report. Matching references become drafts. Conflicts, ratings, schedules, historical reviews, privacy data and lab drafts remain in the original. Conversion is read-only and subject to the existing 30-day retention check. Keep originals outside the browser. Browser-local data can be lost through clearing or storage limits and is visible to other users of the same browser profile. Use fictional examples only. Arcade settings offer a separate local backup.
 
-[Unit and policy checks](tests/unit.txt) covered local PostgreSQL rules, protected source integrity, negative imports and CSV protection. [Production dependency audit](tests/dependencies.json) reported zero vulnerabilities. [Staging](tests/staging.json) found 107 HTML files, 93 canonical pages and 226 local references without missing or forbidden files. The static hosting model limits server-level header controls. The publishing preflight and synthetic identities cannot establish live email delivery, owner actions, recovery or non-owner isolation. A full external-resource and secrets review remains outstanding.
+[Unit and policy checks](tests/unit.txt) covered local PostgreSQL rules, protected source integrity, negative imports and CSV protection. [Production dependency audit](tests/dependencies.json) reported zero vulnerabilities. [Staging](tests/staging.json) found 107 HTML files, 93 canonical pages and 226 local references without missing or forbidden files. The static hosting model limits server-level header controls. The publishing preflight and synthetic identities cannot establish live email delivery, owner actions, recovery or non-owner isolation. A [pattern scan](tests/security.txt) covered 1,691 candidate source and output files. The only matching URL is a rejection fixture on example.invalid. All 107 HTML files include a CSP and none reference external JavaScript or CSS via the scanned tags. Dynamic network behaviour and server-managed headers require separate assessment.
 
 ## Accessibility, performance and discoverability
 
@@ -82,7 +85,9 @@ For recovery, export the active workspace before importing. Under Workspaces ope
 
 [Performance medians](tests/medians.csv) and [raw observations](tests/performance.json) cover three paired cold runs for four routes at two widths. The mobile run simulated 70 ms latency and 5 Mbps download. Academic subresource transfer fell from 1,768,132 to 1,478,723 bytes. Mobile median LCP on that page changed from 2,504 to 2,520 ms. The homepage held at 1,120 ms. Arcade search changed from 28 to 39 ms on mobile. The desktop lab page moved from 156 to 188 ms LCP. Timing differences are sensitive to concurrent work, small sample size and local hosting. These are lab measurements. Field INP and user percentiles were not available.
 
-Course metadata includes canonical URLs, structured data, headings, descriptions and sitemap entries. The [external link check](tests/links.json) returned 29 reachable URLs and 11 HTTP 403 responses. Publisher challenges do not establish that a URL is broken or that the current edition is correct.
+A second [48-sample run](tests/repeat.json) recorded mobile Academic at 2,444 → 2,460 ms, desktop Academic at 192 → 176 ms and desktop Labs at 140 → 148 ms. Arcade mobile filtering measured 21 → 23 ms. Academic transfers decreased in both runs. Arcade and Labs added about 1 and 9 KB in exchange for additional features. The two local samples cannot establish an improvement for real visitors.
+
+Course metadata includes canonical URLs, structured data, headings, descriptions and sitemap entries. The [external link check](tests/links.json) returned 29 reachable URLs and 11 HTTP 403 responses. [Secondary review](tests/catalogue.md) confirmed ten catalogue entries. Publisher challenges do not establish that a URL is broken or that the current edition is correct.
 
 ## Reproduce and roll back
 

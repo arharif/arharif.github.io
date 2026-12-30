@@ -16,7 +16,8 @@
     "status": "PASS",
     "evidence": [
       "README.md",
-      "tests/deployment-before.json"
+      "tests/deployment-before.json",
+      "tests/inventory.json"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -119,7 +120,8 @@
     "actual": "Eleven standard report links redirect to the maintained console.",
     "status": "FAIL",
     "evidence": [
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/inventory.json"
     ],
     "remaining": "Historical project and previous=1 routes still render previous editors."
   },
@@ -139,7 +141,8 @@
     "actual": "Read-only recovery exports matching drafts and original JSON.",
     "status": "FAIL",
     "evidence": [
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/inventory.json"
     ],
     "remaining": "Full conversion of task schedules, reviews, privacy work and lab drafts incomplete."
   },
@@ -159,7 +162,8 @@
     "actual": "Eight stages with framework and active workspace context retained.",
     "status": "PASS",
     "evidence": [
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -181,7 +185,8 @@
     "status": "PASS",
     "evidence": [
       "tests/browser.md",
-      "tests/navigation.txt"
+      "tests/navigation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -201,7 +206,8 @@
     "actual": "Browser slots separated in local tests.",
     "status": "BLOCKED",
     "evidence": [
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/sequence.txt"
     ],
     "remaining": "Two live account sessions unavailable. Shared browser storage is not confidential."
   },
@@ -306,7 +312,8 @@
     "status": "PASS",
     "evidence": [
       "README.md",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -327,7 +334,8 @@
     "status": "PASS",
     "evidence": [
       "tests/reconciliation.txt",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -348,7 +356,8 @@
     "status": "PASS",
     "evidence": [
       "tests/reconciliation.txt",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -368,7 +377,8 @@
     "actual": "Added seven hours and verified the changed planned effort in each demo.",
     "status": "PASS",
     "evidence": [
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -389,7 +399,8 @@
     "status": "PASS",
     "evidence": [
       "tests/browser.md",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -410,7 +421,8 @@
     "status": "PASS",
     "evidence": [
       "tests/browser.md",
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -430,7 +442,8 @@
     "actual": "Prior result retained for all eleven. New review pending after reload.",
     "status": "PASS",
     "evidence": [
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -450,7 +463,8 @@
     "actual": "Reconciled assessed IDs with all 793 records across demo registers.",
     "status": "PASS",
     "evidence": [
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -470,7 +484,8 @@
     "actual": "Two references on one finding counted once. Filter returned the expected record.",
     "status": "PASS",
     "evidence": [
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -491,7 +506,8 @@
     "status": "PASS",
     "evidence": [
       "tests/reconciliation.txt",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -512,7 +528,8 @@
     "status": "PASS",
     "evidence": [
       "tests/browser.md",
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -533,7 +550,8 @@
     "status": "FAIL",
     "evidence": [
       "tests/reconciliation.txt",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/sequence.txt"
     ],
     "remaining": "First linked reference used. Framework-specific impact and historical analysis incomplete."
   },
@@ -554,7 +572,8 @@
     "status": "FAIL",
     "evidence": [
       "tests/reconciliation.txt",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/sequence.txt"
     ],
     "remaining": "Projects remain linked to corrective records. Independent projects without findings unsupported."
   },
@@ -575,7 +594,8 @@
     "status": "FAIL",
     "evidence": [
       "tests/browser.md",
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "Programme-level dependency planning and independent lifecycle incomplete."
   },
@@ -596,7 +616,8 @@
     "status": "PASS",
     "evidence": [
       "tests/browser.md",
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "Shared components remain. Full reconciliation in G30."
   },
@@ -616,7 +637,8 @@
     "actual": "Eleven demo exports reconciled against selected source fields.",
     "status": "BLOCKED",
     "evidence": [
-      "tests/reconciliation.txt"
+      "tests/reconciliation.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "Exhaustive partial-state and filter combinations unverified."
   },
@@ -842,14 +864,17 @@
       23
     ],
     "location": "pages-csp.mjs and dependencies",
-    "method": "Audit dependencies and inspect build output",
-    "actual": "No reported production dependency findings. No forbidden staging files.",
-    "status": "BLOCKED",
+    "method": "Production dependency audit, sensitive string patterns, staged CSP inspection and baseline comparison",
+    "actual": "No reported production dependency issues. One credential pattern in the invalid-URL negative test uses example.invalid. All 107 staged documents include a CSP. No remote CSS or JS tags detected. Supabase sources unchanged.",
+    "status": "PASS",
     "evidence": [
       "tests/dependencies.json",
-      "tests/staging.json"
+      "tests/staging.json",
+      "tests/security.txt",
+      "security.py",
+      "tests/inventory.json"
     ],
-    "remaining": "Independent exhaustive secret and external-resource review incomplete."
+    "remaining": "Static patterns and HTML checks have limited scope. Host-level headers are controlled by Pages. See G35, G36 and G40 for unverified access boundaries."
   },
   {
     "gate": "G42",
@@ -933,7 +958,8 @@
     "actual": "Read-only comparison, conflict report and export protect unmatched data.",
     "status": "FAIL",
     "evidence": [
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/inventory.json"
     ],
     "remaining": "Lossless automatic migration unavailable across historical formats."
   },
@@ -954,7 +980,8 @@
     "status": "FAIL",
     "evidence": [
       "README.md",
-      "tests/arcade.json"
+      "tests/arcade.json",
+      "tests/inventory.json"
     ],
     "remaining": "Historical Academic components and their dependencies remain."
   },
@@ -975,7 +1002,8 @@
     "status": "PASS",
     "evidence": [
       "tests/staging.json",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/inventory.json"
     ],
     "remaining": "No further limitation recorded for this check."
   },
@@ -992,13 +1020,14 @@
     ],
     "location": "scripts/check-links.mjs",
     "method": "Request 40 resource links and inspect staging references",
-    "actual": "29 reachable, eleven HTTP 403 responses.",
+    "actual": "The link checker reported 29 reachable and 11 denied. A secondary review returned matching editions for ten ISO catalogue pages.",
     "status": "BLOCKED",
     "evidence": [
       "tests/links.json",
-      "tests/staging.json"
+      "tests/staging.json",
+      "tests/catalogue.md"
     ],
-    "remaining": "Ten ISO resources and one CISA address remain inaccessible to the URL checker."
+    "remaining": "The CISA landing page could not be confirmed. Catalogue matches do not verify all licensed content."
   },
   {
     "gate": "G49",
@@ -1013,12 +1042,15 @@
     ],
     "location": "Advisory.tsx and bench.cjs",
     "method": "Paired local navigation and search under matched conditions",
-    "actual": "48 measurements recorded. Responsive images reduced Academic bytes. Mobile Academic median LCP was 2520 ms.",
-    "status": "BLOCKED",
+    "actual": "96 local observations in two paired batches. Academic transfers fell 289409 mobile and 485397 desktop bytes. Mobile Academic median LCP increased 16 ms in both batches. Other timing differences varied. Largest measured photo 71928 bytes. Small byte increases on Labs and Arcade accompany new interactions and catalogue coverage.",
+    "status": "PASS",
     "evidence": [
-      "tests/medians.csv"
+      "tests/medians.csv",
+      "tests/performance.json",
+      "tests/repeat.json",
+      "tests/staging.json"
     ],
-    "remaining": "No field CWV. Local serving and concurrent tests affect timing."
+    "remaining": "No field CWV. Local timing varies with concurrent work. The first mobile Academic run exceeded the 2.5 s objective. No general performance gain inferred."
   },
   {
     "gate": "G50",
@@ -1033,13 +1065,16 @@
     ],
     "location": ".github/workflows/main.yml",
     "method": "Build, typecheck, stage and run browser CI",
-    "actual": "179 unit checks passed. Eight revised navigation checks passed locally.",
+    "actual": "179 unit checks passed. Full local Chromium run passed 430 and skipped 14. All eleven full guided sequences then passed separately.",
     "status": "BLOCKED",
     "evidence": [
       "tests/unit.txt",
       "tests/navigation.txt",
       "tests/staging.json",
-      "tests/browser.md"
+      "tests/browser.md",
+      "tests/chromium.txt",
+      "tests/sequence.txt",
+      "tests/rehearsal.txt"
     ],
     "remaining": "Final exact-head CI status documented separately."
   },
@@ -1060,7 +1095,8 @@
     "status": "PASS",
     "evidence": [
       "tests/reconciliation.txt",
-      "tests/unit.txt"
+      "tests/unit.txt",
+      "tests/sequence.txt"
     ],
     "remaining": "Only tested datasets and filters."
   },
@@ -1108,7 +1144,7 @@
     "evidence": [
       "README.md"
     ],
-    "remaining": "Release exception requires explicit approval."
+    "remaining": "Owner approved an incremental deployment only after successful GitHub checks on 30 December 2026. This exception does not confer full acceptance."
   },
   {
     "gate": "G54",
