@@ -1,0 +1,102 @@
+# X1 Universe — V7 Definitive Product Excellence
+
+**Candidate verification · 30 December 2026**  
+[Implementation PR 163](https://github.com/arharif/arharif.github.io/pull/163) · [Candidate 7773ead](https://github.com/arharif/arharif.github.io/commit/7773ead2fdf12a4240f9a8766b9511259497dcde) · [V6 rollback commit](https://github.com/arharif/arharif.github.io/commit/2c566bf8ba9f9687985920c4f0e20b1849da979c)
+
+V7 remains under review. The last observed public version at this checkpoint was V6. This branch holds verification evidence separately to avoid changing the revision under test. No production quality score or compliance conclusion is assigned.
+
+## Release decision
+
+[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 31 checks passed, 10 failed and 15 were blocked. This includes pending CI, final release and live verification. A gate marked PASS covers only its stated scope.
+
+[Browser evidence and failures](tests/browser.md) · [Candidate CI](https://github.com/arharif/arharif.github.io/actions/runs/52702528535) · [Publishing preflight](https://github.com/arharif/arharif.github.io/actions/runs/52702528455) · [Deployment metadata before release](tests/deployment-before.json)
+
+## Review the build
+
+| Surface | Desktop | Mobile |
+|---|---|---|
+| Imperial Gold | [1440](views/theme-3-1440.webp) | [360](views/theme-3-360.webp) |
+| Emerald Accord | [1440](views/theme-4-1440.webp) | [360](views/theme-4-360.webp) |
+| Guided Learn | [1440](views/guide-1440.webp) | [390](views/guide-390.webp) |
+| DORA portfolio | [1440](views/portfolio-1440.webp) | [390](views/portfolio-390.webp) |
+| PCI residual exposure | [1440](views/risk-1440.webp) | [390](views/risk-390.webp) |
+| CSF management view | [1440](views/executive-1440.webp) | [390](views/executive-390.webp) |
+| Arcade Classic | [1440](views/arcade-1-1440.webp) | [360](views/arcade-1-360.webp) |
+| Summer lounge | [1440](views/arcade-2-1440.webp) | [360](views/arcade-2-360.webp) |
+
+[All 24 screenshots](views/) show local builds on fictional workspaces. [Pixel comparisons](tests/pixels.csv) used uncompressed screenshots before WebP encoding. Ivory and Graphite matched V6 at both widths. Navy and Amethyst retain their earlier art. The protected homepage, About and article source manifest still passes. The homepage retains three principal links and About in navigation. Trust remains available internally.
+
+## Workflow and content
+
+The eleven public course paths use /x1-academic/course/ followed by the framework ID and a trailing slash. Primary demo links now start at Learn. The optional guide highlights work areas and stores its stage independently from findings. The assessment and evidence summaries, engagement effort totals, residual filters, project schedules and executive views read the same local records. A project can have a lead, window, delivery state and predecessor. Its validated state depends on the linked findings. Reviewers still need to review any project reassigned between initiatives.
+
+[Independent checks](tests/reconciliation.txt) compared 793 register rows, evidence text and planned and recorded effort, examined 35,555 populated workbook cells for formulas and checked coverage in 123 presentation slides across eleven exports. Each case also exercised a supplementary revision, invalid dependency, ticket recovery, residual filter, quarter and V6 compatibility. These samples do not exhaust filter combinations.
+
+| Framework | Lessons | Template phases | Register rows | Focus of the review |
+|---|---:|---:|---:|---|
+| NIST CSF 2.0 | 12 | 8 | 106 | Current and target outcomes by function, separate Tier context |
+| ISO/IEC 27001 | 8 | 7 | 102 | ISMS, applicability, implementation and audit |
+| PCI DSS | 8 | 7 | 250 | Scope, in-scope testing, payment flow and retests |
+| NIST SP 800-53 | 8 | 6 | 12 | Selected controls, tailoring and assessment methods |
+| DORA | 8 | 7 | 9 | Critical functions, providers and resilience exercises |
+| GDPR | 8 | 7 | 8 | Processing, impact assessment and safeguards |
+| EU AI Act | 8 | 6 | 8 | Role, classification and oversight |
+| NIST AI RMF | 8 | 6 | 72 | Measurements, uncertainty and monitoring |
+| ISO 22301 | 8 | 6 | 57 | Recovery objectives and observed times |
+| ITGC | 8 | 7 | 108 | Financial assertions and operating exceptions |
+| SOC 2 | 8 | 7 | 61 | Evidence windows and control readiness |
+
+Rows refer to fictional indexed samples. No assertion of complete normative scope, certification, legal compliance or independent assurance is made. Forty additional worked lessons preserve prior learning indexes. Some lessons remain concise. Several cases and layouts need more differentiation. The assistant uses a local versioned guide and cannot publish or infer an assessment result.
+
+## Labs and Arcade
+
+1. Network access validation retains ten office scenarios and adds undo.
+2. Control fundamentals adds configurable safeguard placement, limits and validation.
+3. Industry Twins retains service interruptions and alternate paths with undo.
+4. Crisis Room supports revisiting recorded decisions.
+5. Knowledge Atlas adds an asset, risk, safeguard and evidence chain.
+6. Field Missions adds three investigation files with timestamps, ordered evidence and a draft finding. Narrative review remains human.
+7. Evidence and Assurance adds record placement and reversible mappings.
+8. Decision Lab adds a six-unit staffing trade-off tied to the current queue model.
+9. Executive Boardroom retains the existing budget allocation simulator.
+10. The AI threat modelling studio retains its graph and trust controls.
+11. The oversight studio retains its simulated approval and intervention exercises.
+
+The last three engines are carried forward. Complete interaction coverage and production checks for all eleven remain open.
+
+Arcade lists the 42 previous entries including World, plus [2048 by Gabriele Cirulli](https://github.com/gabrielecirulli/2048/tree/478b6ec346e3787f589e4af751378d06ded4cbbc). The [MIT licence](../../public/arcade/2048/LICENSE.txt) and [modifications](../../public/arcade/2048/NOTICE.txt) ship with the integration. Its sandbox permits scripts without same-origin privileges. The host checks the sender, opaque origin and game state before writing a dedicated local slot. Backups include the puzzle and appearance. Older backups preserve these newer values. No Nintendo material was imported. SuperTux was not distributed because a deployable browser build and complete asset licensing were not verified. No additional imported platformer shipped.
+
+## Architecture, recovery and security
+
+React and TypeScript run through Vite, prerendered HTML and the existing Pages workflow. The main application, academic routes, specialist tools, game engines and export modules load separately. GitHub Pages supplies static files. Supabase and its server-side policies remain responsible for publishing. Production permissions and identities have not been changed.
+
+Eight dashboard bookmarks across the eleven supported standards route to maintained work areas. Historical project links still open previous editors when recovery would lose functionality. Eleven disconnected Arcade source files were retired, comprising a launcher, legacy catalogue and nine unused games. No active catalogue game or storage namespace was deleted. Full historical Academic retirement, dependency cleanup and automatic migration are incomplete.
+
+For recovery, export the active workspace before importing. Under Workspaces open Recover earlier fictional projects, save the original v2 file, select the destination framework and inspect its reconciliation report. Matching references become drafts. Conflicts, ratings, schedules, historical reviews, privacy data and lab drafts remain in the original. Conversion is read-only and subject to the existing 30-day retention check. Keep originals outside the browser. Browser-local data can be lost through clearing or storage limits and is visible to other users of the same browser profile. Use fictional examples only. Arcade settings offer a separate local backup.
+
+[Unit and policy checks](tests/unit.txt) covered local PostgreSQL rules, protected source integrity, negative imports and CSV protection. [Production dependency audit](tests/dependencies.json) reported zero vulnerabilities. [Staging](tests/staging.json) found 107 HTML files, 93 canonical pages and 226 local references without missing or forbidden files. The static hosting model limits server-level header controls. The publishing preflight and synthetic identities cannot establish live email delivery, owner actions, recovery or non-owner isolation. A full external-resource and secrets review remains outstanding.
+
+## Accessibility, performance and discoverability
+
+[Automated checks](tests/accessibility.txt) across 88 Academic screens detected no violations in the sampled tags or page width errors. [Theme checks](tests/visual.txt) cover additional pages. Neither establishes WCAG conformance. Manual assistive-technology validation is outstanding.
+
+[Performance medians](tests/medians.csv) and [raw observations](tests/performance.json) cover three paired cold runs for four routes at two widths. The mobile run simulated 70 ms latency and 5 Mbps download. Academic subresource transfer fell from 1,768,132 to 1,478,723 bytes. Mobile median LCP on that page changed from 2,504 to 2,520 ms. The homepage held at 1,120 ms. Arcade search changed from 28 to 39 ms on mobile. The desktop lab page moved from 156 to 188 ms LCP. Timing differences are sensitive to concurrent work, small sample size and local hosting. These are lab measurements. Field INP and user percentiles were not available.
+
+Course metadata includes canonical URLs, structured data, headings, descriptions and sitemap entries. The [external link check](tests/links.json) returned 29 reachable URLs and 11 HTTP 403 responses. Publisher challenges do not establish that a URL is broken or that the current edition is correct.
+
+## Reproduce and roll back
+
+Use Node 24 and a clean checkout of this evidence branch. Run the following commands from its root.
+
+```sh
+npm ci
+npm run build
+node docs/v7/verify.mjs
+npx playwright install --with-deps chromium firefox webkit
+node docs/v7/verify.mjs --run
+node docs/v7/verify.mjs --release
+```
+
+The release option exits nonzero for unresolved pre-release rows. It never publishes. For the paired comparison serve the V7 build on port 4174 and the original V6 build on 4175. Run scripts/v7/audit.cjs, scripts/v7/bench.cjs and scripts/v7/access.cjs with Node and a Playwright Chromium installation. Set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH for a custom binary.
+
+Before any release, verify the exact head, all required checks and release authority. If an approved release later fails, preserve exports, revert the merge through a reviewed revert PR against main, allow deploy.yml to republish, then verify deployment.json, content, authentication boundaries and recovery. A revert creates a new SHA. Compare its content tree with the retained baseline and verify the published SHA against the revert. Never force-push main. In the paired test the saved workspace bytes survived V7 → V6 → V7 for all eleven cases. That exercise did not perform a live rollback.

@@ -1,0 +1,1173 @@
+[
+  {
+    "gate": "G01",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Baseline",
+    "required_acceptance": "Inventory current repo and production commit/routes/themes/data/games/labs/auth and prior findings",
+    "evidence_required": "Commit and deployed metadata plus inventory",
+    "previous": "PASS",
+    "sections": [
+      3
+    ],
+    "location": "Repository and deploy.yml",
+    "method": "Compare PR 162, main and deployment.json",
+    "actual": "Live V6 SHA pinned. Inventory and rollback recorded.",
+    "status": "PASS",
+    "evidence": [
+      "README.md",
+      "tests/deployment-before.json"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G02",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Homepage",
+    "required_acceptance": "Exactly three existing principal cards and photos/headline/nav preserved; no About Me card",
+    "evidence_required": "Desktop and mobile before-after screenshots and DOM assertion",
+    "previous": "PASS",
+    "sections": [
+      4
+    ],
+    "location": "Gateway.tsx",
+    "method": "Protected checksums and browser assertions",
+    "actual": "Three principal destinations and unchanged approved images. Protected file tests passed.",
+    "status": "PASS",
+    "evidence": [
+      "tests/unit.txt",
+      "tests/pixels.csv"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G03",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Trust",
+    "required_acceptance": "Remove Universe footer Trust Centre link only; working direct route and contextual disclosures retained",
+    "evidence_required": "Footer assertion and route smoke",
+    "previous": "PASS",
+    "sections": [
+      4
+    ],
+    "location": "Gateway, Trust and About",
+    "method": "Follow disclosure links",
+    "actual": "No public homepage footer Trust link. About still opens the direct disclosure route.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G04",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Themes",
+    "required_acceptance": "Exactly six existing theme IDs names order default and persisted values; themes 1 and 6 visually preserved",
+    "evidence_required": "Token diff and visual comparisons at 360 and 1440",
+    "previous": "PASS",
+    "sections": [
+      5
+    ],
+    "location": "palettes.ts and scenes.css",
+    "method": "Compare paired V6 PNGs and navigate each theme",
+    "actual": "Six existing palette choices. Zero changed pixels in Ivory and Graphite at 360 and 1440.",
+    "status": "PASS",
+    "evidence": [
+      "tests/pixels.csv",
+      "tests/navigation.txt"
+    ],
+    "remaining": "Homepage comparison only."
+  },
+  {
+    "gate": "G05",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Themes",
+    "required_acceptance": "Themes 2 and 5 retain backgrounds with darker coordinated bars; 3 natural neutral and 4 botanical; consistent components",
+    "evidence_required": "Color/contrast checks and screenshots all six themes",
+    "previous": "PASS",
+    "sections": [
+      5
+    ],
+    "location": "styles/scenes.css and art/scenes",
+    "method": "Review all six themes and inspect sampled contrast",
+    "actual": "New responsive scenes for Gold and Emerald. Preserved navy and plum art.",
+    "status": "PASS",
+    "evidence": [
+      "tests/visual.txt",
+      "tests/accessibility.txt"
+    ],
+    "remaining": "Representative surfaces only."
+  },
+  {
+    "gate": "G06",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Legacy",
+    "required_acceptance": "Every Academic entry/deep link and advanced tool resolves to single modern shell after migration",
+    "evidence_required": "Route inventory redirects browser traversal and old deep link tests",
+    "previous": "FAIL",
+    "sections": [
+      22
+    ],
+    "location": "academic/app/AcademicApp.tsx",
+    "method": "Test ordinary and detailed legacy bookmarks",
+    "actual": "Eleven standard report links redirect to the maintained console.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "Historical project and previous=1 routes still render previous editors."
+  },
+  {
+    "gate": "G07",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Legacy",
+    "required_acceptance": "Historical editors retired from user interface after safe tested migration; no data loss",
+    "evidence_required": "Historical fixtures round trip migration logs and route assertions",
+    "previous": "FAIL",
+    "sections": [
+      22
+    ],
+    "location": "pro/Recovery.tsx",
+    "method": "Round-trip validated Studio inputs",
+    "actual": "Read-only recovery exports matching drafts and original JSON.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "Full conversion of task schedules, reviews, privacy work and lab drafts incomplete."
+  },
+  {
+    "gate": "G08",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Academic overview",
+    "required_acceptance": "Learn Practise Decide obvious and framework/project context maintained in eight stages",
+    "evidence_required": "Navigation/task usability tests and mobile screenshots",
+    "previous": "PASS",
+    "sections": [
+      8
+    ],
+    "location": "Professional.tsx and shared.tsx",
+    "method": "Follow completed demos through the desk tabs",
+    "actual": "Eight stages with framework and active workspace context retained.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G09",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Demo",
+    "required_acceptance": "Exactly one Try demo per framework opens fully populated editable copy and resumes/reset only with confirmation",
+    "evidence_required": "11 end-to-end browser tests and baseline preservation assertion",
+    "previous": "PASS",
+    "sections": [
+      9,
+      10
+    ],
+    "location": "Walkthrough.tsx and Workspace.tsx",
+    "method": "Open each primary demo link, skip, resume and reset",
+    "actual": "All eleven open Learn. Replayed the guide. Reset and recovery tested.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/navigation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G10",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Isolation",
+    "required_acceptance": "No state bleed between framework project demo personal and distinct accounts",
+    "evidence_required": "Negative isolation tests and storage namespace report",
+    "previous": "BLOCKED",
+    "sections": [
+      10
+    ],
+    "location": "console/savedProjects.ts",
+    "method": "Exercise project, personal and demo separation",
+    "actual": "Browser slots separated in local tests.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "Two live account sessions unavailable. Shared browser storage is not confidential."
+  },
+  {
+    "gate": "G11",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Learn",
+    "required_acceptance": "Eleven substantial original written courses with beginner/practitioner coverage; NIST 00 through 11 complete",
+    "evidence_required": "Curriculum inventory word/content review and user course tests",
+    "previous": "FAIL",
+    "sections": [
+      11
+    ],
+    "location": "Course.tsx and practicum.ts",
+    "method": "Compare indexed lessons and quiz progression",
+    "actual": "92 lessons including CSF 00 through 11. Each other course now has eight lessons.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/browser.md",
+      "README.md"
+    ],
+    "remaining": "Some chapters still give short explanations. Full practitioner depth outstanding."
+  },
+  {
+    "gate": "G12",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Terminology",
+    "required_acceptance": "All 11 use unique method fields language layout and references; no universal NIST template",
+    "evidence_required": "Framework-by-framework review against blueprint and content assertions",
+    "previous": "FAIL",
+    "sections": [
+      11
+    ],
+    "location": "methods.ts and Perspective.tsx",
+    "method": "Inspect methods, fields and scenario flows",
+    "actual": "Distinct states, evidence and phases. Report sections include shared layouts.",
+    "status": "FAIL",
+    "evidence": [
+      "README.md",
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "Complete blueprint differentiation and case-specific designs outstanding."
+  },
+  {
+    "gate": "G13",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Sources",
+    "required_acceptance": "Current applicable editions sources definitions and licensing validated; no fabricated standard refs",
+    "evidence_required": "Source register with dates version citations and reviewer",
+    "previous": "BLOCKED",
+    "sections": [
+      11
+    ],
+    "location": "editions.ts and academic/data/resources.ts",
+    "method": "Inspect primary catalogue references and response codes",
+    "actual": "Publisher source check and URL report retained.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/links.json",
+      "README.md"
+    ],
+    "remaining": "Edition, licensed-text and jurisdictional applicability review incomplete."
+  },
+  {
+    "gate": "G14",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Learn",
+    "required_acceptance": "Accessible figures case studies exercises quizzes feedback progress glossary and summaries for each course",
+    "evidence_required": "11 course checklist plus functional progress/resume tests",
+    "previous": "PASS",
+    "sections": [
+      11
+    ],
+    "location": "Course.tsx and Library.tsx",
+    "method": "Complete lessons and export sheets",
+    "actual": "Interactive progression, answer feedback and reload exercised across all eleven.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/accessibility.txt"
+    ],
+    "remaining": "Manual accessibility in G42."
+  },
+  {
+    "gate": "G15",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Plan",
+    "required_acceptance": "Framework-specific implementable workstreams phases deliverables and dependencies not assessment-only schedule",
+    "evidence_required": "11 PMO case review with distinct implementation activities",
+    "previous": "PASS",
+    "sections": [
+      12
+    ],
+    "location": "implementation.ts",
+    "method": "Compare per-framework schedules and deliverables",
+    "actual": "Eleven distinct workstream arrays. Six to eight phases, 121 to 152 estimated template hours.",
+    "status": "PASS",
+    "evidence": [
+      "README.md",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G16",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Tickets",
+    "required_acceptance": "Actually create/edit assign date status priority effort dependency comments and archive/delete safely",
+    "evidence_required": "11 UI persistence and invalid dependency tests",
+    "previous": "PASS",
+    "sections": [
+      12
+    ],
+    "location": "Plan.tsx and Planner.tsx",
+    "method": "Create child ticket, edit, archive and restore",
+    "actual": "Eleven ticket round trips verified with owner, effort and dependency data.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G17",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Plan",
+    "required_acceptance": "Gantt baseline forecast milestones status and workload with keyboard/date alternative",
+    "evidence_required": "Real UI interaction tests and screenshots",
+    "previous": "PASS",
+    "sections": [
+      12
+    ],
+    "location": "Plan.tsx and engagement.ts",
+    "method": "Test alternate date controls and invalid predecessors",
+    "actual": "Rejected dependency conflicts. Baseline and forecast timeline with milestone and workload details.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G18",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Plan",
+    "required_acceptance": "KPIs and workload derive from tickets/effort/capacity with denominators and unknowns",
+    "evidence_required": "Independent recomputation and filter tests",
+    "previous": "PASS",
+    "sections": [
+      12
+    ],
+    "location": "engagement.ts",
+    "method": "Recalculate totals from saved records",
+    "actual": "Added seven hours and verified the changed planned effort in each demo.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G19",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Scope",
+    "required_acceptance": "Existing scope UX preserved with icon; edit applicability rationale and impact on current findings",
+    "evidence_required": "11 scope tests and historical findings assertions",
+    "previous": "PASS",
+    "sections": [
+      13
+    ],
+    "location": "Assets.tsx and intelligence.ts",
+    "method": "Change applicability and reload affected records",
+    "actual": "Scope edits and review flags exercised. Preserved earlier revisions.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G20",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Assess",
+    "required_acceptance": "Editable register and correct framework-specific findings; no inert or unexpected disabled expected controls",
+    "evidence_required": "11 interaction audit with keyboard/dropdowns and negative cases",
+    "previous": "PASS",
+    "sections": [
+      14
+    ],
+    "location": "Findings.tsx and methods.ts",
+    "method": "Edit and inspect framework fields",
+    "actual": "Editable findings and method-specific results compared against paged records.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G21",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Reassess",
+    "required_acceptance": "Record supplementary test and evidence as new revision; prior result and review retained",
+    "evidence_required": "Revision and review-required assertions in 11 cases",
+    "previous": "PASS",
+    "sections": [
+      14
+    ],
+    "location": "intelligence.ts and Findings.tsx",
+    "method": "Reassess and compare previous record",
+    "actual": "Prior result retained for all eleven. New review pending after reload.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G22",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Assess",
+    "required_acceptance": "Live assessment tracking donut and relevant figures reconcile with register; unknown vs excluded/review distinct",
+    "evidence_required": "11 chart recomputation drilldown and empty state tests",
+    "previous": "PASS",
+    "sections": [
+      14
+    ],
+    "location": "Tracking.tsx",
+    "method": "Enumerate paginated IDs and check applicable denominator",
+    "actual": "Reconciled assessed IDs with all 793 records across demo registers.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G23",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Evidence",
+    "required_acceptance": "Tracking summaries reconcile; distinguish references/evidence support and reviews; editable and traceable",
+    "evidence_required": "11 evidence tests and multiple refs/stale cases",
+    "previous": "PASS",
+    "sections": [
+      15
+    ],
+    "location": "ConnectedAssurance.tsx",
+    "method": "Change references, filter and compare exports",
+    "actual": "Two references on one finding counted once. Filter returned the expected record.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G24",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Assurance",
+    "required_acceptance": "Review and closure guard prevent unsupported effective/compliant claim; no fake independent verification",
+    "evidence_required": "State transition negative test suite and terminology review",
+    "previous": "PASS",
+    "sections": [
+      15
+    ],
+    "location": "Findings.tsx and methods.ts",
+    "method": "Attempt premature closure and inspect review state",
+    "actual": "Unsupported closure unavailable on reassessment. No independent assurance granted.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G25",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Risk",
+    "required_acceptance": "Inherent and residual 5x5 correctly labeled cells bands counts filter and unscored handling",
+    "evidence_required": "25 cells x 2 views x 11 with independent counts",
+    "previous": "PASS",
+    "sections": [
+      16
+    ],
+    "location": "Risks.tsx and RiskSummary.tsx",
+    "method": "Recount 25 cells on each axis pair and test changed rating",
+    "actual": "Inherent and residual counts compared to saved open records. Accepted records filtered separately.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G26",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Risk",
+    "required_acceptance": "Framework-specific risk analytics and editable owners treatment/tolerance; historical/financial claims valid or unavailable",
+    "evidence_required": "11 analytics reconciliation and snapshot/negative checks",
+    "previous": "FAIL",
+    "sections": [
+      16
+    ],
+    "location": "RiskSummary.tsx",
+    "method": "Exercise method field breakdowns, links and snapshots",
+    "actual": "Eleven lenses, dated histories and prioritised residuals use actual records.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "tests/browser.md"
+    ],
+    "remaining": "First linked reference used. Framework-specific impact and historical analysis incomplete."
+  },
+  {
+    "gate": "G27",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Roadmap",
+    "required_acceptance": "Portfolio hierarchy distinct from Plan; meaningful initiatives projects and swimlanes 30/60/90 and quarterly",
+    "evidence_required": "11 portfolio layouts and datasets with links",
+    "previous": "FAIL",
+    "sections": [
+      17
+    ],
+    "location": "Programme.tsx and ProjectBoard.tsx",
+    "method": "Check 30/60/90 windows and quarter filter",
+    "actual": "Grouped initiative and project lanes reconcile with selected deadlines.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "tests/browser.md"
+    ],
+    "remaining": "Projects remain linked to corrective records. Independent projects without findings unsupported."
+  },
+  {
+    "gate": "G28",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Roadmap",
+    "required_acceptance": "Editable projects/actions dates priority dependencies ownership; verified closure only after retest and appropriate review",
+    "evidence_required": "11 end-to-end UI/closure negative tests",
+    "previous": "FAIL",
+    "sections": [
+      17
+    ],
+    "location": "ProjectBoard.tsx and methods.ts",
+    "method": "Invalid dates, lead persistence and closure guard",
+    "actual": "Editable windows and dependency checks. No automatic closure on schedule change.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/browser.md",
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "Programme-level dependency planning and independent lifecycle incomplete."
+  },
+  {
+    "gate": "G29",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Boardroom",
+    "required_acceptance": "Distinct CEO/CISO analytical views with decisions and actual framework-specific visualizations",
+    "evidence_required": "22 view checks and sample decision/traceability review",
+    "previous": "PASS",
+    "sections": [
+      18
+    ],
+    "location": "Board.tsx, Perspective.tsx and ExecutiveDashboard.tsx",
+    "method": "Inspect CEO and CISO views across frameworks",
+    "actual": "Method-specific executive sections, coverage, decisions and changed business KPIs exercised.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "Shared components remain. Full reconciliation in G30."
+  },
+  {
+    "gate": "G30",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Analytics",
+    "required_acceptance": "All counts formulas filtered lists and exports reconcile across edits and blank/partial cases",
+    "evidence_required": "Independent selectors oracle and export comparisons",
+    "previous": "BLOCKED",
+    "sections": [
+      18
+    ],
+    "location": "boardExports.ts and intelligence.ts",
+    "method": "Compare filtered rows, blank state, worksheets and presentations",
+    "actual": "Eleven demo exports reconciled against selected source fields.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/reconciliation.txt"
+    ],
+    "remaining": "Exhaustive partial-state and filter combinations unverified."
+  },
+  {
+    "gate": "G31",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Labs",
+    "required_acceptance": "One unified catalogue merges duplicate featured exercises without loss of actual lab engines/progress",
+    "evidence_required": "Before/after inventory mapping and migrated progress",
+    "previous": "PASS",
+    "sections": [
+      19
+    ],
+    "location": "Labs.tsx and Exercises.tsx",
+    "method": "Inspect catalogue and run embedded exercises",
+    "actual": "Eleven lab cards. Office and decision activities remain available in the catalogue.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G32",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Labs",
+    "required_acceptance": "Every lab functional editable interactive validation feedback retry reset and saved progress; isolated",
+    "evidence_required": "Passing failing reset tests per actual lab and simulation boundary check",
+    "previous": "BLOCKED",
+    "sections": [
+      19
+    ],
+    "location": "pro, experiences and astra",
+    "method": "Run positive and negative exercises with persistence",
+    "actual": "Office lessons, safeguards, mapping, field investigation, allocation and selected simulations exercised.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/browser.md",
+      "tests/unit.txt"
+    ],
+    "remaining": "All interactions on every device and live V7 unverified."
+  },
+  {
+    "gate": "G33",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Arcade",
+    "required_acceptance": "Existing default unchanged; exactly two independent Arcade appearance choices with new summer palette",
+    "evidence_required": "Theme persistence and cross-global independence/screenshots",
+    "previous": "PASS",
+    "sections": [
+      6
+    ],
+    "location": "Navbar.tsx, GamesHub.tsx and theme.ts",
+    "method": "Select Arcade theme and follow global navigation",
+    "actual": "Independent Classic and Summer lounge. No global selector on Arcade. Return navigation keeps site choice.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/navigation.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G34",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Arcade",
+    "required_acceptance": "All existing games World campaign missions art mechanics and saved progress preserved; fallback works",
+    "evidence_required": "Inventory diffs startup and progress tests plus WebGL/2D tests",
+    "previous": "PASS",
+    "sections": [
+      6,
+      7
+    ],
+    "location": "GamesHub.tsx and experiences/cyber",
+    "method": "Mobile catalogue simulation plus Chromium mission replay",
+    "actual": "All 43 entries loaded. World campaign separately exercised in 2D and 3D. Original 42 retained.",
+    "status": "PASS",
+    "evidence": [
+      "tests/arcade.json",
+      "tests/browser.md"
+    ],
+    "remaining": "World catalogue check covers launch. Physical-device and rights coverage remain limited."
+  },
+  {
+    "gate": "G35",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Publishing isolation",
+    "required_acceptance": "Actual authorized owner vs anonymous/nonowner/cross-account access protections verified; RLS/RPC/storage tested",
+    "evidence_required": "Controlled live or production-equivalent authorized access matrix and sanitized results",
+    "previous": "BLOCKED",
+    "sections": [
+      23
+    ],
+    "location": "supabase and publishing preflight",
+    "method": "PostgreSQL policy and anonymous checks",
+    "actual": "Local policy and synthetic fixtures available.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/unit.txt",
+      "README.md"
+    ],
+    "remaining": "Live publishing matrix lacks authenticated owner, member and second account evidence."
+  },
+  {
+    "gate": "G36",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Auth",
+    "required_acceptance": "Actual email delivery verification/resend/expiry/recovery session lifecycle owner publishing and sign-out verified",
+    "evidence_required": "Controlled authorized flow with no secrets and reversible test evidence",
+    "previous": "BLOCKED",
+    "sections": [
+      23
+    ],
+    "location": "owner-auth.spec.ts",
+    "method": "Isolated email and recovery simulations",
+    "actual": "Fixtures do not establish real delivery, expiry or sign-out.",
+    "status": "BLOCKED",
+    "evidence": [
+      "README.md"
+    ],
+    "remaining": "No verified live account lifecycle."
+  },
+  {
+    "gate": "G37",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Insights",
+    "required_acceptance": "Approved Insights/Innovation content styling routes and author permissions preserved",
+    "evidence_required": "Snapshot content/style diff publish flow",
+    "previous": "PASS",
+    "sections": [
+      4,
+      21
+    ],
+    "location": "Insights and publishing sources",
+    "method": "Compare protected sources and test public routes",
+    "actual": "Protected editorial and publishing sources unchanged.",
+    "status": "PASS",
+    "evidence": [
+      "tests/unit.txt",
+      "tests/browser.md"
+    ],
+    "remaining": "Live permissions in G35."
+  },
+  {
+    "gate": "G38",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "About",
+    "required_acceptance": "Only approved capability descriptions changed; public identity and other profile content preserved",
+    "evidence_required": "Text and visual diff plus source owner approval",
+    "previous": "PASS",
+    "sections": [
+      21
+    ],
+    "location": "About page",
+    "method": "Inspect protected file hashes",
+    "actual": "Biography, credentials, portrait and approved capability descriptions retained.",
+    "status": "PASS",
+    "evidence": [
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G39",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Assistant",
+    "required_acceptance": "Contextual useful guide with correct links and framework vocabulary; safe access boundaries",
+    "evidence_required": "11 context Q&A route tests and negative tests",
+    "previous": "PASS",
+    "sections": [
+      20
+    ],
+    "location": "lib/guide.ts and SiteAssistantPanel.tsx",
+    "method": "Exercise desk links and unsupported requests",
+    "actual": "Local versioned guide opens Learn in DORA, then the user can navigate to Boardroom.",
+    "status": "PASS",
+    "evidence": [
+      "tests/navigation.txt",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G40",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Security",
+    "required_acceptance": "Threat model and security checks including direct API boundary XSS injection unsafe links import and CSV formula injection",
+    "evidence_required": "Threat model plus security test report and remediation",
+    "previous": "BLOCKED",
+    "sections": [
+      23
+    ],
+    "location": "Import readers, OpenPuzzle.tsx and Supabase",
+    "method": "Test negative inputs, sandbox, exports and policy boundaries",
+    "actual": "Defensive tests passed for sampled local boundaries.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/unit.txt",
+      "tests/browser.md"
+    ],
+    "remaining": "Full live server isolation and independent review outstanding."
+  },
+  {
+    "gate": "G41",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Security",
+    "required_acceptance": "Dependency audit secrets scan CSP/headers feasible on hosting no credentials or unauthorized access",
+    "evidence_required": "Audit results and documented constraints/remediation",
+    "previous": "PASS",
+    "sections": [
+      7,
+      23
+    ],
+    "location": "pages-csp.mjs and dependencies",
+    "method": "Audit dependencies and inspect build output",
+    "actual": "No reported production dependency findings. No forbidden staging files.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/dependencies.json",
+      "tests/staging.json"
+    ],
+    "remaining": "Independent exhaustive secret and external-resource review incomplete."
+  },
+  {
+    "gate": "G42",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Accessibility",
+    "required_acceptance": "Manual screen reader and keyboard walkthrough plus representative WCAG 2.2 AA and axe checks",
+    "evidence_required": "Manual test log assistive tech versions and automated result",
+    "previous": "BLOCKED",
+    "sections": [
+      27
+    ],
+    "location": "Workspace and Arcade accessibility",
+    "method": "Automated keyboard, layout and axe checks",
+    "actual": "88 Academic screens with zero automated findings. Trials contrast regression corrected.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/accessibility.txt",
+      "tests/visual.txt",
+      "tests/browser.md"
+    ],
+    "remaining": "Manual screen-reader walkthrough unavailable."
+  },
+  {
+    "gate": "G43",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Responsive",
+    "required_acceptance": "Cross-browser desktop/mobile and touch widths no clipping broken matrix/horizontal page overflow",
+    "evidence_required": "Chromium Firefox WebKit test report and responsive screenshots",
+    "previous": "PASS",
+    "sections": [
+      27
+    ],
+    "location": "integrated.css and responsive pages",
+    "method": "Measure widths, keyboard and touch flows",
+    "actual": "Sampled course widths from 320 to 1920 and activity pages at 390 and 1440.",
+    "status": "PASS",
+    "evidence": [
+      "tests/accessibility.txt",
+      "tests/browser.md"
+    ],
+    "remaining": "No physical device lab."
+  },
+  {
+    "gate": "G44",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Data resilience",
+    "required_acceptance": "Persist across reload/back; offline restart storage failures retries import corruption/reset/rollback safe",
+    "evidence_required": "Negative data/persistence and recovery tests",
+    "previous": "PASS",
+    "sections": [
+      10,
+      26
+    ],
+    "location": "Workspace.tsx, Offline.tsx and Preferences.tsx",
+    "method": "Offline restart, bad import, save failure, restoration",
+    "actual": "Browser restoration and pre-extension Arcade backup cases exercised.",
+    "status": "PASS",
+    "evidence": [
+      "tests/browser.md",
+      "tests/unit.txt"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G45",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Migration",
+    "required_acceptance": "Versioned idempotent migrations protect old workspaces and recoverable conflicts; no irreversible loss",
+    "evidence_required": "Fixture migration snapshots backups and reconciliation",
+    "previous": "FAIL",
+    "sections": [
+      22,
+      26
+    ],
+    "location": "Recovery.tsx and studio/persistence.ts",
+    "method": "Repeat conversion, compare originals and test conflicting input",
+    "actual": "Read-only comparison, conflict report and export protect unmatched data.",
+    "status": "FAIL",
+    "evidence": [
+      "tests/browser.md"
+    ],
+    "remaining": "Lossless automatic migration unavailable across historical formats."
+  },
+  {
+    "gate": "G46",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Engineering",
+    "required_acceptance": "Unused components assets and duplicate legacy routes actually retired after dependency test; docs current",
+    "evidence_required": "Removal inventory reference scan build and docs diff",
+    "previous": "FAIL",
+    "sections": [
+      22
+    ],
+    "location": "AcademicApp.tsx and removed Arcade modules",
+    "method": "Trace imports and compare source inventory",
+    "actual": "Disconnected legacy Arcade launcher, catalogue and nine unused modules removed.",
+    "status": "FAIL",
+    "evidence": [
+      "README.md",
+      "tests/arcade.json"
+    ],
+    "remaining": "Historical Academic components and their dependencies remain."
+  },
+  {
+    "gate": "G47",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "SEO",
+    "required_acceptance": "Canonical public titles descriptions sitemap robots/noindex appropriate; private data never indexed",
+    "evidence_required": "SEO route checks canonical sitemap and privacy tests",
+    "previous": "PASS",
+    "sections": [
+      25
+    ],
+    "location": "prerender.mjs and App.tsx",
+    "method": "Check generated metadata, sitemap, robots and private query behaviour",
+    "actual": "Eleven canonical public course routes. Staging found no missing referenced assets.",
+    "status": "PASS",
+    "evidence": [
+      "tests/staging.json",
+      "tests/browser.md"
+    ],
+    "remaining": "No further limitation recorded for this check."
+  },
+  {
+    "gate": "G48",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Links",
+    "required_acceptance": "No broken internal routes or references; 11 historical denied external URLs manually reviewed",
+    "evidence_required": "Link checks and manual review of access-denied refs",
+    "previous": "BLOCKED",
+    "sections": [
+      22
+    ],
+    "location": "scripts/check-links.mjs",
+    "method": "Request 40 resource links and inspect staging references",
+    "actual": "29 reachable, eleven HTTP 403 responses.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/links.json",
+      "tests/staging.json"
+    ],
+    "remaining": "Ten ISO resources and one CISA address remain inaccessible to the URL checker."
+  },
+  {
+    "gate": "G49",
+    "phase": "pre",
+    "priority": "P1",
+    "area": "Performance",
+    "required_acceptance": "Matched before-after route budgets and lab timings; no unjustified regressions; field CWV distinguished",
+    "evidence_required": "Repeat sample metrics bundles images and evidence of actual field availability",
+    "previous": "PASS",
+    "sections": [
+      24
+    ],
+    "location": "Advisory.tsx and bench.cjs",
+    "method": "Paired local navigation and search under matched conditions",
+    "actual": "48 measurements recorded. Responsive images reduced Academic bytes. Mobile Academic median LCP was 2520 ms.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/medians.csv"
+    ],
+    "remaining": "No field CWV. Local serving and concurrent tests affect timing."
+  },
+  {
+    "gate": "G50",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Build and tests",
+    "required_acceptance": "Clean reproducible build lint unit integration all 11 full end-to-end and approved inventory tests",
+    "evidence_required": "Commands exit statuses CI and regression reports",
+    "previous": "PASS",
+    "sections": [
+      28
+    ],
+    "location": ".github/workflows/main.yml",
+    "method": "Build, typecheck, stage and run browser CI",
+    "actual": "179 unit checks passed. Eight revised navigation checks passed locally.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/unit.txt",
+      "tests/navigation.txt",
+      "tests/staging.json",
+      "tests/browser.md"
+    ],
+    "remaining": "Final exact-head CI status documented separately."
+  },
+  {
+    "gate": "G51",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Export",
+    "required_acceptance": "Correct scoped exported values and definitions no formula injection private info or fake metrics",
+    "evidence_required": "Export comparisons and sanitization tests",
+    "previous": "PASS",
+    "sections": [
+      18
+    ],
+    "location": "boardExports.ts and engagement.ts",
+    "method": "Check workbook values, formulas, slides and scoped CSV",
+    "actual": "35,555 populated spreadsheet cells inspected for formulas. Compared IDs, evidence text, hours and counts.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "tests/unit.txt"
+    ],
+    "remaining": "Only tested datasets and filters."
+  },
+  {
+    "gate": "G52",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Rollback",
+    "required_acceptance": "Existing deployment pipeline and compatible rollback tested; migration and cache compatibility",
+    "evidence_required": "Rollback procedure rehearsal and preserved backup evidence",
+    "previous": "PASS",
+    "sections": [
+      3,
+      26
+    ],
+    "location": "deploy.yml and local schemas",
+    "method": "Switch V7 to V6 and back on a single browser origin",
+    "actual": "Eleven fixture project strings remained identical. Baseline SHA and recovery procedure documented.",
+    "status": "PASS",
+    "evidence": [
+      "tests/reconciliation.txt",
+      "README.md"
+    ],
+    "remaining": "No production rollback performed."
+  },
+  {
+    "gate": "G53",
+    "phase": "pre",
+    "priority": "P0",
+    "area": "Release approval",
+    "required_acceptance": "All mandatory pre-release gates pass; no unapproved exception or skipped test",
+    "evidence_required": "Updated matrix with evidence and PR protected CI green",
+    "previous": "FAIL",
+    "sections": [
+      1,
+      2,
+      29,
+      30,
+      33
+    ],
+    "location": "Pull request 163",
+    "method": "Evaluate all pre-release gates",
+    "actual": "Open mandatory items prevent full acceptance.",
+    "status": "FAIL",
+    "evidence": [
+      "README.md"
+    ],
+    "remaining": "Release exception requires explicit approval."
+  },
+  {
+    "gate": "G54",
+    "phase": "post",
+    "priority": "P0",
+    "area": "Deployment",
+    "required_acceptance": "Actual approved GitHub merge deploy workflow succeeds and live SHA matches",
+    "evidence_required": "PR merge SHA deployment run and live deployment.json",
+    "previous": "PASS",
+    "sections": [
+      31
+    ],
+    "location": "GitHub Pages workflow",
+    "method": "Compare approved merge and live deployment SHA",
+    "actual": "Production was V6 at the evidence checkpoint.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/deployment-before.json"
+    ],
+    "remaining": "No verified V7 deployment."
+  },
+  {
+    "gate": "G55",
+    "phase": "post",
+    "priority": "P0",
+    "area": "Production",
+    "required_acceptance": "Live public smoke checks core routes demo fictional changes charts labs Arcade themes and relevant security/SEO; rollback on failure",
+    "evidence_required": "Production smoke and deployment validation report",
+    "previous": "PASS",
+    "sections": [
+      31
+    ],
+    "location": "Production public routes",
+    "method": "Smoke test the deployed candidate",
+    "actual": "No deployed candidate available at this checkpoint.",
+    "status": "BLOCKED",
+    "evidence": [
+      "tests/deployment-before.json"
+    ],
+    "remaining": "Post-release checks pending."
+  },
+  {
+    "gate": "G56",
+    "phase": "post",
+    "priority": "P0",
+    "area": "Final report",
+    "required_acceptance": "Honest evidence scorecard addressed prior findings and all gate results with remaining limitations and rollback",
+    "evidence_required": "Release report and sanitized verification archive",
+    "previous": "PASS",
+    "sections": [
+      32
+    ],
+    "location": "docs/v7",
+    "method": "Review evidence register and release record",
+    "actual": "Candidate evidence available.",
+    "status": "BLOCKED",
+    "evidence": [
+      "README.md"
+    ],
+    "remaining": "Final production delivery report awaits deployment."
+  }
+]
