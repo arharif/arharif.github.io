@@ -1,20 +1,29 @@
 # X1 Universe — V7 Definitive Product Excellence
 
-**Candidate verification · 30 December 2026**
+**Incremental production release · 30 December 2026**
 
 [Implementation PR 163](https://github.com/arharif/arharif.github.io/pull/163) · [Candidate 7773ead](https://github.com/arharif/arharif.github.io/commit/7773ead2fdf12a4240f9a8766b9511259497dcde) · [V6 rollback commit](https://github.com/arharif/arharif.github.io/commit/2c566bf8ba9f9687985920c4f0e20b1849da979c)
 
-The owner authorised an incremental release after green CI on 30 December 2026. The exception covers the disclosed gaps in legacy migration, courses, project and risk analysis, lab coverage, publisher checks, live account verification and manual accessibility. G53 remains failed against full acceptance. The last observed public version at this checkpoint was V6. This branch holds verification evidence separately to avoid changing the revision under test. No production quality score or compliance conclusion is assigned.
+The owner authorised an incremental release after green CI on 30 December 2026. The exception covers the disclosed gaps in legacy migration, courses, project and risk analysis, lab coverage, publisher checks, live account verification and manual accessibility. G53 remains failed against full acceptance. The [public site](https://arharif.github.io/) and [Academic](https://arharif.github.io/x1-academic/) are live on the approved [revision](https://arharif.github.io/deployment.json). This branch holds verification evidence separately to avoid changing the revision under test. No production quality score or compliance conclusion is assigned.
 
 [Merged revision](https://github.com/arharif/arharif.github.io/commit/47d90b4c987f003e9965dbb6e147be331c3a825d) · [Identical tree](tests/merge.json) · [Main CI](https://github.com/arharif/arharif.github.io/actions/runs/52708347577) · [Deployment](https://github.com/arharif/arharif.github.io/actions/runs/52708347623)
 
 ## Release decision
 
-[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 34 checks passed, 10 failed and 12 were blocked. This includes pending main CI, final release and live verification. A gate marked PASS covers only its stated scope.
+[All 56 gates](gates.json) retain the original requirement and expected evidence fields from X1-V6-Release-Verification.zip. The section numbers map the 33-part V7 mandate onto these checks. The earlier review recorded 37 passes, 10 failures and 9 blocks. At this checkpoint 35 checks passed, 10 failed and 11 were blocked. Production interaction tests are still running. A gate marked PASS covers only its stated scope.
 
 [Browser evidence and failures](tests/browser.md) · [Candidate CI](https://github.com/arharif/arharif.github.io/actions/runs/52702528535) · [Publishing preflight](https://github.com/arharif/arharif.github.io/actions/runs/52702528455) · [Deployment metadata before release](tests/deployment-before.json)
 
-## Review the build
+## Published build
+
+[Production metadata](tests/deployment-after.json) identifies commit `47d90b4c987f003e9965dbb6e147be331c3a825d`. The [main jobs](tests/main.json) repeated all three browser checks with the same counts as the pull request. The [deployment log](tests/pages.txt) confirms 48 pages and 77 compiled entry assets. The gateway counts 42 standalone games. The World campaign has its own entry, giving 43 destinations.
+
+| Live page | Desktop | Mobile |
+|---|---|---|
+| X1 Universe | [1440](views/live-gateway-1440.jpg) | [390](views/live-gateway-390.jpg) |
+| NIST CSF guided demo | [1440](views/live-guide-1440.jpg) | [390](views/live-guide-390.jpg) |
+
+## Matched local views
 
 | Surface | Desktop | Mobile |
 |---|---|---|
@@ -27,7 +36,7 @@ The owner authorised an incremental release after green CI on 30 December 2026. 
 | Arcade Classic | [1440](views/arcade-1-1440.webp) | [360](views/arcade-1-360.webp) |
 | Summer lounge | [1440](views/arcade-2-1440.webp) | [360](views/arcade-2-360.webp) |
 
-[All 24 screenshots](views/) show local builds on fictional workspaces. [Pixel comparisons](tests/pixels.csv) used uncompressed screenshots before WebP encoding. Ivory and Graphite matched V6 at both widths. Navy and Amethyst retain their earlier art. The protected homepage, About and article source manifest still passes. The homepage retains three principal links and About in navigation. Trust remains available internally.
+The [24 WebP screenshots](views/) show local builds on fictional workspaces. [Pixel comparisons](tests/pixels.csv) used uncompressed screenshots before WebP encoding. Ivory and Graphite matched V6 at both widths. Navy and Amethyst retain their earlier art. The protected homepage, About and article source manifest still passes. The homepage retains three principal links and About in navigation. Trust remains available internally.
 
 ## Workflow and content
 
@@ -106,4 +115,4 @@ node docs/v7/verify.mjs --release
 
 The release option exits nonzero for unresolved pre-release rows. It never publishes. For the paired comparison serve the V7 build on port 4174 and the original V6 build on 4175. Run scripts/v7/audit.cjs, scripts/v7/bench.cjs and scripts/v7/access.cjs with Node and a Playwright Chromium installation. Set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH for a custom binary.
 
-Before any release, verify the exact head, all required checks and release authority. If an approved release later fails, preserve exports, revert the merge through a reviewed revert PR against main, allow deploy.yml to republish, then verify deployment.json, content, authentication boundaries and recovery. A revert creates a new SHA. Compare its content tree with the retained baseline and verify the published SHA against the revert. Never force-push main. In the paired test the saved workspace bytes survived V7 → V6 → V7 for all eleven cases. That exercise did not perform a live rollback.
+Before any release, verify the exact head, all required checks and release authority. If this release needs to be rolled back, preserve exports, create a branch from main, run `git revert 47d90b4c987f003e9965dbb6e147be331c3a825d` for the squash commit, review any later changes, merge the tested revert PR, allow deploy.yml to republish, then verify deployment.json, content, authentication boundaries and recovery. A revert creates a new SHA. Compare its content tree with the retained baseline and verify the published SHA against the revert. Never force-push main. In the paired test the saved workspace bytes survived V7 → V6 → V7 for all eleven cases. That exercise did not perform a live rollback.

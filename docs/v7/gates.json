@@ -1089,7 +1089,8 @@
       "tests/sequence.txt",
       "tests/rehearsal.txt",
       "tests/rehearsal-extended.txt",
-      "tests/pr.json"
+      "tests/pr.json",
+      "tests/main.json"
     ],
     "remaining": "Fourteen synthetic auth checks use a separate build. WebGL cases are Chromium-specific. Skips stay separate from passes."
   },
@@ -1175,13 +1176,16 @@
     ],
     "location": "GitHub Pages workflow",
     "method": "Compare approved merge and live deployment SHA",
-    "actual": "PR 163 merged with an identical file tree. Publishing awaits main verification.",
-    "status": "BLOCKED",
+    "actual": "PR 163 was merged with identical content. CI on main and Pages succeeded. Public metadata matches 47d90b4c987f003e9965dbb6e147be331c3a825d.",
+    "status": "PASS",
     "evidence": [
       "tests/deployment-before.json",
-      "tests/merge.json"
+      "tests/merge.json",
+      "tests/main.json",
+      "tests/pages.txt",
+      "tests/deployment-after.json"
     ],
-    "remaining": "No verified V7 deployment."
+    "remaining": "Deployment success does not close outstanding product gates."
   },
   {
     "gate": "G55",
@@ -1196,13 +1200,14 @@
     ],
     "location": "Production public routes",
     "method": "Smoke test the deployed candidate",
-    "actual": "No deployed candidate available at this checkpoint.",
+    "actual": "The workflow verified 48 published pages and 77 entry assets. The public browser run is underway.",
     "status": "BLOCKED",
     "evidence": [
-      "tests/deployment-before.json",
-      "tests/rehearsal-extended.txt"
+      "tests/pages.txt",
+      "views/live-gateway-390.jpg",
+      "views/live-guide-1440.jpg"
     ],
-    "remaining": "Post-release checks pending."
+    "remaining": "Browser results pending."
   },
   {
     "gate": "G56",
