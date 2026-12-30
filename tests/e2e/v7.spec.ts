@@ -51,3 +51,40 @@ for (const [index, f] of frameworkIds.entries())
     await click("Replay guide");
     await expect(guide).toContainText("Stage 1 of 8");
   });
+test("Independent appearance and isolated 2048", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const route of ["/world-tour/", "/games/"]) {
+    await page.goto(route);
+    await expect(page.locator("html")).toHaveAttribute("data-arcade", "true");
+    await expect(page.locator(".palette-picker")).toHaveCount(0);
+  }
+  await page.getByRole("button", { name: "Play 2048", exact: true }).click();
+  const puzzle = page.frameLocator('iframe[title="2048 puzzle"]');
+  await expect(puzzle.locator(".tile")).toHaveCount(2);
+  await puzzle.locator(".game-container").click();
+  for (const key of ["ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight"])
+    await page.keyboard.press(key);
+  const key = "x1:arcade:2048:v1";
+  await expect
+    .poll(() => page.evaluate((k) => localStorage.getItem(k), key))
+    .toBeTruthy();
+  const stored = await page.evaluate((k) => localStorage.getItem(k), key);
+  await page.reload();
+  await expect(puzzle.locator(".tile").first()).toBeVisible();
+  expect(await page.evaluate((k) => localStorage.getItem(k), key)).toEqual(
+    stored,
+  );
+  expect(
+    await puzzle.locator("body").evaluate(() => {
+      try {
+        return !!parent.localStorage;
+      } catch {
+        return false;
+      }
+    }),
+  ).toBe(false);
+  await puzzle.getByText("New Game").click();
+  await expect(puzzle.locator(".tile")).toHaveCount(2);
+  await page.getByText("Close game").click();
+  await expect(page.locator(".open-puzzle")).toHaveCount(0);
+});

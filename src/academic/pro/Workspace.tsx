@@ -1,3 +1,4 @@
+import {RiskSummary} from "./RiskSummary";
 import {Assets} from "./Assets";
 import {isOpenRisk} from "../workspace/risk.ts";
 import {MethodScope} from "./Findings";
@@ -734,6 +735,7 @@ export function Risks() {
           Add risk
         </button>
       </Title>
+      <RiskSummary/>
       <div className="grid two">
         <div>
           <section className="panel" aria-label="Risk status">
@@ -758,7 +760,7 @@ export function Risks() {
           {open.length?open.slice(0,5).map(r=><a key={r.id} className="entry" href={link("risks",r.id)}>{r.asset} · {r.threat}<progress aria-label={r.id+" residual"} value={residualScore(r)} max="25"/> {inherentScore(r)} → {residualScore(r)}</a>):<p>Exposure unknown. No open risks recorded.</p>}
           <p>{open.filter(r=>r.status==="In progress").length} treatments in progress · {p.risks.filter(r=>r.status==="Accepted").length} accepted · {p.risks.filter(r=>r.status==="Closed").length} closed</p>
           <h3>Exposure history</h3>
-          <small>{p.caseDate ? "Illustrative case snapshots" : "Capture a snapshot in the Boardroom"} · Counts reflect the recorded scope and threshold on each date.</small>
+          <small>{p.demo ? "Illustrative case snapshots" : "Capture a snapshot in the Boardroom"} · Counts reflect the recorded scope and threshold on each date.</small>
           {!p.findings?.history.some(h=>h.exposure) && <p>No exposure snapshots recorded.</p>}
           {p.findings?.history.map(({at,exposure:e,baseline},index)=>e && (
             <div className="entry" key={index}>

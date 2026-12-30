@@ -1,0 +1,4 @@
+2048 by Gabriele Cirulli · MIT license in LICENSE.txt
+https://github.com/gabrielecirulli/2048/tree/478b6ec346e3787f589e4af751378d06ded4cbbc
+Five JavaScript files concatenated in upstream.js are keyboard_input_manager, html_actuator, grid, tile and game_manager.
+X1 supplies a sandbox storage adapter, keyboard activation of links, an offline shell and minor layout adjustments. External links, app icons, font import and obsolete polyfills are omitted.

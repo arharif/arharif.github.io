@@ -26,7 +26,7 @@ for (const path of await readdir("dist", { recursive: true })) {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data: blob:",
     "font-src 'self'",
-    "frame-src https:",
+    "frame-src 'self' https:",
     "worker-src 'self' blob:",
     "connect-src 'self' " + service,
   ].join("; ");
