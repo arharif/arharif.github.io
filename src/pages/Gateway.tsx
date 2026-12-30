@@ -1,6 +1,6 @@
 import { ArrowUpRight, BookOpen, Gamepad2, ShieldCheck } from "lucide-react";
 import { prepareJourney } from "@/components/UniverseTransition";
-import { gameCount } from "@/components/arcade/playverse";
+import { catalog } from "@/components/arcade/playverse";
 import type { PointerEvent } from "react";
 import { Link } from "react-router-dom";
 
@@ -26,7 +26,7 @@ const worlds = [
     path: "/games",
     icon: Gamepad2,
     title: "X1 Arcade",
-    sub: `Play. Discover. Master. · ${gameCount} games`,
+    sub: `Play. Discover. Master. · ${catalog.length} games`,
     action: "Play games",
   },
 ];

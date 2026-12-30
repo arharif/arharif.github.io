@@ -22,7 +22,7 @@ import {
 } from "./engine";
 import "./worlds.css";
 import { CITY_NODES } from "./city";
-import { catalog, dailyEntry, missions } from "@/components/arcade/playverse";
+import { destinations as catalog, dailyEntry, missions } from "@/components/arcade/playverse";
 import { playerProgress } from "@/components/arcade/progress";
 const Scene = lazy(() => import("./Scene").catch(() => ({ default: Missing })));
 function Missing({ fail }: { fail: () => void }) {

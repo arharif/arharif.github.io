@@ -18,7 +18,7 @@ for (const width of [360, 390, 768, 1024, 1440, 1920]) {
       await expect(page.locator("h1")).toHaveText(
         "Clear Thinking for a connected world.",
       );
-      await expect(cards.last()).toContainText(catalog.filter(c => c.key !== "world-campaign").length + 1 + " games");
+      await expect(cards.last()).toContainText(catalog.length + " games");
       await page
         .locator(".destination img")
         .evaluateAll((imgs) =>

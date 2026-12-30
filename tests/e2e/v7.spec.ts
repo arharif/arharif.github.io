@@ -249,3 +249,64 @@ for (const f of frameworkIds)
     const count = total.reduce((n, s) => n + Number(s.split(" · ").at(-1)), 0);
     await expect(risk).toContainText(count + " open");
   });
+
+test("Arcade backup preserves puzzle saves and reads pre-extension files", async ({
+  page,
+}) => {
+  await page.goto("/games/");
+  const slot = "x1:arcade:2048:v1";
+  const initial = JSON.stringify({ best: 256, state: null });
+  await page.evaluate(
+    ([k, v]) => {
+      localStorage.setItem(k, v);
+      localStorage.setItem("theme", "emerald-accord");
+    },
+    [slot, initial],
+  );
+  const settings = page.getByRole("button", { name: "Arcade settings" });
+  await settings.click();
+  const download = page.waitForEvent("download");
+  await page.getByText("Export local data").click();
+  const file = JSON.parse(
+    (await import("node:fs")).readFileSync(
+      await (await download).path(),
+      "utf8",
+    ),
+  );
+  expect(file.data[slot]).toEqual(initial);
+  const read = async (data: unknown) =>
+    page
+      .getByLabel("Import backup")
+      .setInputFiles({
+        name: "backup.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+  await read({
+    ...file,
+    data: { [slot]: JSON.stringify({ best: -1, state: null }) },
+  });
+  await expect(
+    page.getByText("Invalid or unsupported backup. No changes made."),
+  ).toBeVisible();
+  const restore = async () => {
+    await Promise.all([
+      page.waitForEvent("load"),
+      page.getByText("Confirm replacement").click(),
+    ]);
+    await settings.click();
+  };
+  const get = () => page.evaluate((key) => localStorage.getItem(key), slot);
+  await read({ version: 1, data: {}, progress: file.progress });
+  await restore();
+  expect(await get()).toBe(initial);
+  await page.getByText("Reset Arcade").click();
+  await restore();
+  expect(await get()).toBeNull();
+  await read(file);
+  await restore();
+  expect(await get()).toBe(initial);
+  expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
+    "emerald-accord",
+  );
+});

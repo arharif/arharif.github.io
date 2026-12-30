@@ -49,7 +49,7 @@ const Preferences = lazy(() =>
 );
 const PlayGame = lazy(() => import("./arcade/entertainment/PlayGame"));
 import {
-  catalog,
+  destinations as catalog,
   dailyEntry,
   fav,
   genres,
