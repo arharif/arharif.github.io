@@ -148,7 +148,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
     persistence,
     message,
     retry,
-    resetDemo,
+    previous,resetDemo,
     startBlank,
   } = useDesk();
   const [compare, showBaseline] = useState(false);
@@ -441,6 +441,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
                         without encryption or shared access. Use sanitised
                         material only.
                       </p>
+                      <button onClick={previous}>Restore previous copy</button>
                       <OfflineCopy />
                       {!p.demo && (
                         <button onClick={() => startBlank()}>

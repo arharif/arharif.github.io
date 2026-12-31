@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react"
+import {useLayoutEffect,useState} from "react"
 import {ArrowRight, Network, ShieldCheck, Factory, Siren, GitFork, Search, Files, SlidersHorizontal, Landmark, Bot, Eye, RotateCcw, Undo2} from "lucide-react"
 import {safeStorage} from "@/lib/storage"
 import {save, useDesk, url} from "./shared"
@@ -16,7 +16,7 @@ function restore(m:Mission){
 export function Labs(){
  const {item}=useDesk()
  const mission=missions.find(m=>m.id===item)
- useEffect(()=>{if(labs.some(l=>l.id===item))safeStorage.set("x1:last-lab",item)},[item])
+ useLayoutEffect(()=>{if(labs.some(l=>l.id===item))safeStorage.set("x1:last-lab",item)},[item])
  return <>
  <div className="line spread"><h1>Cyber Labs</h1>{item&&<a href={url("labs")} className="external">All labs</a>}</div>
  {item==="network"?<Networking/>:mission?<Challenge key={mission.id} mission={mission}/>:<>

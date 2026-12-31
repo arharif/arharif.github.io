@@ -172,7 +172,7 @@ test("All eleven lab cards lead to distinct activities and record last visit", a
     await expect(page).toHaveURL(href);
     await expect(page.locator("h1").first()).toBeVisible();
     const u = new URL(href);
-    expect(await page.evaluate(() => localStorage.getItem("x1:last-lab"))).toBe(
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("x1:last-lab"))).toBe(
       u.searchParams.get("item"),
     );
     await page.goto("/x1-academic/?desk=labs");

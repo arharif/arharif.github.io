@@ -1,3 +1,4 @@
+import {checkpoint,checkpointKey,preview,exportRaw} from "./checkpoint";
 import {newPractice} from "../pro/completed";
 import {exercise,invalidate} from "../pro/intelligence";
 import {
@@ -19,6 +20,7 @@ type Context = {
   tryDemo: () => void;
   startBlank: (after?: () => void) => void;
   resetDemo: () => void;
+  previous:()=>void;
   resume: () => void;
   importFile: (file: File, sameSlot?: boolean) => Promise<void>;
   pending: { message: string; apply: () => void } | null;
@@ -169,13 +171,21 @@ export function ProjectProvider({
       message,
       apply: () => {
         setPending(null);
-        apply();
+        try {
+          const mode = current.current.demo ? "demo" : "work";
+          checkpoint(key+"-"+mode,last.current[mode]??null);
+          apply();
+        } catch {
+          notify("Replacement cancelled. Check available storage and reload the latest saved copy.");
+        }
       },
     });
   }
   function startBlank(after?: () => void) {
     try {
       const existing = read("work");
+      const empty = blank(framework);
+      if (named) empty.identity = existing.identity;
       const hasWork =
         Object.keys(existing.assessments).length ||
         existing.risks.length ||
@@ -186,10 +196,10 @@ export function ProjectProvider({
       if (hasWork)
         confirm(
           "Replace the personal project for this standard with a blank assessment? Export it first to keep a copy.",
-          () => { commit(blank(framework), "Blank project created."); after?.(); },
+          () => { commit(empty, "Blank project created."); after?.(); },
         );
       else {
-        commit(blank(framework), "Blank project ready.");
+        commit(empty, "Blank project ready.");
         after?.();
       }
     } catch {
@@ -207,6 +217,7 @@ export function ProjectProvider({
       if(p.caseDate)throw Error("Open Try demo to start from the baseline. A dated snapshot cannot replace an editable project.")
       if (named && (p.demo || (p.identity && current.current.identity && p.identity.id!==current.current.identity.id)))
         throw Error("Restore a different engagement as a separate workspace.");
+      if (named && !p.identity) p.identity = current.current.identity;
       if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
       if (p.framework !== framework)
         throw Error(
@@ -216,7 +227,7 @@ export function ProjectProvider({
       confirm(
         "Import “" +
           p.name +
-          "” into the " +
+          "” (" + preview(p) + ") into the " +
           (p.demo ? "fictional demo" : "personal project") +
           " slot for this standard?",
         () => commit(p, "Project imported."),
@@ -229,10 +240,34 @@ export function ProjectProvider({
       );
     }
   }
+  const slot = key + (project.demo ? "-demo" : "-work");
+  function previous(){
+    try {
+      const raw=localStorage.getItem(checkpointKey(slot));
+      if(!raw) return notify("No earlier replacement on this device.");
+      const copy=parseProject(raw);
+      // Older named slots predate project identities. Bind only an untagged, same-slot recovery copy.
+      if (named && !copy.identity) copy.identity = project.identity;
+      if(copy.demo!==project.demo || copy.framework!==framework || copy.caseDate || (named && copy.identity?.id!==project.identity?.id)) throw Error();
+      confirm("Restore "+preview(copy)+"? The current copy will become the recovery copy.",()=>commit(copy,"Earlier copy restored."));
+    } catch { notify("Recovery copy could not be verified. No changes made.") }
+  }
+  if(initial.notice && (openPersonal||openDemo)) {
+    const original=key+(openDemo?"-demo":"-work");
+    return <main className="xpro"><section role="alert">
+      <h1>Workspace could not be restored</h1>
+      <p>The original is protected. Save the raw file for recovery before making changes.</p>
+      <button onClick={()=>{try{
+        const raw=localStorage.getItem(original);
+        if(raw!==null)return exportRaw(raw,framework+"-original");
+      }catch{} notify("Original unavailable. Check browser storage permissions.")}}>Export original</button>
+      <p>{message}</p><a href="/x1-academic/?desk=workspaces">Workspaces</a>
+    </section></main>
+  }
   return (
     <Store.Provider
       value={{
-        project,persistence,retry:()=>commit(current.current),
+        project,previous,persistence,retry:()=>commit(current.current),
         change: (update) => {
           if(snapshot){notify("Read-only snapshot. Open Try demo for editable work.");return}
           const before = current.current;
@@ -254,10 +289,11 @@ export function ProjectProvider({
         tryDemo: () => switchMode("demo"),
         resume: () => switchMode("work"),
         startBlank,
-        resetDemo: () =>
-          confirm("Reset the fictional scenario and replace its edits?", () =>
-            { const demo=practiceCopy ? newPractice(framework) : demoProject(framework); if(!practiceCopy)demo.findings=exercise(demo); commit(demo,"Demo reset."); },
-          ),
+        resetDemo: () => {
+          const demo=practiceCopy ? newPractice(framework) : demoProject(framework);
+          if(!practiceCopy)demo.findings=exercise(demo);
+          confirm("Reset the fictional scenario? Replace "+preview(project)+" with "+preview(demo)+". A local recovery copy replaces the previous checkpoint.",()=>commit(demo,"Demo reset."));
+        },
         pending,
         cancel: () => setPending(null),
         importFile,
@@ -273,13 +309,5 @@ export function useProject() {
   return state;
 }
 export function downloadProject(project: Project) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(project)], { type: "application/json" }),
-  );
-  const a = document.createElement("a");
-  a.href = url;
-  a.download =
-    project.framework + (project.demo ? "-demo" : "-project") + ".json";
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  exportRaw(JSON.stringify(project), project.framework + (project.demo ? "-demo" : "-project"));
 }
