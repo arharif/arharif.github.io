@@ -44,7 +44,7 @@ for (const [id, [name, bg, surface, ink, accent, , muted]] of Object.entries(pal
         ).toEqual([]);
       }
       if (path === "/x1-academic?classic=1")
-        await expect(page.locator(".xc")).toHaveAttribute("data-theme", id);
+        await expect(page.locator(".xpro")).toHaveAttribute("data-theme", id);
     }
     await page.getByLabel("Open X1 assistant").click();
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -73,7 +73,7 @@ test("legacy and invalid values migrate before the app mounts", async ({
   }
 });
 for (const width of [1440, 768, 390]) {
-  test(`all six swatches fit and activate at ${width}px`, async ({ page }) => {
+  test(`all ten swatches fit and activate at ${width}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -82,7 +82,7 @@ for (const width of [1440, 768, 390]) {
     const menu = page.getByRole("menu", { name: "Theme options" });
     for (const [id, [name]] of Object.entries(palettes)) {
       await trigger.click();
-      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(6);
+      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(10);
       await expect(menu.locator(".appearance")).toHaveCount(0);
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);
@@ -92,7 +92,7 @@ for (const width of [1440, 768, 390]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
     await trigger.click();
-    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate theme 6 of 6");
+    await expect(menu.getByRole("menuitemradio", { checked: true, name:/^Activate / })).toHaveAccessibleName("Activate Human & AI");
     const audit = await new AxeBuilder({ page }).include(".palette-picker").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
     expect(audit.violations.map(item => item.id)).toEqual([]);
     await page.keyboard.press("Escape");
@@ -176,7 +176,7 @@ test("gateway destinations, keyboard palette and reduced motion", async ({
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Open theme selector")).toHaveAttribute(
     "title",
-    "theme 6 of 6",
+    "Human & AI",
   );
   await page.keyboard.press("Escape");
   for (const [card, path] of [
@@ -242,7 +242,7 @@ test("assistant uses the game registry, real publications and academic routes", 
     [
       "/x1-academic?classic=1",
       "Show me the NIST CSF simulator",
-      "/x1-academic/?desk=tool-risk&standard=nist-csf-2",
+      "/x1-academic/?desk=risks&standard=nist-csf-2",
     ],
     ["/", "How do I contribute?", "/submitting"],
   ]) {
@@ -400,7 +400,7 @@ test("Arcade retains global choice for return navigation and hides its selector"
   await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveCount(0);
     await expect(page.locator("html")).toHaveAttribute("data-lounge","classic");
   await page.getByRole("link", { name: "X1 home", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "theme 6 of 6");
+  await expect(page.getByRole("button", { name: "Open theme selector" })).toHaveAttribute("title", "Human & AI");
   await expect(page.locator("html")).not.toHaveAttribute("data-arcade", "true");
   const activeBackground = await page.locator("html").evaluate(element => getComputedStyle(element).backgroundColor);
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", activeBackground);

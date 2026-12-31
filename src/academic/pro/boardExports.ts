@@ -9,6 +9,8 @@ type Data = {
   name: string;
   framework: string;
   report: Report;
+  register: Project["risks"];
+  finance: Project["programmeFinance"];
   risks: Project["risks"];
   accepted: Project["risks"];
   engagement: Project["engagement"]; assets:Project["assets"];
@@ -320,6 +322,17 @@ export async function xlsx(d: Data) {
       ...r.m.fields.map(([k]) => (tested ? v[k] || "" : "")),
     ]),
   );
+  sheet("Risk register",
+    ["ID","Service","Status","Threat","Vulnerability","Impact","Owner","Control","Evidence","Inherent","Residual","Treatment","Opened","Review","Due","Acceptance","Safeguard","Business unit"],
+    d.register.map(x=>[x.id,x.asset,x.status,x.threat,x.vulnerability,x.businessImpact,x.owner,
+      x.controls,x.evidence,x.likelihood*x.impact,x.residualLikelihood*x.residualImpact,x.treatment,
+      x.openedDate,x.reviewDate,x.dueDate??"",x.acceptance??"",x.safeguard??"",x.unit]));
+  if(d.finance){
+    const values=(f:NonNullable<Data["finance"]> | NonNullable<Data["finance"]>["history"][number]["previous"]) =>
+      [f.currency,f.approved,f.spent,f.committed,f.forecast,f.approved-f.forecast,f.rate];
+    sheet("Programme finance",["Version","Currency","Approved","Spent","Committed","Forecast","Headroom","Hourly rate"],
+      [["Current",...values(d.finance)],...d.finance.history.map(h=>["Before "+h.at,...values(h.previous)])]);
+  }
   sheet("Exposure history",
     ["As of", "Scope revision", "Open", "Residual threshold", "At or above threshold", "Accepted", "Closed"],
     r.l.history.flatMap(({at, baseline, exposure: e}) => e

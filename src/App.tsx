@@ -1,3 +1,4 @@
+import {safeStorage} from "@/lib/storage";
 import {routes as experiences,routeFor} from "@/experiences/registry";
 import { Github, Linkedin, Mail, ShoppingBag } from 'lucide-react';
 import { Component, lazy, ReactNode, Suspense, useEffect, useRef, useState } from 'react';
@@ -20,14 +21,10 @@ const ProfessionalHome = lazy(() => import('@/pages/ArticleCollections').then(m 
 const TechnologyBook = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.TechnologyBook})));
 const CuriositiesHub = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriositiesHub})));
 const CuriosityPost = lazy(() => import('@/pages/ArticleCollections').then(m => ({default:m.CuriosityPost})));
-const KnowledgeAtlas = lazy(() => import('@/pages/KnowledgeAtlas'));
 const Experience = lazy(() => import('@/experiences/Experience'));
-const DecisionLab = lazy(() => import('@/components/RecoveryBench'));
 const SearchPage = lazy(() => import('@/pages/SearchPage'));
 const Insights = lazy(() => import('@/pages/Insights'));
-const AcademicActivity = lazy(() => import("@/academic/hybrid/Activity"));
 const Professional = lazy(() => import("@/academic/pro/Professional"));
-const AcademicApp = lazy(() => import('@/academic/app/AcademicApp'));
 const ComplianceFrameworksPage = lazy(() => import('@/pages/ComplianceFrameworksPage').then((m) => ({ default: m.ComplianceFrameworksPage })));
 const AboutX1Page = lazy(() => import('@/pages/AboutX1Page').then((m) => ({ default: m.AboutX1Page })));
 const AcademicLibraryPage = lazy(() => import('@/pages/AcademicLibraryPage').then((m) => ({ default: m.AcademicLibraryPage })));
@@ -160,9 +157,7 @@ function Shell() {
               <Route path="/" element={<Gateway />} />
               <Route path="/insights-innovation/read" element={<CuriosityPost />} />
               <Route path="/insights-innovation" element={<Suspense fallback={<RouteLoading label="insights" />}><Insights /></Suspense>} />
-              <Route path="/knowledge-atlas" element={<KnowledgeAtlas />} />
-              <Route path="/decision-lab" element={<DecisionLab />} />
-              {experiences.map(route => <Route key={route.id} path={route.path} element={<Experience route={route} />} />)}
+              {experiences.filter(r=>r.area!=="academic"&&r.area!=="field").map(route => <Route key={route.id} path={route.path} element={<Experience route={route} />} />)}
               <Route path="/search" element={<Suspense fallback={<RouteLoading label="search" />}><SearchPage /></Suspense>} />
               <Route path="/professional" element={<ProfessionalHome />} />
               <Route path="/professional/topic/:slug?" element={<TechnologyBook />} />
@@ -187,7 +182,7 @@ function Shell() {
       <footer className="footer-enter mx-auto mt-8 flex max-w-6xl items-center border-t border-white/10 p-6 text-sm text-muted">
         <div className="footer-inline">
           <span className="footer-brand">arharif © {editionYear()}</span>
-          {location.pathname !== "/" && <Link to="/trust/">Privacy &amp; security</Link>}
+          <Link to="/trust/">Privacy &amp; security</Link>
           <Link to="/submitting">Contribute</Link>
           <div className="footer-icons" aria-label="Social links">
             <a href="https://www.linkedin.com/in/rharif-anass-/" target="_blank" rel="noopener noreferrer" aria-label="Open LinkedIn profile" title="LinkedIn" className="social-icon-link">
@@ -231,14 +226,51 @@ export default function App() {
       <p><a href="/login/" target="_blank" rel="noopener noreferrer">Go to Publishing sign-in</a></p>
     </div></main>;
   }
-  const activity = routeFor(location.pathname);
-  const practice = activity?.area === 'academic' || activity?.area === 'field' || /^\/(knowledge-atlas|decision-lab)\/?$/.test(location.pathname);
   const query = new URLSearchParams(location.search);
-  const professional = !query.has("classic") && ((/^\/x1-academic\/?$/.test(location.pathname) && (query.has("desk") || (!query.has("view") && !query.has("area") && !query.has("goal") && !query.has("coverage") && (!location.hash || location.hash==="#main")))) || !query.has("id") && /^\/crisis-room\/?$/.test(location.pathname));
+  const path = location.pathname.replace(/\/+$/, "");
+  const desk = query.get("desk") || "";
+  const labAliases: Record<string,string> = {
+    "/decision-lab":"decision", "/knowledge-atlas":"atlas", "/evidence-passport":"assurance", "/industry-twins":"twins",
+    "/crisis-room":"crisis", "/boardroom":"executive", "/field-missions":"field"
+  };
+  const lab = labAliases[path] || (academic && ["network","basics","twins","crisis","threat-model","oversight"].includes(desk) ? desk : "");
+  if (lab) return <Navigate replace to={"/x1-academic/?desk=labs&item="+lab}/>;
+  const legacyViews:Record<string,string> = {
+    standards:"learn", assess:"assess","knowledge-graph":"learn",simulate:"risks",
+    "risk-register":"risks",report:"board","simulate/privacy":"scope",implement:"plan",
+    "implement-plan":"plan","assess-simulate":"assess",learning:"frameworks",resources:"resources"
+  };
+  const oldPath=path.slice("/x1-academic/".length);
+  if (academic && Object.prototype.hasOwnProperty.call(legacyViews,oldPath)){
+    const standard=query.get("standard");
+    const mode=standard && safeStorage.get("x1-academic-console-v1-"+standard);
+    query.delete("classic");
+    query.set("desk",legacyViews[oldPath]);
+    if(!query.has("mode"))query.set("mode",query.get("demo")==="1" || (!query.has("engagement") && mode==="demo")?"demo":"work");
+    return <Navigate replace to={"/x1-academic/?"+query}/>;
+  }
+  const professional = path === "/x1-academic";
+  const aliases:Record<string,string> = {
+    academy:"learn",executive:"board", "tool-guide":"learn", "tool-executive":"board", "tool-brief":"board",
+    "tool-bench":"assess","tool-scope":"scope","tool-evidence":"evidence","tool-matrix":"risks","tool-risk":"risks",
+    "tool-planner":"plan","tool-atlas":"learn", "tool-cases":"learn", ratings:"assess", maturity:"board", monitor:"board",
+    delivery:"plan", implement:"plan", "tool-profile":"assess", "tool-assurance":"evidence","tool-governance":"scope", "tool-graph":"learn",
+    "tool-flow":"scope","tool-experiment":"labs"
+  };
+  if(professional && Object.prototype.hasOwnProperty.call(aliases,desk)){
+    query.set("desk",aliases[desk]);return <Navigate replace to={"/x1-academic/?"+query}/>;
+  }
   const course=/^\/x1-academic\/course\/([\w-]+)\/?$/.exec(location.pathname);
   if(course && !["nist-csf-2","iso-27001","pci-dss","nist-800-53","dora","gdpr","eu-ai-act","nist-ai-rmf","iso-22301","itgc","soc-2"].includes(course[1])) return <main><h1>Course unavailable</h1><a href="/x1-academic/?desk=frameworks">Browse frameworks</a></main>;
+  if(academic && !course && (!professional || query.has("classic") || (!desk && ["area","view","goal"].some(k=>query.has(k))))) {
+    const old = path+" "+(query.get("view")||"")+" "+(query.get("area")||"");
+    const target = /lab|sandbox|network|simulation-room/.test(old)?"labs":/project|assess|implement|workspace|progress|risk|plan|studio/.test(old)?"workspaces":query.has("standard")?"learn":"frameworks";
+    const next = new URLSearchParams({desk:target});
+    if(query.has("standard") && target==="learn")next.set("standard",query.get("standard")!);
+    return <Navigate replace to={"/x1-academic/?"+next}/>;
+  }
   if(professional || course) return <ErrorBoundary><UniverseTransition/><CommandCentre/><Suspense fallback={<RouteLoading label="X1 Academic"/>}><Professional /></Suspense><Suspense fallback={null}><SiteAssistantLauncher/></Suspense></ErrorBoundary>;
-  const page = practice ? <AcademicActivity/> : academic ? <Routes><Route path="/x1-academic/*" element={<AcademicApp/>}/></Routes> : shell;
+  const page = shell;
   return <ErrorBoundary><UniverseTransition/><CommandCentre/>
     <Suspense fallback={<RouteLoading label={academic ? "X1 Academic" : "page"}/>}>
       {usesAuth || authStarted ? <AuthProvider>{page}</AuthProvider> : page}

@@ -1,3 +1,4 @@
+import {Finance} from "./Finance";
 import {referenceDay} from "./referenceDay.ts";
 import {Perspective} from "./Perspective";
 import {isOpenRisk} from "../workspace/risk.ts";
@@ -58,7 +59,7 @@ export default function Board() {
     .filter((r) => isOpenRisk(r))
     .sort((a, b) => residualScore(b) - residualScore(a));
   const report = intelligence(p);
-  const [technical,setTechnical]=useState(false);
+  const [role,setRole]=useState("CEO"); const technical=role==="CISO";
   const [domain,select]=useState("");
   const [i, pick] = useState(0),
     [owner, O] = useState(pro.owner),
@@ -112,6 +113,7 @@ export default function Board() {
     name: p.name,
     framework: report.heading,
     report,
+    register:p.risks,finance:p.programmeFinance,
     engagement:p.engagement,assets:p.assets,risks, accepted:p.risks.filter(r=>r.status==="Accepted"),
     governance: g,
     tasks,
@@ -179,9 +181,11 @@ export default function Board() {
         </button>
       </Title>
       <nav className="line board-mode" aria-label="Boardroom perspective">
-        <button aria-pressed={!technical} onClick={()=>setTechnical(false)}>CEO brief</button>
-        <button aria-pressed={technical} onClick={()=>setTechnical(true)}>CISO analysis</button>
+        <button aria-pressed={role==="CEO"} onClick={()=>setRole("CEO")}>CEO brief</button>
+        <button aria-pressed={technical} onClick={()=>setRole("CISO")}>CISO analysis</button>
+        <button aria-pressed={role==="CFO"} onClick={()=>setRole("CFO")}>CFO finance</button>
       </nav>
+      {role==="CFO"? <Finance/> : <>
       {technical ? <>
         <Perspective data={report} domain={domain} select={select}/>
         <section className="panel">
@@ -531,6 +535,7 @@ export default function Board() {
           </details>
         ))}
       </section>}
+      </>}
       <p role="status">{message}</p>
     </div>
   );

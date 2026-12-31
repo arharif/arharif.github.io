@@ -24,9 +24,9 @@ export function Programme() {
           day(a.v.due) < day(anchor) + horizon)),
   );
   const grouping = (a: (typeof actions)[number]) => [
-    a.v.programme || "No programme",
-    a.v.initiative || "No initiative",
-    a.v.deliveryProject || "No delivery project",
+    a.v.programme || "Assign programme",
+    a.v.initiative || "Assign initiative",
+    a.v.deliveryProject || "Assign delivery project",
   ];
   const groups = new Map<string, typeof actions>();
   for (const a of visible) {
@@ -78,7 +78,8 @@ export function Programme() {
   return (
     <section className="panel portfolio-v7">
       <h2>Corrective delivery · {actions.length} actions</h2>
-      <p>{m.correction}</p>
+      {actions.some(a=>!a.v.programme||!a.v.initiative||!a.v.deliveryProject)&&<div className="note">Assignment review · Use the prioritised backlog below to assign programme, initiative and delivery project.
+      {actions.filter(a=>!a.v.programme||!a.v.initiative||!a.v.deliveryProject).map(a=><a key={a.id} className="entry" href={link("assess",a.id)}>{a.id} · {a.title}</a>)}</div>}
       <div className="line">
         <label>
           Portfolio from

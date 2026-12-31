@@ -1,7 +1,7 @@
 import {routes} from "../experiences/registry";
 import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
-import { activeGames } from '@/components/arcade/entertainment/catalogue';
+import { catalog } from '@/components/arcade/playverse';
 import { useEffect, useMemo, useState } from "react";
 import { publicCatalogue } from "@/lib/cms";
 import { searchIndex } from "@/data/searchIndex";
@@ -11,29 +11,40 @@ import type { TopicRecord } from "@/content/types";
 export type Result = { reader?: string; id: string; title: string; path: string; description?: string; keywords?: string[] };
 
 const tools: Result[] = [
-  {id:"atlas",title:"X1 Knowledge Atlas",path:"/knowledge-atlas",description:"Map framework evidence for recovery, access, incidents and AI oversight.",keywords:["framework mapping","crosswalk"]},
-  {id:"lab",title:"X1 Decision Lab",path:"/decision-lab",description:"Simulate payment recovery, compare capacity and print a decision brief.",keywords:["backlog","operational resilience"]},
-  { id: "assurance", title: "Assurance Studio", path: "/x1-academic/?desk=tool-assurance", description: "Validate evidence, track decisions and export executive reports.",keywords:["audit","assurance workspace","GRC","control testing"] },
-  { id: "risk", title: "Cyber risk simulator", path: "/x1-academic/?desk=tool-risk", description: "Estimate loss exposure and compare risk treatments.", keywords: ["demo", "risk", "security"] },
-  ...routes.map(({id,title,path,description,terms}) => ({id,title:"X1 "+title,path,description,keywords:terms})),
-  { id: "profile", title: "Framework profile", path: "/x1-academic/?desk=assess", description: "Assess controls and requirements across X1 Academic." },
-  { id: "ai", title: "AI experiment", path: "/x1-academic/?desk=tool-experiment", description: "Compare AI governance and risk scenarios." },
-  { id: "planner", title: "Project dashboard", path: "/x1-academic/?desk=tool-planner", description: "Plan and track control implementation.",keywords:["implementation planning","roadmap","scheduling"] },
-  { id: "graph", title: "Knowledge graph", path: "/x1-academic/?desk=tool-graph", description: "Explore relationships between cybersecurity controls." },
-  { id: "matrix", title: "Risk matrix", path: "/x1-academic/?desk=tool-matrix", description: "Compare security risks by likelihood and impact." },
-  { id: "flow", title: "Data flow map", path: "/x1-academic/?desk=tool-flow", description: "Explore data flows and their security controls." },
-  { id: "executive", title: "Executive summary", path: "/x1-academic/?desk=tool-executive", description: "Review risk and control outcomes for leadership.",keywords:["reporting","executive dashboard","export"] },
-  { id: "governance", title: "Governance radar", path: "/x1-academic/?desk=tool-governance", description: "Review governance coverage across the framework." },
+  ...routes.filter(r=>r.area==="insights"||r.area==="games").map(({id,title,path,description,terms}) => ({id,title:"X1 "+title,path,description,keywords:terms})),
+  ...[
+    ["network","Networking","Configure the office network and validate packet delivery."],
+    ["basics","Control Fundamentals","Restrict a payroll export and test recovery."],
+    ["twins","Industry Twins","Test alternate carriers and replay queued events."],
+    ["crisis","Crisis Room","Coordinate incident response and release decisions."],
+    ["atlas","Knowledge Atlas","Connect vendor access, control evidence and findings."],
+    ["field","Field Missions","Reconstruct a dispatch timeline."],
+    ["assurance","Evidence & Assurance","Test coverage of a quarterly exit review."],
+    ["decision","Decision Lab","Allocate working hours across competing risks."],
+    ["executive","Executive Boardroom","Fund continuity work under a spending limit."],
+    ["threat-model","AI & Agentic AI Threat Modelling","Test a fictional approval boundary."],
+    ["oversight","AGI Security, Safety & Oversight","Set monitoring and intervention rules for a hypothetical system."]
+  ].map(([id,title,description])=>({id:"lab-"+id,title,description,path:"/x1-academic/?desk=labs&item="+id,keywords:["cyber lab","simulation"]})),
+  ...[
+    ["scope","Scope","Document boundaries, decisions and assets."],
+    ["assess","Assessment","Check applicability and record findings."],
+    ["plan","Implementation plan","Assign tickets, resources and dependencies."],
+    ["evidence","Evidence register","Review control testing and supporting records."],
+    ["risks","Risk register","Compare inherent and residual risk in the matrix."],
+    ["roadmap","Roadmap","Manage funding and remediation projects."],
+    ["board","Boardroom","Review CEO, CFO and CISO decisions and export reports."],
+    ["workspaces","Workspaces","Create a project or recover local work."]
+  ].map(([id,title,description])=>({id,title,description,path:"/x1-academic/?desk="+id})),
   ...Object.entries(editions).map(([id, edition]) => ({
     id, title: id === "dora" ? "DORA" : id === "gdpr" ? "GDPR" : id === "eu-ai-act" ? "EU AI Act" : edition.edition,
-    description: edition.description, path: "/x1-academic?standard=" + id,
+    description: edition.description, path: "/x1-academic/course/" + id + "/",
     keywords: [edition.name, edition.category, "standard", "framework", "assessment"],
   })),
   ...searchIndex.filter((item) => !["admin", "landing", "games", "personal", "tech", "submitting"].includes(item.id)),
 ];
 
-const games: Result[] = activeGames.map((game) => ({
-  id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.objective, keywords: ["game", "play"],
+const games: Result[] = catalog.map((game) => ({
+  id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.game?.objective || game.category, keywords: ["game", "play"],
 }));
 
 type Published = { limited?: boolean; topics: Result[]; articles: Result[] };

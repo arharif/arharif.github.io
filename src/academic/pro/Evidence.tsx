@@ -73,8 +73,8 @@ export function Evidence() {
         title="Evidence & assurance"
         sub="Trace a claim from its source through testing and review."
       >
-        <a className="btn" href="/evidence-passport/">
-          Evidence Passport
+        <a className="btn" href="/x1-academic/?desk=labs&item=assurance">
+          Practise evidence review
         </a>
         <button
           onClick={() =>
@@ -164,9 +164,6 @@ export function Evidence() {
             Original register status · {r.evidence}. Historical labels alone
             confer no support.
           </p>
-          <a className="external" href={classic("assurance")}>
-            Open Assurance Studio →
-          </a>
         </aside>
       </div>
       {draft && (

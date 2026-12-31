@@ -1,49 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { oralCases } from "../../src/academic/pro/oralCases";
 test.use({ reducedMotion: "reduce" });
-test("Existing completed workpapers keep their prior exam until reset", async ({
-  page,
-}) => {
-  const key = "x1:academy:v1:nist-csf-2:0";
-  await page.goto("/");
-  await page.evaluate(
-    (k) =>
-      localStorage.setItem(
-        k,
-        JSON.stringify({
-          version: 1,
-          sector: 0,
-          count: "4",
-          control: "",
-          record: "Legacy case notes on supplier recovery tests.",
-          evidence: 2,
-          answers: [1, 1, 1],
-          tries: 4,
-        }),
-      ),
-    key,
-  );
-  await page.goto("/x1-academic/?desk=academy&standard=nist-csf-2&item=0");
-  await expect(
-    page.getByRole("heading", { name: "What establishes scope?" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Download work product" }),
-  ).toBeEnabled();
-  page.once("dialog", (d) => d.dismiss());
-  await page
-    .getByLabel("Select a control or outcome")
-    .selectOption({ index: 1 });
-  await expect(page.locator(".academy textarea")).toHaveValue(/Legacy case/);
-  page.once("dialog", (d) => d.accept());
-  await page.getByRole("button", { name: "Retry level" }).click();
-  await expect(
-    page.getByRole("heading", { name: oralCases["nist-csf-2"][0][0] }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Download work product" }),
-  ).toBeDisabled();
-});
 test("Board shows underlying risk and enforces a constrained allocation on a phone", async ({
   page,
 }) => {

@@ -17,10 +17,11 @@ for (const [i, f] of frameworkIds.entries()) {
       await p.setViewportSize({ width, height: 900 });
       await p.addInitScript(
         (t) => localStorage.setItem("theme", t),
-        themeModes[i % 6],
+        themeModes[i % themeModes.length],
       );
       await p.goto("/x1-academic/");
-      await p.locator(".course-links a").nth(i).click();
+      await p.locator(".front-doors a").filter({hasText:"Frameworks"}).click();
+      await p.locator(".framework").nth(i).click();
       const course = p.locator(".course"),
         steps = [...lessons[f].steps,...practicum[f]],
         next = course.locator("button.primary");
@@ -31,7 +32,7 @@ for (const [i, f] of frameworkIds.entries()) {
         await expect(answers).toHaveCount(2);
         for (const n of [0, 1]) {
           await answers.nth(n).click();
-          const explanation = await course.locator("[role=status]").innerText();
+          const explanation = await course.locator("button.answer + [role=status]").innerText();
           expect(explanation.length).toBeGreaterThan(16);
           expect(await next.isEnabled()).toBe(
             explanation.startsWith("Correct. "),

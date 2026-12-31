@@ -6,7 +6,8 @@ test.use({reducedMotion:"reduce"});
 test("Gateway retains three destinations and disclosures remain available",async({page})=>{
   await page.goto("/");
   await expect(page.locator(".destinations h2")).toHaveText(["X1 Academic","X1 Insights & Innovation","X1 Arcade"]);
-  await expect(page.locator('footer a[href="/trust/"]')).toHaveCount(0);
+  await expect(page.getByRole("link",{name:"Trust Centre",exact:true})).toHaveCount(0);
+  await expect(page.locator('footer a[href="/trust/"]')).toHaveText("Privacy & security");
   await page.goto("/about-x1/");
   await expect(page.locator('footer a[href="/trust/"]')).toHaveCount(1);
   await page.locator('footer a[href="/trust/"]').click();
@@ -42,25 +43,6 @@ test("CSF inserted lessons preserve six-function progress and source",async({pag
   await expect(page.locator(".course aside [aria-current]")).toContainText("Introduction");
   expect(await page.evaluate(k=>localStorage.getItem(k),old)).toEqual(JSON.stringify({at:2,done:[0,1]}));
 });
-test("Every short decision has a retry, success and scoped reset",async({page})=>{
-  await page.goto("/x1-academic/?desk=labs");
-  const pane=page.locator(".quick-labs");
-  for (const [i,answer] of [1,0,2,1,0,2].entries()){
-    await pane.locator("div.panel > button").nth(i+1).click();
-    const options=pane.locator("article > button");
-    await options.nth((answer+1)%3).click();
-    await expect(pane.getByRole("status")).toContainText("Try again");
-    await options.nth(answer).click();
-    await expect(pane.getByRole("status")).toContainText("Correct");
-  }
-  await page.reload();
-  await expect(pane).toContainText("6 of 6 completed");
-  page.once("dialog",d=>d.accept());
-  await pane.getByText("Reset decision").click();
-  await page.reload();
-  await expect(pane).toContainText("5 of 6 completed");
-});
-
 for(const [index,f] of frameworkIds.entries()) test("V6 evidence, risk and leadership drill-down · "+f,async({page})=>{
   test.setTimeout(75000);
   const width=[360,390,768,1024,1440][index%5];
@@ -133,11 +115,11 @@ test("Historical register recovery is repeatable, bounded and read-only",async({
 test("Compatible dashboard bookmarks retain their storage mode in the modern shell",async({page})=>{
   await page.goto("/");
   await page.evaluate(()=>localStorage.setItem("x1-academic-console-v1-pci-dss","demo"));
-  for(const [route,view] of Object.entries({standards:"profile",assess:"profile","knowledge-graph":"graph",simulate:"risk","risk-register":"matrix",report:"executive","simulate/privacy":"flow",implement:"planner"})){
+  for(const [route,view] of Object.entries({standards:"learn",assess:"assess","knowledge-graph":"learn",simulate:"risks","risk-register":"risks",report:"board","simulate/privacy":"scope",implement:"plan"})){
     await page.goto("/x1-academic/"+route+"?standard=pci-dss");
-    await expect(page.locator(".xpro .view-"+view)).toBeVisible();
+    await expect(page.locator(".xpro .tabs [aria-current=page]")).toBeVisible();
     await expect(page.locator(".context")).toContainText("Fictional demo");
-    await expect(page).toHaveURL(new RegExp("desk=tool-"+view+"&mode=demo"));
+    await expect(page).toHaveURL(new RegExp("desk="+view+"&mode=demo"));
   }
 });
 

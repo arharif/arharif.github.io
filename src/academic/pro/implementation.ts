@@ -30,7 +30,7 @@ export const implementation:Record<Framework,Phase[]> = {
  ["Correct and retest exceptions","Retest file","Match the revised configuration to a fresh result.",20],
  ["Determine readiness reporting","Reporting decision","Identify the recipient, reporting route and outstanding limitations.",0]],
  "nist-800-53":[
- ["Describe the municipal system","System boundary","Name information types, mission impact and external interfaces.",19],
+ ["Describe the research platform","System boundary","Name information types, mission impact and external interfaces.",19],
  ["Select and tailor the baseline","Tailoring log","Distinguish security baseline selection from privacy needs.",32],
  ["Allocate parameters and inheritance","Implementation statements","Confirm provider responsibilities and local parameters.",24],
  ["Implement and plan examinations","Assessment plan","Connect methods and depth to selected objectives.",36],
