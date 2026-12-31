@@ -63,8 +63,8 @@ test("legacy and invalid values migrate before the app mounts", async ({
   await page.goto("/");
   for (const [old, id] of Object.entries({
     ...legacyThemes,
-    constructor: "diplomatic-ivory",
-    unknown: "diplomatic-ivory",
+    constructor: "elite-white",
+    unknown: "elite-white",
   })) {
     await page.evaluate((key) => localStorage.setItem("theme", key), old);
     await page.reload();
@@ -73,7 +73,7 @@ test("legacy and invalid values migrate before the app mounts", async ({
   }
 });
 for (const width of [1440, 768, 390]) {
-  test(`all ten swatches fit and activate at ${width}px`, async ({ page }) => {
+  test(`all nine swatches fit and activate at ${width}px`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -82,7 +82,7 @@ for (const width of [1440, 768, 390]) {
     const menu = page.getByRole("menu", { name: "Theme options" });
     for (const [id, [name]] of Object.entries(palettes)) {
       await trigger.click();
-      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(10);
+      await expect(menu.getByRole("menuitemradio", {name:/^Activate /})).toHaveCount(9);
       await expect(menu.locator(".appearance")).toHaveCount(0);
       const box = (await menu.boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(0);

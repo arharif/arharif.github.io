@@ -13,7 +13,7 @@ for (const width of [1440, 390]) {
     const face = page.locator(".assistant-launcher");
     const shell = page.locator(".universe-shell");
 
-    for (const id of ["obsidian-graphite", "diplomatic-ivory", "chromatic-studio", "dune-horizon"] as const) {
+    for (const id of ["obsidian-graphite", "elite-white", "chromatic-studio", "executive-consulting"] as const) {
       const [name, background] = palettes[id];
       await page.getByRole("button", { name: "Open theme selector" }).click();
       await page.getByRole("menuitemradio", { name: "Activate " + name, exact: true }).click();
@@ -49,7 +49,7 @@ for (const width of [1440, 390]) {
     if (capture) await page.screenshot({ path: `${capture}/${width}-selector.jpg`, quality: 84 });
     await page.keyboard.press("Home");
     await page.keyboard.press("ArrowDown");
-    await expect(page.getByRole("menuitemradio", { name: "Activate Chromatic Studio" })).toBeFocused();
+    await expect(page.getByRole("menuitemradio", { name: "Activate Executive Consulting" })).toBeFocused();
     await page.keyboard.press("Enter");
     for (const [path, identity] of [["/x1-academic?classic=1","face"],["/insights-innovation","astronaut"],["/games","phantom"]]) {
       await page.goto(path);

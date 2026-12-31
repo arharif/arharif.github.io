@@ -18,17 +18,12 @@ function luminance(hex: string) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 test("approved palettes provide readable text and cover every historic preference", () => {
-  assert.equal(defaultTheme, "diplomatic-ivory");
-  assert.deepEqual(palettes["diplomatic-ivory"].slice(1), [
-  "#F7F5F0",
-  "#E8E4DC",
-  "#202D36",
-  "#155E63",
-  "light",
-  "#485660"
+  assert.equal(defaultTheme, "elite-white");
+  assert.deepEqual(palettes["elite-white"].slice(1), [
+  "#FFFFFF","#F4F6F9","#172333","#095396","light","#465467"
 ]);
   const themes = Object.keys(palettes) as ThemeMode[];
-  assert.equal(new Set(themes.map(themeSwatch)).size, 10);
+  assert.equal(new Set(themes.map(themeSwatch)).size, 9);
   for (const id of themes) {
 
     const [label, bg, surface, ink, accent, , muted] = palettes[id];
@@ -41,12 +36,7 @@ test("approved palettes provide readable text and cover every historic preferenc
     }
   }
   assert.deepEqual(themes, [
-  "diplomatic-ivory",
-  "chromatic-studio",
-  "dune-horizon",
-  "emerald-accord",
-  "royal-amethyst",
-  "obsidian-graphite","indigo-noir","lunar-neutral","aurora-intelligence","human-ai"
+  "elite-white","executive-consulting","creative-noir","chromatic-studio","royal-amethyst","obsidian-graphite","indigo-noir","aurora-intelligence","human-ai"
 ]);
   for (const id of Object.values(legacyThemes)) assert.ok(id in palettes);
 });

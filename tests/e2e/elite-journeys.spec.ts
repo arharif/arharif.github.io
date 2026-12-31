@@ -72,41 +72,17 @@ test("global search groups results, supports keys and preserves the full search 
   await expect(page.getByRole("link", { name: /Neon Racing/ })).toBeVisible();
 });
 
-test("home journeys repeat, internal and history navigation stay immediate", async ({ page }) => {
-  // The entrance closes after 3.1 seconds. Keep the Skip assertions independent
-  // of how long the browser takes to resolve and click the controls.
-  await page.clock.install();
-  await page.goto("/");
-  await page.locator(".dest-academic").waitFor();
-  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
-  await page.locator(".dest-academic").click();
-  const intro = page.getByRole("dialog", { name: "X1 Academic entrance" });
-  await expect(intro).toBeVisible();
-  await intro.click({ position: { x: 60, y: 80 } });
-  await expect(intro).toBeVisible();
-  await intro.getByRole("button", { name: "Skip journey" }).click();
-  await expect(intro).toHaveCount(0);
-  await page.goBack();
-  await page.locator(".dest-academic").click();
-  await expect(intro).toBeVisible();
-  await intro.getByRole("button", { name: "Skip journey" }).click();
-  await expect(page.locator(".xpro")).toBeVisible();
-  const replay = page.getByRole("button", { name: "Replay introduction" });
-  await replay.click();
-  await expect(intro).toBeVisible();
-  await page.clock.fastForward(3200);
-  await expect(intro).toHaveCount(0);
-  await page.clock.resume();
-  await replay.click();
-  await expect(intro).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(intro).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Replay introduction" })).toBeFocused();
-  await page.goBack();
-  await page.goForward();
-  await expect(page.locator(".xpro")).toBeVisible();
-  await expect(intro).toHaveCount(0);
-});
+test("Academic opens directly with three keyboard destinations",async({page})=>{
+ await page.goto("/")
+ await page.locator(".dest-academic").click()
+ for(const [i,desk] of ["frameworks","labs","workspaces"].entries()){
+  await expect(page.locator(".front-doors a")).toHaveCount(3)
+  await expect(page.getByRole("dialog",{name:/entrance/})).toHaveCount(0)
+  await page.locator(".front-doors a").nth(i).press("Enter")
+  await expect(page).toHaveURL(new RegExp("desk="+desk))
+  await page.goBack()
+ }
+})
 
 for (const [link, name, world] of [[".dest-games", "X1 Arcade", "arcade"], [".dest-insights", "Insights & Innovation", "insights"]]) {
   test(name + " shows its own scene on repeated home navigation", async ({ page }) => {
@@ -123,7 +99,7 @@ for (const [link, name, world] of [[".dest-games", "X1 Arcade", "arcade"], [".de
   });
 }
 
-for (const [id, label] of [["obsidian-graphite", "theme 6 of 6"], ["diplomatic-ivory", "theme 1 of 6"]]) {
+for (const [id, label] of [["obsidian-graphite", "theme 6 of 6"], ["elite-white", "theme 1 of 6"]]) {
   test(label + " search overlay meets automated accessibility rules", async ({ page }) => {
     await page.addInitScript((theme) => localStorage.setItem("theme", theme), id);
     await page.goto("/");
