@@ -41,6 +41,11 @@ function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', url);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', url);
     if (!isArticle) return;
+    if (item.status !== "published") return;
+    const robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]')
+    const priorRobots=robots?.content
+    const direct=location.pathname.replace(/\/+$/,"")==="/insights-innovation/read" && location.search===new URL(url).search
+    if(robots&&direct)robots.content="index,follow,max-image-preview:large"
     const date = articleDate(item);
     const tags = {
       "og:type": "article",
@@ -64,10 +69,14 @@ function useReadingMetadata(item: ContentRecord | TopicRecord | null) {
       datePublished: date?.value,
       mainEntityOfPage: url,
       author: { "@type": "Person", name: item.authorName || "X1" },
-      ...(cover ? { image: cover } : {}),
+      image: sharingImage,
+      ...(item.topic?.category?{articleSection:item.topic.category}:{}),
+      ...(item.tags?.length?{keywords:item.tags}:{}),
+      publisher: { "@type":"Organization", name:"X1 Universe",url:"https://arharif.github.io/" },
     });
     document.head.append(structured);
     return () => {
+      if(robots && priorRobots && direct)robots.content=priorRobots;
       structured.remove();
       elements.forEach(element => element.remove());
     };

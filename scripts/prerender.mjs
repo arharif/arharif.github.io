@@ -112,7 +112,7 @@ const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 // Both document policies must recognise this exact, build-owned script.
 // Query routes share the overview document but use different artwork.
 function preloadOverview(image) {
-  return `if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="/art/horizons/human.webp";l.fetchPriority="high";document.head.append(l)}`;
+  return `if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="${image==="03"?"/art/practice/03.webp":"/art/horizons/human.webp"}";l.fetchPriority="high";document.head.append(l)}`;
 }
 const overviewPreload = preloadOverview("02");
 const overviewHash = createHash("sha256").update(overviewPreload).digest("base64");

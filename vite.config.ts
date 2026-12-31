@@ -10,7 +10,7 @@ const rules = themeModes.map(id =>
   paletteRule(`:root[data-palette="${id}"]`, palettes[id], paletteFinishes[id]),
 ).join("");
 
-const bootstrap = `(()=>{const d=document.documentElement;let p='${defaultTheme}';try{const s=localStorage.getItem('theme')||localStorage.getItem('x1:professional:theme')||localStorage.getItem('x1:appearance'),legacy=${JSON.stringify(legacyThemes)};p=${JSON.stringify(themeModes)}.includes(s)?s:Object.hasOwn(legacy,s)?legacy[s]:p;if(s)localStorage.setItem('theme',p)}catch{}d.dataset.palette=p;d.dataset.tone=${JSON.stringify(Object.fromEntries(themeModes.map(k=>[k,palettes[k][5]])))}[p];if(['/games','/games/','/world-tour','/world-tour/'].includes(location.pathname))d.dataset.arcade='true'})()`;
+const bootstrap = `(()=>{const d=document.documentElement;let p='${defaultTheme}';try{const s=localStorage.getItem('theme')||localStorage.getItem('x1:professional:theme')||localStorage.getItem('x1:appearance'),legacy=${JSON.stringify(legacyThemes)};p=${JSON.stringify(themeModes)}.includes(s)?s:Object.hasOwn(legacy,s)?legacy[s]:p;if(s)localStorage.setItem('theme',p)}catch{}d.dataset.palette=p;d.dataset.tone=${JSON.stringify(Object.fromEntries(themeModes.map(k=>[k,palettes[k][5]])))}[p];if(['/games','/games/','/world-tour','/world-tour/','/arcade-trials','/arcade-trials/'].includes(location.pathname)){d.dataset.arcade='true';d.dataset.lounge='classic';try{if(localStorage.getItem('x1:arcade:appearance')==='summer')d.dataset.lounge='summer'}catch{}}})()`;
 
 
 export default defineConfig(({ mode }) => {

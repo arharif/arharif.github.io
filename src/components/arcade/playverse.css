@@ -493,3 +493,10 @@ dialog.independent p{font:14px/1.5 system-ui;padding:.5rem 0}
 dialog.independent button{color:#191028;background:#ffe572;padding:.6rem 1rem;border-radius:12px}
 dialog.independent a{text-decoration:underline}
 dialog.independent iframe{width:100%;height:clamp(430px,70dvh,760px);border:0;border-radius:10px}
+.pv .arcade-toolbar{position:relative;z-index:4}
+.pv .arcade-toolbar>.pv-prefs{position:absolute;top:100%;right:var(--pad);width:min(680px,calc(100% - 2 * var(--pad)));max-height:65dvh;overflow:auto;overscroll-behavior:contain;padding:18px;box-sizing:border-box;background:var(--x1-surface);border:1px solid var(--x1-border);border-radius:14px;box-shadow:0 18px 42px #0004}
+.pv .arcade-toolbar>.pv-prefs>*{min-width:0;max-width:100%}
+.pv .arcade-toolbar .pv-settings :is(div,label,input){min-width:0;max-width:100%;box-sizing:border-box}
+.pv .arcade-toolbar .pv-settings input[type=file]{width:100%;font-size:14px}
+.pv .arcade-toolbar>.pv-prefs>label{display:flex;align-items:center;min-height:44px;gap:10px}
+.pv .arcade-toolbar>.pv-prefs input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--x1-accent)}

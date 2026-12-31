@@ -44,7 +44,7 @@ function taxonomy(item: ContentRecord) {
     item.excerpt,
   ].join(" ");
 }
-function cover(item: ContentRecord, index: number) {
+function cover(item: ContentRecord) {
   if (item.coverImageUrl?.startsWith("https://")) return item.coverImageUrl;
   return (
     "/art/editorial-" +
@@ -52,7 +52,7 @@ function cover(item: ContentRecord, index: number) {
       ? 2
       : item.topic?.category === "Books"
         ? 3
-        : index % 2) +
+        : item.topic?.universe === "professional" ? 0 : 1) +
     ".webp"
   );
 }
@@ -63,7 +63,7 @@ function EditorialCard({ row, index, lead = false }: { row: ContentRecord; index
     <Bookmark id={row.id} title={row.title} />
     <Link to={row.topic?.universe === "professional" ? articlePath(row) : readerPath(row)}>
       <EditorialImage
-        src={lead && !row.coverImageUrl ? "/art/practice/03.webp" : cover(row, index)}
+        src={lead && !row.coverImageUrl ? "/art/practice/03.webp" : cover(row)}
         fallbackSrc={`/art/editorial-${index % 4}.webp`}
         alt=""
         width={760}
