@@ -1,3 +1,4 @@
+import {Outlook} from "./Outlook";
 import {RiskSummary} from "./RiskSummary";
 import {Assets} from "./Assets";
 import {isOpenRisk} from "../workspace/risk.ts";
@@ -120,9 +121,6 @@ export function Scope() {
             Set applicability and document exclusions in the assessment
             register. Revising boundaries triggers evidence review.
           </p>
-          <a className="external" href={classic("scope")}>
-            Specialist scope editor
-          </a>
           {isEnterpriseFramework(f) && (
             <a className="external" href={classic("workpapers")}>
               Practitioner workpapers
@@ -132,387 +130,6 @@ export function Scope() {
       </div>
       <Assets/>
     </>
-  );
-}
-export function Counts() {
-  const { p } = useDesk(),
-    s = stats(p);
-  return (
-    <Metrics
-      data={[
-        [s.scored.length + " / " + s.applicable.length, "Rated / applicable"],
-        [s.met, "At target"],
-        [s.gaps.length, "Below target"],
-        [s.applicable.length - s.scored.length, "Unassessed"],
-        [s.rows.length - s.applicable.length, "Excluded"],
-      ]}
-    />
-  );
-}
-export function Assessment() {
-  const { p, link, f, item, q, classic, status, assess } = useDesk(),
-    s = stats(p);
-  const [id, pick] = useState(item),
-    [group, G] = useState(q),
-    [term, S] = useState(""),
-    [state, F] = useState(""),
-    [evidence, E] = useState(""),
-    [guided, guide] = useState(p.demo && !q),
-    [page, P] = useState(
-      Math.max(0, Math.floor(s.rows.findIndex((a) => a.id === item) / 20)),
-    );
-  const tag = (r: Row) =>
-    r.applicability === "Excluded"
-      ? "Excluded"
-      : r.current === null
-        ? "Unassessed"
-        : r.current < r.target
-          ? "Below target"
-          : "At target";
-  const rows = s.rows.filter(
-    (r) =>
-      (!group || r.group === group) &&
-      (!state || state === tag(r)) &&
-      (!evidence || status(r.id) === evidence) &&
-      (r.id + " " + r.title + " " + r.owner + " " + r.category)
-        .toLowerCase()
-        .includes(term.toLowerCase()),
-  );
-  const current = rows.find((r) => r.id === id) ?? rows[0],
-    offset = page * 20 >= rows.length ? 0 : page * 20;
-  const next = (rows.indexOf(current) + 1) % rows.length;
-  const step = () => {
-    pick(rows[next].id);
-    P(Math.floor(next / 20));
-  };
-  const r = current;
-  return (
-    <>
-      <Title
-        title="Internal planning ratings"
-        sub="Planning only. These ratings never determine assessment findings or compliance."
-      >
-        <button onClick={() => guide(!guided)}>
-          {guided ? "Expert register" : "Guided mode"}
-        </button>
-        <a className="btn" href={classic("profile")}>
-          Specialist editor
-        </a>
-      </Title>
-      <Counts />
-      <div className={"grid " + (guided ? "guided" : "wide")}>
-        <section className="panel">
-          <div className="filters">
-            <Field
-              name="Search references"
-              value={term}
-              set={(v) => {
-                S(v);
-                P(0);
-                pick("");
-              }}
-              type="search"
-            />
-            <label>
-              Domain
-              <select
-                value={group}
-                onChange={(e) => {
-                  G(e.target.value);
-                  P(0);
-                  pick("");
-                }}
-              >
-                <option value="">All domains</option>
-                {catalogue(f).groups.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {!guided && (
-              <>
-                <Field
-                  name="Status"
-                  value={state}
-                  set={(v) => {
-                    F(v);
-                    P(0);
-                    pick("");
-                  }}
-                  options={[
-                    "",
-                    "Unassessed",
-                    "Below target",
-                    "At target",
-                    "Excluded",
-                  ]}
-                />
-                <Field
-                  name="Evidence"
-                  value={evidence}
-                  set={(v) => {
-                    E(v);
-                    P(0);
-                    pick("");
-                  }}
-                  options={["", ...new Set(s.rows.map((r) => status(r.id)))]}
-                />
-              </>
-            )}
-          </div>
-          <h3>{rows.length} results</h3>
-          {guided ? (
-            <div className="scroll tall">
-              {rows.slice(offset, offset + 20).map((a) => (
-                <button
-                  className="entry"
-                  key={a.id}
-                  aria-pressed={a === r}
-                  onClick={() => pick(a.id)}
-                >
-                  <b>{a.id}</b> {a.title}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div className="scroll tall">
-              <table>
-                <thead>
-                  <tr>
-                    {[
-                      "Reference",
-                      "Current",
-                      "Target",
-                      "Gap",
-                      "Evidence",
-                      "Owner",
-                    ].map((t) => (
-                      <th key={t}>{t}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.slice(offset, offset + 20).map((a) => (
-                    <tr key={a.id} className={r === a ? "selected" : ""}>
-                      <td>
-                        <button className="flat" onClick={() => pick(a.id)}>
-                          {a.id}
-                        </button>
-                      </td>
-                      <td>
-                        {a.applicability === "Excluded"
-                          ? "Excluded"
-                          : (a.current ?? "—")}
-                      </td>
-                      <td>{a.target}</td>
-                      <td>
-                        {a.applicability === "Excluded" || a.current === null
-                          ? "—"
-                          : Math.max(0, a.target - a.current)}
-                      </td>
-                      <td>
-                        <Chip value={status(a.id)} />
-                      </td>
-                      <td>{a.owner || "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          {rows.length > 20 && (
-            <div className="line">
-              <button
-                disabled={!offset}
-                onClick={() => {
-                  P(offset / 20 - 1);
-                  pick(rows[offset - 20].id);
-                }}
-              >
-                Previous
-              </button>
-              {offset + 1}–{Math.min(rows.length, offset + 20)}
-              <button
-                disabled={offset + 20 >= rows.length}
-                onClick={() => {
-                  P(offset / 20 + 1);
-                  pick(rows[offset + 20].id);
-                }}
-              >
-                Next page
-              </button>
-            </div>
-          )}
-        </section>
-        {r ? (
-          <section className="panel" key={r.id}>
-            <div className="line spread">
-              <b>
-                {r.id} · {r.category}
-              </b>
-              <Chip value={tag(r)} />
-            </div>
-            <h2>{r.title}</h2>
-            <p>{r.explanation}</p>
-            <details open={guided}>
-              <summary>Testing prompts & source</summary>
-              <p>{r.example}</p>
-              <p>{catalogue(f).items.find((a) => a.id === r.id)?.evidence}</p>
-              <External href={editions[f].sources[0][1]}>
-                {editions[f].sources[0][0]}
-              </External>
-            </details>
-            {(["current", "target"] as const).map((k) => (
-              <fieldset key={k}>
-                <legend>{k === "current" ? "Current rating" : "Target"}</legend>
-                <div className="segments">
-                  {scale.map((v, i) => (
-                    <button
-                      key={v}
-                      title={v}
-                      aria-label={k + " " + i + " " + v}
-                      disabled={r.applicability === "Excluded"}
-                      aria-pressed={r[k] === i}
-                      onClick={() => assess(r.id, { [k]: i })}
-                    >
-                      {i}
-                    </button>
-                  ))}
-                  {k === "current" && (
-                    <button
-                      aria-pressed={r.current === null}
-                      onClick={() => assess(r.id, { current: null })}
-                    >
-                      Unknown
-                    </button>
-                  )}
-                </div>
-              </fieldset>
-            ))}
-            <small>{scale.map((v, i) => i + " " + v).join(" · ")}</small>
-            <Field
-              name="Rating rationale"
-              type="area"
-              max={3000}
-              value={r.note}
-              set={(note) => assess(r.id, { note })}
-            />
-            <div className="formgrid">
-              <Field
-                name="Owner"
-                value={r.owner}
-                set={(owner) => assess(r.id, { owner })}
-              />
-              <Field
-                name="Next review"
-                type="date"
-                value={r.validUntil || ""}
-                set={(validUntil) => assess(r.id, { validUntil })}
-              />
-            </div>
-            <details open={r.applicability === "Excluded"}>
-              <summary>Applicability & findings</summary>
-              <Field
-                name="Exclusion justification"
-                type="area"
-                max={3000}
-                value={r.exclusion}
-                set={(exclusion) =>
-                  assess(r.id, {
-                    exclusion,
-                    ...(!exclusion.trim()
-                      ? { applicability: "Applicable" }
-                      : {}),
-                  })
-                }
-              />
-              <label>
-                <input
-                  type="checkbox"
-                  disabled={!r.exclusion.trim()}
-                  checked={r.applicability === "Excluded"}
-                  onChange={(e) =>
-                    assess(r.id, {
-                      applicability: e.target.checked
-                        ? "Excluded"
-                        : "Applicable",
-                    })
-                  }
-                />{" "}
-                Exclude with justification
-              </label>
-              <Field
-                name="Finding"
-                value={r.finding}
-                max={3000}
-                type="area"
-                set={(finding) => assess(r.id, { finding })}
-              />
-            </details>
-            <div className="line spread">
-              <a className="external" href={link("evidence", r.id)}>
-                Evidence · {status(r.id)}
-              </a>
-              {rows.length > 1 && (
-                <button className="primary" onClick={step}>
-                  Save & next <ArrowRight />
-                </button>
-              )}
-            </div>
-          </section>
-        ) : (
-          <div className="note">
-            No matches. Check domain, filters and scope.
-          </div>
-        )}
-      </div>
-    </>
-  );
-}
-function Profiles() {
-  const { p, link } = useDesk(),
-    s = stats(p);
-  return (
-    <section className="panel">
-      <div className="line spread">
-        <h2>Current vs target profile</h2>
-        <small>
-          ■ Current　<span className="blue">■ Target</span>
-        </small>
-      </div>
-      {s.profiles
-        .filter((g) => g.total)
-        .map((g) => {
-          const rated = s.scored.filter((r) => r.group === g.id),
-            target = rated.reduce((a, r) => a + r.target, 0) / rated.length;
-          return (
-            <a className="bars" key={g.id} href={link("assess", "", g.id)}>
-              <b>
-                {g.title}
-                <small>
-                  {g.assessed} / {g.total} rated
-                </small>
-              </b>
-              <div>
-                {rated.length
-                  ? [g.current, target].map((v, i) => (
-                      <div key={i}>
-                        <i style={{ width: v * 22 + "%" }} />
-                        {v.toFixed(1)}
-                      </div>
-                    ))
-                  : "Unassessed"}
-              </div>
-            </a>
-          );
-        })}
-      <p>
-        Equal weights for rated, applicable items only. Both bars use the same
-        records. X1 scale 0–4, independent of certification or official Tiers.
-      </p>
-    </section>
   );
 }
 export function Matrix() {
@@ -576,122 +193,11 @@ export function Matrix() {
     </section>
   );
 }
-export function Dashboard() {
-  const { desk, p, link, pro, status, classic } = useDesk(),
-    s = stats(p),
-    risks = p.risks
-      .filter((r) => isOpenRisk(r))
-      .sort((a, b) => residualScore(b) - residualScore(a)),
-    gaps = [...s.gaps].sort(
-      (a, b) => b.target - b.current! - (a.target - a.current!),
-    );
-  const due = s.applicable.filter(
-    (r) =>
-      (r.validUntil && r.validUntil <= today()) ||
-      ["Conflict", "Expired", "Contradicted", "Review due"].includes(
-        status(r.id),
-      ),
-  );
-  const supported = s.applicable.filter((r) => status(r.id) === "Supported");
-  const actions = [
-    ...due.map((r) => [r.id, status(r.id), link("evidence", r.id)]),
-    ...risks
-      .filter((r) => r.reviewDate && r.reviewDate <= today())
-      .map((r) => [r.id, r.reviewDate, link("risks", r.id)]),
-    ...Object.entries(pro.records)
-      .filter(([, r]) => r.review && r.review <= today())
-      .map(([id, r]) => [
-        p.tasks.find((t) => t.id === id)?.title || id,
-        r.review,
-        link("implement", id),
-      ]),
-  ];
-  return (
-    <>
-      <Title
-        title={
-          desk === "monitor" ? "Risk & assurance" : "Maturity & gap analysis"
-        }
-        sub="Internal planning ratings only. Executive reporting uses separate findings."
-      >
-        <button onClick={() => window.print()}>Print report</button>
-        <button
-          className="primary"
-          onClick={() =>
-            save("management",management(p))
-          }
-        >
-          <Download /> Executive report
-        </button>
-      </Title>
-      <Counts />
-      <div className="grid wide">
-        <Profiles />
-        {desk === "monitor" ? (
-          <Matrix />
-        ) : (
-          <section className="panel">
-            <h2>Priority gaps</h2>
-            <div className="scroll tall">
-              {gaps.map((r) => (
-                <a className="entry" key={r.id} href={link("assess", r.id)}>
-                  <b>
-                    {r.id} · Gap {r.target - r.current!}
-                  </b>
-                  {r.title}
-                </a>
-              ))}
-              {!gaps.length && <p>No recorded shortfalls.</p>}
-            </div>
-            <a className="external" href={link("plan")}>
-              Open remediation roadmap →
-            </a>
-          </section>
-        )}
-      </div>
-      <div className="grid two">
-        <section className="panel">
-          <h2>Escalated risks · ≥ {pro.threshold}</h2>
-          {risks
-            .filter((r) => residualScore(r) >= pro.threshold)
-            .map((r) => (
-              <a key={r.id} className="entry" href={link("risks", r.id)}>
-                <b>
-                  {r.id} · {residualScore(r)}
-                </b>
-                {r.threat}
-              </a>
-            ))}
-          <a className="external" href={link("risks")}>
-            Review {risks.length} open risks →
-          </a>
-        </section>
-        <section className="panel">
-          <h2>Maintenance & retests</h2>
-          <p>
-            {supported.length} of {s.applicable.length} applicable references
-            have supported workpapers. {actions.length} reviews due.
-          </p>
-          {actions.map(([title, date, to], i) => (
-            <a className="entry" key={i} href={to}>
-              {title} · {date}
-            </a>
-          ))}
-          <a className="external" href={link("evidence")}>
-            Review evidence →
-          </a>
-          <a className="external" href={classic("executive")}>
-            Detailed reporting tools →
-          </a>
-        </section>
-      </div>
-    </>
-  );
-}
 export function Risks() {
   const { p, pro, update, q, item, link, classic } = useDesk(),
     [res, l, i] = q.split("-").map(Number),
     [error, E] = useState("");
+  const [page,turn]=useState(0);
   const statusFilter = riskStatuses.find(status=>q==="status-"+status);
   const rows = statusFilter ? p.risks.filter(r=>r.status===statusFilter) : q
     ? p.risks.filter(
@@ -712,6 +218,7 @@ export function Risks() {
     vulnerability: "Dependencies & vulnerability",
     businessImpact: "Impact, likelihood rationale & uncertainty",
     controls: "Control IDs (comma separated)",
+    safeguard:"Existing safeguards",openedDate:"Assessment date",dueDate:"Treatment due",acceptance:"Acceptance rationale",
     treatment: "Treatment",
     owner: "Owner",
     reviewDate: "Review date",
@@ -721,9 +228,7 @@ export function Risks() {
   return (
     <>
       <Title title="Risk register" sub={frameworkMetadata[p.framework].risk}>
-        <a className="btn" href={classic("matrix")}>
-          Detailed risk tools
-        </a>
+        <button onClick={()=>save("risk-register",{framework:p.framework,demo:p.demo,filter:q,risks:rows})}>Export {rows.length} risks</button>
         <button
           className="primary"
           onClick={() => {
@@ -736,6 +241,7 @@ export function Risks() {
         </button>
       </Title>
       <RiskSummary/>
+      <Outlook/>
       <div className="grid two">
         <div>
           <section className="panel" aria-label="Risk status">
@@ -778,7 +284,8 @@ export function Risks() {
                 </a>
               )}
             </h2>
-            {rows.map((r) => (
+            {rows.length>12&&<nav className="line"><button disabled={page===0} onClick={()=>turn(page-1)}>Previous</button><span>{page+1} / {Math.ceil(rows.length/12)}</span><button disabled={(page+1)*12>=rows.length} onClick={()=>turn(page+1)}>Next</button></nav>}
+            {rows.slice(page*12,page*12+12).map((r) => (
               <button
                 key={r.id}
                 className="entry"
@@ -814,11 +321,11 @@ export function Risks() {
               <Field
                 key={k}
                 name={v}
-                value={String(draft[k as keyof RiskRecord])}
+                value={String(draft[k as keyof RiskRecord]??"")}
                 max={3000}
                 set={(s) => D({ ...draft, [k]: s })}
                 type={
-                  k === "reviewDate"
+                  k.endsWith("Date")
                     ? "date"
                     : ["businessImpact", "threat"].includes(k)
                       ? "area"
@@ -870,6 +377,8 @@ export function Risks() {
                 ),
               );
               if (errors.length) return E(errors.join(" · "));
+              if(record.status==="Accepted"&&(!record.acceptance||!record.owner||!record.reviewDate))return E("Record an owner, review date and rationale before acceptance.");
+              if(record.dueDate && record.openedDate>record.dueDate)return E("Treatment cannot precede assessment.");
               if(record.status==="Closed"&&(!record.owner||!record.evidence||!record.treatment||!record.reviewDate))return E("Record the treatment, accountable owner, review date and validation evidence before closure. Closure is self-reported.")
               if(record.status==="Closed"){
                 const controls=record.controls.split(/[,;]/).map(id=>id.trim()).filter(Boolean)
@@ -885,7 +394,7 @@ export function Risks() {
               });
               A(false);
               D(record);
-              E("Risk saved");
+              turn(0);E("Risk saved");
             }}
           >
             Save risk

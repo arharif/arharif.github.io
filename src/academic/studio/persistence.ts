@@ -42,6 +42,7 @@ const riskSchema = z
     reviewDate: optionalDate,
     openedDate: optionalDate,
     evidence: bounded,
+    dueDate: optionalDate.optional(), safeguard: bounded.optional(), acceptance: bounded.optional(),
   })
   .strict();
 const assessmentSchema = z

@@ -1,30 +1,17 @@
 import {completedCase} from "./completed";
 import {DemoActions} from "./Walkthrough";
-import {demoUrl} from "./shared";
+import {save,demoUrl} from "./shared";
 import {isEnterpriseFramework} from "../enterprise/workpapers";
 import {lazy} from "react";
 import {isOpenRisk} from "../workspace/risk.ts";
-import { Advisory } from "./Advisory";
+
 import { intelligence } from "./intelligence";
-const photos: Record<string, string> = {
-  "nist-csf-2":
-    "Cybersecurity analyst at an enterprise security operations workstation.",
-  "iso-27001":
-    "Information security audit team reviewing documentation in a boardroom.",
-  "pci-dss": "Hand presenting an unbranded payment card near a card terminal.",
-  "nist-800-53": "A data centre aisle with network and server racks.",
-  dora: "Modern glass financial district office buildings by a river.",
-  gdpr: "Privacy professional reviewing documentation at a desk.",
-  "eu-ai-act":
-    "European Union flags outside modern institutional architecture.",
-  "nist-ai-rmf": "AI researcher reviewing model evaluation charts on monitors.",
-  "iso-22301": "Crisis-management team collaborating in an operations room.",
-  itgc: "Technology auditor reviewing printed control workpapers at a desk.",
-  "soc-2": "Assurance professionals discussing evidence around a laptop.",
+const photos:Record<string,string>={
+ "nist-csf-2":"Server racks in a data centre", "iso-27001":"Padlock securing management files","pci-dss":"Contactless payment terminal","nist-800-53":"Fibre connections in a network switch",dora:"Electrical grid supporting a city",gdpr:"Locked filing cabinets","eu-ai-act":"European flags outside an institution","nist-ai-rmf":"Processor on a circuit board","iso-22301":"Standby generators",itgc:"Financial reporting workstation","soc-2":"Cloud service infrastructure"
 };
 const Recovery = lazy(() => import("./Recovery"));
 const Engagements = lazy(() => import("./Portfolio").then(m => ({default: m.Engagements})));
-import { Preview } from "./Preview";
+
 import { useState } from "react";
 import {
   ArrowRight,
@@ -325,171 +312,22 @@ function Portfolio({ p }: { p: Project }) {
     </div>
   );
 }
-export function Home() {
-  const saved = getSaved(),
-    p =
-      saved[0] ??
-      (() => {
-        try {
-          return parseProject(
-            safeStorage.get(consoleProjectKey("nist-csf-2") + ":case-copy-v4-demo") || "",
-          );
-        } catch {
-          return completedCase("nist-csf-2");
-        }
-      })(),
-    s = intelligence(p).metrics;
-  return (
-    <>
-      <Title
-        title="Build cybersecurity expertise, in practice."
-        sub="Learn standards, assess risk and build operational resilience."
-      >
-        <a className="btn demo" href={demoUrl(p.framework)}>Try demo</a>
-      </Title>
-      <nav className="entry-journeys" aria-label="Academic journeys">
-      <a className="panel" href={url("frameworks",p.framework)}><BookOpen/><b>Learn</b>Explore the frameworks and practise on a case.</a>
-      <a className="panel" href={p.demo?demoUrl(p.framework,"scope"):url("scope",p.framework)}><ClipboardCheck/><b>Practise</b>Set scope, test references and record evidence.</a>
-      <a className="panel" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}><Layers/><b>Decide</b>Review risk, uncertainty and priorities.</a></nav>
-      <nav className="course-links" aria-label="Open a course">{frameworkIds.map(f=><a key={f} href={"/x1-academic/course/"+f+"/"}>{names[f]}</a>)}</nav>
-      <Advisory framework={p.framework} demo={p.demo}/>
-      <section className="practice-banner">
-        <img
-          src="/academic/guided-demo.webp"
-          fetchPriority="high"
-          width="762"
-          height="508"
-          alt="Team reviewing a guided assessment"
-        />
-        <div>
-          <h2>From outcome to decision</h2>
-          <p>
-            Trace a decision from a security objective to a working control.
-          </p>
-          <a className="btn primary" href={url("learn", "nist-csf-2")}>
-            Explore NIST CSF 2.0 <ArrowRight />
-          </a>
-        </div>
-      </section>
-      <div className="grid three hero">
-        <a className="panel" href={url("frameworks")}>
-          <h2>
-            Frameworks <ArrowRight />
-          </h2>
-          <p>Explore standards, controls and relationships.</p>
-          <div className="illustration">
-            <Diagram f="nist-csf-2" />
-          </div>
-          <b>NIST CSF 2.0 · Six functions</b>
-        </a>
-        <a className="panel" href={url("labs")}>
-          <h2>
-            Cyber Labs <ArrowRight />
-          </h2>
-          <p>Test decisions in fictional environments.</p>
-          <div className="illustration">
-            <NetworkArt
-              labels={["Employee", "Guest", "Gateway", "App", "Records"]}
-            />
-          </div>
-          <b>Network access validation</b>
-        </a>
-        <a className="panel" href={url("workspaces")}>
-          <h2>
-            My workspaces <ArrowRight />
-          </h2>
-          <p>
-            {p.demo ? "Fictional demo" : "Latest project"} · {p.name}
-          </p>
-          <div className="illustration">
-            <Portfolio p={p} />
-          </div>
-          <b>
-            {s.assessed} of {s.applicable} applicable items assessed
-          </b>
-        </a>
-      </div>
-      <div className="line">
-        <a className="external" href="/world-tour/">World — AI Guardian Adventure <ArrowRight /></a>
-        <a className="external" href="/decision-lab/">
-          Test recovery in Decision Lab <ArrowRight />
-        </a>
-        <a className="external" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}>
-          Brief leadership on {names[p.framework]} <ArrowRight />
-        </a>
-      </div>
-      <div className="panel pro-steps">
-        <h3>Practice workflow</h3>
-        {[
-          BookOpen,
-          Layers,
-          Scan,
-          ClipboardCheck,
-          ShieldCheck,
-          Route,
-          Workflow,
-          ChartNoAxesColumn,
-        ].map((Icon, i) => {
-          const d = [
-            "learn",
-            "plan",
-            "scope",
-            "assess",
-            "evidence",
-            "risks",
-            "roadmap",
-            "board",
-          ][i];
-          return (
-            <a key={d} href={p.demo?demoUrl(p.framework,d):url(d,p.framework)}>
-              <i>
-                <Icon />
-              </i>
-              {d === "board" ? "Boardroom" : label(d)}
-            </a>
-          );
-        })}
-      </div>
-      <div className="grid split">
-        <div>
-          <h2>{p.demo ? "Explore a case" : "Continue your work"}</h2>
-          <a className="panel line" href={p.demo?demoUrl(p.framework,"board"):url("board",p.framework)}>
-            <Folder />
-            <div>
-              <b>{p.name}</b>
-              <p>
-                {names[p.framework]} ·{" "}
-                {p.demo ? "Fictional demo" : "Local project"}
-              </p>
-            </div>
-            <ArrowRight />
-          </a>
-        </div>
-        <div>
-          <h2>Learning paths</h2>
-          <div className="grid four paths">
-            {[Layers, ClipboardCheck, ShieldCheck, Workflow].map((I, i) => (
-              <a
-                key={i}
-                className="panel"
-                href={url(
-                  "frameworks",
-                  "nist-csf-2",
-                  false,
-                  "",
-                  frameworkCategories[i].id,
-                )}
-              >
-                <I />
-                {["Governance", "Assurance", "Resilience", "AI risk"][i]}
-                <ArrowRight />
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
-    </>
-  );
+export function Home(){
+ const raw = safeStorage.get("x1:resume:1")||"";
+ const prior = new URL(raw.startsWith("/x1-academic/?")?raw:base,location.origin);
+ const desk=prior.searchParams.get("desk")||"";
+ const framework=frameworkIds.find(f=>f===prior.searchParams.get("standard"));
+ return <>
+ <section className="human-entry">
+   <div><small>X1 Academic</small><h1>Cybersecurity for humans and agents.</h1>
+   <p>Study a framework, investigate a simulated incident or work through your own assessment.</p></div>
+   <img width="1280" height="720" alt="Human and translucent robotic hands reaching toward one another" src="/art/horizons/human.webp"/>
+ </section>
+ <nav className="grid three front-doors" aria-label="Academic destinations">
+ {([["frameworks",Layers,"Frameworks","Explore 11 courses and guided cases"],["labs",FlaskConical,"Cyber Labs","Practise in isolated simulations"],["workspaces",Folder,"Workspaces","Create, resume or recover a project"]] as const).map(([id,Icon,title,detail])=>
+ <a className="panel" key={id} href={base+"?desk="+id}><Icon/><h2>{title}</h2><p>{detail}</p><ArrowRight/></a>)}</nav>
+ {framework && [...work,"learn"].includes(desk) && <a className="external" href={prior.pathname+prior.search}>Continue {names[framework]} · {desk==="board"?"Boardroom":label(desk)} →</a>}
+ </>
 }
 const sector = [
   "All sectors",
@@ -640,7 +478,7 @@ export function Catalogue() {
             p = projects.find((p) => p.framework === f);
           return (
             <article key={f} className="framework-wrap">
-              <a className="panel framework" href={url("learn", f)}>
+              <a className="panel framework" href={base+"course/"+f+"/"}>
                 <img
                   loading="lazy"
                   src={"/frameworks/" + f + ".webp"}
@@ -666,10 +504,6 @@ export function Catalogue() {
               </a>
               <div className="card-actions">
                 <DemoActions f={f}/>
-                <a className="btn" href={url("scope", f)}>
-                  {p ? "Open workspace" : "Create workspace"}
-                </a>
-                <Preview f={f} />
               </div>
             </article>
           );
@@ -701,18 +535,7 @@ export function Learn() {
   return (
     <>
       <Title title={names[f]} sub={e.description}>
-        <a className="btn" href={link("academy")}>
-          Executive learning
-        </a>
-        <a className="btn" href={link("executive")}>
-          Executive overview
-        </a>
         {!p.demo&&<DemoActions f={f}/>}
-        <a className="btn primary" href={url("scope", f)}>
-          {getSaved().some((p) => p.framework === f)
-            ? "Open workspace"
-            : "Create workspace"}
-        </a>
       </Title>
       <Course f={f}/>
       <div className="grid wide">
@@ -781,9 +604,6 @@ export function Learn() {
             <p>{e.application}</p>
             <h3>{cases[f].name} · Fictional case</h3>
             <p>{e.scenario}</p>
-            <a className="btn" href={classic("learn")}>
-              Full learning guide
-            </a>
           </section>
           <section className="panel">
             <h3>Official sources</h3>
@@ -813,7 +633,7 @@ export function Workspaces() {
         </a>
       </Title>
       <Engagements />
-      <Recovery />
+      <Recovery /><Archive />
       {saved.length === 0 && (
         <div className="note">
           No original projects in this browser. Define a scope to begin, or try
@@ -851,4 +671,21 @@ export function Workspaces() {
       </div>
     </>
   );
+}
+
+function Archive(){
+ const [notice,report]=useState("")
+ function archive(){
+  try{
+   const records=Object.keys(localStorage)
+    .filter(k=>/^(?:x1:(?:journal:v1:|lab:1:|pro:pass:|experiences:v1:|studio:|academy:v1:|academic:case:v1:|missions:1:)|x1:(?:short-labs:1|office:v1|pro:crisis:v1|last-lab)$)/.test(k))
+    .map(key=>({key,raw:localStorage.getItem(key)}))
+   if(!records.length)return report("No local records found in this browser.")
+   save("learning-archive",{version:1,exported:new Date().toISOString(),records})
+   report(records.length+" local records exported. The originals remain in this browser.")
+  }catch{report("Storage unavailable. Check browser permissions before retrying.")}
+ }
+ return <details className="panel"><summary>Download earlier learning records</summary>
+ <p>Save a read-only copy of local lab checkpoints, journals and earlier studio work. This includes other learners’ work in a shared browser profile. Keep the file private. Use the project backup tools for editable workspaces.</p>
+ <button onClick={archive}>Export learning archive</button><p role="status">{notice}</p></details>
 }

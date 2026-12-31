@@ -1,0 +1,42 @@
+import {test,expect} from "@playwright/test"
+import {frameworkIds} from "../../src/academic/console/editions"
+test.use({reducedMotion:"reduce"})
+for(const [index,id] of frameworkIds.entries())test("Portfolio to three board perspectives · "+id,async({page})=>{
+ await page.setViewportSize({width:[360,768,1440][index%3],height:900})
+ const base="/x1-academic/?standard="+id+"&case=practice-v4&mode=demo&desk="
+ await page.goto(base+"roadmap")
+ const funds=page.locator(".funds")
+ await funds.locator("summary").click()
+ await funds.getByLabel("Approved budget").fill("3210000")
+ await funds.getByLabel("Forecast at completion").fill("0")
+ await funds.getByText("Save budget").click()
+ await expect(funds.getByRole("status")).toContainText("Forecast must")
+ await funds.getByLabel("Forecast at completion").fill("3250000")
+ await funds.getByText("Save budget").click()
+ await expect(funds).toContainText("3,210,000 approved")
+ await page.reload()
+ await expect(funds).toContainText("3,210,000 approved")
+ await page.goto(base+"board")
+ for(const name of ["CEO brief","CISO analysis","CFO finance"]){
+  const button=page.getByRole("button",{name,exact:true})
+  await button.click()
+  await expect(button).toHaveAttribute("aria-pressed","true")
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+ }
+ await expect(funds).toContainText("3,210,000 approved")
+ await funds.locator("nav button").nth(1).click()
+ await expect(funds.locator("tbody tr").first()).toBeVisible()
+})
+for(const key of ["orbit-defender","chrono-jump","digital-maze"])test("Sandbox, launch and pause · "+key,async({page})=>{
+ await page.goto("/games/?game="+key)
+ const frame=page.frameLocator("iframe")
+ await expect(page.locator("iframe")).toHaveAttribute("sandbox","allow-scripts")
+ const button=(name:string)=>frame.getByRole("button",{name,exact:true})
+ await button("Start").click()
+ await expect(frame.locator("canvas")).toBeVisible()
+ await button("Pause").click()
+ await button("Resume").click()
+ await expect(button("Pause")).toBeVisible()
+ await page.getByRole("button",{name:"Close game"}).click()
+ await expect(page.locator("iframe")).toHaveCount(0)
+})

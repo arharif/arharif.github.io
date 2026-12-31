@@ -131,7 +131,11 @@ const generatedEstimate = z.object({
   effort: z.number().finite().min(0).max(10000),
   priority: z.enum(["Low", "Medium", "High"]),
 });
+const money=z.number().finite().min(0).max(1e12)
+const costPlan=z.object({currency:z.string().regex(/^[A-Z]{3}$/),approved:money,spent:money,committed:money,forecast:money,rate:money}).refine(v=>Math.round(v.forecast*100)>=Math.round(v.spent*100)+Math.round(v.committed*100))
 const projectSchema = z.object({
+  outlook:z.strictObject({asOf:z.iso.date(),annualNew:z.number().int().min(0).max(2000),annualClosures:z.number().int().min(0).max(2000)}).optional(),
+  programmeFinance:costPlan.and(z.object({history:z.array(z.strictObject({at:z.iso.datetime(),previous:costPlan})).max(200)})).optional(),
   riskHistory:z.array(z.strictObject({at:z.iso.datetime(),previous:riskSchema})).max(1000).optional(),
   engagement:engagement.optional(), assets:z.array(asset).max(120).optional(), scopeReview:z.string().max(600).optional(), caseDate:z.iso.date().optional(),
   identity:z.strictObject({id:z.uuid(),created:z.iso.datetime(),framework:z.enum(frameworkIds),demo:z.boolean()}).optional(),

@@ -1,489 +1,85 @@
-import {ControlBench} from "./ControlBench";
+import {useEffect,useState} from "react"
+import {ArrowRight, Network, ShieldCheck, Factory, Siren, GitFork, Search, Files, SlidersHorizontal, Landmark, Bot, Eye, RotateCcw, Undo2} from "lucide-react"
+import {safeStorage} from "@/lib/storage"
+import {save, useDesk, url} from "./shared"
 import Networking from "./Networking"
-import {Exercises,paths} from "./Exercises"
-import { useState } from "react";
-import { Layers, ShieldCheck, Route, Radio, ArrowRight } from "lucide-react";
-import { useDesk, Title, Field, Chip, save, url } from "./shared";
-import { Steps, useValidation } from "./Practice";
-import { Topology } from "./Topology";
-import { evaluate } from "./engine";
-import { stats } from "../console/project";
-import { today } from "../studio/model";
-import { safeStorage } from "@/lib/storage";
-const levels = ["Foundation", "Practitioner", "Advanced", "Expert"];
-export const labs = [
-  [
-    "Control fundamentals",
-    "basics",
-    0,
-    "Analyst",
-    "Connect people, policy and service decisions.",
-    "All sectors",
-    15,
-  ],
-  [
-    "Network access validation",
-    "network",
-    1,
-    "Engineer",
-    "Enforce access at the gateway and verify both paths.",
-    "All sectors",
-    35,
-  ],
-  [
-    "Industry Twins",
-    "twins",
-    2,
-    "Service owner",
-    "Interrupt a service and compare alternate routes.",
-    "Infrastructure",
-    45,
-  ],
-  [
-    "Crisis Room",
-    "crisis",
-    3,
-    "Incident commander",
-    "Navigate three decisions under a service deadline.",
-    "Multi-sector",
-    45,
-  ],
-  [
-    "Knowledge Atlas",
-    "/knowledge-atlas/",
-    0,
-    "Analyst",
-    "Trace control relationships to primary sources.",
-    "All sectors",
-    20,
-  ],
-  [
-    "Field Missions",
-    "/field-missions/",
-    1,
-    "Investigator",
-    "Investigate a scenario and record decisions.",
-    "Multi-sector",
-    25,
-  ],
-  [
-    "Evidence & Assurance",
-    "/evidence-passport/",
-    2,
-    "Auditor",
-    "Review provenance and challenge control mappings.",
-    "All sectors",
-    40,
-  ],
-  [
-    "Decision Lab",
-    "/decision-lab/",
-    2,
-    "Recovery lead",
-    "Compare service recovery and queue clearance.",
-    "Infrastructure",
-    30,
-  ],
-  [
-    "Executive Boardroom",
-    "/boardroom/",
-    3,
-    "CISO",
-    "Compare investment portfolios and residual exposure.",
-    "Multi-sector",
-    45,
-  ],
-  ["AI & Agentic AI Threat Modelling Studio","threat-model",2,"Architect","Validate trust boundaries, identity and delegated actions.","All sectors",60],
-  ["AGI Security, Safety & Oversight Studio","oversight",3,"AI assurance","Investigate a hypothetical sandbox, evidence gaps and deployment gates.","All sectors",75],
-].map(([name, path, i, role, skills, industry, time]) => ({
-  name: String(name),
-  path: String(path),
-  href: String(path).startsWith("/") ? String(path) : url(String(path)),
-  level: levels[+i],
-  role: String(role),
-  skills: String(skills),
-  industry: String(industry),
-  time: +time,
-}));
-const track:Record<string,number>={
-  basics:0,network:1,twins:3,crisis:3,"/knowledge-atlas/":2,"/field-missions/":0,
-  "/evidence-passport/":2,"/decision-lab/":3,"/boardroom/":5,"threat-model":4,oversight:4
-};
-export function Labs() {
-  const [path,selectPath]=useState(()=>location.hash==="#networking"?1:-1);
-  function choosePath(index:number){
-    selectPath(index);
-    Q("");L("");S("");T("");Y("");
-  }
-  const { link } = useDesk(),
-    [q, Q] = useState(""),
-    [level, L] = useState(""),
-    [sector, S] = useState(""),
-    [time, T] = useState(""),
-    [type, Y] = useState("");
-  const recent = labs.find((l) => l.path === safeStorage.get("x1:last-lab"));
-  const list = labs.filter(
-    (l) =>
-      (path===-1 || track[l.path]===path) &&
-      (!sector || l.industry === sector || l.industry === "All sectors") &&
-      (!level || level === l.level) &&
-      (!time || l.time <= +time) &&
-      (!type || type === l.role) &&
-      (l.name + l.skills + l.role).toLowerCase().includes(q.toLowerCase()),
-  );
-  return (
-    <>
-      <Title
-        title="Cyber Labs"
-        sub="Choose a role, test a decision and inspect the consequences. Practice uses fictional data."
-      />
-      <Exercises path={path} select={choosePath}/>
-      {path===1 && <Networking/>}
-      <div className="line spread">
-        <h2>{path===-1?"All simulations":paths[path]+" simulations"}</h2>
-        {recent && <a className="external" href={recent.path.startsWith("/")?recent.path:link(recent.path)}>Resume · {recent.name} →</a>}
-      </div>
-      <div className="filters">
-        <Field name="Search labs" value={q} set={Q} type="search" />
-        <Field
-          name="Industry"
-          value={sector}
-          set={S}
-          options={["", "Infrastructure", "Multi-sector"]}
-        />
-        <Field
-          name="Role"
-          value={type}
-          set={Y}
-          options={["", ...new Set(labs.map((l) => l.role))]}
-        />
-        <Field
-          name="Up to (minutes)"
-          value={time}
-          set={T}
-          options={["", "20", "30", "45","60","75"]}
-        />
-      </div>
-      <div className="segments path">
-        {levels.map((n, i) => {
-          const Icon = [Layers, ShieldCheck, Route, Radio][i];
-          return (
-            <button
-              key={n}
-              aria-pressed={level === n}
-              onClick={() => L(level === n ? "" : n)}
-            >
-              <Icon />
-              {n}
-            </button>
-          );
-        })}
-      </div>
-      <div className="line spread">
-        <b role="status">{list.length} labs</b>
-        <button
-          onClick={() => {
-            selectPath(-1);
-            Q("");
-            L("");
-            S("");
-            T("");
-            Y("");
-          }}
-        >
-          Clear filters
-        </button>
-      </div>
-      <div className="lab-grid">
-        {list.map((l) => (
-          <article className="practice-card" key={l.name}>
-            {l.path==="network"?<Route/>:l.path==="crisis"?<Radio/>:l.level==="Advanced"?<Layers/>:<ShieldCheck/>}
-            <div>
-              <h2>{l.name}</h2>
-              <small>
-                {l.level} · {l.time} min
-              </small>
-              <p>{l.skills}</p>
-              <a
-                className="btn primary"
-                aria-label={
-                  (safeStorage.get("x1:pro:pass:" + l.path)
-                    ? "Practise again · "
-                    : "Open lab · ") + l.name
-                }
-                href={l.path.startsWith("/") ? l.path : link(l.path)}
-                onClick={() => safeStorage.set("x1:last-lab", l.path)}
-              >
-                {safeStorage.get("x1:pro:pass:" + l.path)
-                  ? "Practise again"
-                  : "Open lab"}{" "}
-                <ArrowRight />
-              </a>
-            </div>
-          </article>
-        ))}
-      </div>
-      {!list.length && (
-        <p>No matches. Select the active level again to clear it.</p>
-      )}
-    </>
-  );
+import {missions, flatten, validateSession, type Mission} from "./missions"
+
+const symbols=[Network,ShieldCheck,Factory,Siren,GitFork,Search,Files,SlidersHorizontal,Landmark,Bot,Eye]
+export const labs=[{id:"network",name:"Networking",brief:"Build an office network. Troubleshoot a service and enforce staff-only access to the portal."},...missions].map(m=>({...m,skills:m.brief,href:url("labs","nist-csf-2",false,m.id)}))
+const key=(m:Mission)=>"x1:missions:1:"+m.id
+function restore(m:Mission){
+ const raw=safeStorage.get(key(m))
+ if(raw)try{return {...validateSession(m,raw),corrupt:false}}catch{/* keep the original for export */}
+ return {values:flatten(m).map(()=>0),passed:0,corrupt:!!raw,version:1}
 }
-export function Training({ log, suggest }: { log: string; suggest: string }) {
-  const { p, pro, edit, link } = useDesk(),
-    rows = stats(p).applicable,
-    [id, I] = useState(
-      rows.find((a) => a.id === suggest)?.id || rows[0]?.id || "",
-    );
-  const saved = pro.training.some((t) => t.log === log && t.control === id);
-  return (
-    <details>
-      <summary>
-        Link training record to {p.name} {p.demo ? "· Demo" : ""}
-      </summary>
-      <p>Training only. This record cannot support an assurance decision.</p>
-      <label>
-        Reference
-        <select value={id} onChange={(e) => I(e.target.value)}>
-          {rows.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.id} · {r.title}
-            </option>
-          ))}
-        </select>
-      </label>
-      {saved ? (
-        <a href={link("evidence", id)} className="external">
-          View linked record
-        </a>
-      ) : (
-        <button
-          disabled={!id || pro.training.length >= 300}
-          onClick={() =>
-            edit({
-              training: [
-                ...pro.training,
-                { date: today(), control: id, log: log.slice(0, 3000) },
-              ],
-            })
-          }
-        >
-          Link training record
-        </button>
-      )}
-    </details>
-  );
+export function Labs(){
+ const {item}=useDesk()
+ const mission=missions.find(m=>m.id===item)
+ useEffect(()=>{if(labs.some(l=>l.id===item))safeStorage.set("x1:last-lab",item)},[item])
+ return <>
+ <div className="line spread"><h1>Cyber Labs</h1>{item&&<a href={url("labs")} className="external">All labs</a>}</div>
+ {item==="network"?<Networking/>:mission?<Challenge key={mission.id} mission={mission}/>:<>
+ <p>Practise on fictional systems. Checkpoints stay in this browser. Previous lab records remain available through Workspaces.</p>
+ <div className="grid three lab-list">{labs.map((l,i)=>{
+ const Icon=symbols[i]
+ const n=i?restore(missions[i-1]).passed:0
+ return <a key={l.id} className="panel" href={l.href}>
+ <div className="line spread lab-label"><Icon aria-hidden/><small>{i?"Simulation · "+n+" / 6":"10 network exercises"}</small></div>
+ <h2>{l.name}</h2><p>{i?missions[i-1].steps[0][0]+" → "+missions[i-1].steps[5][0].split(" · ").at(-1):l.skills}</p>
+ {i>0&&<progress aria-label={l.name+" progress"} max="6" value={n}/>}
+ <span className="external">{n===6?"Review report":n?"Resume":"Open lab"} <ArrowRight/></span></a>
+ })}</div></>}
+ </>
 }
-export function Sandbox() {
-  const { desk, link } = useDesk(),
-    basic = desk === "basics",
-    { runs, append, warning } = useValidation(desk),
-    previous = runs.at(-1)?.rules,
-    [employee, A] = useState(previous?.[0] ?? false),
-    [guest, B] = useState(previous?.[1] ?? true),
-    [online, O] = useState(previous?.[2] ?? true),
-    [guided, G] = useState(true),
-    [fresh, F] = useState(!!previous);
-  const last = fresh ? runs.at(-1) : undefined,
-    passed = last?.result.every((r) => r.pass);
-  const clients = basic
-    ? ["Assigned role", "Unassigned role"]
-    : ["Employee", "Guest"];
-  function run() {
-    const result = evaluate(employee, guest, online);
-    append({
-      time: new Date().toISOString(),
-      rules: [employee, guest, online],
-    });
-    F(true);
-    if (result.every((r) => r.pass))
-      safeStorage.set("x1:pro:pass:" + desk, today());
-  }
-  return (
-    <>
-      <Title
-        title={basic ? "Control fundamentals" : "Network access validation"}
-        sub="Isolated fictional sandbox · No real network traffic"
-      >
-        <button
-          onClick={() => {
-            A(false);
-            B(true);
-            O(true);
-            F(false);
-          }}
-        >
-          Reset lab
-        </button>
-        <button className="primary" onClick={run}>
-          Run validation
-        </button>
-        <a className="btn" href={link("labs")}>
-          Exit
-        </a>
-      </Title>
-      {basic&&<ControlBench/>}
-      <Steps
-        step={last ? 3 : employee || !guest || !online || runs.length ? 1 : 0}
-      />
-      {warning && <p role="alert">{warning}</p>}
-      <div className="grid wide">
-        <Topology
-          network
-          nodes={[
-            ...clients,
-            basic ? "Access policy" : "Access gateway",
-            "Internal app",
-          ].map((label, i) => ({
-            label,
-            status:
-              i === 2
-                ? online
-                  ? "Online"
-                  : "Offline"
-                : i === 3
-                  ? "Protected"
-                  : i < 2 && last
-                    ? last.result[i].actual
-                    : "Client",
-            role: [
-              "Authorised business user",
-              "Untrusted visitor",
-              "Enforces both rules before forwarding",
-              "Receives permitted requests only",
-            ][i],
-          }))}
-          edges={[
-            [0, 2],
-            [1, 2],
-            [2, 3],
-          ]}
-        />
-        <section className="panel">
-          <h2>Briefing & policy</h2>
-          <p>
-            Allow the {clients[0].toLowerCase()} and deny the{" "}
-            {clients[1].toLowerCase()} before the application. Keep the gateway
-            available.
-          </p>
-          <label>
-            <input
-              type="checkbox"
-              checked={guided}
-              onChange={(e) => G(e.target.checked)}
-            />{" "}
-            Guided practice
-          </label>
-          {clients.map((name, i) => (
-            <Field
-              name={name + " → Internal app"}
-              key={i}
-              value={(i ? guest : employee) ? "Allow" : "Deny"}
-              options={["Allow", "Deny"]}
-              set={(v) => {
-                (i ? B : A)(v === "Allow");
-                F(false);
-              }}
-            />
-          ))}
-          <label>
-            <input
-              type="checkbox"
-              checked={online}
-              onChange={(e) => {
-                O(e.target.checked);
-                F(false);
-              }}
-            />{" "}
-            Gateway online
-          </label>
-          {guided && (
-            <details>
-              <summary>Hint</summary>Match each rule to the expected result.
-              Losing the gateway blocks everyone and cannot prove policy
-              enforcement.
-            </details>
-          )}
-        </section>
-      </div>
-      <div className="grid wide">
-        <section className="panel">
-          <h2>Validation results</h2>
-          <div className="scroll">
-            <table aria-live="polite">
-              <thead>
-                <tr>
-                  <th>Source</th>
-                  <th>Expected</th>
-                  <th>Observed</th>
-                  <th>Reached app</th>
-                </tr>
-              </thead>
-              <tbody>
-                {clients.map((name, i) => {
-                  const r = last?.result[i];
-                  return (
-                    <tr key={name}>
-                      <td>{name}</td>
-                      <td>{i ? "Deny" : "Allow"}</td>
-                      <td>
-                        {r?.actual ?? "Not run"}{" "}
-                        {r && <Chip value={r.pass ? "Pass" : "Fail"} />}
-                      </td>
-                      <td>{r ? (r.reached ? "Yes" : "No") : "—"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          {last && (
-            <>
-              <h3>Debrief · {passed ? "Passed" : "Review required"}</h3>
-              <p>
-                {passed
-                  ? "Both paths matched policy. Denial occurred at the gateway. Repeat with an unavailable gateway to distinguish failure from enforcement."
-                  : !online
-                    ? "An outage is not a validated denial. Restore the gateway."
-                    : "Compare each observed action with its expected rule, then validate again."}
-              </p>
-              <Training
-                log={desk + " · " + JSON.stringify(last)}
-                suggest="PR.AA-05"
-              />
-            </>
-          )}
-        </section>
-        <section className="panel">
-          <h2>Activity log</h2>
-          <small>
-            Latest 50 validations on this device. Restore settings and run again
-            to retest.
-          </small>
-          {runs.length === 0 && <p>Awaiting first validation.</p>}
-          {runs.map((v, i) => (
-            <button
-              key={i}
-              className="entry"
-              onClick={() => {
-                A(v.rules[0]);
-                B(v.rules[1]);
-                O(v.rules[2]);
-                F(false);
-              }}
-            >
-              Restore run {i + 1} · {v.time.slice(11, 19)} ·{" "}
-              {v.result.filter((r) => r.pass).length}/2 passed
-            </button>
-          ))}
-          <button
-            disabled={!runs.length}
-            onClick={() => save("practice", { desk, clients, runs })}
-          >
-            Export activity
-          </button>
-        </section>
-      </div>
-    </>
-  );
+function Challenge({mission:m}:{mission:Mission}){
+ const [state,set]=useState(()=>restore(m)),[history,track]=useState<typeof state[]>([]),[notice,say]=useState(""),[error,warn]=useState(false)
+ const {values,passed}=state, [checks,outcome]=m.run(values),fields=flatten(m)
+ function write(next:typeof state,remember=true){
+  if(remember)track([...history.slice(-29),state])
+  const raw=JSON.stringify(next)
+  set(next);safeStorage.set(key(m),raw);warn(safeStorage.get(key(m))!==raw)
+ }
+ function change(i:number,n:number){
+  const updated=values.map((v,j)=>j===i?n:v)
+  const broken=m.run(updated)[0].slice(0,passed).findIndex(x=>!x)
+  write({...state,values:updated,passed:broken<0?passed:broken})
+  say(broken<0?"Settings changed. Validate to continue.":"An earlier condition changed. Recheck step "+(broken+1)+".")
+ }
+ function validate(){
+  const issue=checks.slice(0,passed+1).findIndex(x=>!x)
+  if(issue>=0)return say("Retry · "+m.steps[issue][1]+" "+outcome.join(" · "))
+  write({...state,passed:passed+1})
+  say("Validated · "+m.steps[passed][0]+". "+outcome.join(" · "))
+ }
+ const reset=()=>{if(confirm("Clear this mission and its checkpoint?")){track([]);write({version:1,passed:0,corrupt:false,values:fields.map(()=>0)},false);say("Mission reset.")}}
+ if(state.corrupt)return <div role="alert">Checkpoint cannot be read. <button onClick={()=>save(m.id+"-raw",safeStorage.get(key(m)))}>Export original</button><button onClick={reset}>Reset</button></div>
+ return <section className="challenge">
+ <header><h2>{m.name}</h2><p>{m.brief}</p></header>
+ <div className="line spread"><strong>{passed} / 6 validated</strong><progress aria-label="Validated steps" max={6} value={passed}/><button disabled={!history.length} onClick={()=>{write(history.at(-1)!,false);track(history.slice(0,-1));say("Last change undone.")}}><Undo2/> Undo</button>
+ <button onClick={reset}><RotateCcw/> Reset</button></div>
+ {error&&<p role="alert">Changes are in memory only. <button onClick={()=>write(state,false)}>Retry save</button></p>}
+ <div className="mission-space">
+ <ol>{m.steps.map(([title],i)=><li key={title} aria-current={passed===i?"step":undefined}>{i<passed?"✓":i+1} · {title}</li>)}</ol>
+ <div>
+ <div className="lab-flow" role="group" aria-label="Configured steps">
+ {m.steps.slice(0,Math.min(6,passed+1)).map(([title,,parts],n)=>{
+  const at=m.steps.slice(0,n).reduce((a,v)=>a+v[2].length,0)
+  return <div key={title} data-status={n<passed?"validated":"draft"}>
+  <small>{n<passed?"✓ Verified":"Editing"} · {title}</small>
+  {parts.map(([label,...choices],j)=><span key={label}>{label} · <b>{choices[values[at+j]-1]||"—"}</b></span>)}
+  </div>})}</div>
+ <div className="model-output" role="group" aria-label="Simulation output">{outcome.map((o,i)=><b key={i}>{o}</b>)}</div>
+ {passed===6?<section><h3>Mission complete</h3><p>All six conditions hold together. Review how the configuration produced this result.</p>
+ <ol>{m.steps.map(([title,hint])=><li key={title}><strong>{title}</strong> · {hint}</li>)}</ol>
+ <button onClick={()=>save(m.id+"-report",{lab:m.name,settings:fields.map(([label,...opts],i)=>[label,opts[values[i]-1]]),checks,outcome})}>Export completion report</button></section>:
+ <section><h3>{m.steps[passed][0]}</h3><p>{m.steps[passed][1]}</p></section>}
+ {m.steps.slice(0,passed+1).map(([title,hint,parts],step)=>{
+ const offset=m.steps.slice(0,step).reduce((n,s)=>n+s[2].length,0)
+ const controls=<div className="formgrid">{parts.map(([label,...options],i)=><label key={label}>{label}<select value={values[offset+i]} onChange={e=>change(offset+i,+e.target.value)}><option value={0}>Unconfigured</option>{options.map((v,j)=><option key={v} value={j+1}>{v}</option>)}</select></label>)}</div>
+ return step===passed?<div key={title}>{controls}<details><summary>Hint</summary>{hint} Check the effect on {outcome[0].toLowerCase()} and the other live indicators before validating.</details></div>:<details key={title}><summary>✓ {title}</summary>{controls}</details>
+ }).reverse()}
+ {passed<6&&<button className="primary" onClick={validate}>Validate step {passed+1} <ArrowRight/></button>}
+ <p role="status">{notice}</p>
+ </div></div></section>
 }

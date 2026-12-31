@@ -1,3 +1,4 @@
+import {save as download} from "../../lib/saveJson";
 import { useState } from "react";
 import {
   controls,
@@ -21,11 +22,11 @@ function initial(i: number) {
   for (const k of modules[i][3]) c[k] = 0;
   return c;
 }
-function restore(): Session {
+function restore(): Session & { damaged?: string } {
   const valid = (i: number, c: Config) =>
     Number.isInteger(i) &&
     !!modules[i] &&
-    modules[i][3].every(
+    (Object.keys(controls) as (keyof Config)[]).every(
       (k) =>
         Number.isInteger(c[k]) && c[k] >= 0 && c[k] < controls[k].length - 1,
     );
@@ -42,7 +43,8 @@ function restore(): Session {
   } catch {
     /* An empty browser has no progress. */
   }
-  return { index: 0, config: initial(0), passed: [], events: [] };
+  const original = safeStorage.get(key);
+  return { index: 0, config: initial(0), passed: [], events: [], ...(original===null?{}:{damaged:original}) };
 }
 export default function Networking() {
   const [undo,remember]=useState<Config[]>([]);
@@ -64,6 +66,20 @@ export default function Networking() {
     result(false);
     remember([]);save({ index, config: initial(index) });
   }
+  if(s.damaged!==undefined)return <section id="networking" className="panel">
+    <h2>Office network · Checkpoint recovery</h2>
+    <p role="alert">This checkpoint cannot be read. The original is still saved. Export it before starting again.</p>
+    <button onClick={()=>download("network-checkpoint",s.damaged)}>Export original</button>
+    <button onClick={()=>{
+      if(!window.confirm("Archive this checkpoint and start again?"))return;
+      const backup="x1:journal:v1:network-"+Date.now()
+      safeStorage.set(backup,s.damaged!)
+      if(safeStorage.get(backup)!==s.damaged){warn(true);return}
+      safeStorage.remove(key)
+      set(restore())
+    }}>Archive and restart</button>
+    {error&&<p role="alert">Backup unavailable. No data was removed.</p>}
+    </section>
   return (
     <section className="panel" id="networking" aria-label="Networking course">
       <div className="line spread">

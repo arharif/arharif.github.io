@@ -14,7 +14,7 @@ for (const [i, f] of frameworkIds.entries())
       await page.setViewportSize({ width, height: 950 });
       await page.addInitScript(
         (theme) => localStorage.setItem("theme", theme),
-        themeModes[i % 6],
+        themeModes[i % themeModes.length],
       );
       await page.goto("/x1-academic/?desk=frameworks");
       const entry = page.getByRole("link", {
@@ -55,9 +55,9 @@ for (const [i, f] of frameworkIds.entries())
       expect(raw.findings.decisions.length).toBeGreaterThan(0);
       expect(raw.assets.length).toBeGreaterThan(1);
       const counts = {"nist-csf-2":8,"iso-27001":7,"pci-dss":7,"nist-800-53":6,dora:7,gdpr:7,"eu-ai-act":6,"nist-ai-rmf":6,"iso-22301":6,itgc:7,"soc-2":7};
-      expect(raw.engagement.tasks.length).toBe(counts[f]);
-      expect(raw.engagement.tasks.at(-1).milestone).toBe(true);
-      expect(new Set(raw.engagement.tasks.map((t:any)=>t.deliverable)).size).toBe(counts[f]);
+      expect(raw.engagement.tasks.length).toBe(counts[f]+22);
+      expect(raw.engagement.tasks[counts[f]-1].milestone).toBe(true);
+      expect(new Set(raw.engagement.tasks.map((t:any)=>t.deliverable)).size).toBe(counts[f]+22);
       expect(raw.risks.some((r: any) => r.status === "Accepted")).toBeTruthy();
       await page.reload();
       const tabs = page
@@ -155,12 +155,11 @@ test("Practice copy, autosave, undo, draft invalidation and independent personal
 
 test("Guide stays local, opens a case and returns focus. Labs preserve decisions.",async({page,browserName})=>{
  await page.goto("/x1-academic/?desk=labs")
- await expect(page.locator(".quick-labs")).toBeVisible()
- await expect(page.locator(".lab-grid img, .lab-intro img")).toHaveCount(0)
- await page.getByText("Call the supplier using an approved directory").click()
- await expect(page.locator(".quick-labs [role=status]")).toContainText("Correct.")
+ await page.locator(".lab-list a").filter({hasText:"Decision Lab"}).click()
+ const input=page.locator(".challenge select").first()
+ await input.selectOption("1")
  await page.reload()
- await expect(page.locator(".quick-labs")).toContainText("1 of 6 completed")
+ await expect(input).toHaveValue("1")
  const launcher=page.getByRole("button",{name:"Open X1 assistant"})
  await launcher.click()
  const panel=page.locator("#x1-assistant-panel")

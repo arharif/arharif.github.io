@@ -98,7 +98,7 @@ test("All palettes retain their native tone across OS changes and a single canva
   }
 
   await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-tone", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-tone", palettes["human-ai"][5]);
   await page.goto("/games");
   await expect(page.locator("html")).toHaveAttribute("data-arcade", "true");
 });
@@ -141,6 +141,12 @@ for (const path of [
         });
       });
       await page.goto(path);
+      if(path.includes("desk=")){
+        await expect(page.locator(".challenge")).toBeVisible()
+        await page.getByRole("button",{name:"Validate step 1"}).click()
+        await expect(page.locator(".challenge [role=status]")).toContainText("Retry")
+        return
+      }
       await expect(page.getByText(/Progress retained in 2D/)).toBeVisible();
       await expect(page.locator(".scene-map.flat")).toBeVisible();
       await expect(
@@ -155,7 +161,7 @@ test("All eleven lab cards lead to distinct activities and record last visit", a
 }) => {
   test.setTimeout(90000);
   await page.goto("/x1-academic/?desk=labs");
-  const cards = page.locator(".lab-grid .practice-card a");
+  const cards = page.locator(".lab-list a");
   await expect(cards).toHaveCount(11);
   const destinations = await cards.evaluateAll((nodes) =>
     nodes.map((n) => (n as HTMLAnchorElement).href),
@@ -167,7 +173,7 @@ test("All eleven lab cards lead to distinct activities and record last visit", a
     await expect(page.locator("h1").first()).toBeVisible();
     const u = new URL(href);
     expect(await page.evaluate(() => localStorage.getItem("x1:last-lab"))).toBe(
-      u.searchParams.get("desk") || u.pathname,
+      u.searchParams.get("item"),
     );
     await page.goto("/x1-academic/?desk=labs");
   }

@@ -28,7 +28,7 @@ test("approved palettes provide readable text and cover every historic preferenc
   "#485660"
 ]);
   const themes = Object.keys(palettes) as ThemeMode[];
-  assert.equal(new Set(themes.map(themeSwatch)).size, 6);
+  assert.equal(new Set(themes.map(themeSwatch)).size, 10);
   for (const id of themes) {
 
     const [label, bg, surface, ink, accent, , muted] = palettes[id];
@@ -42,11 +42,11 @@ test("approved palettes provide readable text and cover every historic preferenc
   }
   assert.deepEqual(themes, [
   "diplomatic-ivory",
-  "sovereign-navy",
-  "imperial-gold",
+  "chromatic-studio",
+  "dune-horizon",
   "emerald-accord",
   "royal-amethyst",
-  "obsidian-graphite"
+  "obsidian-graphite","indigo-noir","lunar-neutral","aurora-intelligence","human-ai"
 ]);
   for (const id of Object.values(legacyThemes)) assert.ok(id in palettes);
 });

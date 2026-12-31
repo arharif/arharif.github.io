@@ -26,7 +26,8 @@ for (const width of [1440, 390]) {
       await page.goto("/");
       await expect(page.locator(".destination")).toHaveCount(3);
       await page.locator(".dest-academic").click();
-      await page.getByRole("link", { name: "Try demo", exact: true }).click();
+      await page.locator(".front-doors a").filter({hasText:"Frameworks"}).click();
+      await page.getByRole("link", { name: "Try demo", exact: true }).first().click();
       await expect(page.locator(".context .chip")).toHaveText("Fictional demo");
       await expect(page.getByRole("dialog", { name: /entrance/ })).toHaveCount(0);
 

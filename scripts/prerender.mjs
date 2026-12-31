@@ -112,7 +112,7 @@ const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
 // Both document policies must recognise this exact, build-owned script.
 // Query routes share the overview document but use different artwork.
 function preloadOverview(image) {
-  return `if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="/art/practice/${image}.webp";l.fetchPriority="high";document.head.append(l)}`;
+  return `if(!location.search&&!location.hash){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="/art/horizons/human.webp";l.fetchPriority="high";document.head.append(l)}`;
 }
 const overviewPreload = preloadOverview("02");
 const overviewHash = createHash("sha256").update(overviewPreload).digest("base64");
@@ -146,8 +146,6 @@ for (const page of pages) {
     )
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${url}`);
   if (["", "/assess-simulate", "/implement-plan", "/explore"].includes(page.path)) {
-    const app = manifest["src/academic/app/AcademicApp.tsx"] ??
-      Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === "AcademicApp");
     // Fetch only static imports of the selected Academic entry. Keep charts,
     // legacy tools, Three.js and export engines behind their own dynamic imports.
     const entry = (path) => {
@@ -163,9 +161,7 @@ for (const page of pages) {
       for (const file of route.css ?? []) if (!template.includes('href="/' + file + '"')) css.add(file);
       for (const key of route.imports ?? []) collect(manifest[key]);
     }
-    collect(page.path ? app : entry("pro/Professional"));
-    if (page.path) collect(entry("console/Console"));
-    if (page.path === "/assess-simulate") collect(entry("campus/Studio"));
+    collect(entry("pro/Professional"));
     const early = [
       ...(!page.path ? [`<script>${overviewPreload}</script>`] : []),
       ...Array.from(css, f => `<link rel="stylesheet" crossorigin href="/${f}">`),
@@ -174,7 +170,7 @@ for (const page of pages) {
     ];
     html = html.replace("</head>", early.join("") + "</head>");
   }
-  if (page.path === "/progress")
+  if (page.path && !page.path.startsWith("/course/"))
     html = html.replace(
       "index,follow,max-image-preview:large",
       "noindex,follow",
@@ -187,7 +183,7 @@ for (const page of pages) {
         )
         .join("")
     : "";
-  const content = `<main><nav><a href="${base}">X1 Academic</a> · <a href="${base}/learning">Learning</a> · <a href="${base}/labs">Laboratories</a></nav><h1>${escape(page.title)}</h1><p>${escape(page.description)}</p>${reading}<p>Interactive exercises load with JavaScript.</p></main>`;
+  const content = `<main><nav><a href="${base}">X1 Academic</a> · <a href="${base}/?desk=frameworks">Learning</a> · <a href="${base}/?desk=labs">Laboratories</a></nav><h1>${escape(page.title)}</h1><p>${escape(page.description)}</p>${reading}<p>Interactive exercises load with JavaScript.</p></main>`;
   html = html.replace(
     '<div id="root"></div>',
     `<div id="root">${content}</div>`,
@@ -279,18 +275,12 @@ const publicRouteAssets = {
 };
 function routeAssets(path) {
   const config = publicRouteAssets[path];
-  const usesWorkspace = ["/crisis-room", "/industry-twins", "/boardroom", "/evidence-passport", "/field-missions", "/knowledge-atlas"].includes(path);
+  if (retired.has(path)) return readingFont;
   if (!config) return path === "/decision-lab" ? headlineFont + readingFont : "";
   const name = config.entry.split("/").pop().replace(/\.tsx$/, "");
   const route = manifest[config.entry] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === name);
   if (!route) throw new Error(`Missing route chunk for ${config.entry}`);
   const preloads = new Set([route.file, ...(route.imports ?? []).map(key => manifest[key].file)]);
-  if (usesWorkspace) {
-    const shell = manifest["src/academic/hybrid/Activity.tsx"] ??
-      Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === "Activity");
-    preloads.add(shell.file);
-    for (const key of shell.imports ?? []) preloads.add(manifest[key].file);
-  }
   if (config.activity) {
     const activityName = config.activity.split("/").pop().replace(/\.tsx$/, "");
     const activity = manifest[config.activity] ?? Object.values(manifest).find(entry => entry.isDynamicEntry && entry.name === activityName);
@@ -299,17 +289,6 @@ function routeAssets(path) {
     for (const key of activity.imports ?? []) preloads.add(manifest[key].file);
   }
   const styles = new Set(route.css ?? []);
-  // Walk static imports only. Avoid a waterfall through the shared workspace
-  // and schema modules while keeping Three.js behind the map observer.
-  if (usesWorkspace) {
-    const byFile = new Map(Object.values(manifest).map(entry => [entry.file, entry]));
-    for (const file of preloads) {
-      const entry = byFile.get(file);
-      for (const key of entry?.imports ?? []) preloads.add(manifest[key].file);
-      for (const style of entry?.css ?? []) if (!template.includes(`href="/${style}"`)) styles.add(style);
-    }
-    for (const file of preloads) if (template.includes(`src="/${file}"`)) preloads.delete(file);
-  }
   return [
     ...config.links,
     readingFont,
@@ -317,10 +296,11 @@ function routeAssets(path) {
     ...Array.from(preloads, file => `<link rel="modulepreload" href="/${file}" crossorigin>`),
   ].join("");
 }
+const retired = new Set(["/knowledge-atlas","/decision-lab",...experiences.filter(r=>["academic","field"].includes(r.area)).map(r=>r.path)]);
 for (const page of publicPages) {
   const directory = "dist" + page[0];
   await mkdir(directory, { recursive: true });
-  const html = publicEntry(page).replace("</head>", routeAssets(page[0]) + "</head>");
+  const html = publicEntry(page).replace("index,follow,max-image-preview:large",retired.has(page[0])?"noindex,follow":"index,follow,max-image-preview:large").replace("</head>", routeAssets(page[0]) + "</head>");
   await writeFile(directory + "/index.html", html);
 }
 
@@ -346,7 +326,7 @@ const gatewayFonts = ["normal", "italic"].map(style =>
 await writeFile("dist/index.html", template.replace("</head>", heroPreload + heroPreload.replaceAll("academic", "insights").replace("<link ", '<link media="(max-width: 740px)" ') + gatewayFonts + readingFont + "</head>"));
 const existing = await readFile("public/sitemap.xml", "utf8");
 const additional = pages
-  .filter((page) => page.path !== "/progress")
+  .filter((page) => !page.path || page.path.startsWith("/course/"))
   .map(
     (page) =>
       `<url><loc>https://arharif.github.io${base}${page.path}</loc></url>`,
@@ -359,8 +339,7 @@ await writeFile(
       /<url>\s*<loc>https:\/\/arharif.github.io\/x1-academic<\/loc>[\s\S]*?<\/url>/g,
       "",
     )
-    .replace("</urlset>", "<url><loc>https://arharif.github.io/knowledge-atlas</loc></url><url><loc>https://arharif.github.io/decision-lab</loc></url></urlset>")
-    .replace("</urlset>", experiences.map(r => "<url><loc>https://arharif.github.io" + r.path + "</loc></url>").join("") + "</urlset>")
+    .replace("</urlset>", experiences.filter(r=>!retired.has(r.path)).map(r => "<url><loc>https://arharif.github.io" + r.path + "</loc></url>").join("") + "</urlset>")
     .replace("</urlset>", `${additional}\n</urlset>`),
 );
 console.log(

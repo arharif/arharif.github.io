@@ -97,14 +97,14 @@ export default function GlobalSearch({ close }: { close: (restoreFocus?: boolean
               <h3>Universe · Sovereign Edition</h3>
               <p>Use Ctrl or ⌘ + K to find tools, save resources or return to recent work on this device.</p>
               <p>
-                Choose one of six colour swatches. The sound button starts a quiet ambient chord
+                Choose one of ten global themes. Arcade has two independent themes. The sound button starts a quiet ambient chord
                 until you turn it off, leave the tab or open a game.
               </p>
               <p>
-                <Link to="/x1-academic/?desk=tool-assurance" onClick={() => close(false)}>
-                  Assurance Studio
+                <Link to="/x1-academic/?desk=evidence" onClick={() => close(false)}>
+                  The evidence register
                 </Link>{" "}
-                connects evidence, decisions and remediation with Excel, PDF and PowerPoint reports.
+                connects evidence, findings and review decisions.
               </p>
               <p>
                 Arcade checks WebGL 2 before launch and pauses interrupted rounds for recovery. Join NOVA in

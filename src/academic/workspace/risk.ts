@@ -1,5 +1,6 @@
 import type { CaseId } from "../data/types.ts";
 export interface RiskRecord {
+  dueDate?:string; safeguard?:string; acceptance?:string;
   id: string;
   asset: string;
   threat: string;
@@ -35,7 +36,7 @@ export const riskFields = [
   "status",
   "reviewDate",
   "openedDate",
-  "evidence",
+  "evidence","dueDate","safeguard","acceptance",
 ] as const;
 export const riskFieldLabels: Record<(typeof riskFields)[number], string> = {
   id: "Risk ID",
@@ -54,7 +55,7 @@ export const riskFieldLabels: Record<(typeof riskFields)[number], string> = {
   status: "Status",
   reviewDate: "Review date",
   openedDate: "Opening date",
-  evidence: "Evidence reference",
+  evidence: "Evidence reference",dueDate:"Treatment due",safeguard:"Safeguard",acceptance:"Acceptance rationale",
 };
 export const requiredRiskFields = [
   "id",
@@ -157,7 +158,7 @@ export function validateRisk(
   record.status = record.status || "Open";
   if (!riskStatuses.includes(record.status))
     errors.push("status: use Open, In progress, Accepted or Closed");
-  for (const field of ["reviewDate", "openedDate"] as const)
+  for (const field of ["reviewDate", "openedDate","dueDate"] as const)
     if (record[field] && !validDate(record[field]))
       errors.push(`${field}: use a valid YYYY-MM-DD date`);
   return { record, errors };
@@ -405,7 +406,7 @@ export function scenarioRisks(caseId: CaseId): RiskRecord[] {
   return rows.map(
     (r) =>
       Object.fromEntries(
-        riskFields.map((f, i) => [f, r[i]]),
+        riskFields.map((f, i) => [f, r[i] ?? ""]),
       ) as unknown as RiskRecord,
   );
 }
