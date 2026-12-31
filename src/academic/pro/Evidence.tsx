@@ -73,8 +73,8 @@ export function Evidence() {
         title="Evidence & assurance"
         sub="Trace a claim from its source through testing and review."
       >
-        <a className="btn" href="/x1-academic/?desk=labs&item=assurance">
-          Practise evidence review
+        <a className="btn" href="/x1-academic/?desk=labs&item=model">
+          Test a model release
         </a>
         <button
           onClick={() =>

@@ -59,12 +59,12 @@ export default function Gallery({ debate = false }: { debate?: boolean }) {
           <Link
             to={
               [
-                "/x1-academic/?desk=labs&item=assurance",
+                "/x1-academic/?desk=labs&item=model",
                 "/observatory",
                 "/observatory",
-                "/x1-academic/?desk=labs&item=twins",
-                "/x1-academic/?desk=labs&item=assurance",
-                "/x1-academic/?desk=labs&item=executive",
+                "/x1-academic/?desk=labs&item=network",
+                "/x1-academic/?desk=labs&item=model",
+                "/x1-academic/?desk=labs&item=model",
               ][id]
             }
           >

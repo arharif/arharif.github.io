@@ -14,7 +14,7 @@ for (const width of [390, 1440]) {
     await expect(home.locator(".destination h2")).toHaveText(["X1 Academic","X1 Insights & Innovation","X1 Arcade"]);
     await page.locator(".dest-academic").click();
     await page.locator(".front-doors a").filter({hasText:"Cyber Labs"}).click();
-    for (const title of ["Decision Lab","Knowledge Atlas"]) {
+    for (const title of ["DevSecOps Pipeline","AI Agent Security"]) {
       await page.locator(".lab-list a").filter({hasText:title}).click();
       const lab = page.locator(".challenge");
       await expect(lab).toContainText(title);
@@ -49,7 +49,7 @@ test("Neon Racing remains playable with the keyboard without WebGL", async ({pag
 test("Direct search links have a real Pages document", async ({page}) => {
   const response = await page.goto("/search/?q=knowledge%20atlas");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("link",{name:/Knowledge Atlas/})).toHaveAttribute("href","/x1-academic/?desk=labs&item=atlas");
+  await expect(page.getByRole("link",{name:/AI Agent Security/})).toHaveAttribute("href","/x1-academic/?desk=labs&item=agent");
 });
 
 

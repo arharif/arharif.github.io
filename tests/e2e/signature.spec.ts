@@ -156,17 +156,17 @@ for (const path of [
   );
 }
 
-test("All eleven lab cards lead to distinct activities and record last visit", async ({
+test("All four lab cards lead to distinct activities and record last visit", async ({
   page,
 }) => {
   test.setTimeout(90000);
   await page.goto("/x1-academic/?desk=labs");
   const cards = page.locator(".lab-list a");
-  await expect(cards).toHaveCount(11);
+  await expect(cards).toHaveCount(4);
   const destinations = await cards.evaluateAll((nodes) =>
     nodes.map((n) => (n as HTMLAnchorElement).href),
   );
-  expect(new Set(destinations).size).toBe(11);
+  expect(new Set(destinations).size).toBe(4);
   for (const [i, href] of destinations.entries()) {
     await cards.nth(i).click();
     await expect(page).toHaveURL(href);

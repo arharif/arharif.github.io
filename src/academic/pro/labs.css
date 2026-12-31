@@ -1,0 +1,129 @@
+.xpro .flagship {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.xpro .flagship .panel {
+  color: var(--x1-text);
+  text-decoration: none;
+}
+.xpro .simulator header {
+  display: block;
+}
+.xpro .scenario-space {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr);
+  gap: 22px;
+  margin-top: 16px;
+}
+.xpro .lab-diagram {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 38px 8%;
+  padding: 5%;
+  background:
+    radial-gradient(var(--x1-fine-line) 1px, transparent 1px) 0 0 / 16px 16px,
+    var(--x1-bg);
+  border: 1px solid var(--x1-fine-line);
+  border-radius: 14px;
+}
+.xpro .lab-diagram > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.lab-diagram line {
+  stroke: var(--x1-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.lab-diagram line[data-active="true"] {
+  stroke: var(--x1-accent);
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+.xpro .lab-diagram button {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 6px;
+  background: var(--x1-surface);
+  color: var(--x1-text);
+  min-height: 98px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.85rem;
+  padding: 8px 4px;
+  line-height: 1.2;
+  border: 1px solid var(--x1-fine-line);
+}
+.xpro .lab-diagram button[data-task="true"] {
+  border-color: var(--x1-accent);
+}
+.xpro .lab-diagram button[aria-pressed="true"] {
+  outline: 2px solid var(--x1-accent);
+  outline-offset: 2px;
+  background: var(--x1-surface);
+  color: var(--x1-text);
+}
+.xpro .lab-diagram button svg {
+  width: 22px;
+  height: 22px;
+  color: var(--x1-accent);
+}
+.xpro .lab-diagram small {
+  font-size: 11px;
+  color: var(--x1-text-muted);
+}
+.xpro .lab-control {
+  min-width: 0;
+}
+.xpro .lab-control label {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+.xpro .lab-control label span {
+  color: var(--x1-text-muted);
+  font-weight: 400;
+}
+.xpro .lab-control :is(select, input) {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.xpro .sim-events {
+  padding: 16px;
+  border-left: 3px solid var(--x1-accent);
+  background: var(--x1-bg);
+}
+.xpro .sim-events p {
+  margin: 5px 0;
+  font:
+    13px/1.4 ui-monospace,
+    monospace;
+}
+@media (max-width: 1050px) {
+  .xpro .scenario-space {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .xpro .flagship {
+    grid-template-columns: 1fr;
+  }
+  .xpro .lab-diagram {
+    padding: 3%;
+    gap: 22px 5%;
+  }
+  .xpro .lab-diagram button {
+    font-size: 0.72rem;
+    padding: 6px 2px;
+  }
+}

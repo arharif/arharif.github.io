@@ -31,3 +31,17 @@ The staging scan, unit suite and 72 Chromium cases across v5, v6, v7 and v9-pmo 
 The linked portfolio timeline covers 2026 through 2028. Filtering changes the selected delivery actions, without allocating the same programme budget to each initiative. Forecast and assumed spend are labelled. Boardroom now exposes the CEO, CISO, CFO, CTO and Chief AI Officer together. The source workspace is shared by JSON, Excel and PowerPoint exports. Outside the AI frameworks only explicitly identified AI content is counted, which may miss implicit dependencies. Measures do not certify coverage or compliance.
 
 The first export run caught the new slide displacing the existing PCI coverage slide. Placing it after coverage restored the contract. All 35 cases in the repeat suite passed. The role-tab interface is retired. Existing decisions, finance history, assessment records and restore paths are unchanged.
+
+## R4 · Simulation catalogue cutover
+
+The four capstones ran before the catalogue change. Old URLs and saved tool lookups now resolve to the related simulator. Earlier raw progress can be downloaded in Workspaces. No old selections or grades are imported as new validation. The old network checkpoint remains available in the ten packet exercises. New records use x1:simulation:1 by room. A rollback leaves these keys intact for a subsequent upgrade.
+
+| Previous destination | Current destination |
+| --- | --- |
+| Control Fundamentals, Knowledge Atlas, AI & Agentic AI Threat Modelling | AI Agent Security |
+| Oversight, Evidence & Assurance, executive lab checkpoint | AI Model & Data Assurance |
+| Industry Twins, Crisis Room, Networking | Network Defence |
+| Field Missions, Decision Lab | DevSecOps Pipeline |
+| Standalone Boardroom bookmark | Unified Boardroom |
+
+The four simulations are deterministic teaching models using fictional local state. They perform no deployment, network operations or credential collection. They use a shared graphical inspector and different state validators. Each has three configuration checkpoints and an incident response. The original lab engine remains available to interpret and test historical formats. Changes to a verified configuration revoke dependent progress. A failed validation no longer takes an undo slot.

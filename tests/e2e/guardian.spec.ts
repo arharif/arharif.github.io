@@ -107,7 +107,7 @@ for (const route of [
 for(const id of ["oversight","threat-model"])test("Accessible simulation with graphics unavailable · "+id,async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(HTMLCanvasElement.prototype,"getContext",{value:()=>null}))
   await page.goto("/x1-academic/?desk="+id)
-  await expect(page).toHaveURL(new RegExp("desk=labs&item="+id))
+  await expect(page).toHaveURL(new RegExp("desk=labs&item="+(id==="oversight"?"model":"agent")))
   const lab=page.locator(".challenge")
   await expect(lab.locator("canvas")).toHaveCount(0)
   await lab.getByRole("button",{name:"Validate step 1"}).press("Enter")

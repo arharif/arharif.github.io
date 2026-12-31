@@ -1,3 +1,4 @@
+import {rooms} from "@/academic/pro/labIndex";
 import {routes} from "../experiences/registry";
 import { matchesTerms, searchTerms } from "./searchTerms";
 import { editions } from '@/academic/console/editions';
@@ -12,19 +13,12 @@ export type Result = { reader?: string; id: string; title: string; path: string;
 
 const tools: Result[] = [
   ...routes.filter(r=>r.area==="insights"||r.area==="games").map(({id,title,path,description,terms}) => ({id,title:"X1 "+title,path,description,keywords:terms})),
-  ...[
-    ["network","Networking","Configure the office network and validate packet delivery."],
-    ["basics","Control Fundamentals","Restrict a payroll export and test recovery."],
-    ["twins","Industry Twins","Test alternate carriers and replay queued events."],
-    ["crisis","Crisis Room","Coordinate incident response and release decisions."],
-    ["atlas","Knowledge Atlas","Connect vendor access, control evidence and findings."],
-    ["field","Field Missions","Reconstruct a dispatch timeline."],
-    ["assurance","Evidence & Assurance","Test coverage of a quarterly exit review."],
-    ["decision","Decision Lab","Allocate working hours across competing risks."],
-    ["executive","Executive Boardroom","Fund continuity work under a spending limit."],
-    ["threat-model","AI & Agentic AI Threat Modelling","Test a fictional approval boundary."],
-    ["oversight","AGI Security, Safety & Oversight","Set monitoring and intervention rules for a hypothetical system."]
-  ].map(([id,title,description])=>({id:"lab-"+id,title,description,path:"/x1-academic/?desk=labs&item="+id,keywords:["cyber lab","simulation"]})),
+  ...rooms.map(([id,title,description])=>({id:"lab-"+id,title,description,path:"/x1-academic/?desk=labs&item="+id,keywords:["cyber lab","simulation",...{
+    agent:["Control Fundamentals","Knowledge Atlas","AI & Agentic AI Threat Modelling"],
+    model:["AGI Security Safety & Oversight","Evidence & Assurance","Executive Boardroom"],
+    network:["Networking","Industry Twins","Crisis Room"],
+    pipeline:["Field Missions","Decision Lab"]
+  }[id]]})),
   ...[
     ["scope","Scope","Document boundaries, decisions and assets."],
     ["assess","Assessment","Check applicability and record findings."],

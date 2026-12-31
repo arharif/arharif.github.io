@@ -20,7 +20,7 @@ export function useFinish(stage: Stage, id: number) {
     finish,
     notice: message && (
       <p role="status">
-        {message} <Link to="/x1-academic/?desk=labs&item=field">Open Field Missions →</Link>
+        {message} <Link to="/x1-academic/?desk=labs&item=pipeline">Open DevSecOps Pipeline →</Link>
       </p>
     ),
   };
