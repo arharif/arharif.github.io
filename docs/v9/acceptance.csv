@@ -1,0 +1,44 @@
+gate_id,release,acceptance_requirement,status,test_command_or_method,observed_result,evidence_url,deployed_sha,verification_timestamp,notes
+R0-01,R0 Foundation,Recoverable baseline and deployed SHA recorded; active CI checked,PASS,GET /deployment.json and GitHub Actions,Main matched live revision. CI 52945477834 and Pages 52945477945 succeeded.,https://github.com/arharif/arharif.github.io/actions/runs/52945477945,3fe9450c11364c66d2f37027bb370821acbb90b4,2026-12-31T14:23:12+00:00,Local preview unless explicitly stated
+R0-02,R0 Foundation,Historical workspace and demo migration preserves user-owned records,PASS,tests/e2e/v9-foundation.spec.ts,Edited three-risk fixture without identity preserved byte for byte before explicit reset. Original retained and restored. Coverage limited to supported console records.,,,2026-12-31T14:23:12+00:00,Local preview unless explicitly stated
+R0-03,R0 Foundation,"Schema round-trip, backup, failed-save recovery and rollback tested",PASS,v9-foundation and v5 Isolated practice,"Read failure quarantined, invalid import rejected, quota failure cancelled replacement, failed edit retried, reset rolled back.",,,2026-12-31T14:23:12+00:00,Local preview unless explicitly stated
+R0-04,R0 Foundation,Account isolation and owner-only publishing checks; controlled identities,BLOCKED,npm test with isolated PostgreSQL identities,IAM and publishing policy fixtures passed. No live owner and second test account used.,,,2026-12-31T14:23:12+00:00,Local preview unless explicitly stated
+R0-05,R0 Foundation,Calculation fixtures and validation; no secret or private data in built assets,PASS,npm test + scripts/check-staging.mjs + scripts/v8-seeds.ts,"199 passed. 110 HTML pages, 155 references, no missing assets or matches for forbidden file or secret patterns. 726 demo risks reconcile. Production dependency audit clean.",,,2026-12-31T14:23:12+00:00,Local preview unless explicitly stated
+R1-01,R1 Signature identity,Exactly 3 homepage gateways; approved brand and imagery preserved,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R1-02,R1 Signature identity,Exactly 9 ordered global swatches; first-time default Elite White,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R1-03,R1 Signature identity,3 retired theme IDs safely mapped; no theme flash,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R1-04,R1 Signature identity,"All theme-route-state combinations contrast, labels, charts and dialogs",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R1-05,R1 Signature identity,Dark-mode glow retains pointer; touch/reduced-motion/disable supported,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R1-06,R1 Signature identity,Academic human-agent overview has 3 real accessible plus destinations,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-01,R2 Academic learning and PMO,"11 distinct courses, terminology/reference correctness and illustrations",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-02,R2 Academic learning and PMO,11 new demos open Learn; Next Back Resume guide preserves state,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-03,R2 Academic learning and PMO,11 framework-specific PMO programmes with real editing and dependencies,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-04,R2 Academic learning and PMO,"Ticket drag/drop and keyboard alternative, Gantt move/resize, undo",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-05,R2 Academic learning and PMO,Scope applicability and outcome/evidence summaries derived from data,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-06,R2 Academic learning and PMO,"Risk records meaningful per demo; approx 60–70, target 66, at least 40 active where justified",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-07,R2 Academic learning and PMO,"Risk heatmap counts, total, thresholds, chart filtering and history reconcile",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R2-08,R2 Academic learning and PMO,Assessment/evidence/risk exports match actual filtered records,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-01,R3 Portfolio + Boardroom,11 editable strategic programme/initiative/project/action hierarchies,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-02,R3 Portfolio + Boardroom,Budget commitments spend forecast dates and currency reconcile; missing shown,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-03,R3 Portfolio + Boardroom,2026–2028 timeline distinguishes actual/simulated history and forecast,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-04,R3 Portfolio + Boardroom,One unified Boardroom per framework; 5 concurrent executive perspectives,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-05,R3 Portfolio + Boardroom,Every framework has distinct valid KPI/KRI charts and drill-downs,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-06,R3 Portfolio + Boardroom,All roles use same filtered data and exports; out of scope not fabricated,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R3-07,R3 Portfolio + Boardroom,Retired executive role pages redirect safely,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R4-01,R4 Four labs,"Agent security canvas state validation, safe simulated test, hints and resume",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R4-02,R4 Four labs,"Model/data assurance workflow, defined evaluation and simulated release gate",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R4-03,R4 Four labs,"Network defence topology, legitimate connections, defensive event triage and recovery",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R4-04,R4 Four labs,"DevSecOps pipeline, checks, artifact integrity, release and rollback simulation",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R4-05,R4 Four labs,"All 4 labs isolated, accessible keyboard/touch, undo/reset/checkpoint/capstone tested",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R4-06,R4 Four labs,11 old visible labs replaced atomically; historical progress recoverable and routes redirected,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-01,R5 Final,"Insights content, original publications, bookmarks and owner-only publishing preserved",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-02,R5 Final,Arcade exactly two appearance choices between Search and Account; no duplicate,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-03,R5 Final,"Existing game paths, save data, licences, fallback and World campaign verified",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-04,R5 Final,"All public routes, dead links, retired UI/editor redirects and disclaimers checked",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-05,R5 Final,11 canonical public learning pages; metadata/sitemap/noindex verified,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-06,R5 Final,Chromium Firefox WebKit and responsive mobile tests; keyboard/manual AT evidence,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-07,R5 Final,Security controls including actual auth/recovery/MFA and access boundaries tested or marked blocked,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-08,R5 Final,"Performance measured: target LCP <=2.5s, INP <=200ms, CLS <=0.1; methodology recorded",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-09,R5 Final,"All exports, counts, migrations, persisted data and game regression tests reconcile",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-10,R5 Final,"All required CI, GitHub Pages deployment SHA and production smoke test successful",NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
+R5-11,R5 Final,Final requirement matrix and no unresolved critical defects; blocked gates disclosed,NOT RUN,,,,,,Specification only; populate actual evidence during implementation.
