@@ -144,6 +144,25 @@ export default function Plan() {
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  const [moving,move]=useState("")
+  const lanes=["Backlog","In progress","Blocked","Delivered"]
+  const stage=(t:Package)=> t.blocked?2:t.finished?3:t.percent?1:0
+  function relocate(id:string,j:number){
+    const task=rows.find(t=>t.id===id)
+    if(!model||!task||stage(task)===j||p.caseDate)return
+    if(j===3){
+      // Delivery needs an explicit date and effort, not a guessed finish.
+      D({...task,blocked:false,percent:100,finished:""})
+      return
+    }
+    if(j===1 && (task.milestone||task.start>now||pending(task))){
+      E("Check the scheduled start, milestone and predecessor before starting work.")
+      return
+    }
+    if(task.finished && !confirm("Reopen this delivered ticket? The finish date will be removed and its history retained."))return
+    const next={...task,finished:"",blocked:j===2,percent:j===0?0:j===1?(task.percent&&task.percent<100?task.percent:1):task.finished?0:task.percent}
+    if(commit({...model,tasks:rows.map(t=>t===task?next:t)}))move("")
+  }
   function exportPlan() {
     const fields = [
       "id",
@@ -572,10 +591,13 @@ export default function Plan() {
               <strong>{parents.find(t=>t.id===phase)?.deliverable || "Output pending"}</strong>
               <p>{parents.find(t=>t.id===phase)?.acceptance || "Define acceptance criteria in this package."}</p>
             </div>}
+            <p>Drag tickets between columns or use the move selector. Starting a new ticket records 1% progress. Delivery requires a finish date in the editor.</p>
+            {error && <p className="note">{error}</p>}
             <div className="ticket-board">
-              {["Backlog", "In progress", "Blocked", "Delivered"].map(
+              {lanes.map(
                 (label, j) => (
-                  <div key={label}>
+                  <div key={label} data-lane={label} data-moving={moving!==""} onDragOver={e=>{if(moving)e.preventDefault()}}
+                    onDrop={e=>{e.preventDefault();if(moving)relocate(moving,j);move("")}}>
                     <h3>{label}</h3>
                     {displayed
                       .filter(
@@ -589,7 +611,8 @@ export default function Plan() {
                                 : 0) === j,
                       )
                       .map((t) => (
-                        <button key={t.id} onClick={() => D(t)}>
+                        <div className="delivery-ticket" key={t.id} data-ticket={t.id}>
+                        <button draggable={!p.caseDate} onDragStart={e=>{e.dataTransfer.setData("text/plain",t.id);e.dataTransfer.effectAllowed="move";move(t.id)}} onDragEnd={()=>move("")} onClick={() => D(t)}>
                           <small>
                             {t.id} · {t.priority || "Priority unset"}
                           </small>
@@ -597,6 +620,10 @@ export default function Plan() {
                           {t.owner || "Unassigned"} · {t.estimate} h
                           {!t.finished && t.end < now ? " · Overdue" : ""}
                         </button>
+                        {!p.caseDate&&<select aria-label={"Move "+t.id+" · "+t.title} value={j} onChange={e=>relocate(t.id,+e.target.value)}>
+                         {lanes.map((l,k)=><option key={l} value={k}>{l}</option>)}
+                        </select>}
+                        </div>
                       ))}
                   </div>
                 ),

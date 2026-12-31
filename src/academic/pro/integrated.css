@@ -297,3 +297,11 @@
 .xpro .portfolio-v7 .delivery-lanes td a[data-delivery]{border-left:4px solid var(--x1-accent)}
 .xpro .portfolio-v7 .delivery-lanes td a[data-delivery=blocked]{border-color:#dc473d}
 .xpro .portfolio-v7 .delivery-lanes td a[data-delivery=closed]{border-color:#189d75}
+.xpro .ticket-board .delivery-ticket{min-width:0;display:grid;gap:4px}
+.xpro .ticket-board .delivery-ticket>*{width:100%;min-width:0;overflow-wrap:anywhere}
+.xpro .delivery-ticket [draggable=true]{cursor:grab;border-left:3px solid var(--x1-accent)}
+.xpro .ticket-board [data-moving=true]:hover{outline:2px dashed var(--x1-accent);outline-offset:-3px}
+.xpro .ticket-board [data-lane=Blocked] button{border-left:3px solid var(--danger,#b54139)}
+.xpro .ticket-board [data-lane=Delivered] button{border-left:3px solid var(--success,#17815a)}
+.xpro .outcome-grid,.xpro .decision-case{margin:12px 0}
+.xpro .outcome-grid button{width:100%}

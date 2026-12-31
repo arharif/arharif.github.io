@@ -3,7 +3,7 @@ import {Tracking,assessmentSlices} from "./Tracking";
 import { Perspective } from "./Perspective";
 import "./register.css";
 import { useState, useRef, useEffect } from "react";
-import { useDesk, Title, Field, External } from "./shared";
+import { save, useDesk, Title, Field, External } from "./shared";
 import { editions } from "../console/editions";
 import { catalogue, cases } from "../console/catalogue";
 import {
@@ -312,6 +312,25 @@ export default function Findings() {
           Executive Intelligence <ArrowRight />
         </a>
       </Title>
+      <div className="line spread">
+        <h2>Assessment by domain</h2>
+        <button onClick={()=>save("assessment-selection",{framework:f,asOf,fictional:p.demo,filters:{domain,filter,term,segment},records:matches})}>Export {matches.length} findings</button>
+      </div>
+      <details className="outcome-grid panel"><summary>Outcome heatmap · {rows.length} references</summary>
+       <p>Shading shows the share within each domain. Choose a count to replace the current filters.</p>
+       <div className="register-scroll" tabIndex={0} role="region" aria-label="Assessment outcomes by domain">
+        <table><thead><tr><th scope="col">Domain</th>{Object.keys(d.distribution).map(k=><th scope="col" key={k}>{k}</th>)}</tr></thead>
+        <tbody>{d.groups.map(g=>{
+          const items=rows.filter(r=>r.group===g.id)
+          return <tr key={g.id}><th scope="row">{g.id} · {g.title}</th>{Object.keys(d.distribution).map(k=>{
+           const n=items.filter(r=>r.state===k).length
+           return <td key={k}><button disabled={!n} aria-pressed={domain===g.id&&filter===k} aria-label={g.id+" · "+k+" · "+n}
+            style={{background:"color-mix(in srgb,var(--x1-accent) "+(items.length?Math.round(n/items.length*16):0)+"%, var(--x1-surface))",color:"var(--x1-text)"}}
+            onClick={()=>{group(g.id);status(k);search("");setSegment("");choose("");document.querySelector<HTMLElement>(".filters input[type=search]")?.focus()}}>{n}</button></td>
+          })}</tr>
+        })}</tbody></table>
+       </div>
+      </details>
       <Tracking data={d} slices={slices} active={segmentFilter?.label||""}
         select={s=>{setSegment(s);group("");status("");search("");choose("")}}/>
       {p.demo && (

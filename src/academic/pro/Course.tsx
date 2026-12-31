@@ -10,6 +10,19 @@ import { lessons } from "../console/learningContent";
 import { editions, type Framework } from "../console/editions";
 import { oralCases } from "./oralCases";
 import { workpapers } from "./workpapers";
+const decisions:Record<Framework,[string,string]>={
+ "nist-csf-2":["A plant has an approved target for recovery but no exercise log. Can the current profile show the target as achieved?","Keep the target separate. Record what the plant can demonstrate today, assign the missing recovery exercise and update the current outcome after review."],
+ "iso-27001":["Does a signed policy close a finding about supplier monitoring?","Test the monitoring process against the defined requirement. Inspect sampled reviews and escalation records. Verify corrective action effectiveness before closure."],
+ "pci-dss":["The payment team could not test a connected support host. Is that enough to exclude it?","Keep the boundary question visible. Trace access and segmentation, then test applicable controls. A missing test cannot justify Not Applicable."],
+ "nist-800-53":["An inherited service supplies identity checks. Which evidence still belongs to the system team?","Map the shared responsibility boundary. Inspect provider results for the inherited objectives and test local enrolment, configuration and exceptions separately."],
+ dora:["A supplier met its uptime promise. Can the business assume payments can resume on time?","Trace the critical function through its dependencies. Exercise recovery, reconcile queued transactions and compare observed disruption with service objectives."],
+ gdpr:["An archive was omitted from a deletion exercise. What evidence would resolve the gap?","Map copies, evaluate retention obligations and exceptions, then verify the documented outcome on the archive and any restored copy."],
+ "eu-ai-act":["A model now informs a different business decision. Can the old assessment be reused unchanged?","Revisit intended purpose, organisational role and classification. Document the new use, the applicable dates and obligations, and the evidence still missing."],
+ "nist-ai-rmf":["A model improved average quality but worsened outcomes for one group. What should change?","Map the affected population and context. Measure the disparity and uncertainty, obtain a risk decision and test mitigations against a documented threshold."],
+ "iso-22301":["Recovery met the time objective but lost a day of orders. Is the exercise successful?","Compare both elapsed time and the recovered data point against the approved objectives. Test reconciliation before concluding that continuity is effective."],
+ itgc:["An approval workflow is configured today. What demonstrates it operated through the reporting period?","Reconcile the change population, sample dated approvals and deployments, and examine exceptions. A current setting supports design only."],
+ "soc-2":["Does one successful backup establish readiness across the review period?","Connect commitments to criteria and control frequency. Test the completeness of the population, sample across the period and record exceptions without promising an opinion."]
+}
 const primers: Record<Framework, [string, string, string]> = {
   "nist-csf-2": [
     "What needs to keep working when a supplier goes offline? Describe the outcomes you expect before, during and after disruption.",
@@ -194,6 +207,7 @@ export default function Course({ f }: { f: Framework }) {
           <div className="note"><b>In practice</b><p>{task}</p>
             <b>Evidence to request</b><p>{evidence}</p></div>
         </article>
+        <details className="decision-case"><summary>Management exercise · {decisions[f][0]}</summary><p>{decisions[f][1]}</p></details>
         <details>
           <summary>Glossary and practitioner notes</summary>
           <p>{terms}</p>
