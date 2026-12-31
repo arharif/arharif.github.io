@@ -224,7 +224,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
       <div className="rail-extras">
         <Link to="/insights-innovation">X1 Insights</Link>
         <Link to="/games">X1 Arcade</Link>
-        <Link to="/trust/">Trust Centre</Link>
+        <Link to="/trust/">Privacy &amp; security</Link>
         {desk === "home" && <ReplayIntroduction />}
       </div>
       <a className="universe" href="/">

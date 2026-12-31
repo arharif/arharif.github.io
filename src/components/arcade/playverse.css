@@ -485,3 +485,11 @@
 .pv .open-puzzle button{padding:10px;background:#423934;color:white;border-radius:8px;margin:.25rem}
 .pv .open-puzzle a{color:#43372e;text-decoration:underline}
 .pv .tile-cover{aspect-ratio:16/9;display:grid;place-items:center;background:#eed164;color:#44342b;font:bold 3rem system-ui}
+dialog.independent{margin:auto;color:#f7f3ff;background:#100e23;padding:1rem;width:min(94vw,920px);max-height:96dvh;overflow:auto;border:1px solid #9f8cba;border-radius:18px}
+dialog.independent::backdrop{background:#050318db}
+dialog.independent header{display:flex;align-items:center;justify-content:space-between}
+dialog.independent h2{font:bold 1.5rem system-ui}
+dialog.independent p{font:14px/1.5 system-ui;padding:.5rem 0}
+dialog.independent button{color:#191028;background:#ffe572;padding:.6rem 1rem;border-radius:12px}
+dialog.independent a{text-decoration:underline}
+dialog.independent iframe{width:100%;height:clamp(430px,70dvh,760px);border:0;border-radius:10px}

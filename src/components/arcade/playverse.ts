@@ -9,6 +9,7 @@ export const missions = [
   "rescue",
   "memory",
 ] as const;
+export const independent = new Set(["orbit-defender","chrono-jump","digital-maze"]);
 const info = [
   ["x1-super-adventure", "NOVA Skybound", "Adventure", -1],
   ["x1-basketball", "X1 Basketball — Street Legends", "Sports", -1],
@@ -66,6 +67,9 @@ const info = [
   ["logic-chamber", "Logic Chamber", "Cyber", 3],
   ["resilience-rescue", "Resilience Rescue", "Cyber", 4],
   ["memory-matrix", "Memory Matrix", "Cyber", 5],
+  ["orbit-defender","Orbit Defender","Adventure",-1],
+  ["chrono-jump","Chrono Jump","Adventure",-1],
+  ["digital-maze","Digital Maze","Puzzles",-1],
   ["world-campaign", "World — AI Guardian Adventure", "Adventure", -1],
 ] as const;
 export const genres = [
@@ -119,9 +123,8 @@ export const destinations = info.map(([key, name, category, index]) => {
     cover: "/art/arcade/playverse/" + (mission || key) + ".webp",
   };
 });
-// The campaign is a separate destination. Embedded games do not enter the daily rotation.
-export const embeddedGames = ["2048"] as const;
-export const catalog = [...destinations.filter(c=>c.key!=="world-campaign"),...embeddedGames.map(key=>({key,title:key}))];
+// Campaign and external titles have their own score systems.
+export const catalog = destinations;
 export type Entry = (typeof destinations)[number];
 export const item = (key: string) => destinations.find((c) => c.key === key);
 export const normalize = (s: string) =>
@@ -154,12 +157,13 @@ export const fav = (c: Entry) =>
     : safeStorage.get("x1-arcade-favorite:" + c.key) === "1";
 export const recentTime = (c: Entry) =>
   Number(safeStorage.get("x1-arcade-started:" + c.key)) || 0;
+const rotation=destinations.filter(c=>c.key!=="world-campaign"&&!independent.has(c.key));
 export const dailyEntry = (day: Date) =>
-  destinations[
+  rotation[
     (Math.floor(
       Date.UTC(day.getFullYear(), day.getMonth(), day.getDate()) / 86400000,
     ) *
       17) %
-      destinations.length
+      rotation.length
   ];
 export const localMode = (id: ArcadeId) => shared.has(id) || turns.has(id);
