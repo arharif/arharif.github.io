@@ -61,7 +61,7 @@ export function guideReply(input: string, search = "", next = "") {
   )
     return answer(
       "I provide read-only guidance. I cannot change records, publish, access private data or run instructions from links.",
-      "Trust Centre",
+      "Privacy & security",
       "/trust/",
     );
   if (/reset demo|reset a demo/.test(q)) return answer("Reset demo offers a backup before replacing edits in this framework. Cancel to keep your changes. Personal work stays separate.","Workspaces","/x1-academic/?desk=workspaces");
@@ -84,7 +84,7 @@ export function guideReply(input: string, search = "", next = "") {
   if (/trust centre|assurance limits/.test(q))
     return answer(
       "Review editions, coverage and local storage limits before using results.",
-      "Trust Centre",
+      "Privacy & security",
       "/trust/",
     );
   if (/complete this lab|help with this lab|lab hint/.test(q)) {

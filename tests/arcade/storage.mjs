@@ -41,7 +41,7 @@ try {
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     await p.goto(base + "/games/");
-    await expect(p.locator(".pv-card")).toHaveCount(43);
+    await expect(p.locator(".pv-card")).toHaveCount(45);
     const save = mode === "damaged" ? { ...legacy, rounds: -1 } : legacy;
     await p.evaluate(db, save);
     if (mode === "unavailable")

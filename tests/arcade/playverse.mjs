@@ -33,7 +33,7 @@ const button = (name) =>
 const result = [];
 try {
   await page.goto(base + "/games/");
-  await expect(page.locator(".pv-card")).toHaveCount(43);
+  await expect(page.locator(".pv-card")).toHaveCount(45);
   if (local) await button("Two players").tap();
   const games = await page.locator(".pv-card h3").allInnerTexts();
   console.log(engine, b.version(), games.length);
@@ -58,18 +58,15 @@ try {
         await expect(page).toHaveURL(/world-tour/);
         await expect(page.locator("main")).toBeVisible();
         record.url = page.url().slice(base.length);
-      } else if (game === "2048") {
-        const tiles = page
-          .frameLocator('iframe[title="2048 puzzle"]')
-          .locator(".tile");
-        await expect(tiles.first()).toBeVisible();
-        await page.keyboard.press("ArrowDown");
-        await page.keyboard.press("ArrowLeft");
-        await page.reload();
-        await expect(tiles.first()).toBeVisible();
-        await page.keyboard.press("r");
-        await expect(tiles).toHaveCount(2);
+       } else if (["Orbit Defender", "Digital Maze", "Chrono Jump"].includes(game)) {
+        const frame = page.frameLocator("iframe");
+        await expect(page.locator("iframe")).toHaveAttribute("sandbox", "allow-scripts");
+        await frame.getByRole("button", {name:"Start", exact:true}).tap();
+        await expect(frame.locator("canvas")).toBeVisible();
+        await frame.getByRole("button", {name:"Pause", exact:true}).tap();
+        await frame.getByRole("button", {name:"Resume", exact:true}).tap();
         await button("Close game").tap();
+        await expect(page.locator("iframe")).toHaveCount(0);
       } else {
         const dialog = page.getByRole("dialog");
         await expect(dialog).toHaveAccessibleName(game);
@@ -150,7 +147,7 @@ try {
             .getByRole("link", { name: "All games", exact: true })
             .first()
             .tap();
-          await expect(page.locator(".pv-card")).toHaveCount(local ? 14 : 43);
+          await expect(page.locator(".pv-card")).toHaveCount(local ? 14 : 45);
         }
         if (
           await page.evaluate(

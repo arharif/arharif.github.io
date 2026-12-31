@@ -1,6 +1,6 @@
 # arharif.github.io
 
-The V7 candidate contains eleven public courses with 92 lessons and eleven practice frameworks. Arcade lists 43 entries including the World campaign and the isolated MIT-licensed 2048 integration. Run the V7 walkthrough and lab tests with `npx playwright test v7.spec.ts v7-labs.spec.ts` after building. See [PR 163](https://github.com/arharif/arharif.github.io/pull/163) for release evidence and open gates.
+Arcade includes 45 entries including World and three sandboxed games by Prateek from [90s Games](https://github.com/prateek121/90s-games/tree/96fdf68eb30404d315bcb77bde3b2585c7e9844d) under the [MIT licence](public/arcade/independent/LICENSE.txt). Their scores last for the session. The retired 2048 game’s previous saves remain in Arcade backups. Run the catalogue and game tests with `npx playwright test arcade-rounds.spec.ts v7.spec.ts` after building.
 
 See the [previous release notes](docs/next/README.md) for the responsive gateway, Assurance Studio, Arcade recovery, test evidence and [remaining work](docs/next/ROADMAP.md).
 
