@@ -184,6 +184,8 @@ export function ProjectProvider({
   function startBlank(after?: () => void) {
     try {
       const existing = read("work");
+      const empty = blank(framework);
+      if (named) empty.identity = existing.identity;
       const hasWork =
         Object.keys(existing.assessments).length ||
         existing.risks.length ||
@@ -194,10 +196,10 @@ export function ProjectProvider({
       if (hasWork)
         confirm(
           "Replace the personal project for this standard with a blank assessment? Export it first to keep a copy.",
-          () => { commit(blank(framework), "Blank project created."); after?.(); },
+          () => { commit(empty, "Blank project created."); after?.(); },
         );
       else {
-        commit(blank(framework), "Blank project ready.");
+        commit(empty, "Blank project ready.");
         after?.();
       }
     } catch {
@@ -215,6 +217,7 @@ export function ProjectProvider({
       if(p.caseDate)throw Error("Open Try demo to start from the baseline. A dated snapshot cannot replace an editable project.")
       if (named && (p.demo || (p.identity && current.current.identity && p.identity.id!==current.current.identity.id)))
         throw Error("Restore a different engagement as a separate workspace.");
+      if (named && !p.identity) p.identity = current.current.identity;
       if(sameSlot && p.demo !== current.current.demo) throw Error("Switch to the matching fictional or personal slot before importing.");
       if (p.framework !== framework)
         throw Error(
@@ -243,6 +246,8 @@ export function ProjectProvider({
       const raw=localStorage.getItem(checkpointKey(slot));
       if(!raw) return notify("No earlier replacement on this device.");
       const copy=parseProject(raw);
+      // Older named slots predate project identities. Bind only an untagged, same-slot recovery copy.
+      if (named && !copy.identity) copy.identity = project.identity;
       if(copy.demo!==project.demo || copy.framework!==framework || copy.caseDate || (named && copy.identity?.id!==project.identity?.id)) throw Error();
       confirm("Restore "+preview(copy)+"? The current copy will become the recovery copy.",()=>commit(copy,"Earlier copy restored."));
     } catch { notify("Recovery copy could not be verified. No changes made.") }

@@ -74,3 +74,23 @@ test("quota failure prevents replacement", async ({ page }) => {
   await expect(page.getByText(/Replacement cancelled/)).toBeVisible();
   expect(await page.evaluate((k) => localStorage.getItem(k), key)).toBe(raw);
 });
+for(const edited of [false,true]) test("a named workspace keeps its identity across reset and recovery, edited="+edited, async ({ page }) => {
+  await page.goto("/x1-academic/?desk=workspaces");
+  await page.getByLabel("Engagement name").fill("Harbour");
+  await page.getByLabel("Lead", { exact: true }).fill("Assurance");
+  await page.getByText("New engagement", { exact: true }).click();
+  const name = page.getByLabel("Project or organisation");
+  await expect(name).toHaveValue("Harbour");
+  if (edited) { await name.fill("Harbour review"); await name.blur(); }
+  const location = page.url();
+  for (const action of ["Reset project", "Restore previous copy"]) {
+    await page.getByText("Project tools", { exact: true }).click();
+    await page.getByText(action, { exact: true }).click();
+    await page.getByText("Back up & confirm").click();
+    if (action === "Reset project") await expect(name).not.toHaveValue(edited?"Harbour review":"Harbour");
+    else await expect(name).toHaveValue(edited?"Harbour review":"Harbour");
+    await page.reload();
+    await expect(page).toHaveURL(location);
+  }
+  await expect(name).toHaveValue(edited?"Harbour review":"Harbour");
+});
