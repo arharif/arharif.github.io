@@ -109,9 +109,9 @@ export function Walkthrough() {
       criteria,
     "Select an occupied residual matrix cell. Compare the owner’s remaining exposure with the inherent rating and tolerance.",
     "Choose an initiative, then inspect the corrective action, owner and retest criteria. Delivery alone cannot validate closure.",
-    "Use the CEO brief to identify a decision about " +
+    "Use the CEO perspective to identify a decision about " +
       scenario.scope +
-      ". Switch to CISO analysis to check whether the evidence and remaining gaps support that decision.",
+      ". Expand Assurance by domain to check whether the evidence and remaining gaps support that decision.",
   ];
   useEffect(() => {
     if (!active) return;

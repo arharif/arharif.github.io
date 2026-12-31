@@ -63,7 +63,7 @@ for(const [alias,desk] of Object.entries({
 for(const f of frameworkIds)test("Course, assessment and report bookmarks preserve framework and explicit personal mode · "+f,async({page})=>{
  await page.goto("/")
  await page.evaluate(id=>localStorage.setItem("x1-academic-console-v1-"+id,"demo"),f)
- for(const [path,selector] of [["standards",".course"],["assess",".assessment-register"],["report",".board-mode"]]){
+ for(const [path,selector] of [["standards",".course"],["assess",".assessment-register"],["report",".council"]]){
   await page.goto("/x1-academic/"+path+"?standard="+f+"&mode=work")
   await expect(page.locator(selector).first()).toBeVisible()
   await expect(page.locator(".context")).not.toContainText("Fictional demo")

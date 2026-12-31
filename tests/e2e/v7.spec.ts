@@ -166,7 +166,7 @@ for (const f of frameworkIds)
       await expect(page).toHaveURL(
         new RegExp("standard=" + f + "&desk=board&mode=work"),
       );
-      await expect(page.locator(".xpro .board-mode")).toBeVisible();
+      await expect(page.locator(".xpro .council")).toBeVisible();
     },
   );
 

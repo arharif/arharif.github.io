@@ -20,7 +20,7 @@ export const desks = {
   roadmap:
     "Open a corrective action, assign its owner and record a retest and approval. A blocker is a separate flag.",
   board:
-    "Use CEO brief for decisions or CISO analysis to trace exceptions. Coverage counts tested outcomes among confirmed applicable references. CSV follows filters. Office exports cover the workspace.",
+    "Review five perspectives together and follow the links to the underlying records. Coverage counts tested outcomes among confirmed applicable references. CSV follows filters. Office exports cover the workspace.",
 };
 type Desk = keyof typeof desks;
 export const aliases: Record<Framework, RegExp> = {

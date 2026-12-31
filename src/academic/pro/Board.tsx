@@ -60,6 +60,7 @@ export default function Board() {
     .sort((a, b) => residualScore(b) - residualScore(a));
   const report = intelligence(p);
 
+  const [assuranceOpen,showAssurance]=useState(false);
   const [domain,select]=useState("");
   const [i, pick] = useState(0),
     [owner, O] = useState(pro.owner),
@@ -256,7 +257,8 @@ export default function Board() {
           </a>)}</div>
       </section>
       <Finance/>
-      <details className="board-assurance"><summary>Assurance by domain · tests and exceptions</summary>
+      <details className="board-assurance" onToggle={e=>showAssurance(e.currentTarget.open)}><summary>Assurance by domain · tests and exceptions</summary>
+        {assuranceOpen && <>
         <Perspective data={report} domain={domain} select={select}/>
         <section className="panel">
           <h2>Test exceptions and evidence gaps</h2>
@@ -267,6 +269,7 @@ export default function Board() {
               <tr key={r.id}><th scope="row"><a className="external" href={link("assess",r.id)}>{r.id}</a></th><td>{r.state}</td><td>{r.support}</td><td>{r.v.action||"Investigate"}</td></tr>)}</tbody></table>
           </div>
         </section>
+        </>}
       </details>
       <Intelligence data={report} />
       <div className="grid wide">
