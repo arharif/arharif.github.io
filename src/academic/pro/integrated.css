@@ -118,7 +118,7 @@
 .xpro .assessment-register > div {
   min-width: 0;
 }
-.xpro .register-scroll {
+.xpro :is(.register-scroll, .outcome-scroll) {
   overflow: auto;
   max-width: 100%;
   scroll-padding-inline-start: 124px;
@@ -188,7 +188,7 @@
   .xpro .editable th[scope="row"] {
     position: static;
   }
-  .xpro .register-scroll {
+  .xpro :is(.register-scroll, .outcome-scroll) {
     scroll-padding: 0;
   }
 }
@@ -214,7 +214,7 @@
 }
 .xpro .board .kpis a{display:grid;gap:6px;color:var(--ink);text-decoration:none}
 .xpro .board .kpis a:hover{border-color:var(--accent)}
-.xpro .board .brief-priorities{margin:6px 0 12px;background:var(--accent);color:var(--paper);border:0}
+.xpro .board .brief-priorities{margin:6px 0 12px;background:var(--accent);color:var(--x1-primary-ink);border:0}
 .xpro .board .brief-priorities :is(a,b,small,strong,p,h2){color:inherit}
 .xpro .board .brief-priorities a{text-decoration:underline;text-underline-offset:3px}
 .xpro .board .kpis,.xpro .board .decision-note,.xpro .board .filters{margin:10px 0}

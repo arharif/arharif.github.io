@@ -318,7 +318,7 @@ export default function Findings() {
       </div>
       <details className="outcome-grid panel"><summary>Outcome heatmap · {rows.length} references</summary>
        <p>Shading shows the share within each domain. Choose a count to replace the current filters.</p>
-       <div className="register-scroll" tabIndex={0} role="region" aria-label="Assessment outcomes by domain">
+       <div className="outcome-scroll" tabIndex={0} role="region" aria-label="Assessment outcomes by domain">
         <table><thead><tr><th scope="col">Domain</th>{Object.keys(d.distribution).map(k=><th scope="col" key={k}>{k}</th>)}</tr></thead>
         <tbody>{d.groups.map(g=>{
           const items=rows.filter(r=>r.group===g.id)
