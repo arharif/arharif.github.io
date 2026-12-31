@@ -1,3 +1,20 @@
+/* Shared tokens for components that still use the earlier surface names.
+   Individual palettes may supply richer surfaces below. */
+:root {
+  --v3-canvas: var(--x1-bg);
+  --v3-nav: var(--x1-surface);
+  --v3-text: var(--x1-text);
+  --v3-accent: var(--x1-accent);
+  --v3-muted: var(--x1-text-muted);
+  --v3-surface: var(--x1-surface);
+  --v3-surfaceElevated: color-mix(in srgb, var(--x1-surface) 96%, var(--x1-text));
+  --v3-navActive: color-mix(in srgb, var(--x1-surface) 88%, var(--x1-accent));
+  --v3-navActiveText: var(--x1-text);
+  --v3-focus: var(--x1-accent);
+  --v3-border: var(--x1-text-muted);
+  --v3-subtleBorder: color-mix(in srgb, var(--x1-surface) 75%, var(--x1-text));
+  --v3-onAccent: light-dark(white, var(--x1-bg));
+}
 :root[data-palette="sovereign-navy"] {
   --diagram-fill: #6B6FF0;
   --v3-canvas: #FDFBFF;
