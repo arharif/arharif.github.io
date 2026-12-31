@@ -25,6 +25,7 @@ export function Finance({edit=false}:{edit?:boolean}){
  return <section className="panel funds" aria-label="Programme finance">
  <div className="line spread"><h2>{edit?"Strategic portfolio":"CFO · Funding decision"}</h2><small>{p.demo?"Fictional data":"Local records"} · {at}</small>
  <button onClick={()=>save("finance-"+p.framework,{name:p.name,framework:p.framework,demo:p.demo,at,programme:c??null,results:results??null,implementationHours:hours??null,initiative,actions:selected.map(a=>({id:a.id,...a.v}))})}>Export finance</button></div>
+ <p>{p.demo?"Illustrative budget and spending assumptions for this fictional case. ":""}Amounts cover the complete programme. Filters on actions do not allocate commitments or spend.</p>
  {c&&results?<><div className="v7-summary">
  <strong>{fmt(c.approved)} approved</strong><strong>{fmt(c.spent)} spent</strong>
  <strong>{fmt(c.committed)} committed</strong><strong>{fmt(results.remaining)} remaining</strong>

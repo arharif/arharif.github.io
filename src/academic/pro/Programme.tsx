@@ -1,7 +1,7 @@
 import {ProjectBoard} from "./ProjectBoard";
 import {referenceDay} from "./referenceDay.ts";
 import { useState } from "react";
-import { useDesk } from "./shared";
+import { save, useDesk } from "./shared";
 import { intelligence } from "./intelligence";
 import { validDate } from "./methods";
 import { day } from "./engagement";
@@ -9,6 +9,7 @@ export function Programme() {
   const { p, link, update } = useDesk(),
     { actions, l, m } = intelligence(p),
     [error, E] = useState(""),
+    [initiative,I]=useState(""),
     [quarter,Q]=useState(""),
     [horizon, H] = useState(0),
     [owner, selectOwner] = useState(""),
@@ -16,6 +17,7 @@ export function Programme() {
   const period=(date:string)=>validDate(date)?date.slice(0,4)+" Q"+Math.ceil(Number(date.slice(5,7))/3):"Undated";
   const visible = actions.filter(
     (a) =>
+      (!initiative||initiative===JSON.stringify([a.v.programme,a.v.initiative])) &&
       (!quarter || period(a.v.due)===quarter) &&
       (!owner || a.v.owner === owner) &&
       (!horizon ||
@@ -81,6 +83,10 @@ export function Programme() {
       {actions.some(a=>!a.v.programme||!a.v.initiative||!a.v.deliveryProject)&&<div className="note">Assignment review · Use the prioritised backlog below to assign programme, initiative and delivery project.
       {actions.filter(a=>!a.v.programme||!a.v.initiative||!a.v.deliveryProject).map(a=><a key={a.id} className="entry" href={link("assess",a.id)}>{a.id} · {a.title}</a>)}</div>}
       <div className="line">
+        <label>Strategic focus<select value={initiative} onChange={e=>I(e.target.value)}>
+         <option value="">All initiatives</option>
+         {[...new Map(actions.map(a=>[JSON.stringify([a.v.programme,a.v.initiative]),grouping(a).slice(0,2).join(" / ")])).entries()].map(([key,title])=><option value={key} key={key}>{title}</option>)}
+        </select></label>
         <label>
           Portfolio from
           <input
@@ -123,6 +129,24 @@ export function Programme() {
         <strong>{visible.length-unresolved.length} / {visible.length} validated closures</strong>
       </div>
       <p>Milestones validated · {visible.filter(a=>a.v.milestone&&!a.open).length} of {visible.filter(a=>a.v.milestone).length}. Independent assurance is outside this exercise.</p>
+      <div className="line spread"><h3>Transformation schedule · 2026–2028</h3>
+       <button onClick={()=>save("portfolio-selection",{asOf:referenceDay(p),framework:p.framework,fictional:p.demo,filters:{owner,initiative,quarter,horizon,anchor},actions:visible.map(a=>({id:a.id,...a.v,status:status(a)}))})}>Export {visible.length} portfolio actions</button>
+      </div>
+      <p>Planned intervals by action. The marker shows {referenceDay(p)}. Later dates are forecasts. Only recorded closures count as delivered.</p>
+      <div className="strategic-time register-scroll" tabIndex={0} role="region" aria-label="Three-year transformation timeline">
+        <div><div className="years"><b>Initiative / action</b><span>2026</span><span>2027</span><span>2028</span></div>
+        {dated.filter(a=>a.v.start<"2029-01-01"&&a.v.due>="2026-01-01").sort((a,b)=>a.v.start.localeCompare(b.v.start)).map(a=>{
+          const t=(s:string)=>Math.min(100,Math.max(0,100*(day(s)-day("2026-01-01"))/1096))
+          const at=t(referenceDay(p)),begin=t(a.v.start),end=Math.min(100,t(a.v.due)+100/1096)
+          const state=!a.open?"closed":a.v.blocked==="Yes"||a.v.projectStatus==="Blocked"?"blocked":a.v.due<referenceDay(p)?"overdue":"scheduled"
+          return <a key={a.id} data-state={state} href={link("assess",a.id)}>
+            <span><b>{a.v.initiative||a.title}</b><small>{a.id} · {state} · {a.v.start} → {a.v.due}</small></span>
+            <span className="interval" aria-hidden>{at>0&&at<100&&<i style={{left:at+"%"}}/>}<b style={{left:begin+"%",width:(end-begin)+"%"}}/></span>
+          </a>
+        })}
+        </div>
+      </div>
+      <p>{visible.length-dated.filter(a=>a.v.start<"2029-01-01"&&a.v.due>="2026-01-01").length} selected actions outside the window or missing valid dates.</p>
       <ProjectBoard actions={actions} visible={visible} l={l}/>
       <details><summary>Workload and investment · {stakes.length} estimates entered</summary>
       {owners.map(o=>{

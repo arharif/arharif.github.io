@@ -5,6 +5,7 @@ import { secondReview } from "./methods";
 import type { Project } from "../console/project";
 import { limitNotice, type Report } from "./intelligence";
 type Data = {
+  views:Array<{role:string;measure:string;detail:string}>;
   priorities: string[];
   name: string;
   framework: string;
@@ -68,6 +69,7 @@ export async function xlsx(d: Data) {
     summary(d).map((t) => [d.name, d.framework, t]),
   );
   const r = d.report;
+  sheet("Executive perspectives",["Role","Measure","Decision context"],d.views.map(v=>[v.role,v.measure,v.detail]));
   sheet(
     "Decision brief",
     ["Current priorities"],
@@ -452,6 +454,7 @@ export async function pptx(d: Data) {
     "Whole engagement · coverage",
     coverage(d.report).map((x) => x.join("   ")),
   );
+  slide("Executive perspectives",d.views.map(v=>v.role+" · "+v.measure+" · "+v.detail));
   if(d.report.f==="nist-csf-2") slide("Six-function Profiles",pairedProfiles(d.report).map(g=>g.title+" · "+(g.n?g.current+" current / "+g.target+" target among "+g.n+" paired · "+g.gaps+" gaps":"Gaps unknown · no paired outcomes")))
   if (d.report.l.decisions?.length)
     slide(

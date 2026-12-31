@@ -305,3 +305,25 @@
 .xpro .ticket-board [data-lane=Delivered] button{border-left:3px solid var(--success,#17815a)}
 .xpro .outcome-grid,.xpro .decision-case{margin:12px 0}
 .xpro .outcome-grid button{width:100%}
+.xpro .board .council{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--x1-fine-line);border-radius:14px;margin:12px 0;overflow:hidden}
+.xpro .board .council a{display:flex;flex-direction:column;gap:9px;padding:clamp(12px,1.2vw,24px);text-decoration:none;outline-offset:-4px;color:var(--x1-text);background:var(--x1-surface);border-inline-end:1px solid var(--x1-fine-line);overflow-wrap:anywhere}
+.xpro .board .council a:focus-visible,.xpro .board .council a:hover{background:color-mix(in srgb,var(--x1-accent) 7%,var(--x1-surface))}
+.xpro .board .council small{font-weight:700;font-size:.78rem;color:var(--x1-accent)}
+.xpro .board .council strong{font:600 clamp(1.06rem,1.25vw,1.5rem)/1.15 system-ui;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.xpro .board .council progress{width:100%;height:6px;accent-color:var(--x1-accent)}
+.xpro .board .council span{font-size:.84rem;line-height:1.45}
+.xpro .board-assurance{margin:16px 0}
+.xpro .strategic-time{max-height:385px;margin:14px 0}
+.xpro .strategic-time>div{min-width:735px}
+.xpro .strategic-time a,.xpro .strategic-time .years{display:grid;grid-template-columns:32% 1fr;gap:0;padding:8px;align-items:center;border-bottom:1px solid var(--x1-fine-line);text-decoration:none;color:var(--x1-text)}
+.xpro .strategic-time .years{position:sticky;top:0;z-index:1;background:var(--x1-surface);grid-template-columns:32% repeat(3,1fr)}
+.xpro .strategic-time .years span{text-align:center;font-weight:700}
+.xpro .strategic-time small{display:block;font-variant-numeric:tabular-nums}
+.xpro .strategic-time .interval{height:32px;position:relative;background:repeating-linear-gradient(90deg,var(--x1-fine-line) 0 1px,transparent 1px 8.333%)}
+.xpro .strategic-time .interval i{position:absolute;height:100%;border-left:2px dashed var(--x1-text)}
+.xpro .strategic-time .interval b{position:absolute;top:8px;height:16px;border-radius:4px;background:var(--x1-accent)}
+.xpro .strategic-time a:hover{background:color-mix(in srgb,var(--x1-accent) 6%,var(--x1-surface))}
+.xpro .strategic-time [data-state=closed] .interval b{background:var(--success,#218058)}
+.xpro .strategic-time :is([data-state=blocked],[data-state=overdue]) .interval b{background:var(--danger,#b54139)}
+@media(max-width:1140px){.xpro .board .council{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.xpro .board .council{grid-template-columns:repeat(2,minmax(0,1fr))}.xpro .board .council a:last-child{grid-column:1/-1}}

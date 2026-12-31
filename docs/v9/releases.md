@@ -25,3 +25,9 @@ Local verification uses npm test, the staging scan and Playwright v9-identity, u
 A fresh case uses the existing framework phases followed by distinct delivery waves for eleven services. Existing cases keep their saved dates and owners. The Kanban selector and drag operation share the schedule validator and undo path. The assessment heatmap filters by domain and status. Selected data exports are JSON and include the scenario flag and date. Changes stay in the same V1 workspace schema. Rollback keeps existing tickets readable.
 
 The staging scan, unit suite and 72 Chromium cases across v5, v6, v7 and v9-pmo passed. Run scripts/v8-seeds.ts through esbuild with tsconfig.app.json and Node to recheck the eleven fixtures. Standards text is summarised. Publisher links remain subject to availability. The EU AI Act and other subject covers are retained from the reviewed V8 collection.
+
+## R3 · Portfolio and Boardroom
+
+The linked portfolio timeline covers 2026 through 2028. Filtering changes the selected delivery actions, without allocating the same programme budget to each initiative. Forecast and assumed spend are labelled. Boardroom now exposes the CEO, CISO, CFO, CTO and Chief AI Officer together. The source workspace is shared by JSON, Excel and PowerPoint exports. Outside the AI frameworks only explicitly identified AI content is counted, which may miss implicit dependencies. Measures do not certify coverage or compliance.
+
+The first export run caught the new slide displacing the existing PCI coverage slide. Placing it after coverage restored the contract. All 35 cases in the repeat suite passed. The role-tab interface is retired. Existing decisions, finance history, assessment records and restore paths are unchanged.
