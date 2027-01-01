@@ -176,3 +176,23 @@
   :root[data-palette=creative-noir]:not([data-profile],[data-arcade]) .gateway-hero:after{inset:3% -4% 25% 79%;opacity:.48}
   :root[data-palette=executive-consulting]:not([data-profile],[data-arcade]) .gateway-hero{background-size:20% 100%}
 }
+
+/* The article lists share a search control with a legacy colour mix. */
+:root[data-palette]:not([data-profile],[data-arcade]) {
+  & .personal-premium-search {
+    background:var(--x1-surface);
+    border-color:var(--x1-text-muted);
+  }
+  & .personal-premium-search:focus-within {
+    border-color:var(--x1-accent);
+    box-shadow:0 0 0 2px var(--x1-focus-ring);
+  }
+  & .personal-premium-search__icon,
+  & .personal-premium-search__input::placeholder {color:var(--x1-text-muted)}
+  & .personal-premium-search__input {color:var(--x1-text)}
+}
+:root[data-palette=elite-white]:not([data-profile],[data-arcade]) .gateway .destination {
+  --tone:#444;
+  --base:#fff;
+  border-color:var(--x1-border);
+}

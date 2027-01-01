@@ -42,3 +42,33 @@ test("The assistant uses neutral elevation in White Lines", async ({page})=>{
     expect(red).toEqual(blue);
   }
 });
+
+test("Collection search and gateway paint stay neutral including CSS colour mixes", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  for(const route of ["/","/personal/","/professional/"]){
+    await page.goto(route);
+    const targets=page.locator(route==="/" ? ".gateway .destination" : route==="/professional/" ? "input[aria-label='Search technology and innovation content']" : ".personal-premium-search, .personal-premium-search__icon, .personal-premium-search__input");
+    await expect(targets).toHaveCount(route==="/professional/" ? 1 : 3);
+    for(const active of [false,true]){
+      if(active)await targets.last().focus();
+      const tinted=await targets.evaluateAll(nodes=>{
+        const canvas=document.createElement("canvas").getContext("2d",{willReadFrequently:true})!;
+        const failures:string[]=[];
+        for(const el of nodes){
+          const css=getComputedStyle(el);
+          const after=getComputedStyle(el,"::after");
+          const edges=[css,after].filter(style=>style.borderTopWidth!=="0px" && (style===css || style.content!=="none")).map(style=>style.borderTopColor);
+          for(const paint of [css.color,css.backgroundColor,...edges,...(css.boxShadow.match(/(?:rgba?|color|oklab|oklch)\([^()]+\)/g)??[])]){
+            canvas.clearRect(0,0,1,1);
+            canvas.fillStyle=paint;
+            canvas.fillRect(0,0,1,1);
+            const [r,g,b,a]=canvas.getImageData(0,0,1,1).data;
+            if(a && (r!==g || g!==b))failures.push(el.tagName+" "+paint);
+          }
+        }
+        return failures;
+      });
+      expect(tinted,route).toEqual([]);
+    }
+  }
+});
