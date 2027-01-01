@@ -401,6 +401,7 @@
  },true)
  window.addEventListener("blur",()=>{if(started)pause(true)})
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&started)pause(true)})
+  if (window.parent !== window) window.parent.postMessage("x1:controls-ready:orbit-defender", location.origin)
  </script>
 </body>
 </html>

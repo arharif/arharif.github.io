@@ -125,6 +125,12 @@ export default function Board() {
     {role:"CTO",measure:assets.length?dependencies.length+" of "+assets.length+" mapped":"No confirmed assets",detail:"Assets with a recorded dependency · "+assets.filter(a=>a.criticality==="High").length+" high criticality. Review resilience evidence.",desk:"scope",value:dependencies.length,total:assets.length},
     {role:"Chief AI Officer",measure:aiRows.length?evaluated.length+" of "+aiRows.length+" tested":"No AI tests identified",detail:aiRows.length||aiRisks.length?aiRisks.length+" open AI-related risks. Review model evaluations and agent oversight. "+(aiFramework?"AI framework scope.":"Based on explicit AI terms only."):"AI governance scope has not been established.",desk:aiRows.length?"assess":"scope",value:evaluated.length,total:aiRows.length}
   ]
+  const trace = {
+    openActions: report.actions.filter(a=>a.open).map(a=>a.id),
+    escalatedRisks: escalation.map(r=>r.id),
+    dependencyAssets: dependencies.map(a=>a.id),
+    testedAI: evaluated.map(r=>r.id),
+  };
   const data = {
     views,
     priorities,
@@ -199,15 +205,20 @@ export default function Board() {
         </button>
       </Title>
       <section aria-label="Executive perspectives" className="council">
-        {views.map(({role,measure,detail,desk,value,total})=>
+        {views.map(({role,measure,detail,desk,value,total},index)=>
           <a key={role} href={link(desk)}>
             <small>{role}</small><strong>{measure}</strong>
-            {total>0&&<progress aria-label={role+" · "+measure} max={total} value={value}/>}
+            {index===1 && risks.length>0 ? <div className="board-cells" role="img" aria-label={"Residual exposure by impact and likelihood. "+risks.length+" open. See matrix below."}>
+              {matrix.flat().map((cell,i)=><i key={i} style={{opacity:cell.length ? .32+.68*cell.length/Math.max(...matrix.flat().map(c=>c.length)) : .08}}/>)}
+            </div> : index===2 && money ? <div className="board-funds">
+              {([["Approved",money.approved],["Spent",money.spent],["Forecast",money.forecast]] as const).map(([label,v])=>
+                <div key={label}>{label}<progress aria-label={label+" "+currency(v)} max={Math.max(1,money.approved,money.forecast)} value={v}/></div>)}
+            </div> : total>0 && <progress aria-label={role+" · "+measure} max={total} value={value}/>}
             <span>{detail}</span>
           </a>)}
       </section>
       <div className="line spread"><p>{p.demo?"Fictional scenario":"Workspace"} · {referenceDay(p)} · All five views use the complete workspace. Filters below apply within their panels.</p>
-       <button onClick={()=>save("boardroom",{framework:f,asOf:referenceDay(p),fictional:p.demo,views,priorities,finance:p.programmeFinance})}>Export five perspectives</button>
+       <button onClick={()=>save("boardroom",{framework:f,asOf:referenceDay(p),fictional:p.demo,views,priorities,trace,residualMatrix:matrix.map(row=>row.map(cell=>cell.length)),finance:p.programmeFinance})}>Export five perspectives</button>
       </div>
       <section className="brief-priorities" aria-label="Decision required">
         <div>

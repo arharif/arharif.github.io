@@ -178,6 +178,8 @@ export function newPractice(f: Framework) {
   return {
     ...baseline,
     caseDate: undefined,
-    identity: { ...baseline.identity!, id: crypto.randomUUID() },
+    identity: { ...baseline.identity!, created: new Date().toISOString(), id: crypto.randomUUID() },
+    scenario: { version: 10 as const, source: baseline.identity!.id, snapshot: baseline.caseDate!,
+      origin: "baseline" as "baseline" | "upgrade", edited: false },
   };
 }

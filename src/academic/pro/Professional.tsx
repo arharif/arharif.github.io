@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { ProjectProvider, downloadProject } from "../console/context";
 import { completedCase } from "./completed";
+import { ScenarioChoice } from "./ScenarioChoice";
 import { demoUrl } from "./shared";
 import { frameworkIds, names } from "../console/editions";
 import { useTheme, useTone } from "@/lib/theme";
@@ -87,7 +88,7 @@ export default function Professional({
       </main>
     );
   const copy =
-    demo && ["completed-v4", "practice-v4"].includes(params.get("case") || "");
+    demo && ["completed-v4", "practice-v4", "practice-v10"].includes(params.get("case") || "");
   if (slot !== null) {
     const key = consoleProjectKey(f) + ":engagement:" + slot + "-work";
     if (
@@ -126,6 +127,7 @@ export default function Professional({
   return (
     <ProjectProvider
       key={f + demo + search + pathname}
+      snapshot={demo && params.get("case")==="preview-v10" ? completedCase(f) : undefined}
       practiceCopy={copy}
       framework={f}
       openDemo={project && demo}
@@ -235,7 +237,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
         </section>
       );
   useEffect(() => {
-    if (workspace && (p.demo || p.identity && persistence==="Saved on this device") && location.search && persistence!=="Restore failed"){
+    if (workspace && !p.caseDate && (p.demo || p.identity && persistence==="Saved on this device") && location.search && persistence!=="Restore failed"){
       const params=new URLSearchParams(location.search);
       for(const k of Array.from(params.keys()))if(!["mode","desk","standard","engagement","case","item"].includes(k))params.delete(k);
       safeStorage.set("x1:resume:1",base+"?"+params);
@@ -401,7 +403,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
                   <span className="chip">
                     {p.demo ? "Fictional demo" : "Personal workspace"}
                   </span>{" "}
-                  {p.demo && <small>Editable · Reviews are simulated · </small>}
+                  {p.demo && <small>{p.caseDate ? "Read-only preview" : "Editable"} · Reviews are simulated · </small>}
                   <small role="status">{persistence}</small>
                 </div>
                 <div className="line">
@@ -464,7 +466,9 @@ function Frame({ children }: { children?: React.ReactNode }) {
                 </div>
               </div>
               <Tabs />
-              {p.demo && new URLSearchParams(location.search).get("case")==="practice-v4" && <Walkthrough key={p.identity?.id}/>}
+              {p.demo && !p.caseDate && <ScenarioChoice />}
+              {p.caseDate && <p role="status">Preview only. <button onClick={() => navigate(-1)}>Return to saved case</button></p>}
+              {p.demo && ["practice-v4","practice-v10"].includes(new URLSearchParams(location.search).get("case") || "") && <Walkthrough key={p.identity?.id}/>}
               {baseline && (
                 <section className="panel">
                   <h2>Original fictional case · {baseline.caseDate}</h2>

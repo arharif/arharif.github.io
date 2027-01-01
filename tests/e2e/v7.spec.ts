@@ -106,7 +106,7 @@ test("Portfolio edits and residual distribution use saved records", async ({
   );
   await expect(panel).toContainText(list.length + " open");
   await panel.getByRole("combobox").selectOption("Accountability");
-  const labels = await panel.locator("button").allTextContents();
+  const labels = await panel.getByRole("group", { name: "Open risk counts" }).getByRole("button").allTextContents();
   expect(labels.reduce((n, s) => n + Number(s.split(" · ").at(-1)), 0)).toBe(
     list.length,
   );
@@ -202,7 +202,7 @@ for (const f of frameworkIds)
     const risk = page.getByRole("region", { name: "Risk intelligence" });
     const box = risk.getByRole("combobox");
     await box.selectOption({ index: 5 });
-    const total = await risk.locator("button").allTextContents();
+    const total = await risk.getByRole("group", { name: "Open risk counts" }).getByRole("button").allTextContents();
     const count = total.reduce((n, s) => n + Number(s.split(" · ").at(-1)), 0);
     await expect(risk).toContainText(count + " open");
   });

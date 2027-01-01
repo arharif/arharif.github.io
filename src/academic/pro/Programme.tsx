@@ -75,6 +75,12 @@ export function Programme() {
       : "Unknown";
   const unresolved=visible.filter(a=>a.open);
   const blocked=new Set(unresolved.filter(a=>(a.v.blocked==="Yes"||a.v.projectStatus==="Blocked")&&a.v.deliveryProject).map(a=>JSON.stringify(grouping(a))));
+  const health = [...new Set(visible.map(action=>JSON.stringify(grouping(action).slice(0,2))))].map(key=>{
+    const rows=visible.filter(a=>JSON.stringify(grouping(a).slice(0,2))===key);
+    return {key,name:grouping(rows[0]).slice(0,2).join(" / "),total:rows.length,closed:rows.filter(a=>!a.open).length,
+      blocked:rows.filter(a=>a.open&&(a.v.blocked==="Yes"||a.v.projectStatus==="Blocked")).length,
+      overdue:rows.filter(a=>a.open&&validDate(a.v.due)&&a.v.due<referenceDay(p)).length};
+  });
   const stakes=visible.filter(a=>a.v.investment?.trim());
   const owners=[...new Set(unresolved.map(a=>a.v.owner||""))];
   return (
@@ -128,9 +134,16 @@ export function Programme() {
         <strong>{unresolved.length} open actions · {unresolved.filter(a=>a.v.progress==="Retest"&&a.v.blocked!=="Yes").length} awaiting retest</strong>
         <strong>{visible.length-unresolved.length} / {visible.length} validated closures</strong>
       </div>
+      {health.length>0 && <details><summary>Initiative health · {health.length} groups</summary>
+        <p>Validated closures among selected actions. Overdue work can also be blocked.</p>
+        <div className="scope-counts">{health.map(h=><button key={h.key} onClick={()=>I(h.key===initiative?"":h.key)} aria-pressed={initiative===h.key}>
+          {h.name}<progress aria-hidden value={h.closed} max={h.total}/>
+          {h.closed} / {h.total} validated · {h.blocked} blocked · {h.overdue} overdue
+        </button>)}</div>
+      </details>}
       <p>Milestones validated · {visible.filter(a=>a.v.milestone&&!a.open).length} of {visible.filter(a=>a.v.milestone).length}. Independent assurance is outside this exercise.</p>
       <div className="line spread"><h3>Transformation schedule · 2026–2028</h3>
-       <button onClick={()=>save("portfolio-selection",{asOf:referenceDay(p),framework:p.framework,fictional:p.demo,filters:{owner,initiative,quarter,horizon,anchor},actions:visible.map(a=>({id:a.id,...a.v,status:status(a)}))})}>Export {visible.length} portfolio actions</button>
+       <button onClick={()=>save("portfolio-selection",{asOf:referenceDay(p),framework:p.framework,fictional:p.demo,filters:{owner,initiative,quarter,horizon,anchor},health,actions:visible.map(a=>({id:a.id,...a.v,status:status(a)}))})}>Export {visible.length} portfolio actions</button>
       </div>
       <p>Planned intervals by action. The marker shows {referenceDay(p)}. Later dates are forecasts. Only recorded closures count as delivered.</p>
       <div className="strategic-time register-scroll" tabIndex={0} role="region" aria-label="Three-year transformation timeline">

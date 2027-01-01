@@ -134,6 +134,10 @@ const generatedEstimate = z.object({
 const money=z.number().finite().min(0).max(1e12)
 const costPlan=z.object({currency:z.string().regex(/^[A-Z]{3}$/),approved:money,spent:money,committed:money,forecast:money,rate:money}).refine(v=>Math.round(v.forecast*100)>=Math.round(v.spent*100)+Math.round(v.committed*100))
 const projectSchema = z.object({
+  scenario: z.strictObject({
+    version: z.literal(10), source: z.uuid(), snapshot: z.iso.date(),
+    origin: z.enum(["baseline", "upgrade"]), edited: z.boolean(),
+  }).optional(),
   outlook:z.strictObject({asOf:z.iso.date(),annualNew:z.number().int().min(0).max(2000),annualClosures:z.number().int().min(0).max(2000)}).optional(),
   programmeFinance:costPlan.and(z.object({history:z.array(z.strictObject({at:z.iso.datetime(),previous:costPlan})).max(200)})).optional(),
   riskHistory:z.array(z.strictObject({at:z.iso.datetime(),previous:riskSchema})).max(1000).optional(),
@@ -205,6 +209,7 @@ export function parseProject(raw: string) {
   }
   guard(data,0);
   const p = projectSchema.parse(data);
+  if (p.scenario && (!p.demo || p.scenario.source === p.identity?.id)) throw Error("Invalid scenario identity.");
   if (p.caseDate && !p.demo) throw Error("Fictional dates cannot be applied to personal work.");
   if(p.identity && (p.identity.framework!==p.framework || p.identity.demo!==p.demo)) throw Error("Engagement identity mismatch.");
   if (new Set(p.workpapers.map(row => row.id)).size !== p.workpapers.length || p.workpapers.some(row => {

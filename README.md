@@ -6,15 +6,15 @@ Arcade includes 45 entries including World and three sandboxed games by Prateek 
 
 See the [previous release notes](docs/next/README.md) for the responsive gateway, Assurance Studio, Arcade recovery, test evidence and [remaining work](docs/next/ROADMAP.md).
 
-A React and TypeScript site containing the professional gateway, published content, games, administration and X1 Academic. The academy is rooted at `/x1-academic` and adds connected learning, fictional case studies and eleven Cyber Labs for cybersecurity, governance, risk and AI.
+A React and TypeScript site containing the professional gateway, published content, games, administration and X1 Academic. The academy is rooted at `/x1-academic` and adds connected learning, fictional case studies and four Cyber Labs for cybersecurity, governance, risk and AI.
 
 Use Node.js 24 and npm. Install with `npm ci`, then run `npm run dev -- --host 0.0.0.0 --port 5173 --strictPort`. Local academic learning works without credentials. The owner publishing setup, security changes and measured browser results are documented in the [Elite release review](docs/elite-review/README.md).
 
 Run `npm run lint`, `npm test` and `npm run build`. The build includes static academic route documents, lesson text, canonical metadata and an extended sitemap. Run `npm run test:e2e` after building, with system Chromium or Playwright Chromium installed. Run `npm run check:links` to update the source reachability report.
 
-Use Frameworks for courses and guided cases, Cyber Labs for the 11 simulations and Workspaces for local work and recovery. Workspaces, learning history and Arcade progress are browser-local. Keep separate backups before resetting or changing browsers.
+Use Frameworks for courses and guided cases, Cyber Labs for the four simulations and Workspaces for local work and recovery. Workspaces, learning history and Arcade progress are browser-local. Keep separate backups before resetting or changing browsers.
 
-Global appearance offers ten choices. Arcade uses independent Classic and Summer Lounge settings. [Privacy and security disclosures](https://arharif.github.io/trust/) · [Publishing access](docs/publishing-sign-in.md).
+Global appearance offers nine choices. See the [V10 verification guide](docs/v10.md) for staged changes and release checks. Arcade uses independent Classic and Summer Lounge settings. [Privacy and security disclosures](https://arharif.github.io/trust/) · [Publishing access](docs/publishing-sign-in.md).
 
 
 - [Architecture, data contracts and route inventory](docs/x1-academic/ARCHITECTURE.md)
