@@ -1,5 +1,5 @@
 import {independent} from "./arcade/playverse";
-import { syncBrowserThemeColor } from "@/lib/theme";
+
 import {
   lazy,
   Suspense,
@@ -493,6 +493,55 @@ function PlayRoom({
 }
 
 const Independent=lazy(()=>import("./arcade/Independent"));
+function ArcadeToolbar({children,lite,setLite}:{children:React.ReactNode;lite:boolean;setLite:(enabled:boolean)=>void}){
+  const [options,settings]=useState(false)
+  const button=useRef<HTMLButtonElement>(null)
+  const panel=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    if(!options)return
+    const outside=(e:Event)=>{if(!panel.current?.contains(e.target as Node))settings(false)}
+    const escape=(e:KeyboardEvent)=>{if(e.key==="Escape"){settings(false);button.current?.focus()}}
+    document.addEventListener("pointerdown",outside)
+    document.addEventListener("focusin",outside)
+    document.addEventListener("keydown",escape)
+    return ()=>{
+      document.removeEventListener("pointerdown",outside)
+      document.removeEventListener("focusin",outside)
+      document.removeEventListener("keydown",escape)
+    }
+  },[options])
+  return <div className="arcade-toolbar" ref={panel}>
+      <div className="pv-nav" onClick={()=>settings(false)}>
+        {children}
+        <button
+          ref={button}
+          aria-controls={options?"player-options":undefined}
+          aria-label="Arcade settings"
+          aria-expanded={options}
+          onClick={e=>{e.stopPropagation();settings(!options)}}
+        >
+          <SlidersHorizontal size={19} />
+        </button>
+      </div>
+      {options && (
+        <div id="player-options" className="pv-prefs">
+          <label>
+            <input
+              type="checkbox"
+              checked={lite}
+              onChange={(e) => {
+                setLite(e.target.checked);
+              }}
+            />{" "}
+            Prefer lightweight graphics
+          </label>
+          <Suspense fallback={<p>Loading preferences…</p>}>
+            <Preferences done={() => {settings(false);button.current?.focus()}} />
+          </Suspense>
+        </div>
+      )}
+  </div>
+}
 export function GamesHub() {
   const [query, setQuery] = useSearchParams();
   const navigate = useNavigate();
@@ -512,7 +561,6 @@ export function GamesHub() {
         (s) => s === query.get("shelf"),
       ) || "",
   );
-  const [options, settings] = useState(false);
   const [lite, prefer] = useState(
     () => safeStorage.get("x1-arcade-lite") === "1",
   );
@@ -604,7 +652,6 @@ export function GamesHub() {
     pair(two);
     show(section);
     find("");
-    settings(false);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView({ block: "start" });
@@ -641,7 +688,10 @@ export function GamesHub() {
   const filtered = Boolean(search || duo || shelf || category !== "All");
   return (
     <section className="x1-arcade pv" aria-label="X1 Arcade Playverse">
-      <div className="pv-nav">
+      <ArcadeToolbar lite={lite} setLite={enabled=>{
+        prefer(enabled)
+        write("x1-arcade-lite",enabled?"1":"0")
+      }}>
         <button
           className="pv-brand"
           onClick={() => {
@@ -669,46 +719,17 @@ export function GamesHub() {
             My Library
           </button>
         </nav>
-        <button
-          aria-label="Arcade settings"
-          aria-expanded={options}
-          onClick={() => settings(!options)}
-        >
-          <SlidersHorizontal size={19} />
-        </button>
-      </div>
-      {options && (
-        <div className="pv-prefs">
-          <label>Arcade appearance
-            <select defaultValue={document.documentElement.dataset.lounge || "classic"}
-              onChange={e=>{
-                const root = document.documentElement;
-                root.dataset.lounge = e.target.value;
-                write("x1:arcade:appearance", e.target.value);
-                syncBrowserThemeColor();
-              }}>
-              <option value="classic">Classic</option>
-              <option value="summer">Summer Lounge</option>
-            </select>
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={lite}
-              onChange={(e) => {
-                prefer(e.target.checked);
-                write("x1-arcade-lite", e.target.checked ? "1" : "0");
-              }}
-            />{" "}
-            Prefer lightweight graphics
-          </label>
-          <Suspense fallback={<p>Loading preferences…</p>}>
-            <Preferences done={() => settings(false)} />
-          </Suspense>
-        </div>
-      )}
+      </ArcadeToolbar>
       <header className="world-feature">
-        <img src={campaign.cover} fetchPriority="high" alt="An explorer looks out over five connected worlds." />
+        <img
+          width={1672}
+          height={941}
+          sizes="(max-width: 720px) 94vw, 45vw"
+          srcSet={`/art/arcade/playverse/world-campaign-512.webp 512w, /art/arcade/playverse/world-campaign-960.webp 960w, ${campaign.cover} 1672w`}
+          src="/art/arcade/playverse/world-campaign-512.webp"
+          fetchPriority="high"
+          alt="An explorer looks out over five connected worlds."
+        />
         <div>
           <strong>World · Featured campaign</strong>
           <h1>{campaign.name}</h1>
@@ -796,7 +817,7 @@ export function GamesHub() {
             return (
               <article key={c.key} className="arcade-game-card pv-card">
                 <img
-                  src={c.cover}
+                  src={c.key==="world-campaign"?"/art/arcade/playverse/world-campaign-512.webp":c.cover}
                   alt=""
                   loading={i < 4 ? "eager" : "lazy"}
                   width="544"

@@ -47,3 +47,34 @@ The four capstones ran before the catalogue change. Old URLs and saved tool look
 | Standalone Boardroom bookmark | Unified Boardroom |
 
 The four simulations are deterministic teaching models using fictional local state. They perform no deployment, network operations or credential collection. They use a shared graphical inspector and different state validators. Each has three configuration checkpoints and an incident response. The original lab engine remains available to interpret and test historical formats. Changes to a verified configuration revoke dependent progress. A failed validation no longer takes an undo slot.
+
+## R5 · Reading, Arcade and release verification
+
+The existing Insights publications and bookmark identifiers remain intact. Article readers now expose author and collection metadata, stable imagery and structured references. Search, the single two-choice appearance control and Account share the Arcade header. The independent appearance is loaded before paint. The old settings dropdown has been removed. The graphics preference, keyboard instructions, backups and restore are still available. No game code, game licences or sound files were added. A code revert reads the previous preference keys.
+
+The local build passed 199 unit tests and the staged asset scan (110 pages, 28 canonical pages, 157 references). The V9 group passed 48 cases across Chromium, Firefox and WebKit. A separate Chromium run passed 70 game and editorial cases. The follow-up appearance and article group passed 24 cases across the three engines.
+
+### Performance measurements
+
+Run `X1_PAGES_GZIP=1 node scripts/v9-performance.mjs` after building with port 4174 free. Each row uses a new Chromium context with no CPU or network throttling. The small viewport used touch. The large viewport used clicks. The largest observed Event Timing duration covers four interactions with the appearance or Arcade settings control. It excludes durations below the browser's 16 ms reporting threshold. These are individual laboratory samples. No field INP, population percentiles or network performance can be inferred.
+
+| Route | Width | LCP ms | CLS | Longest reported interaction ms |
+| --- | ---: | ---: | ---: | ---: |
+| Home | 390 | 108 | 0 | 48 |
+| Academic | 390 | 140 | 0 | 32 |
+| Insights | 390 | 116 | 0 | 64 |
+| Arcade | 390 | 284 | 0 | 56 |
+| Home | 1440 | 72 | 0 | 16 |
+| Academic | 1440 | 132 | 0 | 16 |
+| Insights | 1440 | 132 | 0 | 16 |
+| Arcade | 1440 | 312 | 0 | 24 |
+
+The initial desktop Arcade sample reached 208 ms. Isolating the settings component and avoiding a relayout of the full catalogue reduced that sample to 24 ms. Run the script with `--production` to sample the published build separately.
+
+### Integrated regression and production sampling
+
+The integrated candidate before the campaign size change passed 409 Chromium and 724 Firefox and WebKit cases. The suite skipped 136 browser or fixture-specific cases. A separate synthetic sign-in build passed all 14 Chromium owner tests. The nine-theme scan returned zero reported violations and zero horizontal overflow on 126 desktop visits. Some classifications, including contrast and ARIA attributes, require manual review. Run scripts/v9-route-audit.mjs against scripts/serve-pages.mjs for machine-readable results.
+
+The four incident exercises now require queue containment and revocation, cohort comparison and restoration, bidirectional policy checks for service reachability, and a monitored rollback respectively. Each exercise tests a blocked action, checkpoint reload, successful resolution and revocation of success after configuration changes.
+
+An eight-visit public sample on R1 through the test network proxy measured 1,804–3,892 ms LCP and 0–0.0179 CLS. Mobile Home and both Arcade sizes exceeded 2,500 ms. These samples include proxy latency. The responsive campaign change supplies 512 and 960 px variants while retaining the original for larger screens. An initial WebKit run downloaded both the 512 and 1672 px assets. After fixing the fallback all nine final-route cases passed across the three engines, including the assertion that a 390 px DPR 1 phone fetched just the 56,004 byte variant. The revised local eight-visit run measured 76–276 ms LCP, zero CLS and at most 48 ms reported interaction duration. The public build needs a fresh measurement after deployment.
