@@ -1,0 +1,35 @@
+import { test, expect } from "@playwright/test";
+test("Compare an unversioned demo, decline, preview and upgrade without replacing it", async ({page})=>{
+ const route="/x1-academic/?desk=plan&standard=pci-dss&mode=demo&case=practice-v4";
+ const slot="x1-academic-console-v1-pci-dss:case-copy-v4-demo";
+ await page.goto(route);
+ await expect(page.locator(".context")).toContainText("Saved on this device");
+ const original=await page.evaluate(k=>{
+   const p=JSON.parse(localStorage.getItem(k)!);
+   delete p.scenario;
+   p.name="Saved Harbour review";
+   p.risks=p.risks.slice(0,8);
+   p.risks.forEach((r:any,i:number)=>r.status=i===7?"Accepted":"Open");
+   p.engagement.tasks=p.engagement.tasks.slice(0,6);
+   const raw=JSON.stringify(p);
+   localStorage.setItem(k,raw);
+   return raw;
+ },slot);
+ await page.reload();
+ const choice=page.getByRole("region",{name:"Scenario versions"});
+ await choice.getByText("Compare changes").click();
+ await expect(choice).toContainText("8 risks · 7 active · 6 tickets");
+ await expect(choice).toContainText("66 risks · 55 active · 29 tickets");
+ await choice.getByText("Continue existing").click();
+ await page.reload();
+ await choice.getByText("Explore latest demo").click();
+ await expect(page.locator(".context")).toContainText("Read-only preview");
+ await page.goBack();
+ await choice.getByText("Create upgraded copy").click();
+ await expect(page).toHaveURL(/case=practice-v10/);
+ await page.reload();
+ await expect(page.locator(".context")).toContainText("Saved on this device");
+ expect(await page.evaluate(k=>localStorage.getItem(k),slot)).toBe(original);
+ await page.goto(route);
+ await expect(choice.getByText("Open upgraded copy")).toBeVisible();
+});

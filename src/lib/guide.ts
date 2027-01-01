@@ -169,7 +169,7 @@ export function guideReply(input: string, search = "", next = "") {
   if (
     same &&
     query.get("mode") === "demo" &&
-    (variant === "completed-v4" || variant === "practice-v4")
+    (variant === "completed-v4" || variant === "practice-v4" || variant === "practice-v10" || variant === "preview-v10")
   )
     query.set("case", variant);
   if (
