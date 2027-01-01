@@ -3,7 +3,7 @@ import { ConnectionNotice, OfflineCopy } from "./Offline";
 import { isEnterpriseFramework } from "../enterprise/workpapers";
 import { consoleProjectKey } from "../console/savedProjects";
 import { safeStorage } from "@/lib/storage";
-import { ReplayIntroduction } from "@/components/UniverseTransition";
+
 import { Link } from "react-router-dom";
 
 import { Suspense, lazy, useEffect, useState, useRef } from "react";
@@ -171,6 +171,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
       </a>
       <nav aria-label="Main">
         {nav.map((d, i) => {
+          if(desk==="home" && !mobile && i>0)return null;
           const Icon = [House, Layers, FlaskConical, Folder, BookOpen][i];
           return (
             <a
@@ -192,7 +193,7 @@ function Frame({ children }: { children?: React.ReactNode }) {
         <Link to="/insights-innovation">X1 Insights</Link>
         <Link to="/games">X1 Arcade</Link>
 
-        {desk === "home" && <ReplayIntroduction />}
+
       </div>
       <a className="universe" href="/">
         <Globe /> X1 Universe

@@ -1,4 +1,5 @@
-import { Check } from "lucide-react";
+import { Check, SunDim } from "lucide-react";
+import { safeStorage } from "@/lib/storage";
 import { useEffect, useRef, useState } from "react";
 import {
   palettes,
@@ -14,6 +15,7 @@ export function ThemeSwitcher({
   mode: ThemeMode;
   onChange: (mode: ThemeMode) => void;
 }) {
+  const [lit, light] = useState(() => safeStorage.get("x1:pointer") !== "off");
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(mode);
   const [announcement, setAnnouncement] = useState("");
@@ -128,8 +130,7 @@ export function ThemeSwitcher({
                   aria-hidden="true"
                   style={{ background: themeSwatch(id) }}
                 />
-                
-                <span>{label}</span>
+
                 {id === mode && (
                   <Check
                     className="swatch-check"
@@ -141,11 +142,80 @@ export function ThemeSwitcher({
               </button>
             );
           })}
+          {palettes[mode][5] === "dark" && (
+            <button
+              className="glow-switch"
+              type="button"
+              role="menuitemcheckbox"
+              aria-label="Pointer light"
+              aria-checked={lit}
+              onClick={() => {
+                safeStorage.set("x1:pointer", lit ? "off" : "on");
+                light(!lit);
+                close();
+              }}
+            >
+              <SunDim aria-hidden />
+            </button>
+          )}
         </div>
       )}
+      {lit && palettes[mode][5] === "dark" && <Light />}
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {announcement}
       </span>
     </div>
   );
+}
+
+import { createPortal } from "react-dom";
+function Light() {
+  const el = useRef<HTMLDivElement>(null);
+  const [enabled, enable] = useState(false);
+  useEffect(() => {
+    const media = matchMedia(
+      "(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)",
+    );
+    const sync = () => enable(media.matches && navigator.maxTouchPoints === 0);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => {
+    if (!enabled) return;
+    let frame = 0;
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!el.current) return;
+        el.current.style.transform =
+          "translate3d(" +
+          (e.clientX - 145) +
+          "px," +
+          (e.clientY - 145) +
+          "px,0)";
+        el.current.style.opacity = "1";
+      });
+    };
+    const hide = () => {
+      cancelAnimationFrame(frame);
+      if (el.current) el.current.style.opacity = "0";
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("blur", hide);
+    document.documentElement.addEventListener("pointerleave", hide);
+    return () => {
+      hide();
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("blur", hide);
+      document.documentElement.removeEventListener("pointerleave", hide);
+    };
+  }, [enabled]);
+  return enabled
+    ? createPortal(
+        <div ref={el} className="pointer-light" aria-hidden />,
+        document.body,
+      )
+    : null;
 }

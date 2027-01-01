@@ -43,3 +43,4 @@ if (!root) {
 import "./styles/refined.css";
 import "./styles/scenes.css";
 import "./styles/horizons.css";
+import './styles/edition.css';

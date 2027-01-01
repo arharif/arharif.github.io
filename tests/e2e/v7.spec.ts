@@ -216,7 +216,7 @@ test("Arcade backup preserves puzzle saves and reads pre-extension files", async
   await page.evaluate(
     ([k, v]) => {
       localStorage.setItem(k, v);
-      localStorage.setItem("theme", "emerald-accord");
+      localStorage.setItem("theme", "executive-consulting");
     },
     [slot, initial],
   );
@@ -264,6 +264,6 @@ test("Arcade backup preserves puzzle saves and reads pre-extension files", async
   await restore();
   expect(await get()).toBe(initial);
   expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe(
-    "emerald-accord",
+    "executive-consulting",
   );
 });

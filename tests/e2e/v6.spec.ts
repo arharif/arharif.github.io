@@ -15,7 +15,7 @@ test("Gateway retains three destinations and disclosures remain available",async
 });
 test("Arcade theme is independent of the stored global preference",async({page})=>{
   await page.goto("/");
-  await page.evaluate(()=>localStorage.setItem("theme","emerald-accord"));
+  await page.evaluate(()=>localStorage.setItem("theme","executive-consulting"));
   await page.goto("/games/");
   const settings=page.getByRole("button",{name:"Arcade settings"});
   await settings.click();
@@ -28,7 +28,7 @@ test("Arcade theme is independent of the stored global preference",async({page})
   await settings.click();
   await expect(theme).toHaveValue("summer");
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-palette","emerald-accord");
+  await expect(page.locator("html")).toHaveAttribute("data-palette","executive-consulting");
   await expect(page.locator("html")).not.toHaveAttribute("data-arcade","true");
 });
 test("CSF inserted lessons preserve six-function progress and source",async({page})=>{

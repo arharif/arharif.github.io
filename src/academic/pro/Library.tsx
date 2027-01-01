@@ -313,21 +313,15 @@ function Portfolio({ p }: { p: Project }) {
   );
 }
 export function Home(){
- const raw = safeStorage.get("x1:resume:1")||"";
- const prior = new URL(raw.startsWith("/x1-academic/?")?raw:base,location.origin);
- const desk=prior.searchParams.get("desk")||"";
- const framework=frameworkIds.find(f=>f===prior.searchParams.get("standard"));
- return <>
- <section className="human-entry">
-   <div><small>X1 Academic</small><h1>Cybersecurity for humans and agents.</h1>
-   <p>Study a framework, investigate a simulated incident or work through your own assessment.</p></div>
-   <img width="1280" height="720" alt="Human and translucent robotic hands reaching toward one another" src="/art/horizons/human.webp"/>
+ return <section className="v9-academy">
+ <div className="human-entry">
+   <div><small>X1 Academic</small><h1>Cybersecurity for humans and agents.</h1></div>
+   <img width="1280" height="720" fetchPriority="high" alt="Human and translucent robotic hands reaching toward one another" src="/art/horizons/human.webp"/>
+ </div>
+ <nav className="front-doors" aria-label="Academic destinations">
+ {([["frameworks","Frameworks","Explore 11 courses and guided cases"],["labs","Cyber Labs","Practise in isolated simulations"],["workspaces","Workspaces","Create, resume or recover a project"]] as const).map(([id,title,detail])=>
+ <a key={id} href={base+"?desk="+id}><span aria-hidden="true">+</span><div><h2>{title}</h2><p>{detail}</p></div></a>)}</nav>
  </section>
- <nav className="grid three front-doors" aria-label="Academic destinations">
- {([["frameworks",Layers,"Frameworks","Explore 11 courses and guided cases"],["labs",FlaskConical,"Cyber Labs","Practise in isolated simulations"],["workspaces",Folder,"Workspaces","Create, resume or recover a project"]] as const).map(([id,Icon,title,detail])=>
- <a className="panel" key={id} href={base+"?desk="+id}><Icon/><h2>{title}</h2><p>{detail}</p><ArrowRight/></a>)}</nav>
- {framework && [...work,"learn"].includes(desk) && <a className="external" href={prior.pathname+prior.search}>Continue {names[framework]} · {desk==="board"?"Boardroom":label(desk)} →</a>}
- </>
 }
 const sector = [
   "All sectors",

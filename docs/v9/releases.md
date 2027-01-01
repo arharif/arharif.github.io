@@ -11,3 +11,11 @@ Run npm run build, node scripts/check-staging.mjs, npm test, then X1_ALL_BROWSER
 ## Rollback
 
 Use a revert PR against current main for the affected merge, newest dependent changes first. Require CI and publishing preflight. After merge verify the main CI, Pages run and live /deployment.json against the revert SHA, then smoke-test / and /x1-academic/. A code revert leaves local data in place. Export before rollback and use matching project imports to recover records. Never commit backups.
+
+## R1 · Signature design
+
+R0 review exposed a named workspace reset that could change the project ID. The revised foundation passed five Chromium recovery cases, including older untagged and edited named projects. PR 167 carries the fix.
+
+The palette bootstrap and component picker use one ordered registry. Prior Ivory and Lunar preferences resolve to Elite White. Dune and Emerald resolve to Executive Consulting. Other supported preferences persist. The ambient pointer preference is stored separately and has no touch or reduced-motion layer. The original gateway files and photographs remain in place. The Academic overview uses the existing human artwork, three direct links and no replay control. Insights and Arcade keep their own journeys.
+
+Local verification uses npm test, the staging scan and Playwright v9-identity, universe, theme-identity, elite-journeys, professional and intelligence checks. The complete manual contrast and assistive technology matrix remains open. Revert the appearance change through the release workflow to roll back. Old builds fall back to their default for new palette identifiers.

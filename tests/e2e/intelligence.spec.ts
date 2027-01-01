@@ -38,8 +38,8 @@ test("All methods have a gold guided demo in every persisted theme", async ({
   for (const [i, mode] of themeModes.entries()) {
     await page.getByRole("button", { name: "Open theme selector" }).click();
     const choices = page.getByRole("menuitemradio");
-    await expect(choices).toHaveCount(10);
-    await expect(choices.nth(i)).toHaveText(palettes[mode][0]);
+    await expect(choices).toHaveCount(9);
+    await expect(choices.nth(i)).toHaveAccessibleName("Activate "+palettes[mode][0]);
     await choices.nth(i).click();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-palette", mode);

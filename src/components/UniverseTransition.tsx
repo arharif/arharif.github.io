@@ -29,7 +29,7 @@ const briefMs = 240;
 const replayEvent = "x1:replay-introduction";
 const homeEntries: Record<string, Journey | undefined> = {
   "/games": "arcade",
-  "/x1-academic": "academic",
+
   "/insights-innovation": "insights",
 };
 
@@ -131,7 +131,7 @@ export function UniverseTransition() {
     const point = origin.current?.path.replace(/\/$/, "") === location.pathname.replace(/\/$/, "") ? origin.current : null;
     origin.current = undefined;
     setTravel(null);
-    if (from === destination || from === "site" || destination === "site" ||
+    if ((from==="home" && destination==="academic") || from === destination || from === "site" || destination === "site" ||
         navigation === "POP" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const journey = from === "home" && point ? homeEntries[location.pathname.replace(/\/$/, "")] : undefined;
     setTravel({ from, to: destination, journey, accent: getComputedStyle(document.documentElement).getPropertyValue("--x1-accent"), x: point?.x ?? innerWidth / 2, y: point?.y ?? innerHeight / 2 });

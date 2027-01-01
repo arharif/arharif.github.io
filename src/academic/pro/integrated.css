@@ -1,6 +1,6 @@
 :root:is(
     [data-palette="sovereign-navy"],
-    [data-palette="emerald-accord"],
+
     [data-palette="royal-amethyst"]
   )
   .xpro {
@@ -214,7 +214,7 @@
 }
 .xpro .board .kpis a{display:grid;gap:6px;color:var(--ink);text-decoration:none}
 .xpro .board .kpis a:hover{border-color:var(--accent)}
-.xpro .board .brief-priorities{margin:6px 0 12px;background:var(--accent);color:var(--paper);border:0}
+.xpro .board .brief-priorities{margin:6px 0 12px;background:var(--accent);color:var(--x1-primary-ink);border:0}
 .xpro .board .brief-priorities :is(a,b,small,strong,p,h2){color:inherit}
 .xpro .board .brief-priorities a{text-decoration:underline;text-underline-offset:3px}
 .xpro .board .kpis,.xpro .board .decision-note,.xpro .board .filters{margin:10px 0}
