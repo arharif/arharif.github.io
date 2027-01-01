@@ -127,3 +127,8 @@
     padding: 6px 2px;
   }
 }
+.simulator .drill{min-width:0;margin:12px 0;border:1px solid var(--x1-border);border-radius:12px;padding:12px;display:grid;gap:8px;background:var(--x1-bg)}
+.simulator .drill legend{font-weight:700;padding-inline:5px}
+.simulator .drill table{min-width:0;width:100%;font-size:13px;table-layout:fixed}
+.simulator .drill :is(th,td){padding:4px;white-space:normal;overflow-wrap:anywhere}
+.simulator .drill button{min-height:44px;white-space:normal}

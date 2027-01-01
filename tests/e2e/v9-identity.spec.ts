@@ -46,6 +46,9 @@ test("Three plus links on touch without an ambient layer", async ({
   await p.addInitScript(() => localStorage.setItem("theme", "creative-noir"));
   await p.goto("/x1-academic/");
   await expect(p.locator(".front-doors a")).toHaveCount(3);
+  for (const label of ["Frameworks Explore 11 courses and guided cases", "Cyber Labs Practise in isolated simulations", "Workspaces Create, resume or recover a project"]) {
+    await expect(p.getByRole("link", { name: label, exact: true })).toHaveCount(1);
+  }
   await expect(p.locator(".pointer-light")).toHaveCount(0);
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth),

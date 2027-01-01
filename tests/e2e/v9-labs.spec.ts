@@ -54,9 +54,39 @@ for (const [id, name] of rooms)
     }
     await validate(4).tap();
     await expect(lab.getByRole("status")).toContainText("Retry");
-    await page
-      .getByLabel("Incident response")
-      .selectOption(String(solutions[id][9]));
+    const drill = lab.getByRole("group", { name: "Incident response" });
+    await expect(drill).toBeVisible();
+    const tasks = {
+      agent: [
+        "Pause the queue",
+        "Revoke delegated grant",
+        "Replay queued requests",
+      ],
+      model: [
+        "Evaluate canary by cohort",
+        "Verify prior model",
+        "Restore prior model",
+      ],
+      network: [
+        "Send guest probe",
+        "Send staff request",
+        "Renew restricted lease",
+      ],
+      pipeline: [
+        "Verify release 41 provenance",
+        "Restore release 41",
+        "Run service checks",
+      ],
+    }[id];
+    await drill.getByText(tasks[2]).tap();
+    await expect(lab.getByRole("status")).toContainText("Blocked");
+    await drill.getByText(tasks[0]).tap();
+    await page.reload();
+    await expect(drill.getByText(tasks[0])).toBeDisabled();
+    if (id === "model" || id === "pipeline")
+      await drill.getByRole("slider").press("Home");
+    await drill.getByText(tasks[1]).press("Enter");
+    await drill.getByText(tasks[2]).tap();
     await validate(4).press("Enter");
     await page.reload();
     await expect(lab).toContainText("Mission complete");

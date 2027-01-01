@@ -549,7 +549,28 @@ export const models: Record<RoomId, Model> = {
     },
   },
 };
+export type Drill = {
+  first: boolean;
+  second: boolean;
+  third: boolean;
+  traffic: number;
+};
+export const freshDrill = (): Drill => ({
+  first: false,
+  second: false,
+  third: false,
+  traffic: 10,
+});
+export function resolved(id: RoomId, d: Drill) {
+  return (
+    d.first &&
+    d.second &&
+    d.third &&
+    (id === "agent" || id === "network" || d.traffic === 0)
+  );
+}
 export type Session = {
+  drill: Drill;
   version: 1;
   values: number[];
   passed: number;
@@ -558,6 +579,7 @@ export type Session = {
 };
 export const initial = (): Session => ({
   version: 1,
+  drill: freshDrill(),
   values: Array(10).fill(0),
   passed: 0,
   log: [],
@@ -566,6 +588,15 @@ export const initial = (): Session => ({
 export function decode(id: RoomId, raw: string): Session {
   const s: Session = JSON.parse(raw);
   if (
+    !s.drill ||
+    ![s.drill.first, s.drill.second, s.drill.third].every(
+      (b) => typeof b === "boolean",
+    ) ||
+    !Number.isInteger(s.drill.traffic) ||
+    s.drill.traffic < 0 ||
+    s.drill.traffic > 100 ||
+    s.drill.traffic % 5 !== 0 ||
+    (s.passed === 4 && !resolved(id, s.drill)) ||
     s.version !== 1 ||
     !Array.isArray(s.values) ||
     s.values.length !== 10 ||
