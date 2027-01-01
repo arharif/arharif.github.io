@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { palettes, legacyThemes } from "../../src/lib/palettes";
+import { profilePalettes, palettes, legacyThemes } from "../../src/lib/palettes";
 
 async function palette(page: Page, name: string) {
   await page.getByRole("button", { name: "Open theme selector" }).click();
@@ -33,7 +33,8 @@ for (const [id, [name, bg, surface, ink, accent, , muted]] of Object.entries(pal
     ]) {
       if (path !== "/") await page.goto(path);
       await expect(page.locator("h1").first()).toBeVisible();
-      expect(await coreTokens(page)).toEqual(expected);
+      const [, canvas, layer, text, link, , secondary] = profilePalettes[id as keyof typeof profilePalettes];
+      expect(await coreTokens(page)).toEqual(path === "/about-x1" ? [canvas, layer, text, link, secondary] : expected);
       if (["/about-x1", "/professional", "/personal"].includes(path)) {
         const audit = await new AxeBuilder({ page })
           .withRules(["color-contrast"])

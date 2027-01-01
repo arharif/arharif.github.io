@@ -218,7 +218,7 @@
 :root[data-palette="sovereign-navy"] .xpro .chip:not(.negative, .positive) {
   color: #173875;
 }
-:root[data-palette="royal-amethyst"] .xpro .note > p {
+:root[data-profile][data-palette="royal-amethyst"] .xpro .note > p {
   color: #40153b;
 }
 
@@ -228,7 +228,7 @@
 @media(max-width:760px){
  :root:is([data-palette="imperial-gold"]):not([data-arcade]){background-image:var(--scene-small)}
 }
-:root[data-palette]:not([data-arcade],[data-palette="elite-white"],[data-palette="executive-consulting"],[data-palette="creative-noir"],[data-palette="obsidian-graphite"]) {
+:root[data-palette]:not([data-arcade],[data-palette="elite-white"],[data-palette="executive-consulting"],[data-palette="creative-noir"],[data-palette="obsidian-graphite"],[data-palette="human-ai"]:not([data-profile])) {
   & .xpro {--paper: var(--v3-surface)}
   & :is(.universe-shell .uni-nav,#gateway-nav[data-open=true],.xpro .rail,.xpro .surface > header,.palette-picker .palette-menu) {
     background: var(--v3-nav) !important;

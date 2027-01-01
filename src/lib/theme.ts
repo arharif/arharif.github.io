@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import {
-  palettes,
+  palettes, profilePalettes,
   defaultTheme,
   legacyThemes,
   type ThemeMode,
@@ -47,9 +47,10 @@ export function syncBrowserThemeColor() {
 let paletteFrame = 0;
 function applyTheme(theme: ThemeMode) {
   const element = root();
+  const active = element.dataset.profile ? profilePalettes : palettes;
   if (
     element.dataset.arcade !== "true" &&
-    palettes[current()][5] !== palettes[theme][5]
+    active[current()][5] !== active[theme][5]
   ) {
     cancelAnimationFrame(paletteFrame);
     element.dataset.paletteFlip = "true";
@@ -60,7 +61,7 @@ function applyTheme(theme: ThemeMode) {
     });
   }
   element.dataset.palette = theme;
-  element.dataset.tone = palettes[theme][5];
+  element.dataset.tone = active[theme][5];
   syncBrowserThemeColor();
   window.dispatchEvent(new Event(eventName));
 }
@@ -70,6 +71,13 @@ function setTheme(theme: ThemeMode) {
 }
 export function syncArcadeTheme(arcade: boolean) {
   const element = root();
+  const profile = /^\/about-x1\/?$/.test(location.pathname);
+  if (profile !== !!element.dataset.profile) {
+    if (profile) element.dataset.profile = "true";
+    else delete element.dataset.profile;
+    element.dataset.tone = (profile ? profilePalettes : palettes)[current()][5];
+    window.dispatchEvent(new Event(eventName));
+  }
   if (arcade) {
     element.dataset.arcade = "true";
     element.dataset.lounge = safeStorage.get("x1:arcade:appearance") === "summer" ? "summer" : "classic";
