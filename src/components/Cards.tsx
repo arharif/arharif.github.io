@@ -1,5 +1,5 @@
 import { EditorialImage } from '@/components/EditorialImage';
-import type { KeyboardEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ContentRecord } from '@/content/types';
 
@@ -19,41 +19,19 @@ export function EntryCard({ title, description, onClick, label = 'Universe' }: {
   );
 }
 
-export function ContentCard({ item, onOpen }: { item: ContentRecord; onOpen: () => void }) {
-  const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
-    onOpen();
-  };
-
+export function ContentCard({ item, to }: { item: ContentRecord; to: string }) {
   return (
-    <motion.article
-      whileHover={{ y: -5 }}
-      role="link"
-      tabIndex={0}
-      aria-label={`Read ${item.title}`}
-      onClick={onOpen}
-      onKeyDown={handleKeyDown}
-      className="glass content-card-clickable overflow-hidden rounded-2xl"
-    >
+    <Link to={to} className="glass content-card-clickable block overflow-hidden rounded-2xl">
       <div className="h-36 token-card">
-        {item.coverImageUrl && <EditorialImage src={item.coverImageUrl} alt={item.title} className="h-full w-full object-cover" loading="lazy" />}
+        {item.coverImageUrl && <EditorialImage src={item.coverImageUrl} alt="" className="h-full w-full object-cover" loading="lazy" />}
       </div>
       <div className="p-4">
         <p className="text-xs text-muted">{item.contentType}</p>
         <h3 className="mt-1 text-lg font-semibold">{item.title}</h3>
         <p className="mt-2 text-sm text-muted">{item.excerpt}</p>
         <div className="mt-3 flex items-center gap-2 text-xs"><span className="rounded-full token-chip px-2 py-1">{item.status}</span></div>
-        <button
-          onClick={(event) => {
-            event.stopPropagation();
-            onOpen();
-          }}
-          className="mt-4 rounded-lg token-btn px-3 py-2 text-sm"
-        >
-          Read
-        </button>
+        <span className="mt-4 inline-block rounded-lg token-btn px-3 py-2 text-sm">Read</span>
       </div>
-    </motion.article>
+    </Link>
   );
 }

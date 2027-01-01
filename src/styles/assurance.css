@@ -196,3 +196,20 @@
   --base:#fff;
   border-color:var(--x1-border);
 }
+
+:root[data-palette]:not([data-profile],[data-arcade]) .content-card-clickable {
+  color:var(--x1-text);
+  text-decoration:none;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .24s ease;
+  &:is(:hover,:focus-visible) {
+    border-color:var(--x1-accent);
+    box-shadow:0 12px 28px color-mix(in srgb,var(--x1-accent) 15%,transparent);
+    filter:none;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    &:hover {transform:translateY(-5px)}
+  }
+  @media (prefers-reduced-motion:reduce) {
+    transition:none;
+  }
+}

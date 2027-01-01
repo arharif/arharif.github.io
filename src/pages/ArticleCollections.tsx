@@ -172,7 +172,7 @@ export function ProfessionalHome() {
         <>
           <h2 className="mb-3 text-xl font-semibold">Latest Technology & Innovation Posts</h2>
           <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPosts.map((p) => { const topic = topics.find((t) => t.id === p.topicId); return <ContentCard key={p.id} item={p} onOpen={() => nav(articlePath(p,topic))} />; })}
+            {filteredPosts.map((p) => { const topic = topics.find((t) => t.id === p.topicId); return <ContentCard key={p.id} item={p} to={articlePath(p,topic)} />; })}
           </div>
         </>
       ) : (
@@ -239,7 +239,6 @@ export function CuriositiesHub() {
   const [activeTopic, setActiveTopic] = useState('all');
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [reload, setReload] = useState(0);
-  const nav = useNavigate();
 
   useEffect(() => {
     let current = true;
@@ -304,7 +303,7 @@ export function CuriositiesHub() {
         <div className="glass rounded-xl p-4 text-sm" role="alert">We couldn’t load this content. Please try again. <button className="ml-2 underline" onClick={() => setReload((value) => value + 1)}>Retry</button></div>
       ) : searched.length > 0 ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {searched.map((p) => <ContentCard key={p.id} item={p} onOpen={() => nav(readerPath(p))} />)}
+          {searched.map((p) => <ContentCard key={p.id} item={p} to={readerPath(p)} />)}
         </div>
       ) : (
         <div className="glass rounded-xl p-4 text-sm text-muted">{content.length === 0 ? 'No published content is available in this section yet.' : 'No content matches your current search or filters.'}</div>
