@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-test("Elite White default, label-free swatches and optional motion", async ({
+test("Signature White Lines default, label-free swatches and optional motion", async ({
   page,
 }) => {
   await page.goto("/");

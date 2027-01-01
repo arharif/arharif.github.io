@@ -20,7 +20,7 @@ function luminance(hex: string) {
 test("approved palettes provide readable text and cover every historic preference", () => {
   assert.equal(defaultTheme, "elite-white");
   assert.deepEqual(palettes["elite-white"].slice(1), [
-  "#FFFFFF","#F4F6F9","#172333","#095396","light","#465467"
+  "#FFFFFF","#F7F7F7","#202020","#444444","light","#555555"
 ]);
   const themes = Object.keys(palettes) as ThemeMode[];
   assert.equal(new Set(themes.map(themeSwatch)).size, 9);

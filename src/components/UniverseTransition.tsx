@@ -24,7 +24,7 @@ function Scene({ world }: { world: Journey }) {
     <i /><span>{names[world]}</span>
   </div>;
 }
-const journeyMs = { arcade: 3600, insights: 4500, academic: 3100 };
+import { STANDARD_CINEMATIC_MS } from "@/lib/cinema";
 const briefMs = 240;
 const replayEvent = "x1:replay-introduction";
 const homeEntries: Record<string, Journey | undefined> = {
@@ -140,7 +140,7 @@ export function UniverseTransition() {
   useEffect(() => {
     const replay = (event: Event) => {
       const journey = homeEntries[location.pathname.replace(/\/$/, "")];
-      if (journey && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!modal.current?.open && journey && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setTravel({ from: destination, to: destination, journey, replayTrigger: (event as CustomEvent<HTMLButtonElement>).detail, x: innerWidth / 2, y: innerHeight / 2 });
       }
     };
@@ -154,9 +154,12 @@ export function UniverseTransition() {
     if (node && !node.open) node.showModal();
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const close = () => closeTravel(travel.replayTrigger);
-    const timer = window.setTimeout(close, travel.journey ? travel.replayTrigger ? journeyMs[travel.journey] : 1100 : briefMs);
+    const timer = window.setTimeout(close, travel.journey ? STANDARD_CINEMATIC_MS : briefMs);
+    const interrupt = () => { if (document.hidden) close(); };
+    document.addEventListener("visibilitychange", interrupt);
     motion.addEventListener("change", close);
     return () => {
+      document.removeEventListener("visibilitychange", interrupt);
       node?.close();
       window.clearTimeout(timer);
       motion.removeEventListener("change", close);
@@ -168,7 +171,7 @@ export function UniverseTransition() {
     {travel && <div className={travel.journey ? "uni-transit cinema" : "uni-transit"}
       style={{
         "--journey-accent": travel.accent,
-        "--duration": (travel.journey ? travel.replayTrigger ? journeyMs[travel.journey] : 1100 : briefMs) + "ms",
+        "--duration": (travel.journey ? STANDARD_CINEMATIC_MS : briefMs) + "ms",
         "--entry-x": travel.x + "px",
         "--entry-y": travel.y + "px",
       } as CSSProperties}

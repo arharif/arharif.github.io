@@ -1,5 +1,6 @@
 import RelayBoard from "./RelayBoard";
-import { useState, useEffect } from "react";
+import { GAME_CINEMATIC_MS } from "../lib/cinema";
+import { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   stories,
@@ -110,11 +111,33 @@ export default function Guardian() {
       document.removeEventListener("visibilitychange", hidden);
     };
   });
-  useEffect(() => {
-    if (film < 0) return;
-    const t = setTimeout(() => play(film === 3 ? -1 : film + 1), 5500);
-    return () => clearTimeout(t);
-  }, [film]);
+  const watch = useRef<HTMLButtonElement>(null);
+  const skip = useRef<HTMLButtonElement>(null);
+  const playing = film >= 0;
+  useLayoutEffect(() => {
+    if (!playing) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const trigger = watch.current;
+    const stop = () => play(-1);
+    const hidden = () => { if (document.hidden) stop(); };
+    const cancel = (e: KeyboardEvent) => { if (e.key === "Escape") stop(); };
+    skip.current?.focus({preventScroll:true});
+    // Schedule against one start so late renders cannot extend the final frame.
+    const timers = intro.map((_, i) => window.setTimeout(
+      () => play(i + 1 === intro.length ? -1 : i + 1),
+      GAME_CINEMATIC_MS * (i + 1) / intro.length,
+    ));
+    motion.addEventListener("change", stop);
+    document.addEventListener("visibilitychange", hidden);
+    document.addEventListener("keydown", cancel);
+    return () => {
+      timers.forEach(t => window.clearTimeout(t));
+      motion.removeEventListener("change", stop);
+      document.removeEventListener("visibilitychange", hidden);
+      document.removeEventListener("keydown", cancel);
+      trigger?.focus({preventScroll:true});
+    };
+  }, [playing]);
   function start(n: number, restart = false) {
     if (n < 0 || n >= 20 || n > completed) return;
     if (n !== i || restart)
@@ -240,13 +263,16 @@ export default function Guardian() {
                     ? "Start adventure"
                     : "Continue adventure"}
               </button>
-              <button onClick={() => play(0)}>Watch introduction · 22 s</button>
+              <button ref={watch} onClick={() => {
+                if (!playing && !matchMedia("(prefers-reduced-motion: reduce)").matches) play(0);
+              }}>Watch introduction · {GAME_CINEMATIC_MS / 1000} s</button>
+              <details className="tour-transcript"><summary>Read introduction</summary>{intro.map(line => <p key={line}>{line}</p>)}</details>
             </aside>
           </div>
           {film >= 0 && (
             <section className="tour-film">
               <p aria-live="polite">{intro[film]}</p>
-              <button onClick={() => play(-1)}>Skip introduction</button>
+              <button ref={skip} onClick={() => play(-1)}>Skip introduction</button>
             </section>
           )}
           <div className="tour-badges">

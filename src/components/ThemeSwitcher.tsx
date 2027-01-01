@@ -2,7 +2,7 @@ import { Check, SunDim } from "lucide-react";
 import { safeStorage } from "@/lib/storage";
 import { useEffect, useRef, useState } from "react";
 import {
-  palettes,
+  palettes as currentPalettes, profilePalettes,
   themeModes,
   themeSwatch,
   type ThemeMode,
@@ -15,6 +15,8 @@ export function ThemeSwitcher({
   mode: ThemeMode;
   onChange: (mode: ThemeMode) => void;
 }) {
+  const profile = /^\/about-x1\/?$/.test(location.pathname);
+  const palettes = profile ? profilePalettes : currentPalettes;
   const [lit, light] = useState(() => safeStorage.get("x1:pointer") !== "off");
   const [open, setOpen] = useState(false);
   const [focused, setFocused] = useState(mode);
@@ -69,7 +71,7 @@ export function ThemeSwitcher({
         <span
           className="theme-swatch"
           aria-hidden="true"
-          style={{ background: themeSwatch(mode) }}
+          style={{ background: themeSwatch(mode, profile) }}
         />
       </button>
       {open && (
@@ -128,7 +130,7 @@ export function ThemeSwitcher({
                 <span
                   className="theme-swatch"
                   aria-hidden="true"
-                  style={{ background: themeSwatch(id) }}
+                  style={{ background: themeSwatch(id, profile) }}
                 />
 
                 {id === mode && (

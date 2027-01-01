@@ -1,0 +1,137 @@
+/* Keep the advisory route and the Arcade runtime on their original contracts. */
+:root[data-palette]:not([data-profile],[data-arcade]) {
+  --v3-canvas:var(--x1-bg); --v3-nav:var(--x1-surface); --v3-surface:var(--x1-surface);
+  --bar-ink:var(--x1-text);
+  --v3-accent:var(--x1-accent); --v3-onAccent:light-dark(white,var(--x1-bg));
+  --v3-focus:var(--x1-accent); --v3-text:var(--x1-text); --v3-muted:var(--x1-text-muted);
+  --v3-navActive:color-mix(in srgb,var(--x1-accent) 13%,var(--x1-surface));
+  --v3-navActiveText:var(--x1-text); --v3-border:var(--x1-text-muted);
+  --v3-surfaceElevated:var(--x1-surface-raised);
+  --v3-subtleBorder:color-mix(in srgb,var(--x1-text) 22%,var(--x1-surface));
+  --x1-focus-ring:var(--v3-focus); --diagram-fill:var(--x1-accent);
+  --chart-grid:var(--x1-border); --chart-axis:var(--x1-text-muted); --chart-text:var(--x1-text);
+  --table-header:var(--x1-surface); --table-row:var(--x1-bg);
+  --placeholder:var(--x1-text-muted); --tooltip:var(--x1-surface);
+  --disabled:var(--x1-text-muted); --overlay:rgb(0 0 0 / .48);
+  --info:var(--x1-text-muted); --error:var(--negative); --success:var(--positive);
+  --risk-low:var(--positive); --risk-medium:var(--warning); --risk-high:light-dark(#98421c,#ffba88); --risk-critical:var(--negative);
+  accent-color:var(--x1-accent);
+  & ::selection {background:var(--selection);color:var(--x1-text)}
+  & :is(input,textarea)::placeholder {color:var(--placeholder);opacity:1}
+  & :focus-visible {outline:3px solid var(--x1-focus-ring);outline-offset:2px}
+  & dialog::backdrop {background:var(--overlay)}
+  & .journey-modal::backdrop {background:transparent}
+  & .xpro .v9-academy {border:none;background:transparent;border-radius:0;overflow:visible}
+  & .v9-academy .human-entry {background:transparent}
+  & .v9-academy .human-entry h1 {font:500 clamp(2.5rem,4.8vw,5.6rem)/1.02 Newsreader,Georgia,serif;letter-spacing:-.05em}
+  & .v9-academy .front-doors a {padding-inline:clamp(10px,1.65vw,30px)}
+  & .v9-academy .front-doors h2 {font:500 clamp(1.4rem,1.85vw,2rem)/1.2 Newsreader,Georgia,serif}
+  & .xpro :is(th,.kpis strong) {font-variant-numeric:tabular-nums}
+  & .gateway {width:min(100%,1490px);padding-inline:clamp(18px,5vw,74px)}
+  & .gateway-hero {position:relative;isolation:isolate;text-align:left;margin:0 0 clamp(28px,5vh,65px);max-width:none;padding:0;background:transparent}
+  & .gateway-hero h1 {font:500 clamp(3.5rem,6.5vw,6.7rem)/.99 Newsreader,Georgia,serif;letter-spacing:-.054em;max-width:15ch;text-wrap:balance}
+  & .gateway-hero h1 span {display:inline}
+  & .gateway-hero em {font-style:normal}
+  & .gateway .gateway-purpose {text-align:left;margin:0;max-width:54ch;line-height:1.52;font-size:clamp(1rem,1.4vw,1.3rem);text-wrap:pretty}
+  & .gateway-purpose:before {content:"";display:block;width:66px;height:3px;background:var(--x1-accent);margin:22px 0}
+  & .gateway .destinations {gap:clamp(14px,1.65vw,26px)}
+  & .gateway .destination {display:block;min-height:0;color:var(--x1-text);background:none;border-radius:0;box-shadow:none;transform:none}
+  & .gateway .destination-art {position:relative;width:100%;height:auto;aspect-ratio:1.54;overflow:hidden;border-radius:4px;z-index:0}
+  & .destination-art:after {display:none}
+  & .destination-art img {object-position:50% 32%;filter:none}
+  & .dest-games .destination-art img {object-position:50% 41%}
+  & .gateway .destination-copy {display:grid;grid-template-columns:1fr auto;align-items:center;padding:18px 2px 5px;background:none;gap:6px}
+  & .gateway .destination-copy h2 {font:500 clamp(1.3rem,2.12vw,2.1rem)/1.14 Newsreader,Georgia,serif;letter-spacing:-.035em;color:inherit;margin:0;min-height:0}
+  & .destination-action {margin:0;font-size:0;gap:0;color:var(--x1-accent)}
+  & .destination-action svg {width:24px;height:24px;rotate:45deg}
+  & .destination-copy p {position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+  @media (prefers-reduced-motion:no-preference) {
+    & :is(.front-doors span,.palette-picker button,.uni-nav a,.xpro .btn) {transition:background-color .18s,color .18s,box-shadow .18s}
+    & .destination img {transition:transform .24s ease-out}
+    & .destination:is(:hover,:focus-visible) img {transform:scale(1.035)}
+  }
+  @media(max-width:740px) {
+    & .gateway {padding-block:32px}
+    & .gateway-hero h1 {font-size:clamp(2.25rem,9.8vw,3.5rem);max-width:12ch}
+    & .gateway-purpose:before {width:42px;margin:15px 0}
+    & .gateway .gateway-purpose {font-size:.93rem;max-width:35ch}
+    & .gateway .destination-art {aspect-ratio:2.65}
+    & .gateway .destination-copy {padding:11px 1px 7px}
+    & .v9-academy .human-entry div {padding:20px 0}
+    & .v9-academy .human-entry h1 {font-size:clamp(2rem,8vw,3rem)}
+  }
+}
+:root[data-palette="elite-white"]:not([data-profile],[data-arcade]) {
+  --x1-fine-line:#e1e1e1; --x1-border:#e1e1e1; --x1-focus-ring:#333; --v3-focus:#333;
+  --x1-depth:0 10px 28px #0001; --x1-shadow:var(--x1-depth);
+  --x1-surface-raised:#fff; --paper:white; --selection:#d7d7d7; --control-border:#777;
+  --hover:#efefef; --v3-navActive:#e8e8e8; --disabled:#757575;
+  --chart-1:#262626; --chart-2:#4a4a4a; --chart-3:#696969; --chart-4:#858585; --chart-5:#a4a4a4;
+  scrollbar-color:#777 #f7f7f7;
+  & * {-webkit-tap-highlight-color:#0001}
+  & .universe-shell .uni-nav {background:white!important;border-color:var(--x1-border);box-shadow:none}
+  & .gateway-hero h1 em {color:inherit}
+  & .gateway-hero:after {content:"";position:absolute;z-index:-1;pointer-events:none;top:-38%;right:-7%;width:49%;height:178%;background:url(/art/signature/contours.svg) center/100% 100% no-repeat;opacity:.83}
+  & .xpro {--paper:#fff;--blue:#444;--wash:#efefef;--line:#e1e1e1;--accent:#444;--ink:#202020;--muted:#555}
+  & .xpro :is(input,select,textarea) {accent-color:#444}
+  & .xpro .function-map button {background:var(--chart-2);color:white}
+  & .xpro .function-map button:nth-child(odd) {background:var(--chart-3)}
+  & .xpro .function-map button[aria-pressed=true] {background:var(--chart-1);outline:2px solid currentColor;outline-offset:-5px}
+  & .signature {background:radial-gradient(ellipse at 65% 25%,#353535,#111 78%)}
+  & .signature em:before {background:#ccc}
+  & .journey-visual, & .journey-fallback {background:#111}
+  & .journey-skip {background:#222;color:white;border-color:#aaa}
+  & .uni-transit {color:#fff;--ray:#ddd}
+  & .palette-menu .theme-swatch {filter:grayscale(1)}
+  @media (max-width:740px) {
+    & .gateway-hero:after {right:-13%;width:44%;height:136%;top:-27%;mask-image:linear-gradient(to bottom,#000 55%,transparent 95%)}
+  }
+}
+:root[data-palette="executive-consulting"]:not([data-profile],[data-arcade]) .gateway-hero {
+  background:repeating-linear-gradient(122deg,transparent 0 22px,#13756822 23px 24px) right/30% 100% no-repeat;
+}
+:root[data-palette="creative-noir"]:not([data-profile],[data-arcade]) .gateway-hero:after {
+  content:"";position:absolute;inset:5% 3% 8% 68%;border-radius:98% 0 90% 0;transform:rotate(9deg);
+  background:radial-gradient(ellipse at 75% 55%,#101612 20%,#354735 52%,#a5c96c 94%);
+  box-shadow:inset -1px 2px 1px #a5c96c66;z-index:-1;
+}
+:root[data-palette]:not([data-profile],[data-arcade]) {
+  & .uni-nav .universe-mark .mark-word {color:inherit!important}
+  & .insights {--text:var(--x1-text);--muted:var(--x1-text-muted);--accent:var(--x1-accent);--surface:var(--x1-surface)}
+  & .insights :is(.insights-search,.cosmic-filters button) {border-color:var(--control-border)}
+  & .insights .bookmark {background:var(--x1-surface);color:var(--x1-text)}
+  & .insights :is(.read-now,.bookmark[aria-pressed=true]) {background:var(--x1-accent);color:var(--x1-primary-ink)}
+  & .xpro :is(.menu,.walk-v7) {box-shadow:var(--x1-shadow)}
+  & .xpro .ring {box-shadow:none}
+  & .gateway h1 {text-wrap:wrap}
+  @media(max-width:740px) {
+    & .gateway-hero h1 {max-width:78%;text-wrap:balance}
+    & .gateway .destination-art img {object-position:50% 32%}
+    & .gateway .dest-games img {object-position:50% 42%}
+  }
+}
+:root[data-palette="elite-white"]:not([data-profile],[data-arcade]) {
+  & .compass-mark circle[stroke] {stroke:#333}
+  & .compass-mark circle:not([stroke]) {fill:white}
+  & .compass-mark path {fill:#333}
+  & .xpro .timeline[data-phase] {--lane:var(--chart-2)}
+  & .xpro .timeline[data-phase="1"] {--lane:var(--chart-3)}
+  & .xpro .timeline[data-phase="2"] {--lane:var(--chart-1)}
+  & .xpro .timeline[data-phase="3"] {--lane:#595959}
+  & .xpro .phase-strip button {border-top-color:var(--chart-2)}
+  & .xpro .phase-strip button:nth-child(even) {border-top-color:var(--chart-4)}
+  & .xpro .phase-strip button[aria-pressed=true] {border-top-color:var(--chart-1)}
+  & .xpro .panel {box-shadow:0 2px 9px #00000005}
+  & .xpro .time-track .marker {border-color:#333}
+  & .xpro :is(progress,meter) {accent-color:#444}
+  & .xpro progress::-webkit-progress-value {background:#444}
+  & .xpro progress::-moz-progress-bar {background:#444}
+}
+:root[data-palette]:not([data-profile],[data-arcade]) {
+  & .universe-shell .uni-nav .uni-nav-inner .x1-mark.universe-mark {
+    background:var(--x1-accent)!important;color:var(--x1-primary-ink)!important;
+  }
+  & .universe-shell .uni-nav .uni-nav-inner .x1-mark.universe-mark .mark-word {color:inherit!important}
+  & .insights .editorial-toolbar button {border-color:var(--control-border)}
+}
+:root[data-palette=elite-white]:not([data-arcade],[data-profile]) .xpro :is(.Low,.Medium,.High,.Critical) {color:#202020}
