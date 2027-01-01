@@ -1,3 +1,4 @@
+import { evidenceCases } from "./evidenceCases";
 import {CaseExercise} from "./CaseExercise";
 import {practicum} from "./practicum";
 import { notes } from "./fieldNotes";
@@ -82,6 +83,7 @@ const primers: Record<Framework, [string, string, string]> = {
 };
 export default function Course({ f }: { f: Framework }) {
   const {link}=useDesk();
+  const discussion = evidenceCases[f];
   const lesson = lessons[f],
     advanced=practicum[f],
     reading=[...notes[f],...advanced.map(([,concept,example,task])=>[concept,example,task])],
@@ -169,6 +171,7 @@ export default function Course({ f }: { f: Framework }) {
         lesson.terms,
         lesson.example,
         ...steps.flatMap(([t, g, e],i) => [t, g, reading[i][0], reading[i][1], "Evidence · " + e, reading[i][2], ""]),
+        discussion.question, discussion.initial, discussion.changed, discussion.implication,
         ...edition.sources.map(([name,url])=>name+" · "+url),
         example,
       ].join("\n"),
@@ -215,6 +218,20 @@ export default function Course({ f }: { f: Framework }) {
           {at>=lesson.steps.length&&<p>Common mistake · {other}. {why}</p>}
           <p>{workpapers[f][5]}</p>
           <p>{workpapers[f][6]}</p>
+        </details>
+        <details key={f} className="decision-case">
+          <summary>Evidence review · {discussion.question}</summary>
+          <p><strong>Fictional case</strong> · {discussion.initial}</p>
+          <p>Write down the conclusion you could defend. Identify one missing record.</p>
+          <details>
+            <summary>Reveal the next finding</summary>
+            <p>{discussion.changed}</p>
+            <details>
+              <summary>Compare your decision</summary>
+              <p>{discussion.implication}</p>
+              <a className="external" href={link("evidence")}>Review workspace evidence</a>
+            </details>
+          </details>
         </details>
         <nav className="line" aria-label="Apply this lesson">
           <a className="external" href={link("plan")}>Plan implementation</a>
