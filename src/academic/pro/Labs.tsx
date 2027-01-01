@@ -19,7 +19,16 @@ import { safeStorage } from "@/lib/storage";
 import { save, useDesk, url } from "./shared";
 import Networking from "./Networking";
 import { rooms, destination, type RoomId } from "./labIndex";
-import { models, initial, decode, type Session } from "./simulators";
+import { Incident } from "./Incident";
+import {
+  models,
+  initial,
+  decode,
+  freshDrill,
+  resolved,
+  type Drill,
+  type Session,
+} from "./simulators";
 import "./labs.css";
 const symbols = [Bot, BrainCircuit, Network, GitFork];
 const icons = {
@@ -232,11 +241,13 @@ function Simulation({ id }: { id: RoomId }) {
   function configure(i: number, n: number) {
     const updated = values.map((v, j) => (j === i ? n : v)),
       next = model.run(updated, load);
-    const issue = next.checks.slice(0, passed).indexOf(false);
+    const issue = next.checks.slice(0, Math.min(3, passed)).indexOf(false);
+    updated[9] = 0;
     write({
       ...s!,
       values: updated,
-      passed: issue < 0 ? passed : issue,
+      drill: freshDrill(),
+      passed: issue < 0 ? Math.min(passed, 3) : issue,
       log: append(
         (model.nodes[i]?.[0] || "Incident response") +
           " · " +
@@ -251,6 +262,24 @@ function Simulation({ id }: { id: RoomId }) {
         : "Recheck step " + (issue + 1) + ".",
     );
   }
+  function respond(event: string, patch: Partial<Drill>) {
+    const drill = { ...s!.drill, ...patch };
+    const updated = [...values];
+    updated[9] = resolved(id, drill)
+      ? { agent: 2, model: 1, network: 3, pipeline: 2 }[id]
+      : 0;
+    write(
+      {
+        ...s!,
+        drill,
+        values: updated,
+        passed: updated[9] ? passed : 3,
+        log: append(event),
+      },
+      !event.startsWith("Blocked"),
+    );
+    say(event);
+  }
   function validate() {
     const issue = run.checks.slice(0, stage + 1).indexOf(false);
     const outcome =
@@ -258,11 +287,14 @@ function Simulation({ id }: { id: RoomId }) {
         ? "Validated · " + objective
         : "Retry · " + model.steps[issue][0];
     say(outcome);
-    write({
-      ...s!,
-      passed: issue < 0 ? stage + 1 : passed,
-      log: append(outcome + " · " + run.events.join(" / ")),
-    },issue < 0);
+    write(
+      {
+        ...s!,
+        passed: issue < 0 ? stage + 1 : passed,
+        log: append(outcome + " · " + run.events.join(" / ")),
+      },
+      issue < 0,
+    );
     if (issue < 0) {
       show(false);
       pick(steps[stage + 1]?.[0] ?? 8);
@@ -368,20 +400,7 @@ function Simulation({ id }: { id: RoomId }) {
               <p>{model.incident[0]}</p>
             )}
             {passed >= 3 && (
-              <label>
-                Incident response
-                <select
-                  value={values[9]}
-                  onChange={(e) => configure(9, +e.target.value)}
-                >
-                  <option value={0}>Select response</option>
-                  {model.incident.slice(1).map((x, i) => (
-                    <option key={x} value={i + 1}>
-                      {x}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <Incident id={id} state={s.drill} count={load} update={respond} />
             )}
             <label>
               {node[0]}
@@ -405,7 +424,18 @@ function Simulation({ id }: { id: RoomId }) {
                 min="1"
                 max="10"
                 value={load}
-                onChange={(e) => write({ ...s, load: +e.target.value })}
+                onChange={(e) => {
+                  write({
+                    ...s,
+                    load: +e.target.value,
+                    drill: freshDrill(),
+                    values: [...values.slice(0, 9), 0],
+                    passed: Math.min(passed, 3),
+                  });
+                  say(
+                    "Batch changed. Recheck the incident with the new volume.",
+                  );
+                }}
               />
             </label>
             <div className="line">

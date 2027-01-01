@@ -17,7 +17,7 @@ test("catalogue, global search, all editions and native controls", async ({
   page: p,
 }) => {
   await visit(p, "home");
-  await p.getByRole("link", { name: "Frameworks", exact: true }).click();
+  await p.getByRole("link", { name: "Frameworks Explore 11 courses and guided cases", exact: true }).click();
   await expect(p.locator(".framework")).toHaveCount(11);
   await p.getByLabel("Find a framework").fill("27001");
   await expect(p.locator(".framework")).toHaveCount(1);

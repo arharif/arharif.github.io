@@ -320,7 +320,7 @@ export function Home(){
  </div>
  <nav className="front-doors" aria-label="Academic destinations">
  {([["frameworks","Frameworks","Explore 11 courses and guided cases"],["labs","Cyber Labs","Practise in isolated simulations"],["workspaces","Workspaces","Create, resume or recover a project"]] as const).map(([id,title,detail])=>
- <a key={id} aria-label={title} href={base+"?desk="+id}><span aria-hidden="true">+</span><div><h2>{title}</h2><p>{detail}</p></div></a>)}</nav>
+ <a key={id} href={base+"?desk="+id}><span aria-hidden="true">+</span><div><h2>{title}</h2><p>{detail}</p></div></a>)}</nav>
  </section>
 }
 const sector = [
