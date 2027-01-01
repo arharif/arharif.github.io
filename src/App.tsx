@@ -1,3 +1,4 @@
+import {destination as labDestination} from "@/academic/pro/labIndex";
 import {safeStorage} from "@/lib/storage";
 import {routes as experiences,routeFor} from "@/experiences/registry";
 import { Github, Linkedin, Mail, ShoppingBag } from 'lucide-react';
@@ -231,10 +232,20 @@ export default function App() {
   const desk = query.get("desk") || "";
   const labAliases: Record<string,string> = {
     "/decision-lab":"decision", "/knowledge-atlas":"atlas", "/evidence-passport":"assurance", "/industry-twins":"twins",
-    "/crisis-room":"crisis", "/boardroom":"executive", "/field-missions":"field"
+    "/crisis-room":"crisis", "/field-missions":"field"
   };
-  const lab = labAliases[path] || (academic && ["network","basics","twins","crisis","threat-model","oversight"].includes(desk) ? desk : "");
-  if (lab) return <Navigate replace to={"/x1-academic/?desk=labs&item="+lab}/>;
+  if(path==="/boardroom"){
+    query.set("desk","board");
+    return <Navigate replace to={"/x1-academic/?"+query}/>;
+  }
+  const legacyLab=labAliases[path] || (academic ? (desk==="labs" ? query.get("item")||"" : desk) : "");
+  // Only the nested lab item denotes the old executive simulation.
+  const lab=academic && desk==="executive" ? undefined : labDestination(legacyLab);
+  if(lab && (desk!=="labs" || legacyLab!==lab || !academic)){
+    query.set("desk","labs");
+    query.set("item",lab);
+    return <Navigate replace to={"/x1-academic/?"+query}/>;
+  }
   const legacyViews:Record<string,string> = {
     ceo:"board",ciso:"board",cfo:"board",cto:"board",caio:"board",boardroom:"board",
     standards:"learn", assess:"assess","knowledge-graph":"learn",simulate:"risks",

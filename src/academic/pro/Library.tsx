@@ -672,7 +672,7 @@ function Archive(){
  function archive(){
   try{
    const records=Object.keys(localStorage)
-    .filter(k=>/^(?:x1:(?:journal:v1:|lab:1:|pro:pass:|experiences:v1:|studio:|academy:v1:|academic:case:v1:|missions:1:)|x1:(?:short-labs:1|office:v1|pro:crisis:v1|last-lab)$)/.test(k))
+    .filter(k=>/^(?:x1:(?:journal:v1:|lab:1:|pro:pass:|experiences:v1:|studio:|academy:v1:|academic:case:v1:|missions:1:|simulation:1:)|x1:(?:short-labs:1|office:v1|pro:crisis:v1|last-lab)$)/.test(k))
     .map(key=>({key,raw:localStorage.getItem(key)}))
    if(!records.length)return report("No local records found in this browser.")
    save("learning-archive",{version:1,exported:new Date().toISOString(),records})

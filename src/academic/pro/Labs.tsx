@@ -1,85 +1,484 @@
-import {useLayoutEffect,useState} from "react"
-import {ArrowRight, Network, ShieldCheck, Factory, Siren, GitFork, Search, Files, SlidersHorizontal, Landmark, Bot, Eye, RotateCcw, Undo2} from "lucide-react"
-import {safeStorage} from "@/lib/storage"
-import {save, useDesk, url} from "./shared"
-import Networking from "./Networking"
-import {missions, flatten, validateSession, type Mission} from "./missions"
-
-const symbols=[Network,ShieldCheck,Factory,Siren,GitFork,Search,Files,SlidersHorizontal,Landmark,Bot,Eye]
-export const labs=[{id:"network",name:"Networking",brief:"Build an office network. Troubleshoot a service and enforce staff-only access to the portal."},...missions].map(m=>({...m,skills:m.brief,href:url("labs","nist-csf-2",false,m.id)}))
-const key=(m:Mission)=>"x1:missions:1:"+m.id
-function restore(m:Mission){
- const raw=safeStorage.get(key(m))
- if(raw)try{return {...validateSession(m,raw),corrupt:false}}catch{/* keep the original for export */}
- return {values:flatten(m).map(()=>0),passed:0,corrupt:!!raw,version:1}
+import { useLayoutEffect, useState, useRef } from "react";
+import {
+  ArrowRight,
+  Network,
+  ShieldCheck,
+  GitFork,
+  Bot,
+  BrainCircuit,
+  Database,
+  Monitor,
+  KeyRound,
+  FileCheck,
+  ScanLine,
+  Server,
+  Users,
+  ScrollText,
+} from "lucide-react";
+import { safeStorage } from "@/lib/storage";
+import { save, useDesk, url } from "./shared";
+import Networking from "./Networking";
+import { rooms, destination, type RoomId } from "./labIndex";
+import { Incident } from "./Incident";
+import {
+  models,
+  initial,
+  decode,
+  freshDrill,
+  resolved,
+  type Drill,
+  type Session,
+} from "./simulators";
+import "./labs.css";
+const symbols = [Bot, BrainCircuit, Network, GitFork];
+const icons = {
+  agent: [
+    Users,
+    ShieldCheck,
+    Database,
+    Bot,
+    GitFork,
+    KeyRound,
+    Bot,
+    FileCheck,
+    ScrollText,
+  ],
+  model: [
+    Database,
+    KeyRound,
+    BrainCircuit,
+    ShieldCheck,
+    ScanLine,
+    Server,
+    GitFork,
+    Monitor,
+    Database,
+  ],
+  network: [
+    Network,
+    ShieldCheck,
+    Server,
+    Monitor,
+    Database,
+    GitFork,
+    ScrollText,
+    ScanLine,
+    ShieldCheck,
+  ],
+  pipeline: [
+    GitFork,
+    ScanLine,
+    Database,
+    Server,
+    ShieldCheck,
+    FileCheck,
+    KeyRound,
+    Monitor,
+    GitFork,
+  ],
+};
+export const labs = rooms.map(([id, name, skills]) => ({
+  id,
+  name,
+  skills,
+  href: "/x1-academic/?desk=labs&item=" + id,
+}));
+const key = (id: RoomId) => "x1:simulation:1:" + id;
+function restore(id: RoomId) {
+  const raw = safeStorage.get(key(id));
+  if (raw === null) return initial();
+  try {
+    return decode(id, raw);
+  } catch {
+    return null;
+  }
 }
-export function Labs(){
- const {item}=useDesk()
- const mission=missions.find(m=>m.id===item)
- useLayoutEffect(()=>{if(labs.some(l=>l.id===item))safeStorage.set("x1:last-lab",item)},[item])
- return <>
- <div className="line spread"><h1>Cyber Labs</h1>{item&&<a href={url("labs")} className="external">All labs</a>}</div>
- {item==="network"?<Networking/>:mission?<Challenge key={mission.id} mission={mission}/>:<>
- <p>Practise on fictional systems. Checkpoints stay in this browser. Previous lab records remain available through Workspaces.</p>
- <div className="grid three lab-list">{labs.map((l,i)=>{
- const Icon=symbols[i]
- const n=i?restore(missions[i-1]).passed:0
- return <a key={l.id} className="panel" href={l.href}>
- <div className="line spread lab-label"><Icon aria-hidden/><small>{i?"Simulation · "+n+" / 6":"10 network exercises"}</small></div>
- <h2>{l.name}</h2><p>{i?missions[i-1].steps[0][0]+" → "+missions[i-1].steps[5][0].split(" · ").at(-1):l.skills}</p>
- {i>0&&<progress aria-label={l.name+" progress"} max="6" value={n}/>}
- <span className="external">{n===6?"Review report":n?"Resume":"Open lab"} <ArrowRight/></span></a>
- })}</div></>}
- </>
+export function Labs() {
+  const { item } = useDesk();
+  const selected = destination(item);
+  useLayoutEffect(() => {
+    if (selected) safeStorage.set("x1:last-lab", selected);
+  }, [selected]);
+  return (
+    <>
+      <div className="line spread">
+        <h1>Cyber Labs</h1>
+        {selected && (
+          <a href={url("labs")} className="external">
+            All labs
+          </a>
+        )}
+      </div>
+      {selected ? (
+        <Simulation key={selected} id={selected} />
+      ) : (
+        <>
+          <p>
+            Configure fictional systems, test the result and recover from an
+            incident. Progress stays in this browser. Download earlier records
+            in Workspaces.
+          </p>
+          <div className="lab-list flagship">
+            {labs.map(({ id, name, skills, href }, i) => {
+              const Icon = symbols[i],
+                s = restore(id);
+              return (
+                <a key={id} className="panel" href={href}>
+                  <div className="line spread lab-label">
+                    <Icon aria-hidden />
+                    <small>0{i + 1} / 04</small>
+                  </div>
+                  <h2>{name}</h2>
+                  <p>{skills}</p>
+                  <progress
+                    aria-label={name + " progress"}
+                    max="4"
+                    value={s?.passed || 0}
+                  />
+                  <span className="external">
+                    {!s
+                      ? "Recover checkpoint"
+                      : s.passed === 4
+                        ? "Review report"
+                        : s.passed
+                          ? "Resume"
+                          : "Open lab"}{" "}
+                    <ArrowRight />
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </>
+  );
 }
-function Challenge({mission:m}:{mission:Mission}){
- const [state,set]=useState(()=>restore(m)),[history,track]=useState<typeof state[]>([]),[notice,say]=useState(""),[error,warn]=useState(false)
- const {values,passed}=state, [checks,outcome]=m.run(values),fields=flatten(m)
- function write(next:typeof state,remember=true){
-  if(remember)track([...history.slice(-29),state])
-  const raw=JSON.stringify(next)
-  set(next);safeStorage.set(key(m),raw);warn(safeStorage.get(key(m))!==raw)
- }
- function change(i:number,n:number){
-  const updated=values.map((v,j)=>j===i?n:v)
-  const broken=m.run(updated)[0].slice(0,passed).findIndex(x=>!x)
-  write({...state,values:updated,passed:broken<0?passed:broken})
-  say(broken<0?"Settings changed. Validate to continue.":"An earlier condition changed. Recheck step "+(broken+1)+".")
- }
- function validate(){
-  const issue=checks.slice(0,passed+1).findIndex(x=>!x)
-  if(issue>=0)return say("Retry · "+m.steps[issue][1]+" "+outcome.join(" · "))
-  write({...state,passed:passed+1})
-  say("Validated · "+m.steps[passed][0]+". "+outcome.join(" · "))
- }
- const reset=()=>{if(confirm("Clear this mission and its checkpoint?")){track([]);write({version:1,passed:0,corrupt:false,values:fields.map(()=>0)},false);say("Mission reset.")}}
- if(state.corrupt)return <div role="alert">Checkpoint cannot be read. <button onClick={()=>save(m.id+"-raw",safeStorage.get(key(m)))}>Export original</button><button onClick={reset}>Reset</button></div>
- return <section className="challenge">
- <header><h2>{m.name}</h2><p>{m.brief}</p></header>
- <div className="line spread"><strong>{passed} / 6 validated</strong><progress aria-label="Validated steps" max={6} value={passed}/><button disabled={!history.length} onClick={()=>{write(history.at(-1)!,false);track(history.slice(0,-1));say("Last change undone.")}}><Undo2/> Undo</button>
- <button onClick={reset}><RotateCcw/> Reset</button></div>
- {error&&<p role="alert">Changes are in memory only. <button onClick={()=>write(state,false)}>Retry save</button></p>}
- <div className="mission-space">
- <ol>{m.steps.map(([title],i)=><li key={title} aria-current={passed===i?"step":undefined}>{i<passed?"✓":i+1} · {title}</li>)}</ol>
- <div>
- <div className="lab-flow" role="group" aria-label="Configured steps">
- {m.steps.slice(0,Math.min(6,passed+1)).map(([title,,parts],n)=>{
-  const at=m.steps.slice(0,n).reduce((a,v)=>a+v[2].length,0)
-  return <div key={title} data-status={n<passed?"validated":"draft"}>
-  <small>{n<passed?"✓ Verified":"Editing"} · {title}</small>
-  {parts.map(([label,...choices],j)=><span key={label}>{label} · <b>{choices[values[at+j]-1]||"—"}</b></span>)}
-  </div>})}</div>
- <div className="model-output" role="group" aria-label="Simulation output">{outcome.map((o,i)=><b key={i}>{o}</b>)}</div>
- {passed===6?<section><h3>Mission complete</h3><p>All six conditions hold together. Review how the configuration produced this result.</p>
- <ol>{m.steps.map(([title,hint])=><li key={title}><strong>{title}</strong> · {hint}</li>)}</ol>
- <button onClick={()=>save(m.id+"-report",{lab:m.name,settings:fields.map(([label,...opts],i)=>[label,opts[values[i]-1]]),checks,outcome})}>Export completion report</button></section>:
- <section><h3>{m.steps[passed][0]}</h3><p>{m.steps[passed][1]}</p></section>}
- {m.steps.slice(0,passed+1).map(([title,hint,parts],step)=>{
- const offset=m.steps.slice(0,step).reduce((n,s)=>n+s[2].length,0)
- const controls=<div className="formgrid">{parts.map(([label,...options],i)=><label key={label}>{label}<select value={values[offset+i]} onChange={e=>change(offset+i,+e.target.value)}><option value={0}>Unconfigured</option>{options.map((v,j)=><option key={v} value={j+1}>{v}</option>)}</select></label>)}</div>
- return step===passed?<div key={title}>{controls}<details><summary>Hint</summary>{hint} Check the effect on {outcome[0].toLowerCase()} and the other live indicators before validating.</details></div>:<details key={title}><summary>✓ {title}</summary>{controls}</details>
- }).reverse()}
- {passed<6&&<button className="primary" onClick={validate}>Validate step {passed+1} <ArrowRight/></button>}
- <p role="status">{notice}</p>
- </div></div></section>
+const points = [
+  [16, 16],
+  [50, 16],
+  [84, 16],
+  [16, 50],
+  [50, 50],
+  [84, 50],
+  [16, 84],
+  [50, 84],
+  [84, 84],
+];
+function Simulation({ id }: { id: RoomId }) {
+  const model = models[id],
+    name = labs.find((l) => l.id === id)!.name;
+  const steps =
+    id === "model"
+      ? [
+          [0, 1],
+          [2, 5, 4, 3],
+          [6, 7, 8],
+        ]
+      : id === "pipeline"
+        ? [
+            [0, 1, 2],
+            [5, 4, 3],
+            [6, 7, 8],
+          ]
+        : [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+          ];
+  const [s, set] = useState(() => restore(id)),
+    [history, remember] = useState<Session[]>([]),
+    [selected, pick] = useState(() => steps[s?.passed || 0]?.[0] ?? 8);
+  const [message, say] = useState(""),
+    [failed, warn] = useState(false),
+    [hint, show] = useState(false);
+  const original = useRef(safeStorage.get(key(id)));
+  function write(next: Session, track = true) {
+    if (track && s) remember((old) => [...old.slice(-19), s]);
+    set(next);
+    if (safeStorage.get(key(id)) !== original.current) {
+      warn(true);
+      return;
+    }
+    const raw = JSON.stringify(next);
+    safeStorage.set(key(id), raw);
+    const ok = safeStorage.get(key(id)) === raw;
+    warn(!ok);
+    if (ok) original.current = raw;
+  }
+  function reset() {
+    if (!confirm("Reset this simulation and its progress on this browser?"))
+      return;
+    if (!s) {
+      const archive = "x1:journal:v1:" + id + "-" + Date.now();
+      safeStorage.set(archive, original.current ?? "");
+      if (safeStorage.get(archive) !== original.current)
+        return say("Cannot verify backup. Export the original first.");
+    }
+    write(initial(), false);
+    remember([]);
+    pick(0);
+    show(false);
+    say("Simulation reset.");
+  }
+  if (!s)
+    return (
+      <section role="alert">
+        <h2>{name}</h2>Checkpoint cannot be read.{" "}
+        <button onClick={() => save(id + "-original", original.current)}>
+          Export original
+        </button>
+        <button onClick={reset}>Archive and restart</button>
+        {message}
+      </section>
+    );
+  const { values, passed, log, load } = s,
+    stage = Math.min(passed, 3),
+    targets = steps[stage] || [];
+  const [objective, tip] = model.steps[stage],
+    run = model.run(values, load);
+  const append = (entry: string) => [entry, ...log].slice(0, 18);
+  function configure(i: number, n: number) {
+    const updated = values.map((v, j) => (j === i ? n : v)),
+      next = model.run(updated, load);
+    const issue = next.checks.slice(0, Math.min(3, passed)).indexOf(false);
+    updated[9] = 0;
+    write({
+      ...s!,
+      values: updated,
+      drill: freshDrill(),
+      passed: issue < 0 ? Math.min(passed, 3) : issue,
+      log: append(
+        (model.nodes[i]?.[0] || "Incident response") +
+          " · " +
+          (i === 9 ? model.incident[n] : model.nodes[i][1 + n]) +
+          " · " +
+          next.events[Math.min(stage, next.events.length - 1)],
+      ),
+    });
+    say(
+      issue < 0
+        ? "Configuration changed. Validate to continue."
+        : "Recheck step " + (issue + 1) + ".",
+    );
+  }
+  function respond(event: string, patch: Partial<Drill>) {
+    const drill = { ...s!.drill, ...patch };
+    const updated = [...values];
+    updated[9] = resolved(id, drill)
+      ? { agent: 2, model: 1, network: 3, pipeline: 2 }[id]
+      : 0;
+    write(
+      {
+        ...s!,
+        drill,
+        values: updated,
+        passed: updated[9] ? passed : 3,
+        log: append(event),
+      },
+      !event.startsWith("Blocked"),
+    );
+    say(event);
+  }
+  function validate() {
+    const issue = run.checks.slice(0, stage + 1).indexOf(false);
+    const outcome =
+      issue < 0
+        ? "Validated · " + objective
+        : "Retry · " + model.steps[issue][0];
+    say(outcome);
+    write(
+      {
+        ...s!,
+        passed: issue < 0 ? stage + 1 : passed,
+        log: append(outcome + " · " + run.events.join(" / ")),
+      },
+      issue < 0,
+    );
+    if (issue < 0) {
+      show(false);
+      pick(steps[stage + 1]?.[0] ?? 8);
+    }
+  }
+  const node = model.nodes[selected];
+  return (
+    <>
+      <section className="challenge simulator">
+        <header>
+          <small>Local simulation · no live connections</small>
+          <h2>{name}</h2>
+          <div className="line spread">
+            <strong>{passed} / 4 validated</strong>
+            <progress aria-label="Validated steps" value={passed} max={4} />
+            <button
+              disabled={!history.length}
+              onClick={() => {
+                const prior = history.at(-1)!;
+                write(prior, false);
+                remember(history.slice(0, -1));
+                say("Last change undone.");
+              }}
+            >
+              Undo
+            </button>
+            <button onClick={reset}>Reset</button>
+          </div>
+        </header>
+        {failed && (
+          <p role="alert">
+            Changes are in memory only. Save a copy before leaving.{" "}
+            <button onClick={() => save(id + "-recovery", s)}>
+              Download copy
+            </button>
+            <button onClick={() => write(s, false)}>Retry save</button>
+          </p>
+        )}
+        <div className="scenario-space">
+          <div>
+            <div
+              className="lab-diagram"
+              role="group"
+              aria-label="Connected components"
+            >
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+                {model.edges.map(([i, j]) => (
+                  <line
+                    key={i + "-" + j}
+                    x1={points[i][0]}
+                    x2={points[j][0]}
+                    y1={points[i][1]}
+                    y2={points[j][1]}
+                    data-active={!!values[i] && !!values[j]}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                ))}
+              </svg>
+              {model.nodes.map(([title], i) => {
+                const Icon = icons[id][i],
+                  done = steps.slice(0, passed).flat().includes(i);
+                return (
+                  <button
+                    key={i}
+                    aria-pressed={i === selected}
+                    data-task={targets.includes(i)}
+                    onClick={() => pick(i)}
+                  >
+                    <Icon aria-hidden />
+                    {title}
+                    <small>
+                      {done
+                        ? "Verified"
+                        : values[i]
+                          ? "Set"
+                          : targets.includes(i)
+                            ? "Inspect"
+                            : "Unset"}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="sim-links">
+              Connected to{" "}
+              {model.edges
+                .filter((e) => e.includes(selected))
+                .map((e) => model.nodes[e[0] === selected ? e[1] : e[0]][0])
+                .join(", ")}
+              .
+            </p>
+          </div>
+          <div className="lab-control">
+            <small>
+              {passed === 4
+                ? "Mission complete"
+                : "Step " + (stage + 1) + " / 4"}
+            </small>
+            <h3>{objective}</h3>
+            {targets.length > 0 ? (
+              <p>{targets.map((i) => model.nodes[i][0]).join(" · ")}</p>
+            ) : (
+              <p>{model.incident[0]}</p>
+            )}
+            {passed >= 3 && (
+              <Incident id={id} state={s.drill} count={load} update={respond} />
+            )}
+            <label>
+              {node[0]}
+              <span>{node[1]}</span>
+              <select
+                value={values[selected]}
+                onChange={(e) => configure(selected, +e.target.value)}
+              >
+                <option value={0}>Unconfigured</option>
+                {node.slice(2).map((x, i) => (
+                  <option key={x} value={i + 1}>
+                    {x}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Simulation batches · {load}
+              <input
+                type="range"
+                min="1"
+                max="10"
+                value={load}
+                onChange={(e) => {
+                  write({
+                    ...s,
+                    load: +e.target.value,
+                    drill: freshDrill(),
+                    values: [...values.slice(0, 9), 0],
+                    passed: Math.min(passed, 3),
+                  });
+                  say(
+                    "Batch changed. Recheck the incident with the new volume.",
+                  );
+                }}
+              />
+            </label>
+            <div className="line">
+              <button className="primary" onClick={validate}>
+                {passed === 4 ? "Revalidate" : "Validate step " + (stage + 1)}
+              </button>
+              <button aria-expanded={hint} onClick={() => show(!hint)}>
+                Hint
+              </button>
+              {message.startsWith("Retry") && (
+                <button
+                  onClick={() => {
+                    pick(targets[0] ?? 8);
+                    say("Inspect settings and validate again.");
+                  }}
+                >
+                  Retry
+                </button>
+              )}
+            </div>
+            <p role="status">{message}</p>
+            {hint && <p className="note">{tip}</p>}
+          </div>
+        </div>
+        <div className="sim-events">
+          <h3>Simulated telemetry</h3>
+          {run.events.map((event, i) => (
+            <p key={i}>{event}</p>
+          ))}
+        </div>
+        <details>
+          <summary>Event log · {log.length} recent changes and tests</summary>
+          {log.map((event, i) => (
+            <p key={i}>{event}</p>
+          ))}
+        </details>
+      </section>
+      {id === "network" && (
+        <details className="packet-practice">
+          <summary>Packet delivery · ten office network exercises</summary>
+          <Networking />
+        </details>
+      )}
+    </>
+  );
 }

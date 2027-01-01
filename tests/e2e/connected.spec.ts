@@ -54,7 +54,7 @@ test("command search and existing Assistant guide users into an activity", async
   await page.keyboard.press("Control+k");
   const dialog = page.getByRole("dialog", { name: "Search X1" });
   await dialog.getByRole("searchbox").fill("Crisis Room");
-  await dialog.getByRole("link", { name: "Crisis Room" }).click();
+  await dialog.getByRole("link", { name: "Network Defence" }).click();
   await expect(page.locator(".xpro h1")).toHaveText("Cyber Labs");
   await page.getByLabel("Open X1 assistant").click();
   await expect(page.locator(".assistant-welcome-body")).toBeVisible();

@@ -88,12 +88,12 @@ export function guideReply(input: string, search = "", next = "") {
       "/trust/",
     );
   if (/complete this lab|help with this lab|lab hint/.test(q)) {
-    const hints:Record<string,string>={network:"Trace one permitted and one denied path through the gateway.",basics:"Match the asset to the failure the safeguard prevents. Ask for another hint if the setting still fails.",twins:"Interrupt one dependency and check the alternate route.",crisis:"Compare the incident deadline with the time left after your decision.",oversight:"Check who can intervene and how a safe state is restored.","threat-model":"Follow one permission across the trust boundary."};
+    const hints:Record<string,string>={agent:"Check what untrusted input can change before authorising tool use.",model:"Trace provenance and compare the evaluation with the release threshold.",pipeline:"Follow the artifact from review to deployment and identify who approves it.",network:"Trace one permitted and one denied path through the gateway.",basics:"Match the asset to the failure the safeguard prevents. Ask for another hint if the setting still fails.",twins:"Interrupt one dependency and check the alternate route.",crisis:"Compare the incident deadline with the time left after your decision.",oversight:"Check who can intervene and how a safe state is restored.","threat-model":"Follow one permission across the trust boundary."};
     const desk=params.get("item")||params.get("desk")||"";
     return answer(hints[desk]||"Change one variable. Run validation and inspect the first failed condition before retrying.", "Cyber Labs","/x1-academic/?desk=labs");
   }
   if (/another hint/.test(q)&&(params.get("item")||params.get("desk"))==="basics")return answer("Compare the setting to the deadline for each asset. Check whether the unit is hours or minutes.","Control fundamentals","/x1-academic/?desk=labs&item=basics");
-  if (/networking|subnet|dhcp/.test(q)) return answer("Open Networking in Cyber Labs. Configure each fictional path and validate the observed result.","Networking","/x1-academic/?desk=labs&item=network");
+  if (/networking|subnet|dhcp/.test(q)) return answer("Open Network Defence in Cyber Labs. Configure each fictional path and validate the observed result.","Network Defence","/x1-academic/?desk=labs&item=network");
   if (/cyber labs?|phishing/.test(q))
     return answer(
       "Choose an exercise, examine the fictional scenario and use the hint before retrying.",

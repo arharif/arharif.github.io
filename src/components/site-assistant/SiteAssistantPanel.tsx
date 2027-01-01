@@ -115,8 +115,8 @@ export function SiteAssistantPanel({ open, onClose }: { open: boolean; onClose: 
             {welcome.section === 'academic' && !messages.length && <nav aria-label="Academic guidance" className="flex flex-wrap gap-2 p-2">
               {["Find my next step","Compare frameworks","Understand a finding","Help with backups"].map(s=><button type="button" className="assistant-source" key={s} onClick={()=>{setInput(s);inputRef.current?.focus()}}>{s}</button>)}
               <Link className="assistant-source" to="/x1-academic/?desk=frameworks" onClick={onClose}>Browse standards</Link>
-              {!location.pathname.startsWith("/knowledge-atlas") && <Link className="assistant-source" to="/x1-academic/?desk=labs&item=atlas" onClick={onClose}>Knowledge Atlas</Link>}
-              {!location.pathname.startsWith("/decision-lab") && <Link className="assistant-source" to="/x1-academic/?desk=labs&item=decision" onClick={onClose}>Decision Lab</Link>}
+              {!location.pathname.startsWith("/knowledge-atlas") && <Link className="assistant-source" to="/x1-academic/?desk=labs&item=agent" onClick={onClose}>AI Agent Security</Link>}
+              {!location.pathname.startsWith("/decision-lab") && <Link className="assistant-source" to="/x1-academic/?desk=labs&item=pipeline" onClick={onClose}>DevSecOps Pipeline</Link>}
               <Link className="assistant-source" to={`/x1-academic/?desk=learn&standard=${framework}&mode=demo&case=practice-v4`} onClick={onClose}>Try demo · {names[framework]}</Link>
             </nav>}
             {welcome.section === 'landing' && !messages.length && <nav aria-label="Explore X1" className="flex flex-wrap gap-2 p-2">

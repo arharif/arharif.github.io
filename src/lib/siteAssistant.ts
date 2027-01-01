@@ -27,7 +27,7 @@ function score(query: string, hay: string) {
 }
 
 const quickBySection = {
-  academic: [{label:"Check evidence", route:"/x1-academic/?desk=labs&item=atlas"}, {label:"Allocate resources",route:"/x1-academic/?desk=labs&item=decision"}, {label:"Explore standards",route:"/x1-academic"}],
+  academic: [{label:"Inspect agent permissions", route:"/x1-academic/?desk=labs&item=agent"}, {label:"Check a release",route:"/x1-academic/?desk=labs&item=pipeline"}, {label:"Explore standards",route:"/x1-academic"}],
   security: [{ label: 'Explore Security Map', route: '/security-mindmap' }, { label: 'Compare GRC and SOC roles', prompt: 'Compare GRC and SOC roles' }, { label: 'Recommend a cybersecurity path', prompt: 'Recommend me a learning path for cybersecurity' }],
   games: [{ label: 'Explore Games', route: '/games' }, { label: 'Play Neon Racing', route: '/games?game=neon-racing' }],
   professional: [{ label: 'Start with Cybersecurity Career', route: '/security-mindmap' }, { label: 'Compare frameworks', prompt: 'What is the difference between ISO 27001 and SOC 2?' }],
@@ -62,14 +62,15 @@ export async function querySiteAssistant(rawQuery: string, pathname = '/', activ
     : routes.find(r => [r.title,...r.terms].some(t=>query.includes(normalize(t))))
       ?? (here || /help|instructions|how to|controls/.test(query) ? current : undefined);
   if(match && (match.area==="academic"||match.area==="field")){
-    const mission:Record<string,string>={"crisis-room":"crisis",boardroom:"executive","industry-twins":"twins","evidence-passport":"assurance","field-missions":"field"}
+    if(match.id==="boardroom")return answer("Compare all five perspectives and trace decisions to their records.","Boardroom","/x1-academic/?desk=board")
+    const mission:Record<string,string>={"crisis-room":"network","industry-twins":"network","evidence-passport":"model","field-missions":"pipeline"}
     return answer("Choose the settings for each task. Inspect the simulated outcome and validate the configuration. Reopen an earlier task to change it.","Cyber Labs","/x1-academic/?desk=labs&item="+mission[match.id])
   }
   if (match) return answer(match.description+" Suggested approach — "+match.guide,"X1 "+match.title,match.path);
   if (/knowledge atlas|map (the )?(frameworks|evidence)|crosswalk/.test(query) || (here && pathname.startsWith('/knowledge-atlas')))
-    return answer("Map the departed vendor to its access record and verify when access ended.", "Knowledge Atlas", "/x1-academic/?desk=labs&item=atlas");
+    return answer("Inspect how the agent handles requests before it can call a tool.", "AI Agent Security", "/x1-academic/?desk=labs&item=agent");
   if (/decision lab|queue clearance|recovery time|backlog/.test(query) || (here && pathname.startsWith('/decision-lab')))
-    return answer("Compare identity and recovery exposure. Reserve testing hours before funding treatments.", "Decision Lab", "/x1-academic/?desk=labs&item=decision");
+    return answer("Check the source review, build integrity and approval gates before deployment.", "DevSecOps Pipeline", "/x1-academic/?desk=labs&item=pipeline");
   if (/evidence queue|unplanned gaps|decision brief/.test(query))
     return answer('Open Assess, select the reference and inspect its evidence, owner and corrective action.', 'Framework assessment', '/x1-academic/?desk=assess');
   const game = activeGames.find(game => query.includes(normalize(game.title)));

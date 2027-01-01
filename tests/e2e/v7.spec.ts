@@ -68,7 +68,7 @@ test("Safeguards redirect preserves historical checkpoints for download",async({
   await page.goto("/")
   await page.evaluate(()=>localStorage.setItem("x1:short-labs:1","old work"))
   await page.goto("/x1-academic/?desk=basics")
-  await expect(page.locator(".challenge")).toContainText("Control Fundamentals")
+  await expect(page.locator(".challenge")).toContainText("AI Agent Security")
   await page.goto("/x1-academic/?desk=workspaces")
   await page.getByText("Download earlier learning records").click()
   const ready=page.waitForEvent("download")

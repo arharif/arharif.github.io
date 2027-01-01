@@ -12,7 +12,7 @@ test("saved tools and favourite games follow keyboard users across shells", asyn
   const input = dialog.getByRole("searchbox");
   await expect(input).toBeFocused();
   await input.fill("Decision Lab");
-  await dialog.getByRole("button", { name: "Save Decision Lab", exact: true }).click();
+  await dialog.getByRole("button", { name: "Save DevSecOps Pipeline", exact: true }).click();
   await input.fill("Neon Racing");
   await dialog.getByRole("button", { name: "Save Neon Racing", exact: true }).click();
   await page.keyboard.press("Escape");
@@ -22,8 +22,8 @@ test("saved tools and favourite games follow keyboard users across shells", asyn
   await page.keyboard.press("Meta+k");
   await dialog.getByRole("button", { name: "Saved", exact: true }).click();
   await expect(dialog.getByRole("link")).toHaveCount(2);
-  await dialog.getByRole("link", { name: "Decision Lab" }).click();
-  await expect(page).toHaveURL(/desk=labs&item=decision$/);
+  await dialog.getByRole("link", { name: "DevSecOps Pipeline" }).click();
+  await expect(page).toHaveURL(/desk=labs&item=pipeline$/);
   await page.goto("/games/");
   await page.getByRole("button", { name: "Favorites", exact: true }).click();
   await expect(page.locator(".arcade-game-card h3")).toHaveText("Neon Racing");
@@ -52,9 +52,9 @@ test("a small touchscreen can use search without persistent storage", async ({ b
   await page.getByLabel("Search website").tap();
   const dialog = page.getByRole("dialog", { name: "Search X1" });
   await dialog.getByRole("searchbox").fill("Knowledge Atlas");
-  await dialog.getByRole("button", { name: "Save Knowledge Atlas", exact: true }).tap();
+  await dialog.getByRole("button", { name: "Save AI Agent Security", exact: true }).tap();
   await expect(dialog.getByRole("alert")).toContainText("storage");
-  await expect(dialog.getByRole("button", { name: "Save Knowledge Atlas", exact: true })).toHaveAttribute(
+  await expect(dialog.getByRole("button", { name: "Save AI Agent Security", exact: true })).toHaveAttribute(
     "aria-pressed",
     "false",
   );

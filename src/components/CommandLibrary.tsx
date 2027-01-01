@@ -1,3 +1,4 @@
+import {remap} from "@/academic/pro/labIndex";
 import { Bookmark, Volume2, VolumeX } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { Link } from "react-router-dom";
@@ -13,7 +14,12 @@ function storageKey(group: string, item: Result) {
 }
 export function saved(group: string, item: Result) {
   const game = group === "Games" && arcadeGame(item.id);
-  return game ? isFavorite(game.key) : safeStorage.get(storageKey(group, item)) === "1";
+  if (game) return isFavorite(game.key);
+  const value = safeStorage.get(storageKey(group,item));
+  if (value===null && group==="Tools" && item.id.startsWith("lab-")) {
+    return Object.entries(remap).some(([old,current])=>item.id==="lab-"+current && safeStorage.get("x1:saved:Tools:lab-"+old)==="1");
+  }
+  return value==="1";
 }
 
 export function SaveResult({
@@ -30,7 +36,8 @@ export function SaveResult({
     const game = group === "Games" && arcadeGame(item.id);
     if (game) return refresh(toggleGameFavorite(game.key));
     const key = storageKey(group, item);
-    if (active) safeStorage.remove(key);
+    if (active && group==="Tools" && item.id.startsWith("lab-")) safeStorage.set(key,"0");
+    else if (active) safeStorage.remove(key);
     else safeStorage.set(key, "1");
     if (group === "Articles") window.dispatchEvent(new Event("x1:bookmark"));
     refresh(saved(group, item) !== active);

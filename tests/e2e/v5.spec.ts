@@ -152,7 +152,8 @@ test("Office · validate, retry, reload all ten lessons", async ({ page }) => {
   test.setTimeout(65000);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/x1-academic/?desk=labs");
-  await page.getByRole("link",{name:/Networking/}).click();
+  await page.getByRole("link",{name:/Network Defence/}).click();
+  await page.locator(".packet-practice > summary").click();
   const lab = page.locator("#networking");
   for (const [i, [title, , , keys]] of modules.entries()) {
     await expect(lab.locator("h3")).toHaveText(title);

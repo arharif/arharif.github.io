@@ -155,7 +155,7 @@ test("Practice copy, autosave, undo, draft invalidation and independent personal
 
 test("Guide stays local, opens a case and returns focus. Labs preserve decisions.",async({page,browserName})=>{
  await page.goto("/x1-academic/?desk=labs")
- await page.locator(".lab-list a").filter({hasText:"Decision Lab"}).click()
+ await page.locator(".lab-list a").filter({hasText:"DevSecOps Pipeline"}).click()
  const input=page.locator(".challenge select").first()
  await input.selectOption("1")
  await page.reload()
