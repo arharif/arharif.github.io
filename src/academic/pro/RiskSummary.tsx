@@ -155,7 +155,7 @@ export function RiskSummary() {
                 unassigned.
               </p>
             )}
-            <div className="line">
+            <div className="line" role="group" aria-label="Open risk counts">
               {groups.map((g) => (
                 <button
                   key={g}

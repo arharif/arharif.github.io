@@ -18,3 +18,16 @@ test("Every Boardroom matrix and escalation list reconciles to its saved registe
     await expect(page.locator(".council strong")).toHaveText(report.views.map((v:any)=>v.measure));
   }
 });
+
+test("Risk export includes exactly the selected open severity band", async ({page})=>{
+  await page.goto("/x1-academic/?standard=dora&mode=demo&case=practice-v4&desk=risks");
+  const panel=page.getByRole("region",{name:"Risk intelligence"});
+  const critical=panel.getByRole("button",{name:/^Critical ·/});
+  await critical.click();
+  const download=page.waitForEvent("download");
+  await panel.getByRole("button",{name:/selected exposures/}).click();
+  const selection=JSON.parse(await readFile(await(await download).path(),"utf8"));
+  expect(selection.records.length).toBeGreaterThan(0);
+  expect(selection.records.every((r:any)=>r.band==="Critical" && ["Open","In progress"].includes(r.status))).toEqual(true);
+  await expect(critical).toHaveText("Critical · "+selection.records.length);
+});
