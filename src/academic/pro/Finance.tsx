@@ -25,6 +25,7 @@ export function Finance({edit=false}:{edit?:boolean}){
  return <section className="panel funds" aria-label="Programme finance">
  <div className="line spread"><h2>{edit?"Strategic portfolio":"CFO · Funding decision"}</h2><small>{p.demo?"Fictional data":"Local records"} · {at}</small>
  <button onClick={()=>save("finance-"+p.framework,{name:p.name,framework:p.framework,demo:p.demo,at,programme:c??null,results:results??null,implementationHours:hours??null,initiative,actions:selected.map(a=>({id:a.id,...a.v}))})}>Export finance</button></div>
+ <p>{p.demo?"Illustrative budget and spending assumptions for this fictional case. ":""}Amounts cover the complete programme. Filters on actions do not allocate commitments or spend.</p>
  {c&&results?<><div className="v7-summary">
  <strong>{fmt(c.approved)} approved</strong><strong>{fmt(c.spent)} spent</strong>
  <strong>{fmt(c.committed)} committed</strong><strong>{fmt(results.remaining)} remaining</strong>
@@ -63,7 +64,7 @@ export function Finance({edit=false}:{edit?:boolean}){
  <button aria-pressed={!initiative} onClick={()=>filter("")}>All · {open.length}</button>
  {initiatives.map(i=><button key={i} onClick={()=>filter(i)} aria-pressed={initiative===i}>{i} · {open.filter(a=>(a.v.initiative||"Needs assignment")===i).length}</button>)}</nav>
  <p>Requested investment is separate from the approved programme totals. The filter applies to the list below.</p>
- <div className="register-scroll"><table><caption>Open requests · {selected.length}</caption><thead><tr>{["Project","Owner","Investment","Intended benefit","Due"].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{selected.map(({id,v})=><tr key={id}><th><a className="external" href={link("assess",id)}>{v.deliveryProject||id}</a></th><td>{v.owner||"Unassigned"}</td><td>{v.investment||"Unknown"}</td><td>{v.benefit||"Unspecified"}</td><td>{v.due||"Pending"}</td></tr>)}</tbody></table></div>
+ {selected.length===0 ? <p>No open funding requests in this selection.</p> : <div className="register-scroll" role="region" aria-label="Open funding requests" tabIndex={0}><table><caption>Open requests · {selected.length}</caption><thead><tr>{["Project","Owner","Investment","Intended benefit","Due"].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{selected.map(({id,v})=><tr key={id}><th><a className="external" href={link("assess",id)}>{v.deliveryProject||id}</a></th><td>{v.owner||"Unassigned"}</td><td>{v.investment||"Unknown"}</td><td>{v.benefit||"Unspecified"}</td><td>{v.due||"Pending"}</td></tr>)}</tbody></table></div>}
  <a className="external" href={link("roadmap")}>Review allocations and schedule →</a></>}
  </section>
 }

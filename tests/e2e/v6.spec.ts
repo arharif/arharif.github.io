@@ -51,10 +51,10 @@ for(const [index,f] of frameworkIds.entries()) test("V6 evidence, risk and leade
   const path=(d:string)=>"/x1-academic/?desk="+d+"&standard="+f+"&mode=demo&case=practice-v4";
   const fits=async()=>expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   await page.goto(path("board"));
-  await page.getByRole("button",{name:"CISO analysis"}).click();
+  await page.locator(".board-assurance summary").first().click();
   await expect(page.getByText("Test exceptions and evidence gaps")).toBeVisible();
   await fits();
-  await page.getByRole("button",{name:"CEO brief"}).click();
+  await expect(page.locator(".council a")).toHaveCount(5);
   await expect(page.locator(".brief-priorities")).toBeVisible();
   const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)!),"x1-academic-console-v1-"+f+":case-copy-v4-demo");
   expect(saved.framework).toEqual(f);

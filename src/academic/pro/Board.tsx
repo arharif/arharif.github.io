@@ -12,7 +12,7 @@ import { resources } from "../console/project";
 
 import { residualScore } from "../workspace/risk";
 import { today } from "../studio/model";
-import { Title, useDesk, Field } from "./shared";
+import { save, Title, useDesk, Field } from "./shared";
 import "./academy.css";
 const challenges = [
   [
@@ -59,7 +59,8 @@ export default function Board() {
     .filter((r) => isOpenRisk(r))
     .sort((a, b) => residualScore(b) - residualScore(a));
   const report = intelligence(p);
-  const [role,setRole]=useState("CEO"); const technical=role==="CISO";
+
+  const [assuranceOpen,showAssurance]=useState(false);
   const [domain,select]=useState("");
   const [i, pick] = useState(0),
     [owner, O] = useState(pro.owner),
@@ -108,7 +109,24 @@ export default function Board() {
           : "Next risk review · ") + reviewDate
       : "Review unscheduled",
   ];
+  const money=p.programmeFinance
+  const currency=(n:number)=>money?.currency+" "+n.toLocaleString("en-GB",{maximumFractionDigits:2})
+  const assets=(p.assets??[]).filter(a=>a.scope==="In scope")
+  const dependencies=assets.filter(a=>a.dependency.trim())
+  const aiFramework=f==="nist-ai-rmf"||f==="eu-ai-act"
+  const ai=(s:string)=>/\b(ai|agentic|llm|machine learning|model evaluation|autonomous agents?)\b/i.test(s)
+  const aiRows=report.rows.filter(r=>!["Not Applicable","Excluded"].includes(r.state)&&(aiFramework||ai(r.title+" "+(r.v.test||""))))
+  const evaluated=aiRows.filter(r=>r.tested)
+  const aiRisks=risks.filter(r=>aiFramework||ai(r.asset+" "+r.threat))
+  const views=[
+    {role:"CEO",measure:report.actions.length?report.open+" open actions":"No actions recorded",detail:t.unknown+" unresolved scope decisions · "+decisions[f][0],desk:"roadmap",value:report.open,total:report.actions.length},
+    {role:"CISO",measure:risks.length?escalation.length+" of "+risks.length+" escalated":"No open risks recorded",detail:report.supported+" of "+t.assessed+" assessed with evidence support · threshold "+pro.threshold+"/25",desk:"risks",value:escalation.length,total:risks.length},
+    {role:"CFO",measure:money?currency(money.forecast)+" forecast":"Forecast unavailable",detail:money?currency(money.spent)+" spent · "+currency(money.committed)+" committed · "+currency(money.approved)+" approved":"Set the programme budget in Roadmap.",desk:"roadmap",value:money?.forecast??0,total:money?Math.max(money.approved,money.forecast):0},
+    {role:"CTO",measure:assets.length?dependencies.length+" of "+assets.length+" mapped":"No confirmed assets",detail:"Assets with a recorded dependency · "+assets.filter(a=>a.criticality==="High").length+" high criticality. Review resilience evidence.",desk:"scope",value:dependencies.length,total:assets.length},
+    {role:"Chief AI Officer",measure:aiRows.length?evaluated.length+" of "+aiRows.length+" tested":"No AI tests identified",detail:aiRows.length||aiRisks.length?aiRisks.length+" open AI-related risks. Review model evaluations and agent oversight. "+(aiFramework?"AI framework scope.":"Based on explicit AI terms only."):"AI governance scope has not been established.",desk:aiRows.length?"assess":"scope",value:evaluated.length,total:aiRows.length}
+  ]
   const data = {
+    views,
     priorities,
     name: p.name,
     framework: report.heading,
@@ -180,24 +198,17 @@ export default function Board() {
           PowerPoint brief
         </button>
       </Title>
-      <nav className="line board-mode" aria-label="Boardroom perspective">
-        <button aria-pressed={role==="CEO"} onClick={()=>setRole("CEO")}>CEO brief</button>
-        <button aria-pressed={technical} onClick={()=>setRole("CISO")}>CISO analysis</button>
-        <button aria-pressed={role==="CFO"} onClick={()=>setRole("CFO")}>CFO finance</button>
-      </nav>
-      {role==="CFO"? <Finance/> : <>
-      {technical ? <>
-        <Perspective data={report} domain={domain} select={select}/>
-        <section className="panel">
-          <h2>Test exceptions and evidence gaps</h2>
-          <p>{domain || "All domains"} · select a reference to examine its working papers. Dashboard filters below are separate.</p>
-          <div className="register-scroll" tabIndex={0} role="region" aria-label="Test exceptions and evidence gaps">
-            <table><thead><tr>{["Reference","Finding","Support","Response"].map(x=><th key={x} scope="col">{x}</th>)}</tr></thead>
-            <tbody>{report.rows.filter(r=>(!domain||r.group===domain)&&!["Excluded","Not Applicable"].includes(r.state)&&(r.gap||!r.tested||r.support!=="Recorded evidence support")).map(r=>
-              <tr key={r.id}><th scope="row"><a className="external" href={link("assess",r.id)}>{r.id}</a></th><td>{r.state}</td><td>{r.support}</td><td>{r.v.action||"Investigate"}</td></tr>)}</tbody></table>
-          </div>
-        </section>
-      </> : <>
+      <section aria-label="Executive perspectives" className="council">
+        {views.map(({role,measure,detail,desk,value,total})=>
+          <a key={role} href={link(desk)}>
+            <small>{role}</small><strong>{measure}</strong>
+            {total>0&&<progress aria-label={role+" · "+measure} max={total} value={value}/>}
+            <span>{detail}</span>
+          </a>)}
+      </section>
+      <div className="line spread"><p>{p.demo?"Fictional scenario":"Workspace"} · {referenceDay(p)} · All five views use the complete workspace. Filters below apply within their panels.</p>
+       <button onClick={()=>save("boardroom",{framework:f,asOf:referenceDay(p),fictional:p.demo,views,priorities,finance:p.programmeFinance})}>Export five perspectives</button>
+      </div>
       <section className="brief-priorities" aria-label="Decision required">
         <div>
           <small>
@@ -244,7 +255,22 @@ export default function Board() {
             <span>{a.v.owner||"Assign owner"} · {a.v.due||"Set review date"}</span>
             <span>{a.v.investment ? "Proposed investment · "+a.v.investment+" entered units":"Investment unspecified"}</span>
           </a>)}</div>
-      </section></>}
+      </section>
+      <Finance/>
+      <details className="board-assurance" onToggle={e=>showAssurance(e.currentTarget.open)}><summary>Assurance by domain · tests and exceptions</summary>
+        {assuranceOpen && <>
+        <Perspective data={report} domain={domain} select={select}/>
+        <section className="panel">
+          <h2>Test exceptions and evidence gaps</h2>
+          <p>{domain || "All domains"} · select a reference to examine its working papers. Dashboard filters below are separate.</p>
+          <div className="register-scroll" tabIndex={0} role="region" aria-label="Test exceptions and evidence gaps">
+            <table><thead><tr>{["Reference","Finding","Support","Response"].map(x=><th key={x} scope="col">{x}</th>)}</tr></thead>
+            <tbody>{report.rows.filter(r=>(!domain||r.group===domain)&&!["Excluded","Not Applicable"].includes(r.state)&&(r.gap||!r.tested||r.support!=="Recorded evidence support")).map(r=>
+              <tr key={r.id}><th scope="row"><a className="external" href={link("assess",r.id)}>{r.id}</a></th><td>{r.state}</td><td>{r.support}</td><td>{r.v.action||"Investigate"}</td></tr>)}</tbody></table>
+          </div>
+        </section>
+        </>}
+      </details>
       <Intelligence data={report} />
       <div className="grid wide">
         <section className="panel">
@@ -535,7 +561,6 @@ export default function Board() {
           </details>
         ))}
       </section>}
-      </>}
       <p role="status">{message}</p>
     </div>
   );

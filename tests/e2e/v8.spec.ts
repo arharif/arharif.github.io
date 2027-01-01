@@ -1,7 +1,7 @@
 import {test,expect} from "@playwright/test"
 import {frameworkIds} from "../../src/academic/console/editions"
 test.use({reducedMotion:"reduce"})
-for(const [index,id] of frameworkIds.entries())test("Portfolio to three board perspectives · "+id,async({page})=>{
+for(const [index,id] of frameworkIds.entries())test("Portfolio to five board perspectives · "+id,async({page})=>{
  await page.setViewportSize({width:[360,768,1440][index%3],height:900})
  const base="/x1-academic/?standard="+id+"&case=practice-v4&mode=demo&desk="
  await page.goto(base+"roadmap")
@@ -17,12 +17,13 @@ for(const [index,id] of frameworkIds.entries())test("Portfolio to three board pe
  await page.reload()
  await expect(funds).toContainText("3,210,000 approved")
  await page.goto(base+"board")
- for(const name of ["CEO brief","CISO analysis","CFO finance"]){
-  const button=page.getByRole("button",{name,exact:true})
-  await button.click()
-  await expect(button).toHaveAttribute("aria-pressed","true")
-  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
+ await expect(page.locator(".council small")).toHaveText(["CEO","CISO","CFO","CTO","Chief AI Officer"])
+ for(const a of await page.locator(".council a").all()){
+  await expect(a).toBeVisible()
+  await expect(a).toHaveAttribute("href",/desk=(scope|assess|risks|roadmap)/)
  }
+ await expect(page.locator(".council")).toContainText("3,210,000 approved")
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()
  await expect(funds).toContainText("3,210,000 approved")
  await funds.locator("nav button").nth(1).click()
  await expect(funds.locator("tbody tr").first()).toBeVisible()

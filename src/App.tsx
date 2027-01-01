@@ -236,6 +236,7 @@ export default function App() {
   const lab = labAliases[path] || (academic && ["network","basics","twins","crisis","threat-model","oversight"].includes(desk) ? desk : "");
   if (lab) return <Navigate replace to={"/x1-academic/?desk=labs&item="+lab}/>;
   const legacyViews:Record<string,string> = {
+    ceo:"board",ciso:"board",cfo:"board",cto:"board",caio:"board",boardroom:"board",
     standards:"learn", assess:"assess","knowledge-graph":"learn",simulate:"risks",
     "risk-register":"risks",report:"board","simulate/privacy":"scope",implement:"plan",
     "implement-plan":"plan","assess-simulate":"assess",learning:"frameworks",resources:"resources"
@@ -251,6 +252,7 @@ export default function App() {
   }
   const professional = path === "/x1-academic";
   const aliases:Record<string,string> = {
+    ceo:"board",ciso:"board",cfo:"board",cto:"board",caio:"board","executive-learning":"learn","executive-overview":"learn",
     academy:"learn",executive:"board", "tool-guide":"learn", "tool-executive":"board", "tool-brief":"board",
     "tool-bench":"assess","tool-scope":"scope","tool-evidence":"evidence","tool-matrix":"risks","tool-risk":"risks",
     "tool-planner":"plan","tool-atlas":"learn", "tool-cases":"learn", ratings:"assess", maturity:"board", monitor:"board",
