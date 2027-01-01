@@ -25,6 +25,9 @@ export function evidenceSlices(asOf:string):Slice[] {
     {label:"Pending review",includes:r=>referenced(r)&&r.v.review!=="Reviewed"},
     {label:"Review recorded",includes:r=>referenced(r)&&r.v.review==="Reviewed"},
     {label:"Expired",includes:r=>referenced(r)&&!!r.v.expires&&r.v.expires<asOf},
+    {label:"Expiry unknown",includes:r=>referenced(r)&&!r.v.expires},
+    {label:"Expires within 30 days",includes:r=>referenced(r)&&!!r.v.expires&&r.v.expires>=asOf&&Date.parse(r.v.expires)-Date.parse(asOf)<=30*86400000},
+    {label:"Reference without support",includes:r=>referenced(r)&&r.support!=="Recorded evidence support"},
     {label:"Recorded support",includes:r=>r.support==="Recorded evidence support"}
   ];
 }

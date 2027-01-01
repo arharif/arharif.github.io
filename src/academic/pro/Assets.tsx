@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDesk } from "./shared";
+import { save, useDesk } from "./shared";
 import { intelligence } from "./intelligence";
 import type { Asset } from "./engagement";
 export function Assets() {
@@ -63,7 +63,17 @@ export function Assets() {
         Use sanitised names. Changes return affected findings to draft.
         Exclusions need a reason and a supporting reference.
       </p>
+      <nav className="scope-counts" aria-label="Scope decisions">
+        {["In scope","Out of scope","To confirm"].map(state=>{
+          const records=rows.filter(a=>a.scope===state);
+          return <button key={state} aria-pressed={filter===state} onClick={()=>F(filter===state?"":state)}>
+            {state} · {records.length} / {rows.length}
+            {rows.length>0 && <progress aria-hidden value={records.length} max={rows.length}/>}
+          </button>
+        })}
+      </nav>
       <div className="line">
+        <button onClick={()=>save("scope-selection",{framework:p.framework,fictional:p.demo,filter,records:visible})}>Export {visible.length} scope assets</button>
         <label>
           Filter assets
           <select value={filter} onChange={(e) => F(e.target.value)}>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDesk } from "./shared";
+import { save, useDesk } from "./shared";
 import { intelligence } from "./intelligence";
 import { referenceDay } from "./referenceDay";
 import {
@@ -57,6 +57,8 @@ export function RiskSummary() {
               ? links.get(r)?.[0]?.group
               : band(residualScore(r))) || "Unassigned";
   const groups = Array.from(new Set(open.map(dimension)));
+  const selected = open.filter(r=>!key || dimension(r)===key);
+  const above = selected.filter(r=>residualScore(r)>=pro.threshold);
   let angle = 0;
   const bands = ["Critical", "High", "Medium", "Low"];
   const arcs = bands.map((b, i) => {
@@ -153,7 +155,7 @@ export function RiskSummary() {
                 unassigned.
               </p>
             )}
-            <div className="line">
+            <div className="line" role="group" aria-label="Open risk counts">
               {groups.map((g) => (
                 <button
                   key={g}
@@ -171,9 +173,14 @@ export function RiskSummary() {
         <summary>
           Priorities by residual score · {key || "All open risks"}
         </summary>
-        {open
-          .filter((r) => !key || dimension(r) === key)
-          .map((r) => (
+        <div className="line spread">
+          <p>{above.length} of {selected.length} selected risks at or above {pro.threshold}/25.</p>
+          <button onClick={()=>save("residual-selection",{
+            framework:p.framework,fictional:p.demo,asOf:now,by,key,threshold:pro.threshold,
+            records:selected.map(r=>({...r,score:residualScore(r),band:band(residualScore(r)),linkedFindings:links.get(r)?.map(x=>x.id)}))
+          })}>Export {selected.length} selected exposures</button>
+        </div>
+        {selected.map((r) => (
             <div key={r.id} className="entry">
               <a className="external" href={link("risks", r.id)}>
                 {residualScore(r)} / 25 · {r.threat} · {r.owner || "Unassigned"}

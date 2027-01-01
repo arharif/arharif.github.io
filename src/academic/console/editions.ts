@@ -53,7 +53,7 @@ export const editions = {
     application: "Published 26 January 2023. Organisations can adapt the Core to AI lifecycle roles, context and risk tolerance. NIST is revising 1.0. The final 1.0 edition and the separate optional Playbook guide this workspace.",
     scenario: "A merchant fraud model makes recommendations to payment teams. Treat its operating envelope like an agreement about what the system can do, in which conditions, and when an operator should take control.",
     sources: [
-      ["NIST AI 100-1 · AI RMF 1.0", "https://doi.org/10.6028/NIST.AI.100-1"],
+      ["NIST AI 100-1 · AI RMF 1.0", "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf"],
       ["Official Core · Tables 1–4", "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"],
       ["NIST Playbook · suggested actions", "https://airc.nist.gov/airmf-resources/playbook/"],
     ],
