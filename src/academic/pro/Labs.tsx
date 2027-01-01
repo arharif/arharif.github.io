@@ -154,7 +154,7 @@ export function Labs() {
     </>
   );
 }
-const points = [
+const compact = [
   [16, 16],
   [50, 16],
   [84, 16],
@@ -165,8 +165,20 @@ const points = [
   [50, 84],
   [84, 84],
 ];
+const layouts = {
+  agent: [[14,16],[50,14],[86,16],[14,50],[50,50],[86,50],[14,84],[50,86],[86,84]],
+  model: [[14,14],[50,21],[86,14],[14,50],[50,54],[86,50],[14,86],[50,81],[86,86]],
+  network: [[14,14],[50,14],[86,14],[14,48],[50,53],[86,48],[14,83],[50,86],[86,83]],
+  pipeline: [[14,14],[50,14],[86,14],[14,50],[50,50],[86,50],[14,86],[50,86],[86,86]],
+};
+const missions = {
+  agent:"An invoice contains an untrusted instruction. Keep the agent within its mandate and demonstrate how to revoke access.",
+  model:"A candidate model performs unevenly across cohorts. Check its release criteria and return traffic to the stable model after an incident.",
+  network:"A guest endpoint raised an alert. Contain it while keeping the staff portal available.",
+  pipeline:"Release 42 has reached the canary environment. Verify the artifact and demonstrate a controlled rollback.",
+};
 function Simulation({ id }: { id: RoomId }) {
-  const model = models[id],
+  const points = layouts[id], model = models[id],
     name = labs.find((l) => l.id === id)!.name;
   const steps =
     id === "model"
@@ -307,6 +319,12 @@ function Simulation({ id }: { id: RoomId }) {
         <header>
           <small>Local simulation · no live connections</small>
           <h2>{name}</h2>
+          <p>{missions[id]}</p>
+          <ol className="mission-stages">
+            {model.steps.map(([label], i)=><li key={label} aria-current={stage===i && passed<4?"step":undefined}>
+              {i<passed?"✓ ":""}{label}
+            </li>)}
+          </ol>
           <div className="line spread">
             <strong>{passed} / 4 validated</strong>
             <progress aria-label="Validated steps" value={passed} max={4} />
@@ -337,10 +355,11 @@ function Simulation({ id }: { id: RoomId }) {
           <div>
             <div
               className="lab-diagram"
+              data-lab={id}
               role="group"
               aria-label="Connected components"
             >
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              {[points,compact].map((points,n)=><svg key={n} className={n?"compact":"expanded"} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
                 {model.edges.map(([i, j]) => (
                   <line
                     key={i + "-" + j}
@@ -349,16 +368,18 @@ function Simulation({ id }: { id: RoomId }) {
                     y1={points[i][1]}
                     y2={points[j][1]}
                     data-active={!!values[i] && !!values[j]}
+                    data-selected={i===selected || j===selected}
                     vectorEffect="non-scaling-stroke"
                   />
                 ))}
-              </svg>
+              </svg>)}
               {model.nodes.map(([title], i) => {
                 const Icon = icons[id][i],
                   done = steps.slice(0, passed).flat().includes(i);
                 return (
                   <button
                     key={i}
+                    style={{left:points[i][0]+"%", top:points[i][1]+"%"}}
                     aria-pressed={i === selected}
                     data-task={targets.includes(i)}
                     onClick={() => pick(i)}
@@ -463,13 +484,18 @@ function Simulation({ id }: { id: RoomId }) {
         <div className="sim-events">
           <h3>Simulated telemetry</h3>
           {run.events.map((event, i) => (
-            <p key={i}>{event}</p>
+            <p key={i}><b>{String(i+1).padStart(2,"0")} · </b>{event}</p>
           ))}
         </div>
+        {passed===4 && <section className="panel"><h3>Mission debrief</h3>
+          <p>{run.events.join(". ")}.</p>
+          <p>All four stages passed for {load} simulated batches. Change a setting to test a different outcome. The incident response must then be verified again.</p>
+          <button onClick={()=>save(id+"-debrief",{simulation:id,load,steps:model.steps.map(([label])=>label),configuration:model.nodes.map(([label,...options],i)=>[label,options[values[i]]]),drill:s.drill,results:run.events,log})}>Export simulation record</button>
+        </section>}
         <details>
           <summary>Event log · {log.length} recent changes and tests</summary>
           {log.map((event, i) => (
-            <p key={i}>{event}</p>
+            <p key={i}><b>{String(i+1).padStart(2,"0")} · </b>{event}</p>
           ))}
         </details>
       </section>

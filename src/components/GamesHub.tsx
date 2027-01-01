@@ -8,7 +8,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { Link, useSearchParams, useNavigate } from "react-router-dom";
+import { Navigate, Link, useSearchParams, useNavigate } from "react-router-dom";
 import {
   Heart,
   Play,
@@ -685,6 +685,7 @@ export function GamesHub() {
   );
   if (shelf === "Recently played" || shelf === "My Library")
     visible.sort((a, b) => recentTime(b) - recentTime(a));
+  if (query.get("game") === "world-campaign") return <Navigate replace to="/world-tour/" />;
   const filtered = Boolean(search || duo || shelf || category !== "All");
   return (
     <section className="x1-arcade pv" aria-label="X1 Arcade Playverse">

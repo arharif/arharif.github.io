@@ -596,6 +596,8 @@ export function decode(id: RoomId, raw: string): Session {
     s.drill.traffic < 0 ||
     s.drill.traffic > 100 ||
     s.drill.traffic % 5 !== 0 ||
+    (s.drill.third && !resolved(id,s.drill)) ||
+    (id==="pipeline" && s.drill.second && (!s.drill.first || s.drill.traffic!==0)) ||
     (s.passed === 4 && !resolved(id, s.drill)) ||
     s.version !== 1 ||
     !Array.isArray(s.values) ||

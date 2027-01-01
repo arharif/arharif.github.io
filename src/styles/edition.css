@@ -218,3 +218,15 @@
 .article-reader .article-prose :is(p,li){text-wrap:pretty}
 .article-reader .article-prose a{color:var(--x1-accent);text-underline-offset:.18em;text-decoration:underline}
 .article-reader .article-prose blockquote{border-inline-start:3px solid var(--x1-accent);padding-inline:1.4em;margin-inline:0}
+
+:root[data-arcade][data-lounge=summer] .uni-nav{
+ --x1-bg:#102b46;--x1-surface:#163856;--x1-accent:#71f0d6;--x1-text:#fff7e9;
+ border-bottom:2px solid #ffac76;background:linear-gradient(105deg,#102b46,#10455a)!important
+}
+:root[data-arcade] .uni-nav :is(a,button):is(:hover,:focus-visible,[aria-current=page]){color:var(--x1-accent)!important;outline-color:currentColor}
+:root[data-arcade] .arcade-appearance option{background:var(--x1-bg);color:var(--x1-text)}
+.editorial-shelves button small{display:block;margin-top:.45rem;font-size:.88rem;line-height:1.45;font-weight:400;color:inherit}
+.editorial-shelves button strong{font-size:clamp(1rem,2vw,1.25rem)}
+.insights .editorial-shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem}
+.insights .editorial-shelves button{min-height:88px;text-align:left;padding:1rem;border:1px solid var(--x1-border);border-radius:.8rem;color:var(--x1-text);background:var(--x1-surface)}
+.insights .editorial-shelves button:is(:hover,[aria-pressed=true]){border-color:var(--x1-accent);box-shadow:inset 4px 0 0 var(--x1-accent)}

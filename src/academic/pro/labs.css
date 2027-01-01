@@ -132,3 +132,26 @@
 .simulator .drill table{min-width:0;width:100%;font-size:13px;table-layout:fixed}
 .simulator .drill :is(th,td){padding:4px;white-space:normal;overflow-wrap:anywhere}
 .simulator .drill button{min-height:44px;white-space:normal}
+
+.simulator .mission-stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:1rem;padding:0;list-style-position:inside;font-size:.88rem}
+.mission-stages li{border-top:2px solid var(--x1-fine-line);padding-block:.7rem}
+.mission-stages [aria-current]{border-color:var(--x1-accent);font-weight:700}
+.simulator .scenario-space>div:first-child{container-type:inline-size;min-width:0}
+.lab-diagram .expanded{display:none}
+.lab-diagram line[data-selected=true]{stroke-width:2.5;stroke:var(--x1-accent)}
+.lab-diagram[data-lab=network] line[data-active=true]{stroke-dasharray:9 4;animation:labflow 1.5s linear infinite}
+@keyframes labflow{to{stroke-dashoffset:-26}}
+@media(prefers-reduced-motion:reduce){.lab-diagram line{animation:none!important}}
+.xpro .lab-diagram[data-lab=agent] button:is(:nth-of-type(4),:nth-of-type(7)){border-radius:50%}
+.xpro .lab-diagram[data-lab=model] button:is(:first-of-type,:last-of-type){border-radius:50% / 18%}
+.xpro .lab-diagram[data-lab=network] button:nth-of-type(-n+3){border-radius:2rem}
+.xpro .lab-diagram[data-lab=pipeline] button{border-radius:3px 20px 20px 3px}
+@container (min-width:470px){
+ .xpro .lab-diagram{height:30rem;padding:0;display:block}
+ .lab-diagram .compact{display:none}
+ .lab-diagram .expanded{display:block}
+ .xpro .lab-diagram button{position:absolute;transform:translate(-50%,-50%);width:25%;max-width:155px;min-height:7rem}
+ .lab-diagram[data-lab=agent]{background:radial-gradient(ellipse at center,var(--x1-surface) 0 38%,var(--x1-fine-line) 38% 38.4%,var(--x1-bg) 38.5%)}
+ .lab-diagram[data-lab=network]{background:linear-gradient(var(--x1-bg) 32%,var(--x1-fine-line) 32% 32.4%,var(--x1-surface) 32.5% 68%,var(--x1-fine-line) 68% 68.4%,var(--x1-bg) 68.5%)}
+}
+@container (max-width:469.99px){.xpro .lab-diagram button{left:auto!important;top:auto!important}}
