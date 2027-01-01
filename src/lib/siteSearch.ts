@@ -38,7 +38,7 @@ const tools: Result[] = [
 ];
 
 const games: Result[] = catalog.map((game) => ({
-  id: game.key, title: game.title, path: "/games?game=" + game.key, description: game.game?.objective || game.category, keywords: ["game", "play"],
+  id: game.key, title: game.title, path: game.key === "world-campaign" ? "/world-tour/" : "/games?game=" + game.key, description: game.game?.objective || game.category, keywords: ["game", "play"],
 }));
 
 type Published = { limited?: boolean; topics: Result[]; articles: Result[] };
