@@ -721,7 +721,15 @@ export function GamesHub() {
         </nav>
       </ArcadeToolbar>
       <header className="world-feature">
-        <img src={campaign.cover} fetchPriority="high" alt="An explorer looks out over five connected worlds." />
+        <img
+          width={1672}
+          height={941}
+          sizes="(max-width: 720px) 94vw, 45vw"
+          srcSet={`/art/arcade/playverse/world-campaign-512.webp 512w, /art/arcade/playverse/world-campaign-960.webp 960w, ${campaign.cover} 1672w`}
+          src="/art/arcade/playverse/world-campaign-512.webp"
+          fetchPriority="high"
+          alt="An explorer looks out over five connected worlds."
+        />
         <div>
           <strong>World · Featured campaign</strong>
           <h1>{campaign.name}</h1>
@@ -809,7 +817,7 @@ export function GamesHub() {
             return (
               <article key={c.key} className="arcade-game-card pv-card">
                 <img
-                  src={c.cover}
+                  src={c.key==="world-campaign"?"/art/arcade/playverse/world-campaign-512.webp":c.cover}
                   alt=""
                   loading={i < 4 ? "eager" : "lazy"}
                   width="544"

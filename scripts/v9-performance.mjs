@@ -6,6 +6,10 @@ const server = remote
   ? null
   : spawn(process.execPath, ["scripts/serve-pages.mjs"]);
 const browser = await chromium.launch({
+  proxy:
+    remote && process.env.HTTPS_PROXY
+      ? { server: process.env.HTTPS_PROXY }
+      : undefined,
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
   args: ["--no-sandbox"],
 });
@@ -82,6 +86,11 @@ try {
           path,
           width,
           inputs,
+          ttfbMs: await page.evaluate(() =>
+            Math.round(
+              performance.getEntriesByType("navigation")[0].responseStart,
+            ),
+          ),
           lcpMs: lcp === null ? null : Math.round(lcp),
           cls: +cls.toFixed(4),
           slowestInteractionMs: events.length

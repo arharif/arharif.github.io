@@ -268,7 +268,9 @@ const publicRouteAssets = {
   "/games": {
     entry: "src/components/GamesHub.tsx",
     links: [
-      '<link rel="preload" as="image" href="/art/arcade/playverse/world-campaign.webp" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/scenes/Arcade_Retro_Sunset-small.webp" media="(max-width: 700px)" fetchpriority="high">',
+      '<link rel="preload" as="image" href="/art/scenes/Arcade_Retro_Sunset.webp" media="(width > 700px)" fetchpriority="high">',
+      '<link rel="preload" as="image" imagesrcset="/art/arcade/playverse/world-campaign-512.webp 512w, /art/arcade/playverse/world-campaign-960.webp 960w, /art/arcade/playverse/world-campaign.webp 1672w" imagesizes="(max-width: 720px) 94vw, 45vw" fetchpriority="high">',
     ],
   },
   "/about-x1": { entry: "src/pages/AboutX1Page.tsx", links: [headlineFont] },

@@ -68,3 +68,11 @@ Run `X1_PAGES_GZIP=1 node scripts/v9-performance.mjs` after building with port 4
 | Arcade | 1440 | 312 | 0 | 24 |
 
 The initial desktop Arcade sample reached 208 ms. Isolating the settings component and avoiding a relayout of the full catalogue reduced that sample to 24 ms. Run the script with `--production` to sample the published build separately.
+
+### Integrated regression and production sampling
+
+The integrated candidate before the campaign size change passed 409 Chromium and 724 Firefox and WebKit cases. The suite skipped 136 browser or fixture-specific cases. A separate synthetic sign-in build passed all 14 Chromium owner tests. The nine-theme scan returned zero reported violations and zero horizontal overflow on 126 desktop visits. Some classifications, including contrast and ARIA attributes, require manual review. Run scripts/v9-route-audit.mjs against scripts/serve-pages.mjs for machine-readable results.
+
+The four incident exercises now require queue containment and revocation, cohort comparison and restoration, bidirectional policy checks for service reachability, and a monitored rollback respectively. Each exercise tests a blocked action, checkpoint reload, successful resolution and revocation of success after configuration changes.
+
+An eight-visit public sample on R1 through the test network proxy measured 1,804–3,892 ms LCP and 0–0.0179 CLS. Mobile Home and both Arcade sizes exceeded 2,500 ms. These samples include proxy latency. The responsive campaign change supplies 512 and 960 px variants while retaining the original for larger screens. An initial WebKit run downloaded both the 512 and 1672 px assets. After fixing the fallback all nine final-route cases passed across the three engines, including the assertion that a 390 px DPR 1 phone fetched just the 56,004 byte variant. The revised local eight-visit run measured 76–276 ms LCP, zero CLS and at most 48 ms reported interaction duration. The public build needs a fresh measurement after deployment.

@@ -75,3 +75,30 @@ test("All eleven lessons are indexable and private demos stay out of search", as
     /noindex/,
   );
 });
+
+test("Mobile World feature loads a single responsive campaign cover", async ({
+  browser,
+  baseURL,
+}) => {
+  const page = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+  });
+  const covers = new Set<string>();
+  page.on("request", (r) => {
+    if (r.url().includes("/world-campaign"))
+      covers.add(new URL(r.url()).pathname);
+  });
+  await page.goto("/games/");
+  const hero = page.locator(".world-feature img");
+  await expect(hero).toBeVisible();
+  await hero.evaluate((image: HTMLImageElement) => image.decode());
+  expect(
+    await hero.evaluate((image: HTMLImageElement) => image.currentSrc),
+  ).toContain("world-campaign-512.webp");
+  expect([...covers]).toEqual([
+    "/art/arcade/playverse/world-campaign-512.webp",
+  ]);
+  await page.close();
+});
