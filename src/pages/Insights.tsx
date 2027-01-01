@@ -185,7 +185,7 @@ export default function Insights() {
           {["Professional & Research","Ideas & Culture"].map((label,i)=>{
             const value = i ? "culture":"research";
             const description=i?"History, philosophy and creative work":"Cybersecurity, technology and practice";
-            return <button key={value} aria-pressed={collection===value} onClick={()=>setFilter("collection",collection===value?"":value)} aria-label={label}><strong>{label}</strong><small>{description}</small></button>
+            return <button key={value} aria-pressed={collection===value} onClick={()=>setFilter("collection",collection===value?"":value)}><strong>{label}</strong><small>{description}</small></button>
           })}
         </div>
         <div className="cosmic-filters" role="group" aria-label="Article categories">
