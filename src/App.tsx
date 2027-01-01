@@ -239,7 +239,8 @@ export default function App() {
     return <Navigate replace to={"/x1-academic/?"+query}/>;
   }
   const legacyLab=labAliases[path] || (academic ? (desk==="labs" ? query.get("item")||"" : desk) : "");
-  const lab=labDestination(legacyLab);
+  // Only the nested lab item denotes the old executive simulation.
+  const lab=academic && desk==="executive" ? undefined : labDestination(legacyLab);
   if(lab && (desk!=="labs" || legacyLab!==lab || !academic)){
     query.set("desk","labs");
     query.set("item",lab);

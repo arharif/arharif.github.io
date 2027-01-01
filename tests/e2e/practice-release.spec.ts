@@ -19,10 +19,17 @@ for (const width of [360, 768, 1440])
         "/insights-innovation/",
       ]) {
         await page.goto(route.startsWith("/") ? route : desk + route);
-        await page
-          .locator(route.startsWith("/") ? ".editorial-lead" : "main h1")
-          .first()
-          .waitFor();
+        const settled: Record<string,string> = {
+          home: ".xpro .front-doors",
+          labs: ".xpro .flagship",
+          frameworks: ".xpro .framework",
+          executive: ".xpro .council",
+          crisis: ".xpro .simulator",
+          "/insights-innovation/": ".insights .editorial-lead",
+        };
+        await page.locator(settled[route]).first().waitFor();
+        if (route === "executive") await expect(page).toHaveURL(/desk=board/);
+        if (route === "crisis") await expect(page).toHaveURL(/item=network/);
         await page.evaluate(() => document.fonts.ready);
         expect(
           await page.evaluate(() => document.documentElement.scrollWidth),
