@@ -82,7 +82,7 @@ export function useDesk() {
     }));
   const slot=new URLSearchParams(search).get("engagement");
   const variant=new URLSearchParams(search).get("case");
-  const suffix=p.demo&&["completed-v4","practice-v4"].includes(variant||"")?"&case="+variant:slot&&/^[0-9a-f-]{36}$/.test(slot)&&!p.demo?"&engagement="+slot:"";
+  const suffix=p.demo&&["completed-v4","practice-v4","practice-v10","preview-v10"].includes(variant||"")?"&case="+variant:slot&&/^[0-9a-f-]{36}$/.test(slot)&&!p.demo?"&engagement="+slot:"";
   const link = (d: string, id = "", filter = "") =>
     url(d, f, p.demo, id, filter)+([ ...work,"learn","academy","executive","resources","search","labs","network","basics","twins","crisis"].includes(d)?suffix:"");
   const classic = (view: string) => {

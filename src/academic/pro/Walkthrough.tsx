@@ -56,15 +56,16 @@ function read(id: string): Progress | undefined {
 export function DemoActions({ f }: { f: Framework }) {
   let resume = "";
   try {
+    const upgraded = safeStorage.get(consoleProjectKey(f) + ":case-copy-v10-demo");
     const p = JSON.parse(
-      safeStorage.get(consoleProjectKey(f) + ":case-copy-v4-demo") || "null",
+      upgraded || safeStorage.get(consoleProjectKey(f) + ":case-copy-v4-demo") || "null",
     );
     const progress =
       p?.demo === true &&
       p.framework === f &&
       p.identity?.id &&
       read(p.identity.id);
-    if (progress) resume = demoUrl(f, stages[progress.stage]);
+    if (progress || upgraded) resume = demoUrl(f, progress ? stages[progress.stage] : "learn").replace("practice-v4", upgraded ? "practice-v10" : "practice-v4");
   } catch {
     /* Leave invalid records untouched for recovery. */
   }
@@ -75,7 +76,7 @@ export function DemoActions({ f }: { f: Framework }) {
   );
 }
 export function Walkthrough() {
-  const { p, f, desk, persistence } = useDesk(),
+  const { p, f, desk, persistence, link } = useDesk(),
     id = p.identity?.id || "",
     i = stages.indexOf(desk),
     navigate = useNavigate();
@@ -145,7 +146,7 @@ export function Walkthrough() {
       );
     warn("");
     set(next);
-    if (i !== stage) navigate(demoUrl(f, stages[stage]));
+    if (i !== stage) navigate(link(stages[stage]));
   }
   return (
     <section className="panel walk-v7" aria-label="Demo guide">

@@ -17,7 +17,9 @@ export default function Trust() {
         are separate from your own projects.
       </p>
       <p>Lesson progress and project records stay in this browser profile. Anyone sharing the profile may see them. Use sanitised examples and keep a backup before switching devices. Risk closure records a local decision. It does not establish an independent review.</p>
-      <h2>V5 practice and recovery</h2>
+      <h2>Browser storage and recovery</h2>
+      <p>Guest learning, bookmarks and game progress do not sync across devices. X1 does not encrypt browser-local workspaces. Never enter confidential evidence, passwords or personal records. Export backups before clearing this site’s storage in browser settings.</p>
+      <p>Publishing is restricted to approved accounts. Report unexpected access through the owner’s contact link on <a href="/about-x1">About Me</a>. Include the public route and time, and omit credentials and private content.</p>
       <p>Try demo opens a fictional, editable case. Its original observations and reviews are simulated. Back up local edits before resetting a case. Earlier guided work remains separate in Workspaces. Project tools can prepare a browser copy of the public Academic interface for offline use. Clearing site data removes local projects and saved progress. Keep a separate JSON backup.</p>
       <p>The assistant offers local navigation help. It cannot approve findings, authenticate evidence or publish. The publishing preflight checks access restrictions separately from real mailbox delivery.</p>
       <h2>How to read a result</h2>

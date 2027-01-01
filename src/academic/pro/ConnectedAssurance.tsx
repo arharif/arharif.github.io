@@ -25,7 +25,7 @@ function lookup(id: string, target: Framework, demo: boolean) {
       const source = frameworkIds.find(
         (f) =>
           f !== target &&
-          (demo && key === consoleProjectKey(f)+":case-copy-v4-demo" || key === consoleProjectKey(f) + (demo ? "-demo" : "-work") ||
+          (demo && [":case-copy-v4-demo",":case-copy-v10-demo"].some(suffix => key === consoleProjectKey(f)+suffix) || key === consoleProjectKey(f) + (demo ? "-demo" : "-work") ||
             (!demo &&
               key.startsWith(consoleProjectKey(f) + ":engagement:") &&
               key.endsWith("-work"))),

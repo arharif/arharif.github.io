@@ -49,7 +49,8 @@ export function ProjectProvider({
 }) {
   const id = new URLSearchParams(location.search).get("engagement");
   const named = id && /^[0-9a-f-]{36}$/.test(id) && !openDemo;
-  const key = consoleProjectKey(framework)+(practiceCopy ? ":case-copy-v4" : named ? ":engagement:"+id : "");
+  const upgraded = practiceCopy && new URLSearchParams(location.search).get("case") === "practice-v10";
+  const key = consoleProjectKey(framework)+(upgraded ? ":case-copy-v10" : practiceCopy ? ":case-copy-v4" : named ? ":engagement:"+id : "");
   const cache = useRef<Partial<Record<Mode, Project>>>({});
   const last = useRef<Partial<Record<Mode, string | null>>>({});
   function read(mode: Mode) {
@@ -157,7 +158,7 @@ export function ProjectProvider({
     }
   }, [openPersonal]);
   useEffect(() => {
-    if (snapshot||!openDemo) {
+    if (snapshot||initial.notice||!openDemo) {
       consumedDemoRequest.current = false;
     } else if (!consumedDemoRequest.current) {
       consumedDemoRequest.current = true;
@@ -166,13 +167,14 @@ export function ProjectProvider({
     }
   }, [openDemo]);
 
-  function confirm(message: string, apply: () => void) {
+  function confirm(message: string, apply: () => void, target?: Mode) {
+    if (snapshot) return notify("Read-only preview. Return to a saved case to make changes.");
     setPending({
       message,
       apply: () => {
         setPending(null);
         try {
-          const mode = current.current.demo ? "demo" : "work";
+          const mode = target ?? (current.current.demo ? "demo" : "work");
           checkpoint(key+"-"+mode,last.current[mode]??null);
           apply();
         } catch {
@@ -196,7 +198,7 @@ export function ProjectProvider({
       if (hasWork)
         confirm(
           "Replace the personal project for this standard with a blank assessment? Export it first to keep a copy.",
-          () => { commit(empty, "Blank project created."); after?.(); },
+          () => { commit(empty, "Blank project created."); after?.(); }, "work",
         );
       else {
         commit(empty, "Blank project ready.");
@@ -230,7 +232,7 @@ export function ProjectProvider({
           "” (" + preview(p) + ") into the " +
           (p.demo ? "fictional demo" : "personal project") +
           " slot for this standard?",
-        () => commit(p, "Project imported."),
+        () => commit(p, "Project imported."), p.demo ? "demo" : "work",
       );
     } catch (e) {
       notify(
@@ -282,7 +284,7 @@ export function ProjectProvider({
           const result = next.assessments === before.assessments && next.risks === before.risks && next.scope === before.scope && next.trustCategories===before.trustCategories
             ? next
             : syncPlan(next, before);
-          commit(result, result.planIssue === before.planIssue ? "" : result.planIssue);
+          commit(result.scenario ? {...result, scenario: {...result.scenario, edited:true}} : result, result.planIssue === before.planIssue ? "" : result.planIssue);
         },
         message,
         notify,
