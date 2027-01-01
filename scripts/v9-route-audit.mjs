@@ -30,7 +30,7 @@ try {
   for (const theme of themeModes) {
     const context = await browser.newContext({
       reducedMotion: "reduce",
-      viewport: { width: 1312, height: 820 },
+      viewport: { width: Number(process.env.X1_AUDIT_WIDTH || 1312), height: 820 },
     });
     await context.addInitScript(
       (id) => localStorage.setItem("theme", id),
@@ -59,6 +59,7 @@ try {
       if (violations.length || overflow > 0) process.exitCode = 1;
       console.log(
         JSON.stringify({
+          width: page.viewportSize().width,
           theme,
           path,
           title,
