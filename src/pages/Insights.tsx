@@ -184,7 +184,8 @@ export default function Insights() {
         <div className="editorial-shelves" role="group" aria-label="Editorial collections">
           {["Professional & Research","Ideas & Culture"].map((label,i)=>{
             const value = i ? "culture":"research";
-            return <button key={value} aria-pressed={collection===value} onClick={()=>setFilter("collection",collection===value?"":value)}>{label}</button>
+            const description=i?"History, philosophy and creative work":"Cybersecurity, technology and practice";
+            return <button key={value} aria-pressed={collection===value} onClick={()=>setFilter("collection",collection===value?"":value)} aria-label={label}><strong>{label}</strong><small>{description}</small></button>
           })}
         </div>
         <div className="cosmic-filters" role="group" aria-label="Article categories">
