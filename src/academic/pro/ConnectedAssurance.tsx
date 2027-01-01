@@ -1,3 +1,4 @@
+import {save as saveSelection} from "./shared";
 import {referenceDay} from "./referenceDay.ts";
 import {Tracking,evidenceSlices} from "./Tracking";
 import { useEffect, useState } from "react";
@@ -147,6 +148,7 @@ export function ConnectedAssurance() {
   for(const group of groups)slices.push({label:"Referenced · "+group,includes:r=>r.group===group&&!!r.v.reference?.trim()});
   const subset=slices.find(s=>s.label===active);
   const visible=report.rows.filter(r=>!subset||subset.includes(r));
+  const selection=visible.filter(({id,v})=>[f+"/"+id,id,f,v.reference,v.source,v.custodian,v.test,v.review].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   const [origin, select] = useState(item);
   const [target, choose] = useState<Framework>(
     frameworkIds.find((x) => x !== f)!,
@@ -214,13 +216,15 @@ export function ConnectedAssurance() {
       <details><summary>Superseded references · {retired.length} historical revisions</summary>
         {retired.map(({id,at,record},i)=><p key={i}>{at.slice(0,10)} · {id} · {record.reference} · {record.review||"Review unknown"}</p>)}
       </details>
-      <h2>Evidence register</h2>
+      <div className="line spread"><h2>Evidence register</h2>
+        <button onClick={()=>saveSelection("evidence-selection",{framework:f,asOf:referenceDay(p),fictional:p.demo,filters:{active,query},records:selection.map(({id,v,support})=>({id,...v,support:v.expires&&v.expires<referenceDay(p)?"Stale · refresh required":support}))})}>Export {selection.length} evidence records</button>
+      </div>
       <p>Collect → Reference → Evaluate → Review</p>
       <label>Search evidence<input type="search" value={query} onChange={e=>search(e.target.value)}/></label>
       <p>Select a reference to inspect the linked test.</p><p>Use sanitised metadata only. Never paste confidential records or credentials.</p>
       <div className="register-scroll" tabIndex={0} role="region" aria-label="Evidence records">
       <table><thead><tr>{["Evidence ID","Reference","Source","Version","Owner","Observed","Expires","Review","Support"].map(t=><th scope="col" key={t}>{t}</th>)}</tr></thead>
-      <tbody>{visible.filter(({id,v})=>[f+"/"+id,id,f,v.reference,v.source,v.custodian,v.test,v.review].join(" ").toLowerCase().includes(query.trim().toLowerCase())).map(({id,v,support})=><tr key={id}>
+      <tbody>{selection.map(({id,v,support})=><tr key={id}>
       <th scope="row"><a className="external" href={link("assess",id)}>{f}/{id}</a></th><td>{v.reference||"Missing"}</td><td>{v.source||"Unknown"}</td><td>{v.sourceVersion||"Unspecified"}</td><td>{v.custodian||"Unassigned"}</td><td>{v.observation||"Unknown"}</td><td>{v.expires||"Unknown"}</td><td>{v.review||"Pending"}</td><td>{v.expires&&v.expires<(referenceDay(p))?"Stale · refresh required":support}</td></tr>)}</tbody></table></div>
       <p>
         {report.metrics.assessed

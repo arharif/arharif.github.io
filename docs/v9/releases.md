@@ -19,3 +19,9 @@ R0 review exposed a named workspace reset that could change the project ID. The 
 The palette bootstrap and component picker use one ordered registry. Prior Ivory and Lunar preferences resolve to Elite White. Dune and Emerald resolve to Executive Consulting. Other supported preferences persist. The ambient pointer preference is stored separately and has no touch or reduced-motion layer. The original gateway files and photographs remain in place. The Academic overview uses the existing human artwork, three direct links and no replay control. Insights and Arcade keep their own journeys.
 
 Local verification uses npm test, the staging scan and Playwright v9-identity, universe, theme-identity, elite-journeys, professional and intelligence checks. The complete manual contrast and assistive technology matrix remains open. Revert the appearance change through the release workflow to roll back. Old builds fall back to their default for new palette identifiers.
+
+## R2 · Academic learning and delivery
+
+A fresh case uses the existing framework phases followed by distinct delivery waves for eleven services. Existing cases keep their saved dates and owners. The Kanban selector and drag operation share the schedule validator and undo path. The assessment heatmap filters by domain and status. Selected data exports are JSON and include the scenario flag and date. Changes stay in the same V1 workspace schema. Rollback keeps existing tickets readable.
+
+The staging scan, unit suite and 72 Chromium cases across v5, v6, v7 and v9-pmo passed. Run scripts/v8-seeds.ts through esbuild with tsconfig.app.json and Node to recheck the eleven fixtures. Standards text is summarised. Publisher links remain subject to availability. The EU AI Act and other subject covers are retained from the reviewed V8 collection.

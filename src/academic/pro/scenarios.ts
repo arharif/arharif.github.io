@@ -191,11 +191,19 @@ export function provision(p:Project,report:Report){
  // Each service gets an implementation ticket and a dependent acceptance test.
  model.capacity.push({owner:"Maya",hours:36},{owner:"Rayan",hours:36})
  const gate=model.tasks.at(-1)!
+ // Width, interval, implementation days and independent verification days.
+ const waves:Record<Framework,[number,number,number,number]>={
+   "nist-csf-2":[2,14,6,4],"iso-27001":[1,10,5,3],"pci-dss":[3,21,9,5],
+   "nist-800-53":[2,21,11,6],dora:[2,18,8,6],gdpr:[3,14,4,5],
+   "eu-ai-act":[1,15,8,4],"nist-ai-rmf":[2,12,5,4],
+   "iso-22301":[3,24,12,8],itgc:[1,9,4,3],"soc-2":[2,16,7,5]
+ }
+ const [width,interval,build,verify]=waves[f]
  for(const [i,[asset,harm]] of assets.entries()){
-  const start=shift("2026-10-05",i*14)
+  const start=shift("2026-10-05",Math.floor(i/width)*interval+i%width)
   const [cause,,safeguard,response]=modes[(i+idx)%6]
-  const first:Package={...gate,id:"S"+(i+1),title:asset+" · "+response,after:gate.id,milestone:false,percent:0,actual:0,finished:"",estimate:16+i%3*4,category:"Task",owner:i%2?"Maya":"Rayan",consult:"Rharif Anass",start,end:shift(start,5),notes:cause,deliverable:asset+" · revised operating procedure",acceptance:"Owner demonstrates the safeguard and documents how to prevent this outcome. "+harm+".",reference:rows.find(r=>r.asset===asset)!.controls}
-  const second:Package={...first,id:first.id+"-T",title:"Verify "+asset.toLowerCase()+" under exception conditions",packageId:first.id,category:"Test",after:first.id,start:shift(start,7),end:shift(start,10),estimate:8,owner:"Reviewer",deliverable:"Retest log · "+asset,acceptance:"Compare the change against the prior safeguard ("+safeguard.toLowerCase()+"). Record the observed exception, reviewer and decision."}
+  const first:Package={...gate,id:"S"+(i+1),title:asset+" · "+response,after:gate.id,milestone:false,percent:0,actual:0,finished:"",estimate:16+i%3*4,category:"Task",owner:i%2?"Maya":"Rayan",consult:"Rharif Anass",start,end:shift(start,build-1),notes:cause,deliverable:asset+" · revised operating procedure",acceptance:"Owner demonstrates the safeguard and documents how to prevent this outcome. "+harm+".",reference:rows.find(r=>r.asset===asset)!.controls}
+  const second:Package={...first,id:first.id+"-T",title:"Verify "+asset.toLowerCase()+" under exception conditions",packageId:first.id,category:"Test",after:first.id,start:shift(start,build+1),end:shift(start,build+verify),estimate:verify*2,owner:"Reviewer",deliverable:"Retest log · "+asset,acceptance:"Compare the change against the prior safeguard ("+safeguard.toLowerCase()+"). Record the observed exception, reviewer and decision."}
   model.tasks.push(first,second);model.baseline.push({...first},{...second})
  }
 }

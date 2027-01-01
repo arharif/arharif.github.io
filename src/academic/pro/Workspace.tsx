@@ -1,3 +1,4 @@
+import {referenceDay} from "./referenceDay";
 import {Outlook} from "./Outlook";
 import {RiskSummary} from "./RiskSummary";
 import {Assets} from "./Assets";
@@ -228,7 +229,7 @@ export function Risks() {
   return (
     <>
       <Title title="Risk register" sub={frameworkMetadata[p.framework].risk}>
-        <button onClick={()=>save("risk-register",{framework:p.framework,demo:p.demo,filter:q,risks:rows})}>Export {rows.length} risks</button>
+        <button onClick={()=>save("risk-register",{framework:p.framework,demo:p.demo,filter:q,asOf:referenceDay(p),risks:rows})}>Export {rows.length} risks</button>
         <button
           className="primary"
           onClick={() => {
