@@ -163,6 +163,14 @@ export default function Plan() {
     const next={...task,finished:"",blocked:j===2,percent:j===0?0:j===1?(task.percent&&task.percent<100?task.percent:1):task.finished?0:task.percent}
     if(commit({...model,tasks:rows.map(t=>t===task?next:t)}))move("")
   }
+  const rate = p.programmeFinance?.rate;
+  const labour = (hours: number) => rate === undefined ? "Unavailable" :
+    p.programmeFinance!.currency + " " + num(hours * rate);
+  const assignments = [...new Set(rows.map(t => t.owner))].map(owner => {
+    const tickets = rows.filter(t => t.owner === owner);
+    const hours = (field: "estimate" | "actual") => tickets.reduce((n,t) => n + t[field], 0);
+    return {owner, planned: hours("estimate"), actual: hours("actual")};
+  });
   function exportPlan() {
     const fields = [
       "id",
@@ -205,6 +213,9 @@ export default function Plan() {
       }),
       ["Role", "Planned hours", "Actual hours", "Capacity hours"],
       ...work.map((w) => [w.owner, w.planned, w.actual, w.known ? w.hours : "Unknown"]),
+      ["Whole schedule", "Estimated hours", "Recorded hours", "Planned labour", "Modelled labour"],
+      ...assignments.map(w => [w.owner || "Unassigned", w.planned, w.actual, labour(w.planned), labour(w.actual)]),
+      ["Planning rate", rate === undefined ? "Unavailable" : labour(1), "Excluded from booked spend"],
     ]);
   }
   return (
@@ -268,9 +279,9 @@ export default function Plan() {
             </nav>
             <p>Baseline finish · {forecast(model.baseline)||"Unknown"} · Latest actual or scheduled finish · {forecast(rows)||"Unknown"}</p></details>
           </section>
-          <nav className="line" aria-label="Plan sections">
-            <a href="#plan-timeline">Timeline</a><a href="#engagement-tickets">Tickets</a><a href="#plan-workload">Resources</a>
-            <a href={link("roadmap")}>Costs · {p.programmeFinance?p.programmeFinance.currency+" "+num(total("actual")*p.programmeFinance.rate)+" modelled labour":"Rate unavailable"}</a>
+          <nav className="line plan-sections" aria-label="Plan sections">
+            <a href="#plan-timeline">Timeline</a><a href="#engagement-tickets">Kanban</a><a href="#plan-workload">Resources</a>
+            <a href="#plan-costs">Costs</a>
           </nav>
           <section className="panel" id="plan-schedule">
             <div className="line spread">
@@ -869,6 +880,21 @@ export default function Plan() {
                 />
               </div>
             ))}
+          </section>
+          <section className="panel" aria-labelledby="plan-costs">
+            <div className="line spread"><h2 id="plan-costs">Implementation costs</h2>
+              <a className="external" href={link("roadmap")}>Review programme budget</a>
+            </div>
+            <p>{now} · All active tickets. {rate === undefined ? "Set a planning rate in Roadmap to estimate labour." :
+              "Hours × " + labour(1) + " per hour. Labour estimates are excluded from booked expenditure."}</p>
+            {rows.length ? <div className="register-scroll" role="region" aria-label="Labour by owner" tabIndex={0}>
+              <table><thead><tr><th>Owner</th><th>Estimated hours</th><th>Recorded hours</th><th>Planned labour</th><th>Modelled labour</th></tr></thead>
+                <tbody>{assignments.map(w=><tr key={w.owner}><th scope="row">{w.owner || "Unassigned"}</th>
+                  <td>{num(w.planned)}</td><td>{num(w.actual)}</td><td>{labour(w.planned)}</td><td>{labour(w.actual)}</td></tr>)}</tbody>
+                <tfoot><tr><th scope="row">Total</th><td>{num(total("estimate"))}</td><td>{num(total("actual"))}</td>
+                  <td>{labour(total("estimate"))}</td><td>{labour(total("actual"))}</td></tr></tfoot>
+              </table>
+            </div> : <p>No active tickets.</p>}
           </section>
         </>
       )}
