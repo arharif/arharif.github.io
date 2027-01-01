@@ -218,7 +218,7 @@
 :root[data-palette="sovereign-navy"] .xpro .chip:not(.negative, .positive) {
   color: #173875;
 }
-:root[data-palette="royal-amethyst"] .xpro .note > p {
+:root[data-profile][data-palette="royal-amethyst"] .xpro .note > p {
   color: #40153b;
 }
 
