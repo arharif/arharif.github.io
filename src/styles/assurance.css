@@ -141,3 +141,38 @@
   & [data-page="/"]>main::before, & .gateway .destination-art::after,
   & .insights .editorial-lead::after {background-image:none}
 }
+
+/* Keep text on a quiet field even when the background is cropped by a phone. */
+:root:is([data-palette=human-ai],[data-palette=aurora-intelligence],[data-palette=indigo-noir],[data-palette=royal-amethyst],[data-palette=chromatic-studio]):not([data-profile],[data-arcade]) {
+  & [data-page="/"] .gateway-hero::before {
+    content:"";position:absolute;inset:-18% -5% -14% -7%;z-index:-1;pointer-events:none;
+    background:linear-gradient(95deg,var(--x1-bg),color-mix(in srgb,var(--x1-bg) 92%,transparent) 47%,transparent 76%);
+    mask-image:linear-gradient(transparent,#000 15% 86%,transparent);
+  }
+  & .gateway .destination-copy {
+    background:color-mix(in srgb,var(--x1-bg) 93%,transparent);
+    padding:14px 13px;border-radius:0 0 5px 5px;
+  }
+  @media (max-width:740px) {
+    & [data-page="/"] .gateway-hero::before {
+      inset:-22% -12% -19%;
+      background:linear-gradient(105deg,var(--x1-bg) 6%,color-mix(in srgb,var(--x1-bg) 90%,transparent) 66%,color-mix(in srgb,var(--x1-bg) 48%,transparent));
+    }
+    & .gateway .destination-copy {padding:10px}
+  }
+}
+:root[data-palette=chromatic-studio]:not([data-profile],[data-arcade]) {
+  --horizon:
+    radial-gradient(ellipse at 88% 16%,#bb9cef26 0 9%,transparent 9.1%),
+    radial-gradient(circle at 77% 23%,#89d7bc2b 0 6%,transparent 6.1%),
+    repeating-radial-gradient(ellipse at 98% 28%,transparent 0 21px,#c2b0f029 22px,transparent 23px),
+    linear-gradient(128deg,#14151c 45%,#27243c);
+}
+:root[data-palette=creative-noir]:not([data-profile],[data-arcade]) .gateway-hero:after {
+  background:repeating-radial-gradient(ellipse at 100% 0,transparent 0 14px,#cbe79715 15px,transparent 16px),
+    radial-gradient(ellipse at 75% 55%,#101612 20%,#354735 52%,#a5c96c 94%);
+}
+@media(max-width:740px){
+  :root[data-palette=creative-noir]:not([data-profile],[data-arcade]) .gateway-hero:after{inset:3% -4% 25% 79%;opacity:.48}
+  :root[data-palette=executive-consulting]:not([data-profile],[data-arcade]) .gateway-hero{background-size:20% 100%}
+}
