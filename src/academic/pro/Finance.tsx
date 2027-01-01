@@ -64,7 +64,7 @@ export function Finance({edit=false}:{edit?:boolean}){
  <button aria-pressed={!initiative} onClick={()=>filter("")}>All · {open.length}</button>
  {initiatives.map(i=><button key={i} onClick={()=>filter(i)} aria-pressed={initiative===i}>{i} · {open.filter(a=>(a.v.initiative||"Needs assignment")===i).length}</button>)}</nav>
  <p>Requested investment is separate from the approved programme totals. The filter applies to the list below.</p>
- <div className="register-scroll"><table><caption>Open requests · {selected.length}</caption><thead><tr>{["Project","Owner","Investment","Intended benefit","Due"].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{selected.map(({id,v})=><tr key={id}><th><a className="external" href={link("assess",id)}>{v.deliveryProject||id}</a></th><td>{v.owner||"Unassigned"}</td><td>{v.investment||"Unknown"}</td><td>{v.benefit||"Unspecified"}</td><td>{v.due||"Pending"}</td></tr>)}</tbody></table></div>
+ {selected.length===0 ? <p>No open funding requests in this selection.</p> : <div className="register-scroll" role="region" aria-label="Open funding requests" tabIndex={0}><table><caption>Open requests · {selected.length}</caption><thead><tr>{["Project","Owner","Investment","Intended benefit","Due"].map(k=><th key={k}>{k}</th>)}</tr></thead><tbody>{selected.map(({id,v})=><tr key={id}><th><a className="external" href={link("assess",id)}>{v.deliveryProject||id}</a></th><td>{v.owner||"Unassigned"}</td><td>{v.investment||"Unknown"}</td><td>{v.benefit||"Unspecified"}</td><td>{v.due||"Pending"}</td></tr>)}</tbody></table></div>}
  <a className="external" href={link("roadmap")}>Review allocations and schedule →</a></>}
  </section>
 }
