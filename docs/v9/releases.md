@@ -28,6 +28,8 @@ The staging scan, unit suite and 72 Chromium cases across v5, v6, v7 and v9-pmo 
 
 ## R3 · Portfolio and Boardroom
 
+CI run 53068757489 on PR 170 failed the 360 and 768 px checks on all engines. The empty request table now has a text state, and a populated region supports keyboard scrolling. The new test exercises both conditions directly on Boardroom. All 18 local browser checks passed across three engines.
+
 The linked portfolio timeline covers 2026 through 2028. Filtering changes the selected delivery actions, without allocating the same programme budget to each initiative. Forecast and assumed spend are labelled. Boardroom now exposes the CEO, CISO, CFO, CTO and Chief AI Officer together. The source workspace is shared by JSON, Excel and PowerPoint exports. Outside the AI frameworks only explicitly identified AI content is counted, which may miss implicit dependencies. Measures do not certify coverage or compliance.
 
 The first export run caught the new slide displacing the existing PCI coverage slide. Placing it after coverage restored the contract. All 35 cases in the repeat suite passed. The role-tab interface is retired. Existing decisions, finance history, assessment records and restore paths are unchanged.
