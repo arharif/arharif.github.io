@@ -135,3 +135,9 @@
   & .insights .editorial-toolbar button {border-color:var(--control-border)}
 }
 :root[data-palette=elite-white]:not([data-arcade],[data-profile]) .xpro :is(.Low,.Medium,.High,.Critical) {color:#202020}
+
+:root[data-palette="elite-white"]:not([data-profile],[data-arcade]) {
+  & .site-guide .assistant-panel {box-shadow:0 16px 48px #0002}
+  & [data-page="/"]>main::before, & .gateway .destination-art::after,
+  & .insights .editorial-lead::after {background-image:none}
+}

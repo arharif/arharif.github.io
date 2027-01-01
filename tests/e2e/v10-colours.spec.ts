@@ -29,3 +29,16 @@ test("White Lines ordinary colours and rendered chart surfaces",async({page})=>{
     expect(leaks,url).toEqual([]);
   }
 });
+
+test("The assistant uses neutral elevation in White Lines", async ({page})=>{
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.goto("/");
+  await page.getByLabel("Open X1 assistant").click();
+  const panel=page.locator(".assistant-panel");
+  await expect(panel).toBeVisible();
+  const shadow=await panel.evaluate(el=>getComputedStyle(el).boxShadow);
+  for (const [,red,green,blue] of shadow.matchAll(/rgba?\((\d+), (\d+), (\d+)/g)){
+    expect(red).toEqual(green);
+    expect(red).toEqual(blue);
+  }
+});
